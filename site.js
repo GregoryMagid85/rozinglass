@@ -32,10 +32,8 @@
   var saved = ls('rg-lang');
   /* English is always the default; another language only when the visitor chose it */
   var L = PAGES ? (TX[root.lang] ? root.lang : 'en') : (TX[saved] ? saved : 'en');
-  if (PAGES && L === 'en' && !BOT) {
-    var want = TX[saved] ? saved : 'en';
-    if (want !== 'en') { location.replace(langURL(want) + location.hash); return; }
-  }
+  /* the language a visitor chose is remembered: open the page in that language */
+  if (PAGES && !BOT && TX[saved] && saved !== L) { location.replace(langURL(saved) + location.hash); return; }
   window.RG_LANG = L;
   function tr(k, vars) { var s = (TX[L] && TX[L][k]) || TX.en[k] || ''; if (vars) Object.keys(vars).forEach(function (v) { s = s.replace('{' + v + '}', vars[v]); }); return s; }
   function title(g) { var t = TITLES[g.title]; return L === 'he' && t ? t[0] : L === 'ru' && t ? t[1] : g.title; }
@@ -63,8 +61,12 @@
     if (window.rgChatLang) window.rgChatLang(L);
   }
   window.rgSiteLang = function (l) {
-    if (PAGES) { ls('rg-lang', l); if (l !== L) { location.href = langURL(l); return; } closeAll(); return; }
+    if (!TX[l]) return;
+    /* the main page switches in place, instantly, with the chat staying open;
+       other pages (own texts) open in the chosen language */
+    if (PAGES && SLUG) { ls('rg-lang', l); if (l !== L) location.href = langURL(l); return; }
     applyLang(l, true); closeAll();
+    if (PAGES) { var t = { en: 'Olga Rozin – Art In Glass', he: 'אולגה רוזין – אמנות בזכוכית', ru: 'Ольга Розин – Искусство в стекле' }; document.title = t[l]; }
   };
   window.rgSetSiteLang = window.rgSiteLang;
 

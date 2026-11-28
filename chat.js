@@ -117,7 +117,7 @@ function applyLang(l) {
   t.q.forEach(q => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => send(q); chips.appendChild(b); });
   const tr = $('rg-tr'), orig = $('rg-orig'), cur = document.documentElement.lang || 'en';
   tr.querySelector('span').textContent = t.tr; orig.querySelector('span').textContent = t.orig;
-  tr.style.display = cur === l ? 'none' : 'flex';
+  tr.style.display = 'none';   /* the site always follows the chat now */
   orig.style.display = 'none';
   menu.querySelector('hr').style.display = (tr.style.display === 'none' && orig.style.display === 'none') ? 'none' : 'block';
   translateChat(l);
@@ -133,7 +133,8 @@ applyLang(LANG);
 let wasOpen = null;
 new MutationObserver(() => { const o = panel.classList.contains('open'); if (o === wasOpen) return; wasOpen = o; try { sessionStorage.setItem('rg-chat-open', o ? '1' : ''); } catch (e) {} }).observe(panel, { attributes: true, attributeFilter: ['class'] });
 $('rg-lang').onclick = (e) => { e.stopPropagation(); menu.classList.toggle('open'); };
-menu.querySelectorAll('button[data-l]').forEach(b => b.onclick = () => { menu.classList.remove('open'); applyLang(b.dataset.l); });
+/* choosing a language in the chat switches the whole site with it */
+menu.querySelectorAll('button[data-l]').forEach(b => b.onclick = () => { menu.classList.remove('open'); if (window.rgSiteLang) window.rgSiteLang(b.dataset.l); else applyLang(b.dataset.l); });
 $('rg-tr').onclick = () => { menu.classList.remove('open'); if (window.rgSiteLang) window.rgSiteLang(LANG); };
 $('rg-orig').onclick = () => { menu.classList.remove('open'); if (window.rgSiteLang) window.rgSiteLang('en'); };
 panel.addEventListener('click', (e) => { if (!menu.contains(e.target) && !$('rg-lang').contains(e.target)) menu.classList.remove('open'); });
