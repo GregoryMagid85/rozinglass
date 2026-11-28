@@ -803,7 +803,7 @@ async function load(){
 async function boot(){
   if(!LIVE){go(HOME);renderDesk();drawTop();updPub();return}
   $('#stage').innerHTML='<p style="color:var(--ink-2);padding:30px 0;text-align:center">Opening the editor…</p>';
-  try{await load()}catch(e){$('#stage').innerHTML=`<div style="padding:30px 0;text-align:center"><p style="font-size:17px">The editor could not open.</p><p style="color:var(--ink-2)">${esc(e.message)}</p><button class="btn green" onclick="location.reload()">Try again</button></div>`;return}
+  try{await load()}catch(e){$('#stage').innerHTML=`<div style="padding:30px 0;text-align:center"><p style="font-size:17px">The editor could not open.</p><p style="color:var(--ink-2)">${esc(e.message)}</p><button class="btn green" onclick="location.reload()">Try again</button><p style="color:var(--ink-2);margin-top:26px;font-size:14px">Until the new editor is switched on, use the current panel:</p><a class="btn blue" href="https://app.pagescms.org/gregorymagid85/rozinglass/main">Open the current panel</a></div>`;return}
   go(HOME);renderDesk();drawTop();updPub();refreshStatus();
   api('/messages').then(m=>{MSGS=m.map(x=>({...x,when:new Date(x.when).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),phone:/\d{6}/.test(x.contact),email:/@/.test(x.contact)}));messages.loaded=1;drawTop();if(stack.length===1)draw()}).catch(()=>{});
   window.addEventListener('beforeunload',e=>{if(Object.keys(UP).length){e.preventDefault();e.returnValue=''}});
