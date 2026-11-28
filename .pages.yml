@@ -116,6 +116,7 @@ content:
     subfolders: true
     view:
       fields: [ images, title_en, category, featured ]
+      layout: tree
       primary: title_en
       sort: [ title_en ]
       search: [ title_en, title_he, title_ru ]
@@ -123,7 +124,7 @@ content:
       - { name: title_en, label: "Name (English)", type: string, required: true }
       - { name: title_he, label: "Name (Hebrew)", type: string }
       - { name: title_ru, label: "Name (Russian)", type: string }
-      - { name: category, label: "Category (changing it moves the piece to that rubric when you publish)", type: select, options: { values: [ { value: blown, label: "Blown" }, { value: sculpted, label: "Hot sculpted" } ] } }
+      - { name: category, label: Rubric, description: "Changing it moves the piece to that rubric when you publish.", type: select, options: { values: [ { value: blown, label: "Blown" }, { value: sculpted, label: "Hot sculpted" } ] } }
       - { name: images, label: Photos, description: "The first photo is the main one. Phone photos are fine: the site makes them smaller automatically.", type: image, list: true }
       - { name: featured, label: "Show in the top carousel", type: boolean }
       - { name: hidden, label: "Hide from the site", type: boolean }
@@ -145,7 +146,7 @@ content:
       - { name: title_en, label: "Name (English)", type: string, required: true }
       - { name: title_he, label: "Name (Hebrew)", type: string }
       - { name: title_ru, label: "Name (Russian)", type: string }
-      - { name: category, label: "Category (changing it moves the piece to that rubric when you publish)", type: select, options: { values: [ { value: blown, label: "Blown" }, { value: sculpted, label: "Hot sculpted" } ] } }
+      - { name: category, label: Rubric, description: "Changing it moves the piece to that rubric when you publish.", type: select, options: { values: [ { value: blown, label: "Blown" }, { value: sculpted, label: "Hot sculpted" } ] } }
       - { name: images, label: Photos, description: "The first photo is the main one. Phone photos are fine: the site makes them smaller automatically.", type: image, list: true }
       - { name: featured, label: "Show in the top carousel", type: boolean }
       - { name: hidden, label: "Hide from the site", type: boolean }
@@ -167,7 +168,7 @@ content:
       - { name: title_en, label: "Name (English)", type: string, required: true }
       - { name: title_he, label: "Name (Hebrew)", type: string }
       - { name: title_ru, label: "Name (Russian)", type: string }
-      - { name: category, label: "Category (changing it moves the piece to that rubric when you publish)", type: select, options: { values: [ { value: blown, label: "Blown" }, { value: sculpted, label: "Hot sculpted" } ] } }
+      - { name: category, label: Rubric, description: "Changing it moves the piece to that rubric when you publish.", type: select, options: { values: [ { value: blown, label: "Blown" }, { value: sculpted, label: "Hot sculpted" } ] } }
       - { name: images, label: Photos, description: "The first photo is the main one. Phone photos are fine: the site makes them smaller automatically.", type: image, list: true }
       - { name: featured, label: "Show in the top carousel", type: boolean }
       - { name: hidden, label: "Hide from the site", type: boolean }

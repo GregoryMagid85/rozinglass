@@ -23,7 +23,7 @@ names = '''      - { name: title_en, label: "Name (English)", type: string, requ
       - { name: title_he, label: "Name (Hebrew)", type: string }
       - { name: title_ru, label: "Name (Russian)", type: string }
 '''
-piece_fields = names + '''      - { name: category, label: "Category (changing it moves the piece to that rubric when you publish)", type: select, options: { values: [ { value: blown, label: "Blown" }, { value: sculpted, label: "Hot sculpted" } ] } }
+piece_fields = names + '''      - { name: category, label: Rubric, description: "Changing it moves the piece to that rubric when you publish.", type: select, options: { values: [ { value: blown, label: "Blown" }, { value: sculpted, label: "Hot sculpted" } ] } }
       - { name: images, label: Photos, description: "The first photo is the main one. Phone photos are fine: the site makes them smaller automatically.", type: image, list: true }
       - { name: featured, label: "Show in the top carousel", type: boolean }
       - { name: hidden, label: "Hide from the site", type: boolean }
@@ -38,12 +38,12 @@ def gallery(name, label, path, desc, sub=False):
     format: json
     filename: "{primary}.json"%s
     view:
-      fields: [ images, title_en, category, featured ]
+      fields: [ images, title_en, category, featured ]%s
       primary: title_en
       sort: [ title_en ]
       search: [ title_en, title_he, title_ru ]
     fields:
-%s''' % (name, q(label), q(desc), path, '\n    subfolders: true' if sub else '', piece_fields)
+%s''' % (name, q(label), q(desc), path, '\n    subfolders: true' if sub else '', '\n      layout: tree' if sub else '', piece_fields)
 cv = ''.join('''      - name: %s
         label: %s
         type: object
