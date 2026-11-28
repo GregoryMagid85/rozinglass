@@ -76,18 +76,29 @@ def groups(obj, path=''):
     elif isinstance(obj, list):
         for i, v in enumerate(obj): yield from groups(v, '%s/%d' % (path, i))
 
-def set_thumbs(base):
-    """each gallery/shop piece gets a small preview address of its main photo, for the admin panel's lists"""
-    changed = []
-    for f in sorted(glob.glob('content/gallery/*.json', root_dir=R)) + sorted(glob.glob('content/shop/*.json', root_dir=R)):
-        d = json.load(open(R + f, encoding='utf8'))
-        imgs = [p for p in d.get('images') or [] if p]
-        key = re.sub(r'[^a-z0-9]+', '-', re.sub(r'^images/(media/)?', '', os.path.splitext(imgs[0].lstrip('/'))[0]).lower()).strip('-') if imgs else ''
-        thumb = imgs[0] if imgs else ''   # the panel shows media-library photos itself
-        if d.get('thumb') != thumb:
-            d['thumb'] = thumb
-            open(R + f, 'w', encoding='utf8').write(json.dumps(d, ensure_ascii=False, indent=2) + '\n'); changed.append(f)
-    return changed
+def sync_order():
+    """keeps "Order of pieces" complete: adds new pieces at the end, drops deleted ones, refreshes the preview photos"""
+    p = R + 'content/order.json'
+    order = json.load(open(p, encoding='utf8')) if os.path.exists(p) else {}
+    before = json.dumps(order, sort_keys=True)
+    for folder in ['gallery', 'shop', 'pages']:
+        pieces = {}
+        for f in sorted(glob.glob('content/%s/*.json' % folder, root_dir=R)):
+            d = json.load(open(R + f, encoding='utf8'))
+            name = (d.get('title_en') or '').strip()
+            if name: pieces[name] = ([x for x in d.get('images') or [] if x] or [''])[0]
+        rows, seen = [], set()
+        for row in order.get(folder) or []:
+            name = (row.get('piece') if isinstance(row, dict) else row) or ''
+            if name in pieces and name not in seen:
+                seen.add(name); rows.append({'photo': pieces[name], 'piece': name} if folder != 'pages' else {'piece': name})
+        for name in pieces:
+            if name not in seen: rows.append({'photo': pieces[name], 'piece': name} if folder != 'pages' else {'piece': name})
+        order[folder] = rows
+    if json.dumps(order, sort_keys=True) != before:
+        open(p, 'w', encoding='utf8').write(json.dumps(order, ensure_ascii=False, indent=2) + '\n')
+        return True
+    return False
 
 def main(dry=False):
     settings = json.load(open(R + 'content/settings.json', encoding='utf8'))
@@ -128,5 +139,4 @@ def main(dry=False):
 
 if __name__ == '__main__':
     main(dry='--dry' in sys.argv)
-    base = os.environ.get('SITE_URL') or 'https://gregorymagid85.github.io/rozinglass/'
-    print('previews updated:', len(set_thumbs(base.rstrip('/') + '/')))
+    print('order list updated:', sync_order())

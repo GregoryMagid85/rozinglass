@@ -25,7 +25,7 @@ def fl(d, name, l):
 ORDER = load('content/order.json') if os.path.exists(R + 'content/order.json') else {}
 def arrange(items, folder):
     """the drag-and-drop order from the panel; pieces not in that list go at the end"""
-    lst = [re.sub(r'^/', '', p) for p in ORDER.get(folder) or []]
+    lst = [re.sub(r'^/', '', (p.get('piece') or '') if isinstance(p, dict) else (p or '')) for p in ORDER.get(folder) or []]
     pos = {}
     for i, p in enumerate(lst):   # entries are piece names (or file paths)
         pos.setdefault(p.strip().lower(), i); pos.setdefault(os.path.splitext(os.path.basename(p))[0], i)

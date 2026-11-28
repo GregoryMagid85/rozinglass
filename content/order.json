@@ -1,33 +1,94 @@
 {
   "gallery": [
-    "Roger No.5",
-    "Decanter with two cups",
-    "Nevalyashky",
-    "Teardrop vase",
-    "Face",
-    "Platter and vase",
-    "Green leaves",
-    "Decanter with stopper",
-    "Bird",
-    "Spiked decanter",
-    "Pickle",
-    "Frosted vase",
-    "Skull",
-    "Goblets",
-    "Red rose",
-    "Twisted cup",
-    "Octopus",
-    "Green rose",
-    "Frosted domes",
-    "Hand",
-    "Snifter"
+    {
+      "photo": "images/media/roger-no5.jpg",
+      "piece": "Roger No.5"
+    },
+    {
+      "photo": "images/media/decanter-cups.jpg",
+      "piece": "Decanter with two cups"
+    },
+    {
+      "photo": "images/media/nevalyashky.jpg",
+      "piece": "Nevalyashky"
+    },
+    {
+      "photo": "images/media/teardrop-vase.jpg",
+      "piece": "Teardrop vase"
+    },
+    {
+      "photo": "images/media/face.jpg",
+      "piece": "Face"
+    },
+    {
+      "photo": "images/media/platter-vase.jpg",
+      "piece": "Platter and vase"
+    },
+    {
+      "photo": "images/media/green-leaves.jpg",
+      "piece": "Green leaves"
+    },
+    {
+      "photo": "images/media/shell-decanter.jpg",
+      "piece": "Decanter with stopper"
+    },
+    {
+      "photo": "images/media/bird.jpg",
+      "piece": "Bird"
+    },
+    {
+      "photo": "images/media/spiky-decanter.jpg",
+      "piece": "Spiked decanter"
+    },
+    {
+      "photo": "images/media/pickle.jpg",
+      "piece": "Pickle"
+    },
+    {
+      "photo": "images/media/frosted-vase.jpg",
+      "piece": "Frosted vase"
+    },
+    {
+      "photo": "images/media/skull.jpg",
+      "piece": "Skull"
+    },
+    {
+      "photo": "images/media/goblets.jpg",
+      "piece": "Goblets"
+    },
+    {
+      "photo": "images/media/red-rose.jpg",
+      "piece": "Red rose"
+    },
+    {
+      "photo": "images/media/optic-cup.jpg",
+      "piece": "Twisted cup"
+    },
+    {
+      "photo": "images/media/octopus.jpg",
+      "piece": "Octopus"
+    },
+    {
+      "photo": "images/media/green-rose.jpg",
+      "piece": "Green rose"
+    },
+    {
+      "photo": "images/media/frosted-domes.jpg",
+      "piece": "Frosted domes"
+    },
+    {
+      "photo": "images/media/hand.jpg",
+      "piece": "Hand"
+    },
+    {
+      "photo": "images/media/snifter.jpg",
+      "piece": "Snifter"
+    }
   ],
-  "shop": [
-    "content/shop/piece-1.json",
-    "content/shop/piece-2.json",
-    "content/shop/piece-3.json"
-  ],
+  "shop": [],
   "pages": [
-    "Caring for your glass"
+    {
+      "piece": "Caring for your glass"
+    }
   ]
 }
