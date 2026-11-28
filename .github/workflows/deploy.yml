@@ -31,7 +31,6 @@ jobs:
         run: |
           python translate.py
           python prepare_media.py || true
-          python prepare_colors.py || true
           if [ -n "$(git status --porcelain content images)" ]; then
             git config user.name "Rozin Glass publisher"
             git config user.email "actions@users.noreply.github.com"

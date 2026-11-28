@@ -165,7 +165,10 @@ def darker(hx, f=.8):
     hx = hx.lstrip('#'); r, g, b = (int(hx[i:i + 2], 16) / 255 for i in (0, 2, 4))
     h, li, s = colorsys.rgb_to_hls(r, g, b); r, g, b = colorsys.hls_to_rgb(h, li * f, s)
     return '#%02x%02x%02x' % (int(r * 255), int(g * 255), int(b * 255))
-def color(v, dflt): return v if re.match(r'^#[0-9a-fA-F]{6}$', v or '') else dflt
+def color(v, dflt):
+    """a #code, or a palette picture named like glass-teal--37718d.png"""
+    m = re.search(r'#?([0-9a-fA-F]{6})(?:\.png)?$', v or '')
+    return '#' + m.group(1).lower() if m else dflt
 accent, hl = color(d.get('accent'), '#37718d'), color(d.get('highlight'), '#e8742a')
 FONTS = {'Oswald': 'Oswald:wght@400;500;600', 'Playfair Display': 'Playfair+Display:wght@400;600', 'Cormorant Garamond': 'Cormorant+Garamond:wght@400;600',
          'Montserrat': 'Montserrat:wght@400;500;600', 'Raleway': 'Raleway:wght@400;500;600', 'Josefin Sans': 'Josefin+Sans:wght@400;600',

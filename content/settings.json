@@ -1,12 +1,9 @@
 {
   "design": {
-    "accent": "#37718d",
-    "highlight": "#e8742a",
+    "accent": "images/media/swatches/palette/glass-teal--37718d.png",
+    "highlight": "images/media/swatches/palette/molten-orange--e8742a.png",
     "heading_font": "Oswald",
-    "body_font": "Open Sans",
-    "accent_preview": "images/media/swatches/37718d.png",
-    "highlight_preview": "images/media/swatches/e8742a.png",
-    "color_ideas": "images/media/swatches/color-ideas.png"
+    "body_font": "Open Sans"
   },
   "translation": {
     "automatic": true
