@@ -2,11 +2,9 @@
   "title_en": "Teardrop vase",
   "category": "blown",
   "images": [
-    "images/media/teardrop-vase-2.jpg",
-    "images/media/teardrop-vase.jpg"
+    "images/media/teardrop-vase-2.jpg"
   ],
   "featured": true,
-  "new": false,
-  "order": 40,
-  "hidden": false
+  "hidden": false,
+  "order": 40
 }
