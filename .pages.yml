@@ -29,6 +29,7 @@ content:
       - { name: featured, label: "Show in the top carousel", type: boolean }
       - { name: order, label: Order, type: number, hidden: true }
       - { name: hidden, label: "Hide from the site", type: boolean }
+      - { name: thumb, label: Preview, type: string, hidden: true }
 
   - name: shop
     label: Shop
@@ -55,6 +56,7 @@ content:
       - { name: paypal, label: "PayPal payment link (optional)", type: string }
       - { name: order, label: Order, type: number, hidden: true }
       - { name: hidden, label: "Hide from the site", type: boolean }
+      - { name: thumb, label: Preview, type: string, hidden: true }
 
   - name: pages
     label: Pages
@@ -88,12 +90,12 @@ content:
         label: Gallery order
         type: reference
         list: true
-        options: { collection: gallery, value: "{title_en}", label: "{title_en}", image: "{images.0}", search: "title_en" }
+        options: { collection: gallery, value: "{title_en}", label: "{title_en}", image: "{thumb}", search: "title_en" }
       - name: shop
         label: Shop order
         type: reference
         list: true
-        options: { collection: shop, value: "{title_en}", label: "{title_en}", image: "{images.0}", search: "title_en" }
+        options: { collection: shop, value: "{title_en}", label: "{title_en}", image: "{thumb}", search: "title_en" }
       - name: pages
         label: Pages order (menu)
         type: reference

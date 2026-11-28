@@ -76,6 +76,19 @@ def groups(obj, path=''):
     elif isinstance(obj, list):
         for i, v in enumerate(obj): yield from groups(v, '%s/%d' % (path, i))
 
+def set_thumbs(base):
+    """each gallery/shop piece gets a small preview address of its main photo, for the admin panel's lists"""
+    changed = []
+    for f in sorted(glob.glob('content/gallery/*.json', root_dir=R)) + sorted(glob.glob('content/shop/*.json', root_dir=R)):
+        d = json.load(open(R + f, encoding='utf8'))
+        imgs = [p for p in d.get('images') or [] if p]
+        key = re.sub(r'[^a-z0-9]+', '-', re.sub(r'^images/(media/)?', '', os.path.splitext(imgs[0].lstrip('/'))[0]).lower()).strip('-') if imgs else ''
+        thumb = (base + 'images/' + key + '-sm.jpg') if key else ''
+        if d.get('thumb') != thumb:
+            d['thumb'] = thumb
+            open(R + f, 'w', encoding='utf8').write(json.dumps(d, ensure_ascii=False, indent=2) + '\n'); changed.append(f)
+    return changed
+
 def main(dry=False):
     settings = json.load(open(R + 'content/settings.json', encoding='utf8'))
     if not settings.get('translation', {}).get('automatic', True):
@@ -115,3 +128,5 @@ def main(dry=False):
 
 if __name__ == '__main__':
     main(dry='--dry' in sys.argv)
+    base = os.environ.get('SITE_URL') or 'https://gregorymagid85.github.io/rozinglass/'
+    print('previews updated:', len(set_thumbs(base.rstrip('/') + '/')))
