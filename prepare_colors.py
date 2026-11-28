@@ -15,20 +15,20 @@ def ink(hx):
 def swatch(hx, name=''):
     p = OUTD + '%s.png' % hx.lstrip('#').lower()
     if not os.path.exists(R + p):
-        im = Image.new('RGB', (360, 90), hx); d = ImageDraw.Draw(im)
-        d.text((18, 18), name or 'This color', fill=ink(hx), font=font(22)); d.text((18, 52), hx.lower(), fill=ink(hx), font=font(18))
+        im = Image.new('RGB', (240, 240), hx); d = ImageDraw.Draw(im)
+        d.text((16, 200), hx.lower(), fill=ink(hx), font=font(20))
         im.save(R + p)
     return p
 # color ideas that suit glass art (shown in the panel as one picture)
 IDEAS = [('Glass teal', '#37718d'), ('Deep sea', '#1f4e5f'), ('Ink blue', '#2b3a67'), ('Amber', '#c8771e'), ('Molten orange', '#e8742a'),
          ('Ruby', '#9e2b3b'), ('Wine', '#6d2440'), ('Olive glass', '#6b7b3a'), ('Sea green', '#2f7d6d'), ('Smoke grey', '#5b6670'),
-         ('Charcoal', '#2b2b2b'), ('Gold', '#b08d3c')]
+         ('Charcoal', '#2b2b2b'), ('Gold', '#b08d3c'), ('Cobalt', '#2456a6'), ('Rose glass', '#c2607a'), ('Violet', '#5e4a8b'), ('Sand', '#a88f6a')]
 pal = 'images/media/swatches/color-ideas.png'
-W, H, cols = 180, 90, 4
+W, H, cols = 200, 200, 4
 im = Image.new('RGB', (W * cols, H * ((len(IDEAS) + cols - 1) // cols)), '#ffffff'); d = ImageDraw.Draw(im)
 for i, (n, hx) in enumerate(IDEAS):
     x, y = (i % cols) * W, (i // cols) * H
-    d.rectangle([x, y, x + W - 2, y + H - 2], fill=hx); d.text((x + 10, y + 14), n, fill=ink(hx), font=font(17)); d.text((x + 10, y + 52), hx, fill=ink(hx), font=font(16))
+    d.rectangle([x, y, x + W - 2, y + H - 2], fill=hx); d.text((x + 12, y + 130), n, fill=ink(hx), font=font(19)); d.text((x + 12, y + 160), hx, fill=ink(hx), font=font(18))
 im.save(R + pal)
 P = R + 'content/settings.json'
 s = json.load(open(P, encoding='utf8')); before = json.dumps(s, sort_keys=True)
