@@ -24,9 +24,14 @@
   "he": "כוס מסולסלת",
   "ru": "Витой стакан"
  },
+ "content/gallery/blown/platter-vase-2.json|title": {
+  "en": "Platter and vase #2",
+  "he": "פלטה ואגרטל #2",
+  "ru": "Поднос и ваза №2"
+ },
  "content/gallery/blown/platter-vase.json|title": {
   "en": "Platter and vase",
-  "he": "צלחת ואגרטל",
+  "he": "פלטה ואגרטל",
   "ru": "Блюдо и ваза"
  },
  "content/gallery/blown/shell-decanter.json|title": {
@@ -48,6 +53,11 @@
   "en": "Teardrop vase",
   "he": "אגרטל טיפה",
   "ru": "Ваза-капля"
+ },
+ "content/gallery/blown/trio.json|title": {
+  "en": "Trio",
+  "he": "טריו",
+  "ru": "«Трио» »»"
  },
  "content/gallery/sculpted/bird.json|title": {
   "en": "Bird",
