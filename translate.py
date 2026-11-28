@@ -102,14 +102,14 @@ def sync_order():
         for f in sorted(glob.glob('content/%s/**/*.json' % folder, root_dir=R, recursive=True)):
             d = json.load(open(R + f, encoding='utf8'))
             name = (d.get('title_en') or '').strip()
-            if name: pieces[name] = ([x for x in d.get('images') or [] if x] or [''])[0]
+            if name: pieces[name] = [x for x in d.get('images') or [] if x]
         rows, seen = [], set()
         for row in order.get(folder) or []:
             name = (row.get('piece') if isinstance(row, dict) else row) or ''
             if name in pieces and name not in seen:
-                seen.add(name); rows.append({'photo': pieces[name], 'piece': name} if folder != 'pages' else {'piece': name})
+                seen.add(name); rows.append({'photos': pieces[name], 'piece': name} if folder != 'pages' else {'piece': name})
         for name in pieces:
-            if name not in seen: rows.append({'photo': pieces[name], 'piece': name} if folder != 'pages' else {'piece': name})
+            if name not in seen: rows.append({'photos': pieces[name], 'piece': name} if folder != 'pages' else {'piece': name})
         order[folder] = rows
     if json.dumps(order, sort_keys=True) != before:
         open(p, 'w', encoding='utf8').write(json.dumps(order, ensure_ascii=False, indent=2) + '\n')

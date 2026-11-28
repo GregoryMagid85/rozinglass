@@ -1,87 +1,132 @@
 {
   "gallery": [
     {
-      "photo": "images/media/roger-no5.jpg",
+      "photos": [
+        "images/media/roger-no5.jpg",
+        "images/media/roger-no5-back.jpg"
+      ],
       "piece": "Roger No.5"
     },
     {
-      "photo": "images/media/decanter-cups.jpg",
+      "photos": [
+        "images/media/decanter-cups.jpg"
+      ],
       "piece": "Decanter with two cups"
     },
     {
-      "photo": "images/media/nevalyashky.jpg",
+      "photos": [
+        "images/media/nevalyashky.jpg"
+      ],
       "piece": "Nevalyashky"
     },
     {
-      "photo": "images/media/teardrop-vase.jpg",
+      "photos": [
+        "images/media/teardrop-vase.jpg"
+      ],
       "piece": "Teardrop vase"
     },
     {
-      "photo": "images/media/face.jpg",
+      "photos": [
+        "images/media/face.jpg",
+        "images/media/face-side.jpg",
+        "images/media/face-side2.jpg"
+      ],
       "piece": "Face"
     },
     {
-      "photo": "images/media/platter-vase.jpg",
+      "photos": [
+        "images/media/platter-vase.jpg"
+      ],
       "piece": "Platter and vase"
     },
     {
-      "photo": "images/media/green-leaves.jpg",
+      "photos": [
+        "images/media/green-leaves.jpg"
+      ],
       "piece": "Green leaves"
     },
     {
-      "photo": "images/media/shell-decanter.jpg",
+      "photos": [
+        "images/media/shell-decanter.jpg"
+      ],
       "piece": "Decanter with stopper"
     },
     {
-      "photo": "images/media/bird.jpg",
+      "photos": [
+        "images/media/bird.jpg"
+      ],
       "piece": "Bird"
     },
     {
-      "photo": "images/media/spiky-decanter.jpg",
+      "photos": [
+        "images/media/spiky-decanter.jpg"
+      ],
       "piece": "Spiked decanter"
     },
     {
-      "photo": "images/media/pickle.jpg",
+      "photos": [
+        "images/media/pickle.jpg"
+      ],
       "piece": "Pickle"
     },
     {
-      "photo": "images/media/frosted-vase.jpg",
+      "photos": [
+        "images/media/frosted-vase.jpg"
+      ],
       "piece": "Frosted vase"
     },
     {
-      "photo": "images/media/skull.jpg",
+      "photos": [
+        "images/media/skull.jpg"
+      ],
       "piece": "Skull"
     },
     {
-      "photo": "images/media/goblets.jpg",
+      "photos": [
+        "images/media/goblets.jpg"
+      ],
       "piece": "Goblets"
     },
     {
-      "photo": "images/media/red-rose.jpg",
+      "photos": [
+        "images/media/red-rose.jpg"
+      ],
       "piece": "Red rose"
     },
     {
-      "photo": "images/media/optic-cup.jpg",
+      "photos": [
+        "images/media/optic-cup.jpg"
+      ],
       "piece": "Twisted cup"
     },
     {
-      "photo": "images/media/octopus.jpg",
+      "photos": [
+        "images/media/octopus.jpg"
+      ],
       "piece": "Octopus"
     },
     {
-      "photo": "images/media/green-rose.jpg",
+      "photos": [
+        "images/media/green-rose.jpg"
+      ],
       "piece": "Green rose"
     },
     {
-      "photo": "images/media/frosted-domes.jpg",
+      "photos": [
+        "images/media/frosted-domes.jpg"
+      ],
       "piece": "Frosted domes"
     },
     {
-      "photo": "images/media/hand.jpg",
+      "photos": [
+        "images/media/hand.jpg"
+      ],
       "piece": "Hand"
     },
     {
-      "photo": "images/media/snifter.jpg",
+      "photos": [
+        "images/media/snifter.jpg"
+      ],
       "piece": "Snifter"
     }
   ],

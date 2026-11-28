@@ -608,14 +608,14 @@ content:
         type: object
         list: true
         fields:
-          - { name: photo, label: " ", type: image, readonly: true }
+          - { name: photos, label: "Photos (to change them, open the piece in the Gallery)", type: image, list: true, readonly: true }
           - { name: piece, label: Piece, type: string, readonly: true }
       - name: shop
         label: Shop order
         type: object
         list: true
         fields:
-          - { name: photo, label: " ", type: image, readonly: true }
+          - { name: photos, label: "Photos (to change them, open the piece in the Gallery)", type: image, list: true, readonly: true }
           - { name: piece, label: Piece, type: string, readonly: true }
       - name: pages
         label: "Pages order (menu)"
