@@ -27,7 +27,7 @@ for l in ['en', 'he', 'ru']:
     e = lambda x: html.escape(x, quote=True)
     s = s.replace('<html lang="en">', '<html lang="%s" dir="%s">' % (l, 'rtl' if l == 'he' else 'ltr'), 1)
     title, desc, loc = META[l]
-    head = ('<meta name="rg-pages" content="1">\n' + ('<base href="../">\n' if l != 'en' else '') +
+    head = ('<meta name="rg-pages" content="1">\n<script>if(!/(^|\\.)rozinglass\\.com$/.test(location.hostname)){var m=document.createElement("meta");m.name="robots";m.content="noindex";document.head.appendChild(m)}</script>\n' + ('<base href="../">\n' if l != 'en' else '') +
       '<title>%s</title>\n<meta name="description" content="%s">\n<link rel="canonical" href="%s">\n' % (e(title), e(desc), url(l)) +
       ''.join('<link rel="alternate" hreflang="%s" href="%s">\n' % (x, url(x)) for x in ['en', 'he', 'ru']) +
       '<link rel="alternate" hreflang="x-default" href="%s">\n' % SITE +
