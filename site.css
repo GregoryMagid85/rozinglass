@@ -307,3 +307,8 @@ html[dir="rtl"] .lb-zoom::before { left: auto; right: 9px; }
 .site-switch { position: fixed; z-index: 2147482400; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 7px; border-radius: 22px; background: #111; color: #fff; text-decoration: none; font: 600 13px var(--body); box-shadow: 0 4px 16px rgba(0,0,0,.35); }
 .site-switch b { background: #e8742a; border-radius: 14px; padding: 3px 9px; font-size: 11px; letter-spacing: .08em; }
 body.ov-open .site-switch, html.chat-lock .site-switch { display: none; }
+
+/* selected text: Olga's glowing-glass orange */
+::selection { background: #e8742a; color: #fff; }
+::-moz-selection { background: #e8742a; color: #fff; }
+.ov ::selection, footer ::selection, .bar ::selection { background: #e8742a; color: #000; }
