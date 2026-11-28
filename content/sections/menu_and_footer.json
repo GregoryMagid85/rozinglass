@@ -1,4 +1,6 @@
 {
+  "logo": "images/media/logo.png",
+  "favicon": "images/media/favicon.png",
   "texts": {
     "nav_home": "Home",
     "nav_statement": "Artist statement",

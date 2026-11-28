@@ -100,6 +100,20 @@ def photo(path):
         print('  ! missing photo', path)
     return key
 
+# ---------- logo and browser-tab icon (Header and footer section) ----------
+_hf = SEC.get('menu_and_footer', {})
+_logo = (_hf.get('logo') or '').lstrip('/')
+if _logo and os.path.exists(R + _logo) and Image:
+    im = ImageOps.exif_transpose(Image.open(R + _logo)).convert('RGBA'); im.thumbnail((600, 136)); im.save(OUT + 'images/logo.png')
+_fav = (_hf.get('favicon') or '').lstrip('/')
+DEFAULT_FAV = 'images/media/favicon.png'
+if _fav and _fav != DEFAULT_FAV and os.path.exists(R + _fav) and Image:
+    src = ImageOps.exif_transpose(Image.open(R + _fav)).convert('RGBA')
+    side = max(src.size); sq = Image.new('RGBA', (side, side), (0, 0, 0, 0)); sq.paste(src, ((side - src.width) // 2, (side - src.height) // 2))
+    for n in (16, 32, 48, 180, 192, 512): sq.resize((n, n), Image.LANCZOS).save(OUT + 'images/favicon-%d.png' % n)
+    sq.resize((180, 180), Image.LANCZOS).save(OUT + 'images/apple-touch-icon.png')
+    sq.save(OUT + 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
+
 # ---------- data for the page scripts ----------
 gallery = [{'title': fl(g, 'title', 'en'), 'cat': g.get('category', 'blown'), 'images': [photo(p) for p in g.get('images') or [] if p], 'featured': bool(g.get('featured'))} for g in GALLERY]
 gallery = [g for g in gallery if g['images']]

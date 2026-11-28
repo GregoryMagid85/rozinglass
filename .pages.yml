@@ -325,12 +325,14 @@ content:
           - { name: co_mail, label: "Email", type: string }
 
   - name: menu_and_footer
-    label: "· Menu and footer"
-    description: "Menu items, footer and small labels."
+    label: "· Header and footer (logo, tab icon, menu)"
+    description: "The black bar at the top of every page, the menu and the footer."
     type: file
     path: content/sections/menu_and_footer.json
     format: json
     fields:
+      - { name: logo, label: "Logo (top bar)", description: "A PNG with a transparent background looks best. It is shown on the black bar.", type: image }
+      - { name: favicon, label: "Browser tab icon", description: "The little picture on the browser tab. Use a simple, bold square image; the site makes all the sizes.", type: image }
       - name: texts
         label: Texts
         description: "Write in English. Hebrew and Russian are translated automatically when you press Publish site. To check or correct them, open \"Translations\" at the bottom of the menu."

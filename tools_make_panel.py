@@ -146,7 +146,8 @@ y += section('contact', '· Contact', 'Contact details (used all over the site) 
           - { name: facebook, label: "Facebook link", type: string }
           - { name: youtube, label: "YouTube link", type: string }
 ''')
-y += section('menu_and_footer', '· Menu and footer', 'Menu items, footer and small labels.')
+y += section('menu_and_footer', '· Header and footer (logo, tab icon, menu)', 'The black bar at the top of every page, the menu and the footer.',
+             '      - { name: logo, label: "Logo (top bar)", description: "A PNG with a transparent background looks best. It is shown on the black bar.", type: image }\n      - { name: favicon, label: "Browser tab icon", description: "The little picture on the browser tab. Use a simple, bold square image; the site makes all the sizes.", type: image }\n')
 y += section('cart_and_form', '· Cart and contact form', 'Wording of the shopping cart and the contact form.')
 y += '''  - name: order
     label: "Order of pieces"
