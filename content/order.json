@@ -2,6 +2,12 @@
   "gallery": [
     {
       "photos": [
+        "images/media/venetian-goblets.jpg"
+      ],
+      "piece": "Venetian-style goblets"
+    },
+    {
+      "photos": [
         "images/media/roger-no5.jpg",
         "images/media/roger-no5-back.jpg"
       ],
