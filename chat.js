@@ -49,7 +49,30 @@ function bubble(who, text) {
   msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
   return d;
 }
-function add(who, text) { history.push({ who, text }); stopTyping(); bubble(who, text); }
+function add(who, text) { history.push({ who, text }); stopTyping(); const d = bubble(who, text); d.classList.add('rg-msg'); d._orig = text; saveHist(); return d; }
+/* ---------- the conversation follows the chosen language: earlier messages are translated too ---------- */
+const trCache = {};
+async function gtx(text, to) {
+  const key = to + '|' + text;
+  if (trCache[key]) return trCache[key];
+  const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=auto&tl=' + (to === 'he' ? 'iw' : to) + '&q=' + encodeURIComponent(text));
+  const j = await r.json();
+  const out = { text: (j[0] || []).map(x => x && x[0] ? x[0] : '').join(''), src: String(j[2] || '').replace('iw', 'he') };
+  trCache[key] = out; return out;
+}
+async function trBubble(d, l) {
+  if (!d._orig) return;
+  d._want = l;
+  if (d._src === l) { d.innerHTML = linkify(d._orig); return; }
+  try {
+    const o = await gtx(d._orig, l);
+    d._src = o.src;
+    if (d._want !== l) return;
+    d.innerHTML = linkify(o.src === l || !o.text ? d._orig : o.text);
+  } catch (e) { /* no translation available: keep the original words */ }
+}
+function translateChat(l) { msgs.querySelectorAll('.rg-msg').forEach(d => trBubble(d, l)); }
+function saveHist() { try { sessionStorage.setItem('rg-chat-hist', JSON.stringify(history.slice(-40))); } catch (e) {} }
 function startTyping() { stopTyping(); typing = bubble('ai', '…'); typing.classList.add('rg-typing'); }
 function stopTyping() { if (typing) { typing.remove(); typing = null; } }
 const ICON = { mic: 'M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z', speaker: 'M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z', dots: 'M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z' };
@@ -97,9 +120,18 @@ function applyLang(l) {
   tr.style.display = cur === l ? 'none' : 'flex';
   orig.style.display = 'none';
   menu.querySelector('hr').style.display = (tr.style.display === 'none' && orig.style.display === 'none') ? 'none' : 'block';
+  translateChat(l);
   if (conv) { try { conv.sendContextualUpdate('The visitor chose ' + t.name + '. From now on always answer in ' + t.name + '.'); } catch (e) {} }
 }
+/* bring back the conversation after the visitor moved to another page or language */
+try {
+  const old = JSON.parse(sessionStorage.getItem('rg-chat-hist') || '[]');
+  old.forEach(x => { if (x && x.text) { history.push(x); const d = bubble(x.who, x.text); d.classList.add('rg-msg'); d._orig = x.text; } });
+  if (old.length) msgs.appendChild(chips);
+} catch (e) {}
 applyLang(LANG);
+let wasOpen = null;
+new MutationObserver(() => { const o = panel.classList.contains('open'); if (o === wasOpen) return; wasOpen = o; try { sessionStorage.setItem('rg-chat-open', o ? '1' : ''); } catch (e) {} }).observe(panel, { attributes: true, attributeFilter: ['class'] });
 $('rg-lang').onclick = (e) => { e.stopPropagation(); menu.classList.toggle('open'); };
 menu.querySelectorAll('button[data-l]').forEach(b => b.onclick = () => { menu.classList.remove('open'); applyLang(b.dataset.l); });
 $('rg-tr').onclick = () => { menu.classList.remove('open'); if (window.rgSiteLang) window.rgSiteLang(LANG); };
@@ -302,3 +334,5 @@ window.rgChatLang = (l) => { if (!T[l]) return; DEFAULT_LANG = l; applyLang(l); 
 document.querySelectorAll('[data-chat]').forEach(b => b.addEventListener('click', (e) => { e.preventDefault(); window.rgOpenChat(b.dataset.chat || ''); }));
 document.querySelectorAll('[data-video]').forEach(b => b.addEventListener('click', (e) => { e.preventDefault(); hideExit(); openPanel(); showVideo(); }));
 document.querySelectorAll('[data-voice]').forEach(b => b.addEventListener('click', (e) => { e.preventDefault(); hideExit(); openPanel(); toggleVoice(); }));
+/* the chat stays open when the visitor switches language or page */
+try { wasOpen = false; if (sessionStorage.getItem('rg-chat-open') === '1' && history.length) { openPanel(); setTimeout(() => { msgs.scrollTop = msgs.scrollHeight; }, 60); } } catch (e) {}
