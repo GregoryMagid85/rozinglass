@@ -445,8 +445,11 @@ content:
         label: Design
         type: object
         fields:
-          - { name: accent, label: "Main color (title lines, buttons). Format #37718d", type: string }
-          - { name: highlight, label: "Highlight color (selected text). Format #e8742a", type: string }
+          - { name: color_ideas, label: "Color ideas (copy a #code into a color below)", type: image, readonly: true }
+          - { name: accent, label: "Main color (title lines, buttons)", description: "A #code like #37718d. The picture below shows it after you publish.", type: string }
+          - { name: accent_preview, label: "Main color now", type: image, readonly: true }
+          - { name: highlight, label: "Highlight color (selected text)", description: "A #code like #e8742a.", type: string }
+          - { name: highlight_preview, label: "Highlight color now", type: image, readonly: true }
           - { name: heading_font, label: "Headings font", type: select, options: { values: [ Oswald, Playfair Display, Cormorant Garamond, Montserrat, Raleway, Josefin Sans ] } }
           - { name: body_font, label: "Text font", type: select, options: { values: [ Open Sans, Lato, Nunito Sans, Source Sans 3, Lora ] } }
       - name: translation

@@ -3,7 +3,10 @@
     "accent": "#37718d",
     "highlight": "#e8742a",
     "heading_font": "Oswald",
-    "body_font": "Open Sans"
+    "body_font": "Open Sans",
+    "accent_preview": "images/media/swatches/37718d.png",
+    "highlight_preview": "images/media/swatches/e8742a.png",
+    "color_ideas": "images/media/swatches/color-ideas.png"
   },
   "translation": {
     "automatic": true
