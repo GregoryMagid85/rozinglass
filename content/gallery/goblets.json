@@ -1,0 +1,12 @@
+{
+  "title_en": "Goblets",
+  "title_he": "גביעים",
+  "title_ru": "Бокалы",
+  "category": "blown",
+  "images": [
+    "images/media/goblets.jpg"
+  ],
+  "featured": false,
+  "order": 140,
+  "hidden": false
+}

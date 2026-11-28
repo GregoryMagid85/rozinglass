@@ -1,0 +1,12 @@
+{
+  "title_en": "Spiked decanter",
+  "title_he": "קנקן קוצני",
+  "title_ru": "Колючий графин",
+  "category": "blown",
+  "images": [
+    "images/media/spiky-decanter.jpg"
+  ],
+  "featured": false,
+  "order": 100,
+  "hidden": false
+}

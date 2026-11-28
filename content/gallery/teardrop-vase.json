@@ -1,0 +1,12 @@
+{
+  "title_en": "Teardrop vase",
+  "title_he": "אגרטל טיפה",
+  "title_ru": "Ваза-капля",
+  "category": "blown",
+  "images": [
+    "images/media/teardrop-vase.jpg"
+  ],
+  "featured": true,
+  "order": 40,
+  "hidden": false
+}

@@ -1,0 +1,12 @@
+{
+  "title_en": "Pickle",
+  "title_he": "מלפפון חמוץ",
+  "title_ru": "Огурчик",
+  "category": "sculpted",
+  "images": [
+    "images/media/pickle.jpg"
+  ],
+  "featured": false,
+  "order": 110,
+  "hidden": false
+}

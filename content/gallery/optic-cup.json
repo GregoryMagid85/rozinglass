@@ -1,0 +1,12 @@
+{
+  "title_en": "Twisted cup",
+  "title_he": "כוס מסולסלת",
+  "title_ru": "Витой стакан",
+  "category": "blown",
+  "images": [
+    "images/media/optic-cup.jpg"
+  ],
+  "featured": false,
+  "order": 160,
+  "hidden": false
+}

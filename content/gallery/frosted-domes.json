@@ -1,0 +1,12 @@
+{
+  "title_en": "Frosted domes",
+  "title_he": "כיפות חלביות",
+  "title_ru": "Матовые купола",
+  "category": "blown",
+  "images": [
+    "images/media/frosted-domes.jpg"
+  ],
+  "featured": false,
+  "order": 190,
+  "hidden": false
+}

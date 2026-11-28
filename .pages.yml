@@ -1,0 +1,784 @@
+# Admin panel for rozinglass.com  (Pages CMS – https://app.pagescms.org)
+# Edit, save, then press "Publish site" to put the changes live.
+media:
+  input: images/media
+  output: images/media
+  extensions: [ jpg, jpeg, png, webp, mp4 ]
+
+content:
+  - name: gallery
+    label: Gallery
+    description: Every piece in the gallery. Add a piece with "Add an entry". Lower "Order" numbers show first.
+    type: collection
+    path: content/gallery
+    format: json
+    filename: "{primary}.json"
+    view:
+      fields: [ title_en, category, featured, order ]
+      primary: title_en
+      sort: order
+    fields:
+      - { name: title_en, label: "Name of the piece (English)", type: string }
+      - { name: title_he, label: "Name of the piece (Hebrew)", type: string }
+      - { name: title_ru, label: "Name of the piece (Russian)", type: string }
+      - { name: category, label: Category, type: select, options: { values: [ { value: blown, label: "Blown" }, { value: sculpted, label: "Hot sculpted" } ] } }
+      - { name: images, label: Photos, description: "The first photo is the main one. Phone photos are fine: the site makes them smaller automatically.", type: image, list: true }
+      - { name: featured, label: "Show in the top carousel", type: boolean }
+      - { name: order, label: Order, description: "Lower numbers show first (10, 20, 30…)", type: number }
+      - { name: hidden, label: "Hide from the site", type: boolean }
+
+  - name: shop
+    label: Shop
+    description: Pieces for sale. Status "Available" with a price can be added to the cart.
+    type: collection
+    path: content/shop
+    format: json
+    filename: "{primary}.json"
+    view:
+      fields: [ title_en, status, price, order ]
+      primary: title_en
+      sort: order
+    fields:
+      - { name: title_en, label: "Name of the piece (English)", type: string }
+      - { name: title_he, label: "Name of the piece (Hebrew)", type: string }
+      - { name: title_ru, label: "Name of the piece (Russian)", type: string }
+      - { name: description_en, label: "Short description (English)", type: text }
+      - { name: description_he, label: "Short description (Hebrew)", type: text }
+      - { name: description_ru, label: "Short description (Russian)", type: text }
+      - { name: price, label: "Price in shekels (₪)", type: number }
+      - { name: status, label: Status, type: select, options: { values: [ { value: available, label: "Available" }, { value: sold, label: "Sold" }, { value: soon, label: "Coming soon" } ] } }
+      - { name: images, label: Photos, type: image, list: true }
+      - { name: paypal, label: "PayPal payment link (optional)", type: string }
+      - { name: order, label: Order, type: number }
+      - { name: hidden, label: "Hide from the site", type: boolean }
+
+  - name: pages
+    label: Pages
+    description: Extra pages such as "Glass care" or "Workshops". Each page gets its own address in all three languages.
+    type: collection
+    path: content/pages
+    format: json
+    filename: "{primary}.json"
+    view:
+      fields: [ title_en, show_in_menu, order ]
+      primary: title_en
+    fields:
+      - { name: title_en, label: "Page title (English)", type: string }
+      - { name: title_he, label: "Page title (Hebrew)", type: string }
+      - { name: title_ru, label: "Page title (Russian)", type: string }
+      - { name: body_en, label: "Page text (English)", type: rich-text, options: { format: html } }
+      - { name: body_he, label: "Page text (Hebrew)", type: rich-text, options: { format: html } }
+      - { name: body_ru, label: "Page text (Russian)", type: rich-text, options: { format: html } }
+      - { name: show_in_menu, label: "Show in the menu", type: boolean }
+      - { name: order, label: "Order in the menu", type: number }
+      - { name: hidden, label: "Hide this page", type: boolean }
+
+  - name: texts
+    label: Texts
+    description: All the wording on the site, in English, Hebrew and Russian.
+    type: file
+    path: content/texts.json
+    format: json
+    fields:
+      - name: menu_and_header
+        label: "Menu and header"
+        type: object
+        fields:
+          - name: nav_home
+            label: "Home"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: nav_statement
+            label: "Artist statement"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: nav_gallery
+            label: "Gallery"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: nav_shop
+            label: "Order"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: nav_exp
+            label: "Education & Experience"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: nav_contact
+            label: "Contact"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: lang_code
+            label: "EN"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: lang
+            label: "Language"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: menu
+            label: "Menu"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: close
+            label: "Close"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: share
+            label: "Share this site"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: copied
+            label: "Link copied"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: phone_line
+            label: "Olga Rozin Glass · Sunday to Thursday, 10:00 – 18:30"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: top
+            label: "Back to top"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: rights
+            label: "All rights reserved – Olga Rozin"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+      - name: top_banner
+        label: "Top banner"
+        type: object
+        fields:
+          - name: hero_title
+            label: "Art In Glass"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: hero_name
+            label: "Olga Rozin"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: scroll
+            label: "Scroll down"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+      - name: artist_statement
+        label: "Artist statement"
+        type: object
+        fields:
+          - name: st_title
+            label: "Artist statement"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: st_p1a
+            label: "Any given moment"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: st_link
+            label: "I work with glass"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: st_p1b
+            label: "is an opportunity for me to celebrate the qualities of this "
+            type: object
+            fields:
+              - { name: en, label: "English", type: text }
+              - { name: he, label: "עברית", type: text }
+              - { name: ru, label: "Русский", type: text }
+          - name: st_p2
+            label: "By definition, Surrealism gives different meanings to every "
+            type: object
+            fields:
+              - { name: en, label: "English", type: text }
+              - { name: he, label: "עברית", type: text }
+              - { name: ru, label: "Русский", type: text }
+          - name: st_p3
+            label: "The curiosity of discovery, the curiosity of creation always"
+            type: object
+            fields:
+              - { name: en, label: "English", type: text }
+              - { name: he, label: "עברית", type: text }
+              - { name: ru, label: "Русский", type: text }
+          - name: st_sig
+            label: "Olga Rozin"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: st_img
+            label: "Olga Rozin shaping hot glass at the bench in her studio"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+      - name: gallery
+        label: "Gallery"
+        type: object
+        fields:
+          - name: ga_title
+            label: "Gallery"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: f_all
+            label: "All"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: f_blown
+            label: "Blown"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: f_sculpted
+            label: "Hot sculpted"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: blown
+            label: "Blown"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: sculpted
+            label: "Hot sculpted"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: more
+            label: "Show all {n} pieces"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: less
+            label: "Show fewer"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: photos
+            label: "{n} photos"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: photo_of
+            label: "photo {k} of {n}"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: zoom_hint
+            label: "Hold to zoom"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: zoom
+            label: "Zoom in"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: drag
+            label: "Swipe to see more"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+      - name: shop
+        label: "Shop"
+        type: object
+        fields:
+          - name: sh_title
+            label: "Fine Art Glass"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: sh_sub
+            label: "Pieces for sale. Add to the cart, then pay or send the order"
+            type: object
+            fields:
+              - { name: en, label: "English", type: text }
+              - { name: he, label: "עברית", type: text }
+              - { name: ru, label: "Русский", type: text }
+          - name: new_piece
+            label: "New piece"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: soon_line
+            label: "Being photographed"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: soon_btn
+            label: "Coming soon"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: add
+            label: "Add to cart"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: added
+            label: "Added to cart"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: photo_soon
+            label: "Photo coming soon"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: sold
+            label: "Sold"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+      - name: custom_pieces
+        label: "Custom pieces"
+        type: object
+        fields:
+          - name: cu_title
+            label: "Custom pieces"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: cu_text
+            label: "Olga takes personal commissions: a gift, a wedding piece, li"
+            type: object
+            fields:
+              - { name: en, label: "English", type: text }
+              - { name: he, label: "עברית", type: text }
+              - { name: ru, label: "Русский", type: text }
+          - name: cu_btn
+            label: "Ask Olga about a custom piece"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: cu_msg
+            label: "Do you make custom orders?"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+      - name: education_and_experience
+        label: "Education and experience"
+        type: object
+        fields:
+          - name: ex_title
+            label: "Education & Experience"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: ex_edu
+            label: "Education"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: ex_exh
+            label: "Selected Exhibitions"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: ex_aw
+            label: "Awards and Honors"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: ex_edu_s
+            label: "BFA Bezalel and 17 master classes"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: ex_exh_s
+            label: "Israel, the USA and Norway"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: ex_aw_s
+            label: "Scholarships, AIDA awards, New Glass Review 34"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+      - name: contact
+        label: "Contact"
+        type: object
+        fields:
+          - name: co_title
+            label: "Contact"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: co_studio
+            label: "Studio"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: co_studio_t
+            label: "Ramat Gan, Israel · Visits by arrangement"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: co_phone
+            label: "Phone"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: co_hours
+            label: "Hours"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: co_hours_t
+            label: "Sunday to Thursday, 10:00 – 18:30"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: co_mail
+            label: "Email"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+      - name: cart
+        label: "Cart"
+        type: object
+        fields:
+          - name: cart
+            label: "Your Cart"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: cart_empty
+            label: "Your shopping cart is empty"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: total
+            label: "Total"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: pay_pp
+            label: "Pay with PayPal"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: send_wa
+            label: "Send order to Olga on WhatsApp"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: keep
+            label: "Continue shopping"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: remove
+            label: "Remove"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+      - name: contact_form
+        label: "Contact form"
+        type: object
+        fields:
+          - name: f_h
+            label: "Contact Us"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: f_p
+            label: "Fill out the form or write to Olga directly:"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: f_name
+            label: "Full Name"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: f_mail
+            label: "Email address"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: f_desc
+            label: "Message"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: f_send
+            label: "Send"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: f_err
+            label: "Please fill in your name, a valid email address and your mes"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: f_sending
+            label: "Sending…"
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: f_ok
+            label: "Thank you, your message was sent. Olga will reply soon."
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+          - name: f_prev
+            label: "Preview only: on the live site this is sent to Olga."
+            type: object
+            fields:
+              - { name: en, label: "English", type: string }
+              - { name: he, label: "עברית", type: string }
+              - { name: ru, label: "Русский", type: string }
+
+  - name: cv
+    label: Education and experience
+    type: file
+    path: content/cv.json
+    format: json
+    fields:
+      - name: education
+        label: Education
+        type: object
+        list: true
+        fields:
+          - { name: year, label: Year, type: string }
+          - { name: text, label: Text, type: text }
+      - name: exhibitions
+        label: Selected exhibitions
+        type: object
+        list: true
+        fields:
+          - { name: year, label: Year, type: string }
+          - { name: text, label: Text, type: text }
+      - name: awards
+        label: Awards and honors
+        type: object
+        list: true
+        fields:
+          - { name: year, label: Year, type: string }
+          - { name: text, label: Text, type: text }
+
+  - name: settings
+    label: Site settings and design
+    type: file
+    path: content/settings.json
+    format: json
+    fields:
+      - name: contact
+        label: Contact details
+        type: object
+        fields:
+          - { name: phone, label: "Phone (as shown)", type: string }
+          - { name: whatsapp, label: "WhatsApp number (digits with country code, e.g. 972546437772)", type: string }
+          - { name: email, label: Email, type: string }
+          - { name: instagram, label: "Instagram link", type: string }
+          - { name: facebook, label: "Facebook link", type: string }
+          - { name: youtube, label: "YouTube link", type: string }
+      - name: design
+        label: Design
+        type: object
+        fields:
+          - { name: accent, label: "Main color (titles line, buttons). Format #37718d", type: string }
+          - { name: highlight, label: "Highlight color (selected text). Format #e8742a", type: string }
+          - { name: heading_font, label: "Headings font", type: select, options: { values: [ Oswald, Playfair Display, Cormorant Garamond, Montserrat, Raleway, Josefin Sans ] } }
+          - { name: body_font, label: "Text font", type: select, options: { values: [ Open Sans, Lato, Nunito Sans, Source Sans 3, Lora ] } }
+          - { name: hero_image, label: "Top banner photo", type: image }
+          - { name: hero_video, label: "Top banner video (optional, mp4; leave empty for photo only)", type: file }
+          - { name: statement_image, label: "Artist statement photo", type: image }
+      - name: sections
+        label: "Sections shown on the home page"
+        type: object
+        fields:
+          - { name: statement, label: "Artist statement", type: boolean }
+          - { name: gallery, label: Gallery, type: boolean }
+          - { name: shop, label: "Shop", type: boolean }
+          - { name: custom, label: "Custom pieces", type: boolean }
+          - { name: experience, label: "Education and experience", type: boolean }
+          - { name: contact, label: Contact, type: boolean }
+      - name: gallery
+        label: Gallery options
+        type: object
+        fields:
+          - { name: first_count, label: "Pieces shown before \"Show all\"", type: number }
+          - { name: carousel_seconds, label: "Seconds per photo in the top carousel", type: number }
+
+actions:
+  - name: publish
+    label: "Publish site"
+    workflow: deploy.yml
+    confirm:
+      title: "Publish the site?"
+      message: "Your saved changes will go live in about a minute."
+      button: "Publish"

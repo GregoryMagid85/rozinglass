@@ -1,0 +1,12 @@
+{
+  "title_en": "Green rose",
+  "title_he": "ורד ירוק",
+  "title_ru": "Зелёная роза",
+  "category": "sculpted",
+  "images": [
+    "images/media/green-rose.jpg"
+  ],
+  "featured": false,
+  "order": 180,
+  "hidden": false
+}

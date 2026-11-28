@@ -1,0 +1,12 @@
+{
+  "title_en": "Nevalyashky",
+  "title_he": "נבליאשקי",
+  "title_ru": "Неваляшки",
+  "category": "sculpted",
+  "images": [
+    "images/media/nevalyashky.jpg"
+  ],
+  "featured": true,
+  "order": 30,
+  "hidden": false
+}

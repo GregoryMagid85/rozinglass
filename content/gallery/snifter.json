@@ -1,0 +1,12 @@
+{
+  "title_en": "Snifter",
+  "title_he": "כוס קוניאק",
+  "title_ru": "Коньячный бокал",
+  "category": "blown",
+  "images": [
+    "images/media/snifter.jpg"
+  ],
+  "featured": false,
+  "order": 210,
+  "hidden": false
+}

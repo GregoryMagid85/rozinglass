@@ -1,0 +1,12 @@
+{
+  "title_en": "Decanter with stopper",
+  "title_he": "קנקן עם פקק",
+  "title_ru": "Графин с пробкой",
+  "category": "blown",
+  "images": [
+    "images/media/shell-decanter.jpg"
+  ],
+  "featured": false,
+  "order": 80,
+  "hidden": false
+}

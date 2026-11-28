@@ -1,0 +1,12 @@
+{
+  "title_en": "Skull",
+  "title_he": "גולגולת",
+  "title_ru": "Череп",
+  "category": "sculpted",
+  "images": [
+    "images/media/skull.jpg"
+  ],
+  "featured": false,
+  "order": 130,
+  "hidden": false
+}

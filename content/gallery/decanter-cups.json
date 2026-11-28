@@ -1,0 +1,12 @@
+{
+  "title_en": "Decanter with two cups",
+  "title_he": "קנקן עם שתי כוסות",
+  "title_ru": "Графин с двумя стаканами",
+  "category": "blown",
+  "images": [
+    "images/media/decanter-cups.jpg"
+  ],
+  "featured": true,
+  "order": 20,
+  "hidden": false
+}

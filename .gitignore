@@ -1,4 +1,3 @@
+_site/
 old/
-preview.html
-index.template.html
-chat-markup.html
+__pycache__/
