@@ -1,13 +1,12 @@
 {
   "title_en": "Caring for your glass",
-  "body_en": "<p>Hand-blown glass lasts for generations with a little care.</p><ul><li>Wash by hand with lukewarm water and mild soap.</li><li>Avoid sudden temperature changes, such as boiling water in a cold piece.</li><li>Dry with a soft lint-free cloth.</li><li>Keep pieces away from the edge of shelves and out of strong direct sun.</li></ul>",
+  "published": true,
   "show_in_menu": false,
-  "order": 10,
-  "hidden": false,
-  "translations": {
-    "title_he": "איך שומרים על הזכוכית",
-    "title_ru": "Уход за стеклом",
-    "body_he": "<p>זכוכית בעבודת יד נשמרת לדורות עם קצת תשומת לב.</p><ul><li>שוטפים ביד במים פושרים וסבון עדין.</li><li>נמנעים משינויי טמפרטורה חדים, למשל מים רותחים בכלי קר.</li><li>מייבשים במטלית רכה שלא משאירה סיבים.</li><li>מרחיקים מקצה המדף ומשמש ישירה וחזקה.</li></ul>",
-    "body_ru": "<p>Стекло ручной работы служит поколениям, если немного о нём заботиться.</p><ul><li>Мойте вручную тёплой водой с мягким мылом.</li><li>Избегайте резких перепадов температуры, например кипятка в холодном изделии.</li><li>Вытирайте мягкой безворсовой тканью.</li><li>Не ставьте у края полки и под сильное прямое солнце.</li></ul>"
-  }
+  "sections": [
+    {
+      "type": "text",
+      "body_en": "<p>Hand-blown glass lasts for generations with a little care.</p><ul><li>Wash by hand with lukewarm water and mild soap.</li><li>Avoid sudden temperature changes, such as boiling water in a cold piece.</li><li>Dry with a soft lint-free cloth.</li><li>Keep pieces away from the edge of shelves and out of strong direct sun.</li></ul>"
+    }
+  ],
+  "order": 10
 }

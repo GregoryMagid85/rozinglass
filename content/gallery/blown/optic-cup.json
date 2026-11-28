@@ -6,9 +6,5 @@
   ],
   "featured": false,
   "order": 160,
-  "hidden": false,
-  "translations": {
-    "title_he": "כוס מסולסלת",
-    "title_ru": "Витой стакан"
-  }
+  "hidden": false
 }

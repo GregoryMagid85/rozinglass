@@ -329,3 +329,13 @@ body.ov-open .site-switch, html.chat-lock .site-switch { display: none; }
 .prose a { color: var(--teal); }
 .site-switch span { white-space: nowrap; }
 .subpage { min-height: 55vh; }
+
+/* custom pieces as its own block: sits close under the shop */
+.sec-custom { padding-block: 0 clamp(40px, 6vw, 76px); }
+.sec-custom .commission { margin-top: 0; }
+.sec.alt + .sec-custom, .sec-custom.alt { padding-top: clamp(32px, 5vw, 56px); }
+.sec-custom .commission { border-top: 0; }
+/* a text block placed on any page */
+.sec-text .prose { margin-top: 0; }
+.page-head { padding-bottom: 0; }
+.page-head + .sec-text { padding-top: 0; }

@@ -6,9 +6,5 @@
   ],
   "featured": false,
   "order": 70,
-  "hidden": false,
-  "translations": {
-    "title_he": "עלים ירוקים",
-    "title_ru": "Зелёные листья"
-  }
+  "hidden": false
 }

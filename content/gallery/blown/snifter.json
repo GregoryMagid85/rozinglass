@@ -6,9 +6,5 @@
   ],
   "featured": false,
   "order": 210,
-  "hidden": false,
-  "translations": {
-    "title_he": "כוס קוניאק",
-    "title_ru": "Коньячный бокал"
-  }
+  "hidden": false
 }

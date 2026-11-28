@@ -1,0 +1,47 @@
+{
+  "of": "Contact",
+  "items": [
+    {
+      "id": "co_title",
+      "en": "Contact",
+      "he": "צור קשר",
+      "ru": "Контакты"
+    },
+    {
+      "id": "co_studio",
+      "en": "Studio",
+      "he": "סטודיו",
+      "ru": "Студия"
+    },
+    {
+      "id": "co_studio_t",
+      "en": "Ramat Gan, Israel · Visits by arrangement",
+      "he": "רמת גן · ביקורים בתיאום מראש",
+      "ru": "Рамат-Ган, Израиль · Визиты по договорённости"
+    },
+    {
+      "id": "co_phone",
+      "en": "Phone",
+      "he": "טלפון",
+      "ru": "Телефон"
+    },
+    {
+      "id": "co_hours",
+      "en": "Hours",
+      "he": "שעות",
+      "ru": "Часы работы"
+    },
+    {
+      "id": "co_hours_t",
+      "en": "Sunday to Thursday, 10:00 – 18:30",
+      "he": "ראשון עד חמישי, 10:00 – 18:30",
+      "ru": "Воскресенье – четверг, 10:00 – 18:30"
+    },
+    {
+      "id": "co_mail",
+      "en": "Email",
+      "he": "מייל",
+      "ru": "Почта"
+    }
+  ]
+}

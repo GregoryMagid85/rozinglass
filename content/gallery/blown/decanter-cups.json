@@ -6,9 +6,5 @@
   ],
   "featured": true,
   "order": 20,
-  "hidden": false,
-  "translations": {
-    "title_he": "קנקן עם שתי כוסות",
-    "title_ru": "Графин с двумя стаканами"
-  }
+  "hidden": false
 }

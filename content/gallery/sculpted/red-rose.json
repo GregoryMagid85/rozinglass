@@ -6,9 +6,5 @@
   ],
   "featured": true,
   "order": 150,
-  "hidden": false,
-  "translations": {
-    "title_he": "ורד אדום",
-    "title_ru": "Красная роза"
-  }
+  "hidden": false
 }

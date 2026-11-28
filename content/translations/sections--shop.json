@@ -1,0 +1,59 @@
+{
+  "of": "Shop",
+  "items": [
+    {
+      "id": "sh_title",
+      "en": "Fine Art Glass",
+      "he": "אמנות זכוכית",
+      "ru": "Художественное стекло"
+    },
+    {
+      "id": "sh_sub",
+      "en": "Pieces for sale. Add to the cart, then pay or send the order straight to Olga.",
+      "he": "עבודות למכירה. מוסיפים לסל, ואז משלמים או שולחים את ההזמנה ישירות לאולגה.",
+      "ru": "Работы на продажу. Добавьте в корзину, затем оплатите или отправьте заказ Ольге напрямую."
+    },
+    {
+      "id": "new_piece",
+      "en": "New piece",
+      "he": "עבודה חדשה",
+      "ru": "Новая работа"
+    },
+    {
+      "id": "soon_line",
+      "en": "Being photographed",
+      "he": "בצילום עכשיו",
+      "ru": "Сейчас фотографируется"
+    },
+    {
+      "id": "soon_btn",
+      "en": "Coming soon",
+      "he": "בקרוב",
+      "ru": "Скоро"
+    },
+    {
+      "id": "add",
+      "en": "Add to cart",
+      "he": "הוספה לסל",
+      "ru": "В корзину"
+    },
+    {
+      "id": "added",
+      "en": "Added to cart",
+      "he": "נוסף לסל",
+      "ru": "Добавлено в корзину"
+    },
+    {
+      "id": "photo_soon",
+      "en": "Photo coming soon",
+      "he": "התמונה בדרך",
+      "ru": "Фото скоро будет"
+    },
+    {
+      "id": "sold",
+      "en": "Sold",
+      "he": "נמכר",
+      "ru": "Продано"
+    }
+  ]
+}

@@ -6,9 +6,5 @@
   ],
   "featured": false,
   "order": 130,
-  "hidden": false,
-  "translations": {
-    "title_he": "גולגולת",
-    "title_ru": "Череп"
-  }
+  "hidden": false
 }

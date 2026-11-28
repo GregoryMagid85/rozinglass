@@ -25,7 +25,8 @@
   var PAGES = !!document.querySelector('meta[name="rg-pages"]');
   var ROOT = new URL('.', document.baseURI).href;
   var SLUG = (document.querySelector('meta[name="rg-slug"]') || {}).content || '';
-  var HOME = !document.getElementById('rg-stubs');
+  var STUB = document.getElementById('rg-stubs');
+  var HAS = function (id) { var el = document.getElementById(id); return !!el && !(STUB && STUB.contains(el)); };
   function langURL(l) { return ROOT + (l === 'en' ? '' : l + '/') + (SLUG ? SLUG + '/' : ''); }
   var BOT = navigator.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|preview/i.test(navigator.userAgent || '');
   var saved = ls('rg-lang');
@@ -155,7 +156,7 @@
       (n > 1 ? '<span class="count">' + esc(tr('photos', { n: n })) + '</span>' : '') + '<figcaption>' + esc(t) + '</figcaption></figure>';
   }
   function drawGallery(animateFrom) {
-    if (!HOME) return;
+    if (!HAS('gallery')) return;
     var items = C.gallery.filter(function (g) { return filter === 'all' || g.cat === filter; });
     var shown = expanded ? items : items.slice(0, FIRST);
     grid.innerHTML = shown.map(function (g, k) { var late = animateFrom !== undefined && k >= animateFrom; return tile(g, late ? k - animateFrom : 0, late); }).join('');
@@ -184,7 +185,7 @@
     return '<figure class="slide"' + (clone ? ' aria-hidden="true"' : ' tabindex="0" role="button"') + ' data-i="' + C.gallery.indexOf(g) + '" data-k="' + k + '"' + (g.images.length > 1 ? ' data-multi="' + g.images.length + '"' : '') + '>' + photos(g, '', ' alt="' + (clone ? '' : esc(title(g))) + '" draggable="false"' + (clone ? ' loading="lazy"' : '')) + '<figcaption>' + esc(title(g)) + '<small>' + esc(cat(g.cat)) + '</small></figcaption></figure>';
   }
   function drawCarousel() {
-    if (!HOME) return;
+    if (!HAS('gallery')) return;
     var html = '';
     [true, false, true].forEach(function (clone) { feat.forEach(function (g, k) { html += slideHTML(g, k, clone); }); });
     track.innerHTML = html;
@@ -387,7 +388,7 @@
   function saveCart() { ls('rg-cart', JSON.stringify(cart)); }
   function money(n) { return '₪' + Number(n).toLocaleString('en-US'); }
   function drawProducts() {
-    if (!HOME) return;
+    if (!HAS('shop')) return;
     $('#products').innerHTML = C.products.map(function (p, k) {
       /* status: available (can be bought), sold, or soon (coming soon) */
       var st = p.status || (p.price ? 'available' : 'soon'), ok = st === 'available' && !!p.price, t = p.title ? title(p) : tr('new_piece');

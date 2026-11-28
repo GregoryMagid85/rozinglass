@@ -6,9 +6,5 @@
   ],
   "featured": false,
   "order": 110,
-  "hidden": false,
-  "translations": {
-    "title_he": "מלפפון חמוץ",
-    "title_ru": "Огурчик"
-  }
+  "hidden": false
 }

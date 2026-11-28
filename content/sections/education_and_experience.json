@@ -1,5 +1,4 @@
 {
-  "show": true,
   "education": [
     {
       "year": "2005–2010",
@@ -146,25 +145,5 @@
     "ex_edu_s": "BFA Bezalel and 17 master classes",
     "ex_exh_s": "Israel, the USA and Norway",
     "ex_aw_s": "Scholarships, AIDA awards, New Glass Review 34"
-  },
-  "translations": {
-    "he": {
-      "ex_title": "השכלה וניסיון",
-      "ex_edu": "השכלה",
-      "ex_exh": "תערוכות נבחרות",
-      "ex_aw": "פרסים ומלגות",
-      "ex_edu_s": "תואר ראשון בבצלאל ו-17 כיתות אמן",
-      "ex_exh_s": "ישראל, ארה\"ב ונורווגיה",
-      "ex_aw_s": "מלגות, פרסי AIDA, ‏New Glass Review 34"
-    },
-    "ru": {
-      "ex_title": "Образование и опыт",
-      "ex_edu": "Образование",
-      "ex_exh": "Избранные выставки",
-      "ex_aw": "Награды и стипендии",
-      "ex_edu_s": "Бакалавр «Бецалеля» и 17 мастер-классов",
-      "ex_exh_s": "Израиль, США и Норвегия",
-      "ex_aw_s": "Стипендии, награды AIDA, New Glass Review 34"
-    }
   }
 }

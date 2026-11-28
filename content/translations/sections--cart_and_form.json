@@ -1,0 +1,107 @@
+{
+  "of": "Cart and form",
+  "items": [
+    {
+      "id": "cart",
+      "en": "Your Cart",
+      "he": "הסל שלך",
+      "ru": "Ваша корзина"
+    },
+    {
+      "id": "cart_empty",
+      "en": "Your shopping cart is empty",
+      "he": "סל הקניות ריק",
+      "ru": "Корзина пуста"
+    },
+    {
+      "id": "total",
+      "en": "Total",
+      "he": "סה\"כ",
+      "ru": "Итого"
+    },
+    {
+      "id": "pay_pp",
+      "en": "Pay with PayPal",
+      "he": "תשלום ב-PayPal",
+      "ru": "Оплатить через PayPal"
+    },
+    {
+      "id": "send_wa",
+      "en": "Send order to Olga on WhatsApp",
+      "he": "שליחת ההזמנה לאולגה בוואטסאפ",
+      "ru": "Отправить заказ Ольге в WhatsApp"
+    },
+    {
+      "id": "keep",
+      "en": "Continue shopping",
+      "he": "להמשך קנייה",
+      "ru": "Продолжить покупки"
+    },
+    {
+      "id": "remove",
+      "en": "Remove",
+      "he": "הסרה",
+      "ru": "Удалить"
+    },
+    {
+      "id": "f_h",
+      "en": "Contact Us",
+      "he": "צור קשר",
+      "ru": "Связаться"
+    },
+    {
+      "id": "f_p",
+      "en": "Fill out the form or write to Olga directly:",
+      "he": "מלאו את הטופס או כתבו לאולגה ישירות:",
+      "ru": "Заполните форму или напишите Ольге напрямую:"
+    },
+    {
+      "id": "f_name",
+      "en": "Full Name",
+      "he": "שם מלא",
+      "ru": "Имя и фамилия"
+    },
+    {
+      "id": "f_mail",
+      "en": "Email address",
+      "he": "כתובת מייל",
+      "ru": "Электронная почта"
+    },
+    {
+      "id": "f_desc",
+      "en": "Message",
+      "he": "הודעה",
+      "ru": "Сообщение"
+    },
+    {
+      "id": "f_send",
+      "en": "Send",
+      "he": "שליחה",
+      "ru": "Отправить"
+    },
+    {
+      "id": "f_err",
+      "en": "Please fill in your name, a valid email address and your message.",
+      "he": "נא למלא שם, כתובת מייל תקינה והודעה.",
+      "ru": "Пожалуйста, укажите имя, правильный адрес почты и сообщение."
+    },
+    {
+      "id": "f_sending",
+      "en": "Sending…",
+      "he": "שולח…",
+      "ru": "Отправка…"
+    },
+    {
+      "id": "f_ok",
+      "en": "Thank you, your message was sent. Olga will reply soon.",
+      "he": "תודה, ההודעה נשלחה. אולגה תחזור אליכם בקרוב.",
+      "ru": "Спасибо, сообщение отправлено. Ольга скоро ответит."
+    },
+    {
+      "id": "f_prev",
+      "en": "Preview only: on the live site this is sent to Olga.",
+      "he": "תצוגה מקדימה בלבד: באתר החי ההודעה נשלחת לאולגה.",
+      "ru": "Только предпросмотр: на сайте сообщение уйдёт Ольге."
+    }
+  ]
+}

@@ -6,9 +6,5 @@
   ],
   "featured": false,
   "order": 120,
-  "hidden": false,
-  "translations": {
-    "title_he": "אגרטל חלבי",
-    "title_ru": "Матовая ваза"
-  }
+  "hidden": false
 }

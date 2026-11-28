@@ -6,9 +6,5 @@
   ],
   "featured": true,
   "order": 40,
-  "hidden": false,
-  "translations": {
-    "title_he": "אגרטל טיפה",
-    "title_ru": "Ваза-капля"
-  }
+  "hidden": false
 }

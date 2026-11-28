@@ -1,5 +1,4 @@
 {
-  "show": true,
   "first_count": 8,
   "carousel_seconds": 4.2,
   "texts": {
@@ -16,37 +15,5 @@
     "zoom_hint": "Hold to zoom",
     "zoom": "Zoom in",
     "drag": "Swipe to see more"
-  },
-  "translations": {
-    "he": {
-      "ga_title": "גלריה",
-      "f_all": "הכול",
-      "f_blown": "ניפוח",
-      "f_sculpted": "פיסול חם",
-      "blown": "ניפוח",
-      "sculpted": "פיסול חם",
-      "more": "להצגת כל {n} העבודות",
-      "less": "להצגת פחות",
-      "photos": "{n} תמונות",
-      "photo_of": "תמונה {k} מתוך {n}",
-      "zoom_hint": "לחיצה ארוכה להגדלה",
-      "zoom": "הגדלה",
-      "drag": "החליקו לעוד"
-    },
-    "ru": {
-      "ga_title": "Галерея",
-      "f_all": "Все",
-      "f_blown": "Выдувное",
-      "f_sculpted": "Горячая скульптура",
-      "blown": "Выдувное",
-      "sculpted": "Горячая скульптура",
-      "more": "Показать все работы ({n})",
-      "less": "Показать меньше",
-      "photos": "Фото: {n}",
-      "photo_of": "фото {k} из {n}",
-      "zoom_hint": "Удерживайте, чтобы увеличить",
-      "zoom": "Увеличить",
-      "drag": "Листайте дальше"
-    }
   }
 }

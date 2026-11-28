@@ -6,9 +6,5 @@
   ],
   "featured": false,
   "order": 180,
-  "hidden": false,
-  "translations": {
-    "title_he": "ורד ירוק",
-    "title_ru": "Зелёная роза"
-  }
+  "hidden": false
 }

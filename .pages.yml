@@ -6,8 +6,65 @@ media:
   extensions: [ jpg, jpeg, png, webp, mp4 ]
 
 content:
+  - name: pages
+    label: "Pages"
+    description: "Every page of the site. Home is the main page. Each page is a list of blocks: add, remove or drag them to build the page. Unpublished pages are not on the site."
+    type: collection
+    path: content/pages
+    format: json
+    filename: "{primary}.json"
+    view:
+      fields: [ title_en, published, show_in_menu ]
+      primary: title_en
+      sort: [ title_en ]
+    fields:
+      - { name: title_en, label: "Page name", description: "Write in English. Hebrew and Russian are translated automatically when you press Publish site. To check or correct them, open \"Translations\" at the bottom of the menu.", type: string, required: true }
+      - { name: published, label: "Published (on the site)", type: boolean }
+      - { name: show_in_menu, label: "Show in the menu", type: boolean }
+      - name: sections
+        label: "Blocks on this page (drag ⠿ to reorder)"
+        type: block
+        list: true
+        blockKey: type
+        blocks:
+          - name: banner
+            label: "Top banner (photo or video)"
+            fields:
+              - { name: hidden, label: "Hide this block for now", description: "Its texts and photos are edited in the section of the same name in the menu.", type: boolean }
+          - name: statement
+            label: "Artist statement"
+            fields:
+              - { name: hidden, label: "Hide this block for now", description: "Its texts and photos are edited in the section of the same name in the menu.", type: boolean }
+          - name: gallery
+            label: "Gallery"
+            fields:
+              - { name: hidden, label: "Hide this block for now", description: "Its texts and photos are edited in the section of the same name in the menu.", type: boolean }
+          - name: shop
+            label: "Shop"
+            fields:
+              - { name: hidden, label: "Hide this block for now", description: "Its texts and photos are edited in the section of the same name in the menu.", type: boolean }
+          - name: custom
+            label: "Custom pieces"
+            fields:
+              - { name: hidden, label: "Hide this block for now", description: "Its texts and photos are edited in the section of the same name in the menu.", type: boolean }
+          - name: experience
+            label: "Education and experience"
+            fields:
+              - { name: hidden, label: "Hide this block for now", description: "Its texts and photos are edited in the section of the same name in the menu.", type: boolean }
+          - name: contact
+            label: "Contact"
+            fields:
+              - { name: hidden, label: "Hide this block for now", description: "Its texts and photos are edited in the section of the same name in the menu.", type: boolean }
+          - name: text
+            label: "Text (your own text and photos)"
+            fields:
+              - { name: heading_en, label: "Heading (optional)", type: string }
+              - { name: body_en, label: Text, description: "Write in English. Hebrew and Russian are translated automatically when you press Publish site. To check or correct them, open \"Translations\" at the bottom of the menu.", type: rich-text, options: { format: html } }
+              - { name: hidden, label: "Hide this block for now", type: boolean }
+      - { name: order, type: number, hidden: true }
+
   - name: top_banner
-    label: "1 · Top banner"
+    label: "· Top banner"
     description: "The big photo or video at the top of the home page."
     type: file
     path: content/sections/top_banner.json
@@ -16,41 +73,24 @@ content:
       - { name: photo, label: "Banner photo", type: image }
       - { name: video, label: "Banner video (optional, mp4)", type: file }
       - name: texts
-        label: "Texts (English)"
-        description: "Write in English. Hebrew and Russian are translated automatically when you publish."
+        label: Texts
+        description: "Write in English. Hebrew and Russian are translated automatically when you press Publish site. To check or correct them, open \"Translations\" at the bottom of the menu."
         type: object
         fields:
           - { name: hero_title, label: "Art In Glass", type: string }
           - { name: hero_name, label: "Olga Rozin", type: string }
-      - name: translations
-        label: "Hebrew and Russian (advanced: only to correct a translation)"
-        type: object
-        fields:
-          - name: he
-            label: Hebrew
-            type: object
-            fields:
-              - { name: hero_title, label: "Art In Glass", type: string }
-              - { name: hero_name, label: "Olga Rozin", type: string }
-          - name: ru
-            label: Russian
-            type: object
-            fields:
-              - { name: hero_title, label: "Art In Glass", type: string }
-              - { name: hero_name, label: "Olga Rozin", type: string }
 
   - name: artist_statement
-    label: "2 · Artist statement"
+    label: "· Artist statement"
     description: "Olga's statement and photo."
     type: file
     path: content/sections/artist_statement.json
     format: json
     fields:
-      - { name: show, label: "Show this section on the site", type: boolean }
       - { name: photo, label: Photo, type: image }
       - name: texts
-        label: "Texts (English)"
-        description: "Write in English. Hebrew and Russian are translated automatically when you publish."
+        label: Texts
+        description: "Write in English. Hebrew and Russian are translated automatically when you press Publish site. To check or correct them, open \"Translations\" at the bottom of the menu."
         type: object
         fields:
           - { name: st_title, label: "Artist statement", type: string }
@@ -61,38 +101,10 @@ content:
           - { name: st_p3, label: "The curiosity of discovery, the curiosity of creation always keeps me ", type: text }
           - { name: st_sig, label: "Olga Rozin", type: string }
           - { name: st_img, label: "Olga Rozin shaping hot glass at the bench in her studio", type: string }
-      - name: translations
-        label: "Hebrew and Russian (advanced: only to correct a translation)"
-        type: object
-        fields:
-          - name: he
-            label: Hebrew
-            type: object
-            fields:
-              - { name: st_title, label: "Artist statement", type: string }
-              - { name: st_p1a, label: "Any given moment", type: string }
-              - { name: st_link, label: "I work with glass", type: string }
-              - { name: st_p1b, label: "is an opportunity for me to celebrate the qualities of this amazing ma", type: text }
-              - { name: st_p2, label: "By definition, Surrealism gives different meanings to every object. Pe", type: text }
-              - { name: st_p3, label: "The curiosity of discovery, the curiosity of creation always keeps me ", type: text }
-              - { name: st_sig, label: "Olga Rozin", type: string }
-              - { name: st_img, label: "Olga Rozin shaping hot glass at the bench in her studio", type: string }
-          - name: ru
-            label: Russian
-            type: object
-            fields:
-              - { name: st_title, label: "Artist statement", type: string }
-              - { name: st_p1a, label: "Any given moment", type: string }
-              - { name: st_link, label: "I work with glass", type: string }
-              - { name: st_p1b, label: "is an opportunity for me to celebrate the qualities of this amazing ma", type: text }
-              - { name: st_p2, label: "By definition, Surrealism gives different meanings to every object. Pe", type: text }
-              - { name: st_p3, label: "The curiosity of discovery, the curiosity of creation always keeps me ", type: text }
-              - { name: st_sig, label: "Olga Rozin", type: string }
-              - { name: st_img, label: "Olga Rozin shaping hot glass at the bench in her studio", type: string }
 
   - name: gallery_all
-    label: "3 · Gallery · All pieces"
-    description: "Every piece, in its rubric folders. \"Add an entry\" here adds a new piece; it is placed in its rubric when you publish."
+    label: "· Gallery · All pieces"
+    description: "Every piece, in its rubric folders. \"Add an entry\" adds a new piece; it is placed in its rubric when you publish."
     type: collection
     path: content/gallery
     format: json
@@ -105,21 +117,15 @@ content:
       sort: [ title_en ]
       search: [ title_en ]
     fields:
-      - { name: title_en, label: "Name", description: "In English; Hebrew and Russian are translated when you publish.", type: string, required: true }
+      - { name: title_en, label: Name, description: "Write in English. Hebrew and Russian are translated automatically when you press Publish site. To check or correct them, open \"Translations\" at the bottom of the menu.", type: string, required: true }
       - { name: category, label: Rubric, description: "Changing it moves the piece to that rubric when you publish.", type: select, options: { values: [ { value: blown, label: "Blown" }, { value: sculpted, label: "Hot sculpted" } ] } }
-      - { name: images, label: Photos, description: "The first photo is the main one. Phone photos are fine: the site makes them smaller automatically.", type: image, list: true }
+      - { name: images, label: Photos, description: "Drag the ⠿ handle to reorder. The first photo is the main one. Phone photos are fine: the site makes them smaller automatically.", type: image, list: true }
       - { name: featured, label: "Show in the top carousel", type: boolean }
       - { name: hidden, label: "Hide from the site", type: boolean }
       - { name: order, type: number, hidden: true }
-      - name: translations
-        label: "Hebrew and Russian (advanced: only to correct a translation)"
-        type: object
-        fields:
-          - { name: title_he, label: "Name (Hebrew)", type: string }
-          - { name: title_ru, label: "Name (Russian)", type: string }
 
   - name: gallery_blown
-    label: "3 · Gallery · Blown"
+    label: "· Gallery · Blown"
     description: "The pieces in the \"Blown\" rubric."
     type: collection
     path: content/gallery/blown
@@ -131,21 +137,15 @@ content:
       sort: [ title_en ]
       search: [ title_en ]
     fields:
-      - { name: title_en, label: "Name", description: "In English; Hebrew and Russian are translated when you publish.", type: string, required: true }
+      - { name: title_en, label: Name, description: "Write in English. Hebrew and Russian are translated automatically when you press Publish site. To check or correct them, open \"Translations\" at the bottom of the menu.", type: string, required: true }
       - { name: category, label: Rubric, description: "Changing it moves the piece to that rubric when you publish.", type: select, options: { values: [ { value: blown, label: "Blown" }, { value: sculpted, label: "Hot sculpted" } ] } }
-      - { name: images, label: Photos, description: "The first photo is the main one. Phone photos are fine: the site makes them smaller automatically.", type: image, list: true }
+      - { name: images, label: Photos, description: "Drag the ⠿ handle to reorder. The first photo is the main one. Phone photos are fine: the site makes them smaller automatically.", type: image, list: true }
       - { name: featured, label: "Show in the top carousel", type: boolean }
       - { name: hidden, label: "Hide from the site", type: boolean }
       - { name: order, type: number, hidden: true }
-      - name: translations
-        label: "Hebrew and Russian (advanced: only to correct a translation)"
-        type: object
-        fields:
-          - { name: title_he, label: "Name (Hebrew)", type: string }
-          - { name: title_ru, label: "Name (Russian)", type: string }
 
   - name: gallery_sculpted
-    label: "3 · Gallery · Hot sculpted"
+    label: "· Gallery · Hot sculpted"
     description: "The pieces in the \"Hot sculpted\" rubric."
     type: collection
     path: content/gallery/sculpted
@@ -157,32 +157,25 @@ content:
       sort: [ title_en ]
       search: [ title_en ]
     fields:
-      - { name: title_en, label: "Name", description: "In English; Hebrew and Russian are translated when you publish.", type: string, required: true }
+      - { name: title_en, label: Name, description: "Write in English. Hebrew and Russian are translated automatically when you press Publish site. To check or correct them, open \"Translations\" at the bottom of the menu.", type: string, required: true }
       - { name: category, label: Rubric, description: "Changing it moves the piece to that rubric when you publish.", type: select, options: { values: [ { value: blown, label: "Blown" }, { value: sculpted, label: "Hot sculpted" } ] } }
-      - { name: images, label: Photos, description: "The first photo is the main one. Phone photos are fine: the site makes them smaller automatically.", type: image, list: true }
+      - { name: images, label: Photos, description: "Drag the ⠿ handle to reorder. The first photo is the main one. Phone photos are fine: the site makes them smaller automatically.", type: image, list: true }
       - { name: featured, label: "Show in the top carousel", type: boolean }
       - { name: hidden, label: "Hide from the site", type: boolean }
       - { name: order, type: number, hidden: true }
-      - name: translations
-        label: "Hebrew and Russian (advanced: only to correct a translation)"
-        type: object
-        fields:
-          - { name: title_he, label: "Name (Hebrew)", type: string }
-          - { name: title_ru, label: "Name (Russian)", type: string }
 
   - name: gallery
-    label: "3 · Gallery · Titles and options"
+    label: "· Gallery · Titles and options"
     description: "The gallery heading, buttons and options."
     type: file
     path: content/sections/gallery.json
     format: json
     fields:
-      - { name: show, label: "Show this section on the site", type: boolean }
       - { name: first_count, label: "Pieces shown before \"Show all\"", type: number }
       - { name: carousel_seconds, label: "Seconds per photo in the top carousel", type: number }
       - name: texts
-        label: "Texts (English)"
-        description: "Write in English. Hebrew and Russian are translated automatically when you publish."
+        label: Texts
+        description: "Write in English. Hebrew and Russian are translated automatically when you press Publish site. To check or correct them, open \"Translations\" at the bottom of the menu."
         type: object
         fields:
           - { name: ga_title, label: "Gallery", type: string }
@@ -197,45 +190,9 @@ content:
           - { name: photo_of, label: "photo {k} of {n}", type: string }
           - { name: zoom_hint, label: "Hold to zoom", type: string }
           - { name: zoom, label: "Zoom in", type: string }
-      - name: translations
-        label: "Hebrew and Russian (advanced: only to correct a translation)"
-        type: object
-        fields:
-          - name: he
-            label: Hebrew
-            type: object
-            fields:
-              - { name: ga_title, label: "Gallery", type: string }
-              - { name: f_all, label: "All", type: string }
-              - { name: f_blown, label: "Blown", type: string }
-              - { name: f_sculpted, label: "Hot sculpted", type: string }
-              - { name: blown, label: "Blown", type: string }
-              - { name: sculpted, label: "Hot sculpted", type: string }
-              - { name: more, label: "Show all {n} pieces", type: string }
-              - { name: less, label: "Show fewer", type: string }
-              - { name: photos, label: "{n} photos", type: string }
-              - { name: photo_of, label: "photo {k} of {n}", type: string }
-              - { name: zoom_hint, label: "Hold to zoom", type: string }
-              - { name: zoom, label: "Zoom in", type: string }
-          - name: ru
-            label: Russian
-            type: object
-            fields:
-              - { name: ga_title, label: "Gallery", type: string }
-              - { name: f_all, label: "All", type: string }
-              - { name: f_blown, label: "Blown", type: string }
-              - { name: f_sculpted, label: "Hot sculpted", type: string }
-              - { name: blown, label: "Blown", type: string }
-              - { name: sculpted, label: "Hot sculpted", type: string }
-              - { name: more, label: "Show all {n} pieces", type: string }
-              - { name: less, label: "Show fewer", type: string }
-              - { name: photos, label: "{n} photos", type: string }
-              - { name: photo_of, label: "photo {k} of {n}", type: string }
-              - { name: zoom_hint, label: "Hold to zoom", type: string }
-              - { name: zoom, label: "Zoom in", type: string }
 
   - name: shop_items
-    label: "4 · Shop · Pieces for sale"
+    label: "· Shop · Pieces for sale"
     description: "Status \"Available\" with a price can be bought."
     type: collection
     path: content/shop
@@ -246,7 +203,7 @@ content:
       primary: title_en
       sort: [ title_en ]
     fields:
-      - { name: title_en, label: "Name", description: "In English; Hebrew and Russian are translated when you publish.", type: string, required: true }
+      - { name: title_en, label: Name, description: "Write in English. Hebrew and Russian are translated automatically when you press Publish site. To check or correct them, open \"Translations\" at the bottom of the menu.", type: string, required: true }
       - { name: description_en, label: "Short description", type: text }
       - { name: price, label: "Price in shekels (₪)", type: number }
       - { name: status, label: Status, type: select, options: { values: [ { value: available, label: "Available" }, { value: sold, label: "Sold" }, { value: soon, label: "Coming soon" } ] } }
@@ -254,26 +211,17 @@ content:
       - { name: paypal, label: "PayPal payment link (optional)", type: string }
       - { name: hidden, label: "Hide from the site", type: boolean }
       - { name: order, type: number, hidden: true }
-      - name: translations
-        label: "Hebrew and Russian (advanced: only to correct a translation)"
-        type: object
-        fields:
-          - { name: title_he, label: "Name (Hebrew)", type: string }
-          - { name: title_ru, label: "Name (Russian)", type: string }
-          - { name: description_he, label: "Short description (Hebrew)", type: text }
-          - { name: description_ru, label: "Short description (Russian)", type: text }
 
   - name: shop
-    label: "4 · Shop · Titles"
+    label: "· Shop · Titles"
     description: "The shop heading and buttons."
     type: file
     path: content/sections/shop.json
     format: json
     fields:
-      - { name: show, label: "Show this section on the site", type: boolean }
       - name: texts
-        label: "Texts (English)"
-        description: "Write in English. Hebrew and Russian are translated automatically when you publish."
+        label: Texts
+        description: "Write in English. Hebrew and Russian are translated automatically when you press Publish site. To check or correct them, open \"Translations\" at the bottom of the menu."
         type: object
         fields:
           - { name: sh_title, label: "Fine Art Glass", type: string }
@@ -285,83 +233,31 @@ content:
           - { name: added, label: "Added to cart", type: string }
           - { name: photo_soon, label: "Photo coming soon", type: string }
           - { name: sold, label: "Sold", type: string }
-      - name: translations
-        label: "Hebrew and Russian (advanced: only to correct a translation)"
-        type: object
-        fields:
-          - name: he
-            label: Hebrew
-            type: object
-            fields:
-              - { name: sh_title, label: "Fine Art Glass", type: string }
-              - { name: sh_sub, label: "Pieces for sale. Add to the cart, then pay or send the order straight ", type: text }
-              - { name: new_piece, label: "New piece", type: string }
-              - { name: soon_line, label: "Being photographed", type: string }
-              - { name: soon_btn, label: "Coming soon", type: string }
-              - { name: add, label: "Add to cart", type: string }
-              - { name: added, label: "Added to cart", type: string }
-              - { name: photo_soon, label: "Photo coming soon", type: string }
-              - { name: sold, label: "Sold", type: string }
-          - name: ru
-            label: Russian
-            type: object
-            fields:
-              - { name: sh_title, label: "Fine Art Glass", type: string }
-              - { name: sh_sub, label: "Pieces for sale. Add to the cart, then pay or send the order straight ", type: text }
-              - { name: new_piece, label: "New piece", type: string }
-              - { name: soon_line, label: "Being photographed", type: string }
-              - { name: soon_btn, label: "Coming soon", type: string }
-              - { name: add, label: "Add to cart", type: string }
-              - { name: added, label: "Added to cart", type: string }
-              - { name: photo_soon, label: "Photo coming soon", type: string }
-              - { name: sold, label: "Sold", type: string }
 
   - name: custom_pieces
-    label: "5 · Custom pieces"
-    description: "The \"Custom pieces\" block under the shop."
+    label: "· Custom pieces"
+    description: "The \"Custom pieces\" block."
     type: file
     path: content/sections/custom_pieces.json
     format: json
     fields:
-      - { name: show, label: "Show this section on the site", type: boolean }
       - name: texts
-        label: "Texts (English)"
-        description: "Write in English. Hebrew and Russian are translated automatically when you publish."
+        label: Texts
+        description: "Write in English. Hebrew and Russian are translated automatically when you press Publish site. To check or correct them, open \"Translations\" at the bottom of the menu."
         type: object
         fields:
           - { name: cu_title, label: "Custom pieces", type: string }
           - { name: cu_text, label: "Olga takes personal commissions: a gift, a wedding piece, lighting or ", type: text }
           - { name: cu_btn, label: "Ask Olga about a custom piece", type: string }
           - { name: cu_msg, label: "Do you make custom orders?", type: string }
-      - name: translations
-        label: "Hebrew and Russian (advanced: only to correct a translation)"
-        type: object
-        fields:
-          - name: he
-            label: Hebrew
-            type: object
-            fields:
-              - { name: cu_title, label: "Custom pieces", type: string }
-              - { name: cu_text, label: "Olga takes personal commissions: a gift, a wedding piece, lighting or ", type: text }
-              - { name: cu_btn, label: "Ask Olga about a custom piece", type: string }
-              - { name: cu_msg, label: "Do you make custom orders?", type: string }
-          - name: ru
-            label: Russian
-            type: object
-            fields:
-              - { name: cu_title, label: "Custom pieces", type: string }
-              - { name: cu_text, label: "Olga takes personal commissions: a gift, a wedding piece, lighting or ", type: text }
-              - { name: cu_btn, label: "Ask Olga about a custom piece", type: string }
-              - { name: cu_msg, label: "Do you make custom orders?", type: string }
 
   - name: education_and_experience
-    label: "6 · Education and experience"
+    label: "· Education and experience"
     description: "The three lists and their headings."
     type: file
     path: content/sections/education_and_experience.json
     format: json
     fields:
-      - { name: show, label: "Show this section on the site", type: boolean }
       - name: education
         label: "Education list"
         type: object
@@ -384,8 +280,8 @@ content:
           - { name: year, label: Year, type: string }
           - { name: text, label: Text, type: text }
       - name: texts
-        label: "Texts (English)"
-        description: "Write in English. Hebrew and Russian are translated automatically when you publish."
+        label: Texts
+        description: "Write in English. Hebrew and Russian are translated automatically when you press Publish site. To check or correct them, open \"Translations\" at the bottom of the menu."
         type: object
         fields:
           - { name: ex_title, label: "Education & Experience", type: string }
@@ -395,41 +291,14 @@ content:
           - { name: ex_edu_s, label: "BFA Bezalel and 17 master classes", type: string }
           - { name: ex_exh_s, label: "Israel, the USA and Norway", type: string }
           - { name: ex_aw_s, label: "Scholarships, AIDA awards, New Glass Review 34", type: string }
-      - name: translations
-        label: "Hebrew and Russian (advanced: only to correct a translation)"
-        type: object
-        fields:
-          - name: he
-            label: Hebrew
-            type: object
-            fields:
-              - { name: ex_title, label: "Education & Experience", type: string }
-              - { name: ex_edu, label: "Education", type: string }
-              - { name: ex_exh, label: "Selected Exhibitions", type: string }
-              - { name: ex_aw, label: "Awards and Honors", type: string }
-              - { name: ex_edu_s, label: "BFA Bezalel and 17 master classes", type: string }
-              - { name: ex_exh_s, label: "Israel, the USA and Norway", type: string }
-              - { name: ex_aw_s, label: "Scholarships, AIDA awards, New Glass Review 34", type: string }
-          - name: ru
-            label: Russian
-            type: object
-            fields:
-              - { name: ex_title, label: "Education & Experience", type: string }
-              - { name: ex_edu, label: "Education", type: string }
-              - { name: ex_exh, label: "Selected Exhibitions", type: string }
-              - { name: ex_aw, label: "Awards and Honors", type: string }
-              - { name: ex_edu_s, label: "BFA Bezalel and 17 master classes", type: string }
-              - { name: ex_exh_s, label: "Israel, the USA and Norway", type: string }
-              - { name: ex_aw_s, label: "Scholarships, AIDA awards, New Glass Review 34", type: string }
 
   - name: contact
-    label: "7 · Contact"
+    label: "· Contact"
     description: "Contact details (used all over the site) and the contact section."
     type: file
     path: content/sections/contact.json
     format: json
     fields:
-      - { name: show, label: "Show this section on the site", type: boolean }
       - name: details
         label: Contact details
         type: object
@@ -441,8 +310,8 @@ content:
           - { name: facebook, label: "Facebook link", type: string }
           - { name: youtube, label: "YouTube link", type: string }
       - name: texts
-        label: "Texts (English)"
-        description: "Write in English. Hebrew and Russian are translated automatically when you publish."
+        label: Texts
+        description: "Write in English. Hebrew and Russian are translated automatically when you press Publish site. To check or correct them, open \"Translations\" at the bottom of the menu."
         type: object
         fields:
           - { name: co_title, label: "Contact", type: string }
@@ -452,96 +321,17 @@ content:
           - { name: co_hours, label: "Hours", type: string }
           - { name: co_hours_t, label: "Sunday to Thursday, 10:00 – 18:30", type: string }
           - { name: co_mail, label: "Email", type: string }
-      - name: translations
-        label: "Hebrew and Russian (advanced: only to correct a translation)"
-        type: object
-        fields:
-          - name: he
-            label: Hebrew
-            type: object
-            fields:
-              - { name: co_title, label: "Contact", type: string }
-              - { name: co_studio, label: "Studio", type: string }
-              - { name: co_studio_t, label: "Ramat Gan, Israel · Visits by arrangement", type: string }
-              - { name: co_phone, label: "Phone", type: string }
-              - { name: co_hours, label: "Hours", type: string }
-              - { name: co_hours_t, label: "Sunday to Thursday, 10:00 – 18:30", type: string }
-              - { name: co_mail, label: "Email", type: string }
-          - name: ru
-            label: Russian
-            type: object
-            fields:
-              - { name: co_title, label: "Contact", type: string }
-              - { name: co_studio, label: "Studio", type: string }
-              - { name: co_studio_t, label: "Ramat Gan, Israel · Visits by arrangement", type: string }
-              - { name: co_phone, label: "Phone", type: string }
-              - { name: co_hours, label: "Hours", type: string }
-              - { name: co_hours_t, label: "Sunday to Thursday, 10:00 – 18:30", type: string }
-              - { name: co_mail, label: "Email", type: string }
-
-  - name: pages
-    label: "8 · Extra pages"
-    description: "Pages such as Glass care or Workshops. Each gets its own address in all three languages."
-    type: collection
-    path: content/pages
-    format: json
-    filename: "{primary}.json"
-    view:
-      fields: [ title_en, show_in_menu ]
-      primary: title_en
-    fields:
-      - { name: title_en, label: "Page title", description: "In English; Hebrew and Russian are translated when you publish.", type: string, required: true }
-      - { name: body_en, label: "Page text", type: rich-text, options: { format: html } }
-      - { name: show_in_menu, label: "Show in the menu", type: boolean }
-      - { name: hidden, label: "Hide this page", type: boolean }
-      - { name: order, type: number, hidden: true }
-      - name: translations
-        label: "Hebrew and Russian (advanced: only to correct a translation)"
-        type: object
-        fields:
-          - { name: title_he, label: "Page title (Hebrew)", type: string }
-          - { name: title_ru, label: "Page title (Russian)", type: string }
-          - { name: body_he, label: "Page text (Hebrew)", type: rich-text, options: { format: html } }
-          - { name: body_ru, label: "Page text (Russian)", type: rich-text, options: { format: html } }
-
-  - name: order
-    label: "9 · Order of pieces"
-    description: "Drag the pieces up and down (⠿ handle) to set their order on the site, then Save and Publish. New pieces are added at the end when you publish."
-    type: file
-    path: content/order.json
-    format: json
-    fields:
-      - name: gallery
-        label: Gallery order
-        type: object
-        list: true
-        fields:
-          - { name: photos, label: "Photos (to change them, open the piece in the Gallery)", type: image, list: true, readonly: true }
-          - { name: piece, label: Piece, type: string, readonly: true }
-      - name: shop
-        label: Shop order
-        type: object
-        list: true
-        fields:
-          - { name: photos, label: "Photos (to change them, open the piece in the Gallery)", type: image, list: true, readonly: true }
-          - { name: piece, label: Piece, type: string, readonly: true }
-      - name: pages
-        label: "Pages order (menu)"
-        type: object
-        list: true
-        fields:
-          - { name: piece, label: Page, type: string, readonly: true }
 
   - name: menu_and_footer
-    label: "10 · Menu and footer"
+    label: "· Menu and footer"
     description: "Menu items, footer and small labels."
     type: file
     path: content/sections/menu_and_footer.json
     format: json
     fields:
       - name: texts
-        label: "Texts (English)"
-        description: "Write in English. Hebrew and Russian are translated automatically when you publish."
+        label: Texts
+        description: "Write in English. Hebrew and Russian are translated automatically when you press Publish site. To check or correct them, open \"Translations\" at the bottom of the menu."
         type: object
         fields:
           - { name: nav_home, label: "Home", type: string }
@@ -559,59 +349,17 @@ content:
           - { name: phone_line, label: "Olga Rozin Glass · Sunday to Thursday, 10:00 – 18:30", type: string }
           - { name: top, label: "Back to top", type: string }
           - { name: rights, label: "All rights reserved – Olga Rozin", type: string }
-      - name: translations
-        label: "Hebrew and Russian (advanced: only to correct a translation)"
-        type: object
-        fields:
-          - name: he
-            label: Hebrew
-            type: object
-            fields:
-              - { name: nav_home, label: "Home", type: string }
-              - { name: nav_statement, label: "Artist statement", type: string }
-              - { name: nav_gallery, label: "Gallery", type: string }
-              - { name: nav_shop, label: "Order", type: string }
-              - { name: nav_exp, label: "Education & Experience", type: string }
-              - { name: nav_contact, label: "Contact", type: string }
-              - { name: lang_code, label: "EN", type: string }
-              - { name: lang, label: "Language", type: string }
-              - { name: menu, label: "Menu", type: string }
-              - { name: close, label: "Close", type: string }
-              - { name: share, label: "Share this site", type: string }
-              - { name: copied, label: "Link copied", type: string }
-              - { name: phone_line, label: "Olga Rozin Glass · Sunday to Thursday, 10:00 – 18:30", type: string }
-              - { name: top, label: "Back to top", type: string }
-              - { name: rights, label: "All rights reserved – Olga Rozin", type: string }
-          - name: ru
-            label: Russian
-            type: object
-            fields:
-              - { name: nav_home, label: "Home", type: string }
-              - { name: nav_statement, label: "Artist statement", type: string }
-              - { name: nav_gallery, label: "Gallery", type: string }
-              - { name: nav_shop, label: "Order", type: string }
-              - { name: nav_exp, label: "Education & Experience", type: string }
-              - { name: nav_contact, label: "Contact", type: string }
-              - { name: lang_code, label: "EN", type: string }
-              - { name: lang, label: "Language", type: string }
-              - { name: menu, label: "Menu", type: string }
-              - { name: close, label: "Close", type: string }
-              - { name: share, label: "Share this site", type: string }
-              - { name: copied, label: "Link copied", type: string }
-              - { name: phone_line, label: "Olga Rozin Glass · Sunday to Thursday, 10:00 – 18:30", type: string }
-              - { name: top, label: "Back to top", type: string }
-              - { name: rights, label: "All rights reserved – Olga Rozin", type: string }
 
   - name: cart_and_form
-    label: "11 · Cart and contact form"
+    label: "· Cart and contact form"
     description: "Wording of the shopping cart and the contact form."
     type: file
     path: content/sections/cart_and_form.json
     format: json
     fields:
       - name: texts
-        label: "Texts (English)"
-        description: "Write in English. Hebrew and Russian are translated automatically when you publish."
+        label: Texts
+        description: "Write in English. Hebrew and Russian are translated automatically when you press Publish site. To check or correct them, open \"Translations\" at the bottom of the menu."
         type: object
         fields:
           - { name: cart, label: "Your Cart", type: string }
@@ -631,55 +379,60 @@ content:
           - { name: f_sending, label: "Sending…", type: string }
           - { name: f_ok, label: "Thank you, your message was sent. Olga will reply soon.", type: string }
           - { name: f_prev, label: "Preview only: on the live site this is sent to Olga.", type: string }
-      - name: translations
-        label: "Hebrew and Russian (advanced: only to correct a translation)"
+
+  - name: order
+    label: "Order of pieces"
+    description: "Drag the pieces up and down (⠿ handle) to set their order on the site, then Save and Publish. New pieces are added at the end when you publish."
+    type: file
+    path: content/order.json
+    format: json
+    fields:
+      - name: gallery
+        label: Gallery order
         type: object
+        list: true
         fields:
-          - name: he
-            label: Hebrew
-            type: object
-            fields:
-              - { name: cart, label: "Your Cart", type: string }
-              - { name: cart_empty, label: "Your shopping cart is empty", type: string }
-              - { name: total, label: "Total", type: string }
-              - { name: pay_pp, label: "Pay with PayPal", type: string }
-              - { name: send_wa, label: "Send order to Olga on WhatsApp", type: string }
-              - { name: keep, label: "Continue shopping", type: string }
-              - { name: remove, label: "Remove", type: string }
-              - { name: f_h, label: "Contact Us", type: string }
-              - { name: f_p, label: "Fill out the form or write to Olga directly:", type: string }
-              - { name: f_name, label: "Full Name", type: string }
-              - { name: f_mail, label: "Email address", type: string }
-              - { name: f_desc, label: "Message", type: string }
-              - { name: f_send, label: "Send", type: string }
-              - { name: f_err, label: "Please fill in your name, a valid email address and your message.", type: string }
-              - { name: f_sending, label: "Sending…", type: string }
-              - { name: f_ok, label: "Thank you, your message was sent. Olga will reply soon.", type: string }
-              - { name: f_prev, label: "Preview only: on the live site this is sent to Olga.", type: string }
-          - name: ru
-            label: Russian
-            type: object
-            fields:
-              - { name: cart, label: "Your Cart", type: string }
-              - { name: cart_empty, label: "Your shopping cart is empty", type: string }
-              - { name: total, label: "Total", type: string }
-              - { name: pay_pp, label: "Pay with PayPal", type: string }
-              - { name: send_wa, label: "Send order to Olga on WhatsApp", type: string }
-              - { name: keep, label: "Continue shopping", type: string }
-              - { name: remove, label: "Remove", type: string }
-              - { name: f_h, label: "Contact Us", type: string }
-              - { name: f_p, label: "Fill out the form or write to Olga directly:", type: string }
-              - { name: f_name, label: "Full Name", type: string }
-              - { name: f_mail, label: "Email address", type: string }
-              - { name: f_desc, label: "Message", type: string }
-              - { name: f_send, label: "Send", type: string }
-              - { name: f_err, label: "Please fill in your name, a valid email address and your message.", type: string }
-              - { name: f_sending, label: "Sending…", type: string }
-              - { name: f_ok, label: "Thank you, your message was sent. Olga will reply soon.", type: string }
-              - { name: f_prev, label: "Preview only: on the live site this is sent to Olga.", type: string }
+          - { name: photos, label: "Photos (to change them, open the piece in the Gallery)", type: image, list: true, readonly: true }
+          - { name: piece, label: Piece, type: string, readonly: true }
+      - name: shop
+        label: Shop order
+        type: object
+        list: true
+        fields:
+          - { name: photos, label: " ", type: image, list: true, readonly: true }
+          - { name: piece, label: Piece, type: string, readonly: true }
+      - name: pages
+        label: "Pages order (menu)"
+        type: object
+        list: true
+        fields:
+          - { name: piece, label: Page, type: string, readonly: true }
+
+  - name: translations
+    label: "Translations (check or correct)"
+    description: "Hebrew and Russian of every page, section and piece. They are filled in automatically when you publish. Change a word here and it stays as you wrote it, until you change the English again."
+    type: collection
+    path: content/translations
+    format: json
+    view:
+      fields: [ of ]
+      primary: of
+      sort: [ of ]
+      search: [ of ]
+    fields:
+      - { name: of, label: "Translations of", type: string, readonly: true }
+      - name: items
+        label: Texts
+        type: object
+        list: true
+        fields:
+          - { name: id, type: string, hidden: true }
+          - { name: en, label: English, type: text, readonly: true }
+          - { name: he, label: Hebrew, type: text }
+          - { name: ru, label: Russian, type: text }
 
   - name: settings
-    label: "12 · Design and settings"
+    label: "Design and settings"
     type: file
     path: content/settings.json
     format: json
@@ -696,7 +449,7 @@ content:
         label: Translation
         type: object
         fields:
-          - { name: automatic, label: "Translate automatically on Publish", description: "Write or change a text in any one language; the other two are translated when you press Publish site.", type: boolean }
+          - { name: automatic, label: "Translate automatically on Publish", type: boolean }
 
 actions:
   - name: publish

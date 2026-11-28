@@ -15,41 +15,5 @@
     "phone_line": "Olga Rozin Glass · Sunday to Thursday, 10:00 – 18:30",
     "top": "Back to top",
     "rights": "All rights reserved – Olga Rozin"
-  },
-  "translations": {
-    "he": {
-      "nav_home": "בית",
-      "nav_statement": "הצהרת אמנית",
-      "nav_gallery": "גלריה",
-      "nav_shop": "הזמנה",
-      "nav_exp": "השכלה וניסיון",
-      "nav_contact": "צור קשר",
-      "lang_code": "עב",
-      "lang": "שפה",
-      "menu": "תפריט",
-      "close": "סגירה",
-      "share": "שיתוף האתר",
-      "copied": "הקישור הועתק",
-      "phone_line": "אולגה רוזין זכוכית · ראשון עד חמישי, 10:00 – 18:30",
-      "top": "חזרה למעלה",
-      "rights": "כל הזכויות שמורות – אולגה רוזין"
-    },
-    "ru": {
-      "nav_home": "Главная",
-      "nav_statement": "О художнике",
-      "nav_gallery": "Галерея",
-      "nav_shop": "Заказ",
-      "nav_exp": "Образование и опыт",
-      "nav_contact": "Контакты",
-      "lang_code": "RU",
-      "lang": "Язык",
-      "menu": "Меню",
-      "close": "Закрыть",
-      "share": "Поделиться сайтом",
-      "copied": "Ссылка скопирована",
-      "phone_line": "Olga Rozin Glass · Воскресенье – четверг, 10:00 – 18:30",
-      "top": "Наверх",
-      "rights": "Все права защищены – Ольга Розин"
-    }
   }
 }

@@ -6,9 +6,5 @@
   ],
   "featured": false,
   "order": 80,
-  "hidden": false,
-  "translations": {
-    "title_he": "קנקן עם פקק",
-    "title_ru": "Графин с пробкой"
-  }
+  "hidden": false
 }

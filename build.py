@@ -12,6 +12,15 @@ LANGS = ['en', 'he', 'ru']
 
 def load(p): return json.load(open(R + p, encoding='utf8'))
 S = load('content/settings.json')
+# Hebrew and Russian: content/translations/<file>.json (one per page, section or piece)
+TRX = {}
+for f in glob.glob(R + 'content/translations/*.json'):
+    src = 'content/' + os.path.splitext(os.path.basename(f))[0].replace('--', '/') + '.json'
+    for it in json.load(open(f, encoding='utf8')).get('items') or []:
+        TRX[(src, it.get('id'))] = it
+def trl(file, tid, l, en):
+    v = (TRX.get((file, tid)) or {}).get(l) if l != 'en' else None
+    return (v or en or '').strip()
 # each section of the site has its own file in content/sections (same order as the admin panel)
 SEC = {os.path.splitext(os.path.basename(f))[0]: json.load(open(f, encoding='utf8')) for f in sorted(glob.glob(R + 'content/sections/*.json'))}
 TEXTS = {k: v.get('texts') or {} for k, v in SEC.items()}
@@ -25,14 +34,16 @@ S['gallery'] = {'first_count': SEC.get('gallery', {}).get('first_count'), 'carou
 def coll(folder):
     items = []
     for f in sorted(glob.glob(R + 'content/%s/**/*.json' % folder, recursive=True)):
-        d = json.load(open(f, encoding='utf8')); d['_slug'] = os.path.splitext(os.path.basename(f))[0]
+        d = json.load(open(f, encoding='utf8')); d['_slug'] = os.path.splitext(os.path.basename(f))[0]; d['_file'] = os.path.relpath(f, R)
+        for i, blk in enumerate(d.get('sections') or []):
+            if isinstance(blk, dict): blk['_file'], blk['_prefix'] = d['_file'], 'sections/%d/' % i
         sub = os.path.basename(os.path.dirname(f))
         if folder == 'gallery' and not d.get('category') and sub in ('blown', 'sculpted'): d['category'] = sub
         if not d.get('hidden'): items.append(d)
     return sorted(items, key=lambda d: (d.get('order') if isinstance(d.get('order'), (int, float)) else 999, d['_slug']))
 def fl(d, name, l):
-    v = d.get('%s_%s' % (name, l)) or (d.get('translations') or {}).get('%s_%s' % (name, l)) or d.get('%s_en' % name) or ''
-    return v.strip()
+    en = d.get('%s_en' % name) or ''
+    return trl(d.get('_file'), d.get('_prefix', '') + name, l, en) if d.get('_file') else en.strip()
 ORDER = load('content/order.json') if os.path.exists(R + 'content/order.json') else {}
 def arrange(items, folder):
     """the drag-and-drop order from the panel; pieces not in that list go at the end"""
@@ -47,7 +58,7 @@ for name, sec in SEC.items():
     for k, en in (sec.get('texts') or {}).items():
         en = en.get('en', '') if isinstance(en, dict) else (en or '')
         TX['en'][k] = en
-        for l in ('he', 'ru'): TX[l][k] = ((sec.get('translations') or {}).get(l) or {}).get(k) or en
+        for l in ('he', 'ru'): TX[l][k] = trl('content/sections/%s.json' % name, k, l, en)
 def tl(obj, l):
     obj = obj or {}
     return (obj.get(l) or obj.get('en') or '').strip()
@@ -148,13 +159,7 @@ hf, bf = d.get('heading_font') if d.get('heading_font') in FONTS else 'Oswald', 
 fonts = 'https://fonts.googleapis.com/css2?family=%s&family=%s&family=Heebo:wght@400;500;700&display=swap' % (FONTS[hf], FONTS[bf])
 tpl = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2\?[^"]*">', '<link rel="stylesheet" href="%s">' % fonts, tpl, count=1)
 style = ':root{--teal:%s;--teal-dark:%s;--hl:%s;--head:"%s","Arial Narrow",Arial,sans-serif;--body:"%s",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}' % (accent, darker(accent), hl, hf, bf)
-hidden = [k for k, v in S['sections'].items() if not v]
-sel = {'statement': '#statement', 'gallery': '#gallery', 'shop': '#shop', 'custom': '.commission', 'experience': '#experience', 'contact': '#contact'}
-anchors = {'statement': 'statement', 'gallery': 'gallery', 'shop': 'shop', 'experience': 'experience', 'contact': 'contact'}
-if hidden:
-    style += ','.join([sel[k] for k in hidden] + ['a[href$="#%s"]' % anchors[k] for k in hidden if k in anchors]) + '{display:none!important}'
 tpl = tpl.replace('<link rel="stylesheet" href="chat.css">', '<link rel="stylesheet" href="chat.css">\n<style id="rg-design">%s</style>' % style, 1)
-if 'shop' in hidden: tpl = re.sub(r'\s*<button class="ib" type="button" id="open-cart".*?</button>', '', tpl, count=1, flags=re.S)
 
 META = {
   'en': ('Olga Rozin – Art In Glass | Hand-blown glass, Ramat Gan', 'Hand-blown and hot-sculpted art glass by Olga Rozin, Bezalel-trained glass artist. One-of-a-kind pieces and custom commissions from her studio in Ramat Gan, Israel.', 'en_US'),
@@ -168,10 +173,58 @@ person = {"@context": "https://schema.org", "@type": "Person", "name": "Olga Roz
           "worksFor": {"@type": "LocalBusiness", "name": "Olga Rozin Glass"}, "sameAs": [c['instagram'], c['facebook']]}
 NOINDEX = '<script>if(!/(^|\\.)rozinglass\\.com$/.test(location.hostname)){var m=document.createElement("meta");m.name="robots";m.content="noindex";document.head.appendChild(m)}</script>\n'
 
-def page(l, slug='', title=None, desc=None, main=None):
+# ---------- pages are built from blocks ----------
+# the sections of the layout, cut out of the template so a page can use them in any order
+BLOCK_IDS = {'banner': 'hero', 'statement': 'statement', 'gallery': 'gallery', 'shop': 'shop', 'custom': 'custom', 'experience': 'experience', 'contact': 'contact'}
+main_html = re.search(r'<main id="top">(.*?)</main>', tpl, re.S).group(1)
+BLOCKS = {}
+for m in re.finditer(r'\n  <section (?:class="hero"|id="(\w+)")[^>]*>.*?\n  </section>', main_html, re.S):
+    BLOCKS['hero' if m.group(1) is None else m.group(1)] = m.group(0)
+STUBS = {'hero': '<div class="hero"><div class="t"></div></div>',
+         'gallery': '<div id="grid"></div><div><button id="grid-more"></button></div><div id="viewport"><div id="track"></div></div><div id="dots"></div><button id="car-prev"></button><button id="car-next"></button>',
+         'shop': '<div id="products"></div>'}
+HOME = next((p for p in PAGES if p['_slug'] == 'home'), None)
+LIVE = [p for p in PAGES if p.get('published', True) is not False and (p.get('sections') or p['_slug'] == 'home')]
+def slug_of(p): return '' if p is HOME else p['_slug']
+WHERE = {}   # section -> the page it is on (first one wins), for the menu links
+for p in LIVE:
+    for blk in p.get('sections') or []:
+        WHERE.setdefault(blk.get('type'), slug_of(p))
+
+def assemble(p, l):
+    parts, used, n = [], set(), 0
+    for blk in p.get('sections') or []:
+        t = blk.get('type')
+        if blk.get('hidden'): continue
+        if t == 'text':
+            body = re.sub(r'(src|href)="/', r'\1="', fl(blk, 'body', l))
+            head = '<div class="title rv"><h2 class="kin">%s</h2></div>' % e(fl(blk, 'heading', l)) if fl(blk, 'heading', l) else ''
+            parts.append('\n  <section class="sec sec-text"><div class="wrap">%s<div class="prose rv">%s</div></div></section>' % (head, body))
+        elif t in BLOCK_IDS and BLOCK_IDS[t] in BLOCKS and BLOCK_IDS[t] not in used:
+            used.add(BLOCK_IDS[t]); parts.append(BLOCKS[BLOCK_IDS[t]])
+        else: continue
+    # a heading for pages that don't start with the banner or a section title
+    if p is not HOME and not (p.get('sections') or [{}])[0].get('type') == 'banner':
+        parts.insert(0, '\n  <section class="sec page-head"><div class="wrap"><div class="title rv"><h2 class="kin">%s</h2></div></div></section>' % e(fl(p, 'title', l)))
+    # alternate the light grey background like the original layout
+    out = []
+    for x in parts:
+        if x.startswith('\n  <section class="hero"') or 'page-head' in x: out.append(x); continue
+        cls = 'sec alt' if n % 2 else 'sec'
+        x = re.sub(r'class="sec(?: alt)?', 'class="' + cls, x, count=1) if 'sec-custom' not in x else x
+        if 'sec-custom' not in x: n += 1
+        out.append(x)
+    stubs = ''.join(v for k, v in STUBS.items() if k not in used)
+    return '<main id="top"%s>%s\n%s</main>' % ('' if p is HOME else ' class="subpage"', ''.join(out), '<div hidden id="rg-stubs">%s</div>' % stubs if stubs else '')
+
+def page(p, l):
+    slug = slug_of(p)
     s, dt = tpl, TX[l]
     depth = (0 if l == 'en' else 1) + (1 if slug else 0)
-    title = title or META[l][0]; desc = desc or META[l][1]
+    title = META[l][0] if p is HOME else fl(p, 'title', l) + ' – ' + ('אולגה רוזין' if l == 'he' else 'Ольга Розин' if l == 'ru' else 'Olga Rozin')
+    s = re.sub(r'<main id="top">.*?</main>', lambda m: assemble(p, l), s, count=1, flags=re.S)
+    text = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', ''.join(fl(b, 'body', l) for b in p.get('sections') or []))).strip()
+    desc = META[l][1] if p is HOME or not text else text[:155]
     s = s.replace('<html lang="en">', '<html lang="%s" dir="%s">' % (l, 'rtl' if l == 'he' else 'ltr'), 1)
     head = ('<meta name="rg-pages" content="1">\n' + ('<meta name="rg-slug" content="%s">\n' % slug if slug else '') + NOINDEX +
             ('<base href="%s">\n' % ('../' * depth) if depth else '') +
@@ -184,33 +237,35 @@ def page(l, slug='', title=None, desc=None, main=None):
     s = re.sub(r'<(\w+)([^>]*?) data-t="(\w+)"([^>]*)>([^<]*)</\1>', lambda m: '<%s%s data-t="%s"%s>%s</%s>' % (m.group(1), m.group(2), m.group(3), m.group(4), e(dt.get(m.group(3), m.group(5))), m.group(1)), s)
     s = re.sub(r'data-t-aria="(\w+)"([^>]*?)aria-label="[^"]*"', lambda m: 'data-t-aria="%s"%saria-label="%s"' % (m.group(1), m.group(2), e(dt.get(m.group(1), ''))), s)
     s = re.sub(r'data-t-alt="(\w+)"([^>]*?)alt="[^"]*"', lambda m: 'data-t-alt="%s"%salt="%s"' % (m.group(1), m.group(2), e(dt.get(m.group(1), ''))), s)
-    # extra pages in the menus
-    links = ''.join('<a href="%s">%s</a>' % (path(l, p['_slug']), e(fl(p, 'title', l))) for p in PAGES if p.get('show_in_menu'))
+    # section links in the menus go to the page that has that section, or disappear when no page has it
+    def sec_link(m):
+        sec = {'statement': 'statement', 'gallery': 'gallery', 'shop': 'shop', 'experience': 'experience', 'contact': 'contact'}[m.group(2)]
+        if sec not in WHERE: return ''
+        target = WHERE[sec]
+        href = '#' + m.group(2) if target == slug else (path(l, target) or './') + '#' + m.group(2)
+        return '<a href="%s"%s>' % (href, m.group(3)) + m.group(4) + '</a>'
+    s = re.sub(r'<a href="(#)(statement|gallery|shop|experience|contact)"([^>]*)>(.*?)</a>', sec_link, s)
+    s = re.sub(r'<li></li>', '', s)
+    if slug: s = s.replace('href="#top"', 'href="%s"' % (path(l) or './'))
+    if 'shop' not in WHERE: s = re.sub(r'\s*<button class="ib" type="button" id="open-cart".*?</button>', '', s, count=1, flags=re.S)
+    # pages chosen for the menu
+    links = ''.join('<a href="%s">%s</a>' % (path(l, slug_of(q)), e(fl(q, 'title', l))) for q in LIVE if q.get('show_in_menu') and q is not HOME)
     if links:
         s = s.replace('</nav>\n    <div class="right">', links + '</nav>\n    <div class="right">', 1)
         s = re.sub(r'(<ul class="menu-list">.*?)(\n    </ul>)', lambda m: m.group(1) + ''.join('<li>%s</li>' % a for a in re.findall(r'<a [^>]*>.*?</a>', links)) + m.group(2), s, count=1, flags=re.S)
         s = re.sub(r'(<footer>\s*<nav aria-label="Footer">.*?)(</nav>)', lambda m: m.group(1) + links + m.group(2), s, count=1, flags=re.S)
-    if slug:
-        # on a sub-page, section links go back to that language's home page
-        s = re.sub(r'href="#(top|statement|gallery|shop|experience|contact)"', lambda m: 'href="%s#%s"' % (path(l) or './', m.group(1)), s)
-        s = re.sub(r'<main id="top">.*?</main>', lambda m: main, s, count=1, flags=re.S)
     out = OUT + path(l, slug) + 'index.html'
     os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, 'w', encoding='utf8').write(s)
 
+if HOME is None:   # safety: without a home page, use the classic layout
+    HOME = {'_slug': 'home', 'title_en': 'Home', 'sections': [{'type': t} for t in BLOCK_IDS]}; LIVE.insert(0, HOME)
 for l in LANGS:
-    page(l)
-    for p in PAGES:
-        t = fl(p, 'title', l)
-        body = fl(p, 'body', l)
-        body = re.sub(r'(src|href)="/', r'\1="', body)
-        stubs = '<div hidden id="rg-stubs"><div class="hero"><div class="t"></div></div><div id="grid"></div><div><button id="grid-more"></button></div><div id="viewport"><div id="track"></div></div><div id="dots"></div><button id="car-prev"></button><button id="car-next"></button><div id="products"></div></div>'
-        main = '<main id="top" class="subpage"><section class="sec"><div class="wrap"><div class="title rv"><h2 class="kin">%s</h2></div><div class="prose rv">%s</div></div></section>%s</main>' % (e(t), body, stubs)
-        page(l, p['_slug'], title=t + ' – Olga Rozin', desc=re.sub(r'<[^>]+>', ' ', body)[:155].strip(), main=main)
+    for p in LIVE: page(p, l)
 # photos placed inside page texts: copy them, made smaller
 for p in PAGES:
     for l in LANGS:
-        for m in re.findall(r'images/media/[^"\'\s)]+', fl(p, 'body', l)):
+        for m in re.findall(r'images/media/[^"\'\s)]+', ''.join(fl(x, 'body', l) for x in p.get('sections') or [])):
             src, dst = R + m, OUT + m
             if os.path.exists(src) and not os.path.exists(dst):
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -225,10 +280,10 @@ open(OUT + 'admin/index.html', 'w').write('<!doctype html><meta charset="utf-8">
 # sitemap with language versions and every gallery photo
 imgs = ''.join('<image:image><image:loc>%simages/%s.jpg</image:loc></image:image>' % (SITE, k) for g in gallery for k in g['images'])
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
-for slug in [''] + [p['_slug'] for p in PAGES]:
+for slug in [slug_of(p) for p in LIVE]:
     alts = ''.join('<xhtml:link rel="alternate" hreflang="%s" href="%s"/>' % (x, url(x, slug)) for x in LANGS) + '<xhtml:link rel="alternate" hreflang="x-default" href="%s"/>' % url('en', slug)
     for l in LANGS:
         sm += '<url><loc>%s</loc>%s%s</url>\n' % (url(l, slug), alts, imgs if (l == 'en' and not slug) else '')
 open(OUT + 'sitemap.xml', 'w', encoding='utf8').write(sm + '</urlset>\n')
 open(OUT + '.nojekyll', 'w').close()
-print('built: %d gallery pieces, %d shop items, %d extra pages, %d photos' % (len(gallery), len(products), len(PAGES), len(KEYS)))
+print('built: %d pages, %d gallery pieces, %d shop items, %d photos' % (len(LIVE), len(gallery), len(products), len(KEYS)))

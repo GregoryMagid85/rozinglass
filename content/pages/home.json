@@ -1,0 +1,29 @@
+{
+  "title_en": "Home",
+  "published": true,
+  "show_in_menu": false,
+  "sections": [
+    {
+      "type": "banner"
+    },
+    {
+      "type": "statement"
+    },
+    {
+      "type": "gallery"
+    },
+    {
+      "type": "shop"
+    },
+    {
+      "type": "custom"
+    },
+    {
+      "type": "experience"
+    },
+    {
+      "type": "contact"
+    }
+  ],
+  "order": 0
+}

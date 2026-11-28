@@ -1,44 +1,36 @@
-"""Writes .pages.yml (the admin panel layout) so the panel follows the site, section by section.
-Run after adding a new text key or section:  python3 tools_make_panel.py"""
-import json, glob, os
+"""Writes .pages.yml, the layout of the admin panel (Pages CMS), so the panel follows the site.
+Run after adding a section, a text or a kind of block:  python3 tools_make_panel.py"""
+import json, os
 R = os.path.dirname(os.path.abspath(__file__)) + '/'
 q = lambda s: json.dumps(s, ensure_ascii=False)
-def trio(name, label, typ='string', ind='          '):
-    o = ''
-    for l, ln in [('en', 'English'), ('he', 'Hebrew'), ('ru', 'Russian')]:
-        o += '%s- { name: %s, label: %s, type: %s%s }\n' % (ind + '  ', l, q(ln), typ, ', options: { format: html }' if typ == 'rich-text' else '')
-    return '%s- name: %s\n%s  label: %s\n%s  type: object\n%s  fields:\n%s' % (ind, name, ind, q(label), ind, ind, o)
+AUTO = 'Write in English. Hebrew and Russian are translated automatically when you press Publish site. To check or correct them, open "Translations" at the bottom of the menu.'
+
 def texts_block(sec):
     d = json.load(open(R + 'content/sections/%s.json' % sec, encoding='utf8'))['texts']
-    keys = [k for k in d if k not in ('scroll', 'drag')]
-    typ = lambda k: 'text' if len(d[k] or '') > 70 else 'string'
-    o = '      - name: texts\n        label: "Texts (English)"\n        description: "Write in English. Hebrew and Russian are translated automatically when you publish."\n        type: object\n        fields:\n'
-    for k in keys:
-        o += '          - { name: %s, label: %s, type: %s }\n' % (k, q((d[k] or k)[:70]), typ(k))
-    o += '      - name: translations\n        label: "Hebrew and Russian (advanced: only to correct a translation)"\n        type: object\n        fields:\n'
-    for l, ln in [('he', 'Hebrew'), ('ru', 'Russian')]:
-        o += '          - name: %s\n            label: %s\n            type: object\n            fields:\n' % (l, ln)
-        for k in keys:
-            o += '              - { name: %s, label: %s, type: %s }\n' % (k, q((d[k] or k)[:70]), typ(k))
+    o = '      - name: texts\n        label: Texts\n        description: %s\n        type: object\n        fields:\n' % q(AUTO)
+    for k, v in d.items():
+        if k in ('scroll', 'drag'): continue
+        o += '          - { name: %s, label: %s, type: %s }\n' % (k, q((v or k)[:70]), 'text' if len(v or '') > 70 else 'string')
     return o
-def section(sec, label, desc, extra='', show=True):
-    o = '  - name: %s\n    label: %s\n    description: %s\n    type: file\n    path: content/sections/%s.json\n    format: json\n    fields:\n' % (sec, q(label), q(desc), sec)
-    if show: o += '      - { name: show, label: "Show this section on the site", type: boolean }\n'
-    return o + extra + texts_block(sec)
-names = '''      - { name: title_en, label: "Name", description: "In English; Hebrew and Russian are translated when you publish.", type: string, required: true }
-'''
-def adv(*fields):
-    o = '      - name: translations\n        label: "Hebrew and Russian (advanced: only to correct a translation)"\n        type: object\n        fields:\n'
-    for name, label, typ in fields:
-        for l, ln in [('he', 'Hebrew'), ('ru', 'Russian')]:
-            o += '          - { name: %s_%s, label: "%s (%s)", type: %s%s }\n' % (name, l, label, ln, typ, ', options: { format: html }' if typ == 'rich-text' else '')
-    return o
-piece_fields = names + '''      - { name: category, label: Rubric, description: "Changing it moves the piece to that rubric when you publish.", type: select, options: { values: [ { value: blown, label: "Blown" }, { value: sculpted, label: "Hot sculpted" } ] } }
-      - { name: images, label: Photos, description: "The first photo is the main one. Phone photos are fine: the site makes them smaller automatically.", type: image, list: true }
+
+def section(sec, label, desc, extra=''):
+    return '''  - name: %s
+    label: %s
+    description: %s
+    type: file
+    path: content/sections/%s.json
+    format: json
+    fields:
+%s%s
+''' % (sec, q(label), q(desc), sec, extra, texts_block(sec))
+
+NAME = '      - { name: title_en, label: Name, description: %s, type: string, required: true }\n' % q(AUTO)
+PIECE = NAME + '''      - { name: category, label: Rubric, description: "Changing it moves the piece to that rubric when you publish.", type: select, options: { values: [ { value: blown, label: "Blown" }, { value: sculpted, label: "Hot sculpted" } ] } }
+      - { name: images, label: Photos, description: "Drag the ⠿ handle to reorder. The first photo is the main one. Phone photos are fine: the site makes them smaller automatically.", type: image, list: true }
       - { name: featured, label: "Show in the top carousel", type: boolean }
       - { name: hidden, label: "Hide from the site", type: boolean }
       - { name: order, type: number, hidden: true }
-''' + adv(('title', 'Name', 'string'))
+'''
 def gallery(name, label, path, desc, sub=False):
     return '''  - name: %s
     label: %s
@@ -53,8 +45,10 @@ def gallery(name, label, path, desc, sub=False):
       sort: [ title_en ]
       search: [ title_en ]
     fields:
-%s''' % (name, q(label), q(desc), path, '\n    subfolders: true' if sub else '', '\n      layout: tree' if sub else '', piece_fields)
-cv = ''.join('''      - name: %s
+%s
+''' % (name, q(label), q(desc), path, '\n    subfolders: true' if sub else '', '\n      layout: tree' if sub else '', PIECE)
+
+CV = ''.join('''      - name: %s
         label: %s
         type: object
         list: true
@@ -62,6 +56,21 @@ cv = ''.join('''      - name: %s
           - { name: year, label: Year, type: string }
           - { name: text, label: Text, type: text }
 ''' % (k, q(l)) for k, l in [('education', 'Education list'), ('exhibitions', 'Selected exhibitions list'), ('awards', 'Awards and honors list')])
+
+BUILTIN = [('banner', 'Top banner (photo or video)'), ('statement', 'Artist statement'), ('gallery', 'Gallery'), ('shop', 'Shop'),
+           ('custom', 'Custom pieces'), ('experience', 'Education and experience'), ('contact', 'Contact')]
+BLOCKS = ''.join('''          - name: %s
+            label: %s
+            fields:
+              - { name: hidden, label: "Hide this block for now", description: "Its texts and photos are edited in the section of the same name in the menu.", type: boolean }
+''' % (n, q(l)) for n, l in BUILTIN) + '''          - name: text
+            label: "Text (your own text and photos)"
+            fields:
+              - { name: heading_en, label: "Heading (optional)", type: string }
+              - { name: body_en, label: Text, description: %s, type: rich-text, options: { format: html } }
+              - { name: hidden, label: "Hide this block for now", type: boolean }
+''' % q(AUTO)
+
 y = '''# Admin panel for rozinglass.com (Pages CMS). Made by tools_make_panel.py: change that file, not this one.
 # Save your changes, then press "Publish site" to put them live.
 media:
@@ -70,16 +79,40 @@ media:
   extensions: [ jpg, jpeg, png, webp, mp4 ]
 
 content:
-''' + section('top_banner', '1 · Top banner', 'The big photo or video at the top of the home page.',
-  '      - { name: photo, label: "Banner photo", type: image }\n      - { name: video, label: "Banner video (optional, mp4)", type: file }\n', show=False) + '''
-''' + section('artist_statement', '2 · Artist statement', 'Olga\'s statement and photo.', '      - { name: photo, label: Photo, type: image }\n') + '''
-''' + gallery('gallery_all', '3 · Gallery · All pieces', 'content/gallery', 'Every piece, in its rubric folders. "Add an entry" here adds a new piece; it is placed in its rubric when you publish.', True) + '''
-''' + gallery('gallery_blown', '3 · Gallery · Blown', 'content/gallery/blown', 'The pieces in the "Blown" rubric.') + '''
-''' + gallery('gallery_sculpted', '3 · Gallery · Hot sculpted', 'content/gallery/sculpted', 'The pieces in the "Hot sculpted" rubric.') + '''
-''' + section('gallery', '3 · Gallery · Titles and options', 'The gallery heading, buttons and options.',
-  '      - { name: first_count, label: "Pieces shown before \\"Show all\\"", type: number }\n      - { name: carousel_seconds, label: "Seconds per photo in the top carousel", type: number }\n') + '''
-  - name: shop_items
-    label: "4 · Shop · Pieces for sale"
+  - name: pages
+    label: "Pages"
+    description: "Every page of the site. Home is the main page. Each page is a list of blocks: add, remove or drag them to build the page. Unpublished pages are not on the site."
+    type: collection
+    path: content/pages
+    format: json
+    filename: "{primary}.json"
+    view:
+      fields: [ title_en, published, show_in_menu ]
+      primary: title_en
+      sort: [ title_en ]
+    fields:
+      - { name: title_en, label: "Page name", description: %s, type: string, required: true }
+      - { name: published, label: "Published (on the site)", type: boolean }
+      - { name: show_in_menu, label: "Show in the menu", type: boolean }
+      - name: sections
+        label: "Blocks on this page (drag ⠿ to reorder)"
+        type: block
+        list: true
+        blockKey: type
+        blocks:
+%s      - { name: order, type: number, hidden: true }
+
+''' % (q(AUTO), BLOCKS)
+y += section('top_banner', '· Top banner', 'The big photo or video at the top of the home page.',
+             '      - { name: photo, label: "Banner photo", type: image }\n      - { name: video, label: "Banner video (optional, mp4)", type: file }\n')
+y += section('artist_statement', '· Artist statement', "Olga's statement and photo.", '      - { name: photo, label: Photo, type: image }\n')
+y += gallery('gallery_all', '· Gallery · All pieces', 'content/gallery', 'Every piece, in its rubric folders. "Add an entry" adds a new piece; it is placed in its rubric when you publish.', True)
+y += gallery('gallery_blown', '· Gallery · Blown', 'content/gallery/blown', 'The pieces in the "Blown" rubric.')
+y += gallery('gallery_sculpted', '· Gallery · Hot sculpted', 'content/gallery/sculpted', 'The pieces in the "Hot sculpted" rubric.')
+y += section('gallery', '· Gallery · Titles and options', 'The gallery heading, buttons and options.',
+             '      - { name: first_count, label: "Pieces shown before \\"Show all\\"", type: number }\n      - { name: carousel_seconds, label: "Seconds per photo in the top carousel", type: number }\n')
+y += '''  - name: shop_items
+    label: "· Shop · Pieces for sale"
     description: "Status \\"Available\\" with a price can be bought."
     type: collection
     path: content/shop
@@ -90,18 +123,19 @@ content:
       primary: title_en
       sort: [ title_en ]
     fields:
-''' + names + '''      - { name: description_en, label: "Short description", type: text }
+''' + NAME + '''      - { name: description_en, label: "Short description", type: text }
       - { name: price, label: "Price in shekels (₪)", type: number }
       - { name: status, label: Status, type: select, options: { values: [ { value: available, label: "Available" }, { value: sold, label: "Sold" }, { value: soon, label: "Coming soon" } ] } }
       - { name: images, label: Photos, type: image, list: true }
       - { name: paypal, label: "PayPal payment link (optional)", type: string }
       - { name: hidden, label: "Hide from the site", type: boolean }
       - { name: order, type: number, hidden: true }
-''' + adv(('title', 'Name', 'string'), ('description', 'Short description', 'text')) + '''
-''' + section('shop', '4 · Shop · Titles', 'The shop heading and buttons.') + '''
-''' + section('custom_pieces', '5 · Custom pieces', 'The "Custom pieces" block under the shop.') + '''
-''' + section('education_and_experience', '6 · Education and experience', 'The three lists and their headings.', cv) + '''
-''' + section('contact', '7 · Contact', 'Contact details (used all over the site) and the contact section.', '''      - name: details
+
+'''
+y += section('shop', '· Shop · Titles', 'The shop heading and buttons.')
+y += section('custom_pieces', '· Custom pieces', 'The "Custom pieces" block.')
+y += section('education_and_experience', '· Education and experience', 'The three lists and their headings.', CV)
+y += section('contact', '· Contact', 'Contact details (used all over the site) and the contact section.', '''      - name: details
         label: Contact details
         type: object
         fields:
@@ -111,25 +145,11 @@ content:
           - { name: instagram, label: "Instagram link", type: string }
           - { name: facebook, label: "Facebook link", type: string }
           - { name: youtube, label: "YouTube link", type: string }
-''') + '''
-  - name: pages
-    label: "8 · Extra pages"
-    description: "Pages such as Glass care or Workshops. Each gets its own address in all three languages."
-    type: collection
-    path: content/pages
-    format: json
-    filename: "{primary}.json"
-    view:
-      fields: [ title_en, show_in_menu ]
-      primary: title_en
-    fields:
-''' + names.replace('"Name"', '"Page title"') + '''      - { name: body_en, label: "Page text", type: rich-text, options: { format: html } }
-      - { name: show_in_menu, label: "Show in the menu", type: boolean }
-      - { name: hidden, label: "Hide this page", type: boolean }
-      - { name: order, type: number, hidden: true }
-''' + adv(('title', 'Page title', 'string'), ('body', 'Page text', 'rich-text')) + '''
-  - name: order
-    label: "9 · Order of pieces"
+''')
+y += section('menu_and_footer', '· Menu and footer', 'Menu items, footer and small labels.')
+y += section('cart_and_form', '· Cart and contact form', 'Wording of the shopping cart and the contact form.')
+y += '''  - name: order
+    label: "Order of pieces"
     description: "Drag the pieces up and down (⠿ handle) to set their order on the site, then Save and Publish. New pieces are added at the end when you publish."
     type: file
     path: content/order.json
@@ -147,7 +167,7 @@ content:
         type: object
         list: true
         fields:
-          - { name: photos, label: "Photos (to change them, open the piece in the Gallery)", type: image, list: true, readonly: true }
+          - { name: photos, label: " ", type: image, list: true, readonly: true }
           - { name: piece, label: Piece, type: string, readonly: true }
       - name: pages
         label: "Pages order (menu)"
@@ -156,10 +176,31 @@ content:
         fields:
           - { name: piece, label: Page, type: string, readonly: true }
 
-''' + section('menu_and_footer', '10 · Menu and footer', 'Menu items, footer and small labels.', show=False) + '''
-''' + section('cart_and_form', '11 · Cart and contact form', 'Wording of the shopping cart and the contact form.', show=False) + '''
+  - name: translations
+    label: "Translations (check or correct)"
+    description: "Hebrew and Russian of every page, section and piece. They are filled in automatically when you publish. Change a word here and it stays as you wrote it, until you change the English again."
+    type: collection
+    path: content/translations
+    format: json
+    view:
+      fields: [ of ]
+      primary: of
+      sort: [ of ]
+      search: [ of ]
+    fields:
+      - { name: of, label: "Translations of", type: string, readonly: true }
+      - name: items
+        label: Texts
+        type: object
+        list: true
+        fields:
+          - { name: id, type: string, hidden: true }
+          - { name: en, label: English, type: text, readonly: true }
+          - { name: he, label: Hebrew, type: text }
+          - { name: ru, label: Russian, type: text }
+
   - name: settings
-    label: "12 · Design and settings"
+    label: "Design and settings"
     type: file
     path: content/settings.json
     format: json
@@ -176,7 +217,7 @@ content:
         label: Translation
         type: object
         fields:
-          - { name: automatic, label: "Translate automatically on Publish", description: "Write or change a text in any one language; the other two are translated when you press Publish site.", type: boolean }
+          - { name: automatic, label: "Translate automatically on Publish", type: boolean }
 
 actions:
   - name: publish

@@ -6,9 +6,5 @@
   ],
   "featured": true,
   "order": 90,
-  "hidden": false,
-  "translations": {
-    "title_he": "ציפור",
-    "title_ru": "Птица"
-  }
+  "hidden": false
 }

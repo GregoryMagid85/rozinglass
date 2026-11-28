@@ -6,9 +6,5 @@
   ],
   "featured": true,
   "order": 60,
-  "hidden": false,
-  "translations": {
-    "title_he": "צלחת ואגרטל",
-    "title_ru": "Блюдо и ваза"
-  }
+  "hidden": false
 }

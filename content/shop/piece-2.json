@@ -5,11 +5,5 @@
   "images": [],
   "paypal": "",
   "status": "soon",
-  "order": 20,
-  "translations": {
-    "title_he": "",
-    "title_ru": "",
-    "description_he": "",
-    "description_ru": ""
-  }
+  "order": 20
 }

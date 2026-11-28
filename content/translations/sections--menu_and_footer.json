@@ -1,0 +1,95 @@
+{
+  "of": "Menu and footer",
+  "items": [
+    {
+      "id": "nav_home",
+      "en": "Home",
+      "he": "בית",
+      "ru": "Главная"
+    },
+    {
+      "id": "nav_statement",
+      "en": "Artist statement",
+      "he": "הצהרת אמנית",
+      "ru": "О художнике"
+    },
+    {
+      "id": "nav_gallery",
+      "en": "Gallery",
+      "he": "גלריה",
+      "ru": "Галерея"
+    },
+    {
+      "id": "nav_shop",
+      "en": "Order",
+      "he": "הזמנה",
+      "ru": "Заказ"
+    },
+    {
+      "id": "nav_exp",
+      "en": "Education & Experience",
+      "he": "השכלה וניסיון",
+      "ru": "Образование и опыт"
+    },
+    {
+      "id": "nav_contact",
+      "en": "Contact",
+      "he": "צור קשר",
+      "ru": "Контакты"
+    },
+    {
+      "id": "lang_code",
+      "en": "EN",
+      "he": "עב",
+      "ru": "RU"
+    },
+    {
+      "id": "lang",
+      "en": "Language",
+      "he": "שפה",
+      "ru": "Язык"
+    },
+    {
+      "id": "menu",
+      "en": "Menu",
+      "he": "תפריט",
+      "ru": "Меню"
+    },
+    {
+      "id": "close",
+      "en": "Close",
+      "he": "סגירה",
+      "ru": "Закрыть"
+    },
+    {
+      "id": "share",
+      "en": "Share this site",
+      "he": "שיתוף האתר",
+      "ru": "Поделиться сайтом"
+    },
+    {
+      "id": "copied",
+      "en": "Link copied",
+      "he": "הקישור הועתק",
+      "ru": "Ссылка скопирована"
+    },
+    {
+      "id": "phone_line",
+      "en": "Olga Rozin Glass · Sunday to Thursday, 10:00 – 18:30",
+      "he": "אולגה רוזין זכוכית · ראשון עד חמישי, 10:00 – 18:30",
+      "ru": "Olga Rozin Glass · Воскресенье – четверг, 10:00 – 18:30"
+    },
+    {
+      "id": "top",
+      "en": "Back to top",
+      "he": "חזרה למעלה",
+      "ru": "Наверх"
+    },
+    {
+      "id": "rights",
+      "en": "All rights reserved – Olga Rozin",
+      "he": "כל הזכויות שמורות – אולגה רוזין",
+      "ru": "Все права защищены – Ольга Розин"
+    }
+  ]
+}

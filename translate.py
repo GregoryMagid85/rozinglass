@@ -5,6 +5,8 @@ English is the main language. For every text:
     (unless you corrected that language by hand in the same save);
   - a Hebrew or Russian correction on its own is kept exactly as written;
   - empty languages are always filled in.
+Hebrew and Russian live in content/translations/ (one file per page, section or piece),
+so the main editing pages of the admin panel show English only.
 The translations are saved back into the content files, so they can still be corrected in the panel.
 Remembers the last published texts in content/.published.json.
 """
@@ -13,7 +15,7 @@ import json, glob, os, re, sys, time, html, urllib.parse, urllib.request
 R = os.path.dirname(os.path.abspath(__file__)) + '/'
 LANGS = ['en', 'he', 'ru']
 SNAP = R + 'content/.published.json'
-FILES = sorted(f for f in glob.glob('content/**/*.json', root_dir=R, recursive=True) if os.path.basename(f) not in ('settings.json', 'order.json'))
+FILES = sorted(f for f in glob.glob('content/**/*.json', root_dir=R, recursive=True) if os.path.basename(f) not in ('settings.json', 'order.json') and not f.startswith('content/translations/'))
 
 def _get(url):
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 rozinglass-publish'})
@@ -62,27 +64,26 @@ def translate(text, src, dst):
         return ''.join(res)
     return translate_plain(text, src, dst)
 
-def groups(obj, path=''):
-    """yield (path, getter, setter) for every text that exists in English, Hebrew and Russian.
-    English sits in the main fields; Hebrew and Russian sit under "translations"."""
+def english(obj, path=''):
+    """every English text in a content file: (id, text). Sections keep them under "texts";
+    pieces and pages use fields ending in _en (also inside the blocks of a page)."""
+    if isinstance(obj, list):
+        for i, x in enumerate(obj): yield from english(x, '%s%d/' % (path, i))
+        return
     if not isinstance(obj, dict): return
-    tr = obj.setdefault('translations', {}) if ('texts' in obj or any(k.endswith('_en') for k in obj)) else None
-    if isinstance(obj.get('texts'), dict):   # a section of the site
-        for k in obj['texts']:
-            def get(l, k=k):
-                return obj['texts'].get(k) or '' if l == 'en' else (tr.get(l) or {}).get(k) or ''
-            def put(l, v, k=k):
-                if l == 'en': obj['texts'][k] = v
-                else: tr.setdefault(l, {})[k] = v
-            yield path + '/' + k, get, put
-    for k in [k for k in obj if k.endswith('_en') and isinstance(obj[k], (str, type(None)))]:   # a piece or a page
-        b = k[:-3]
-        def get(l, b=b):
-            return obj.get(b + '_en') or '' if l == 'en' else tr.get(b + '_' + l) or ''
-        def put(l, v, b=b):
-            if l == 'en': obj[b + '_en'] = v
-            else: tr[b + '_' + l] = v
-        yield path + '/' + b, get, put
+    for k, v in (obj.get('texts') or {}).items():
+        if isinstance(v, str): yield path + k, v
+    for k, v in obj.items():
+        if k.endswith('_en') and isinstance(v, (str, type(None))): yield path + k[:-3], v or ''
+        elif k not in ('texts', 'translations') and isinstance(v, (list, dict)): yield from english(v, path + k + '/')
+
+def label_of(f, data):
+    if data.get('title_en'): return data['title_en']
+    return os.path.splitext(os.path.basename(f))[0].replace('_', ' ').capitalize()
+
+def tr_path(f):
+    """content/gallery/sculpted/face.json -> content/translations/gallery--sculpted--face.json"""
+    return 'content/translations/' + os.path.splitext(f[len('content/'):])[0].replace('/', '--') + '.json'
 
 def sort_gallery():
     """a gallery piece lives in the folder of its category (blown / sculpted), so the panel can show each category"""
@@ -126,48 +127,41 @@ def sync_order():
 
 def main(dry=False):
     settings = json.load(open(R + 'content/settings.json', encoding='utf8'))
-    if not settings.get('translation', {}).get('automatic', True):
-        print('automatic translation is off'); return
+    auto = settings.get('translation', {}).get('automatic', True)
     snap = json.load(open(SNAP, encoding='utf8')) if os.path.exists(SNAP) else {}
-    new_snap, changed_files, n = {}, [], 0
+    new_snap, n, keep = {}, 0, set()
     for f in FILES:
         data = json.load(open(R + f, encoding='utf8'))
-        dirty = False
-        for path, get, put in groups(data):
-            key = f + path
-            cur = {l: get(l).strip() for l in LANGS}
-            old = snap.get(key)
-            filled = [l for l in LANGS if cur[l]]
-            if not filled: new_snap[key] = cur; continue
-            if old is None:
-                edited = [l for l in LANGS if cur[l]] if len(filled) < 3 else []
-            else:
-                edited = [l for l in LANGS if cur[l] != (old.get(l) or '')]
-            # English is the main language: when it changes, Hebrew and Russian follow it,
-            # except a language you edited by hand in the same save. Empty languages are always filled in.
-            src, targets = None, []
-            if cur['en']:
-                src = 'en'
+        tp = tr_path(f); keep.add(tp)
+        old_tr = json.load(open(R + tp, encoding='utf8')) if os.path.exists(R + tp) else {}
+        items = {i.get('id'): i for i in old_tr.get('items') or [] if isinstance(i, dict)}
+        rows = []
+        for tid, en in english(data):
+            it = items.get(tid) or {}
+            cur = {'en': (en or '').strip(), 'he': (it.get('he') or '').strip(), 'ru': (it.get('ru') or '').strip()}
+            old = snap.get(f + '|' + tid)
+            if cur['en'] and auto:
                 en_changed = old is None or cur['en'] != (old.get('en') or '')
                 for l in ('he', 'ru'):
                     hand = old is not None and cur[l] != (old.get(l) or '')
-                    if not cur[l] or (en_changed and not hand and old is not None): targets.append(l)
-            else:
-                src = next(l for l in LANGS if cur[l]); targets = [l for l in LANGS if not cur[l]]
-            for t in targets if src else []:
-                out = translate(cur[src], src, t)
-                if out is None: continue
-                print('  %s  %s -> %s: %s' % (key, src, t, out[:70].replace('\n', ' ')))
-                put(t, out); cur[t] = out; dirty = True; n += 1
-            new_snap[key] = cur
-        if dirty and not dry:
-            open(R + f, 'w', encoding='utf8').write(json.dumps(data, ensure_ascii=False, indent=2) + '\n'); changed_files.append(f)
+                    if not cur[l] or (en_changed and not hand and old is not None):
+                        out = translate(cur['en'], 'en', l)
+                        if out is not None:
+                            print('  %s %s -> %s: %s' % (f, tid, l, out[:60].replace('\n', ' '))); cur[l] = out; n += 1
+            new_snap[f + '|' + tid] = cur
+            rows.append({'id': tid, 'en': cur['en'], 'he': cur['he'], 'ru': cur['ru']})
+        doc = {'of': label_of(f, data), 'items': rows}
+        if rows and doc != old_tr and not dry:
+            os.makedirs(os.path.dirname(R + tp), exist_ok=True)
+            open(R + tp, 'w', encoding='utf8').write(json.dumps(doc, ensure_ascii=False, indent=2) + '\n')
     if not dry:
+        for g in glob.glob('content/translations/*.json', root_dir=R):   # translations of deleted pieces
+            if g not in keep: os.remove(R + g)
         open(SNAP, 'w', encoding='utf8').write(json.dumps(new_snap, ensure_ascii=False, indent=1, sort_keys=True) + '\n')
-    print('translated %d texts in %d files' % (n, len(changed_files)))
+    print('translated %d texts' % n)
 
 if __name__ == '__main__':
     print('gallery pieces moved to their category:', sort_gallery())
-    FILES[:] = sorted(f for f in glob.glob('content/**/*.json', root_dir=R, recursive=True) if os.path.basename(f) not in ('settings.json', 'order.json'))
+    FILES[:] = sorted(f for f in glob.glob('content/**/*.json', root_dir=R, recursive=True) if os.path.basename(f) not in ('settings.json', 'order.json') and not f.startswith('content/translations/'))
     main(dry='--dry' in sys.argv)
     print('order list updated:', sync_order())

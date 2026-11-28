@@ -5,17 +5,5 @@
     "hero_title": "Art In Glass",
     "hero_name": "Olga Rozin",
     "scroll": "Scroll down"
-  },
-  "translations": {
-    "he": {
-      "hero_title": "אמנות בזכוכית",
-      "hero_name": "אולגה רוזין",
-      "scroll": "גללו למטה"
-    },
-    "ru": {
-      "hero_title": "Искусство в стекле",
-      "hero_name": "Ольга Розин",
-      "scroll": "Прокрутите вниз"
-    }
   }
 }
