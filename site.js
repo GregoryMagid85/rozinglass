@@ -30,9 +30,10 @@
   function langURL(l) { return ROOT + (l === 'en' ? '' : l + '/') + (SLUG ? SLUG + '/' : ''); }
   var BOT = navigator.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|preview/i.test(navigator.userAgent || '');
   var saved = ls('rg-lang');
-  var L = PAGES ? (TX[root.lang] ? root.lang : 'en') : (TX[saved] ? saved : detectLang());
+  /* English is always the default; another language only when the visitor chose it */
+  var L = PAGES ? (TX[root.lang] ? root.lang : 'en') : (TX[saved] ? saved : 'en');
   if (PAGES && L === 'en' && !BOT) {
-    var want = TX[saved] ? saved : detectLang();
+    var want = TX[saved] ? saved : 'en';
     if (want !== 'en') { location.replace(langURL(want) + location.hash); return; }
   }
   window.RG_LANG = L;
