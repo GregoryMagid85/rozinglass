@@ -20,8 +20,17 @@
     if (/^(Europe\/(Moscow|Minsk|Kaliningrad|Samara|Volgograd|Kirov|Ulyanovsk|Saratov|Astrakhan|Simferopol)|Asia\/(Yekaterinburg|Omsk|Novosibirsk|Barnaul|Tomsk|Novokuznetsk|Krasnoyarsk|Irkutsk|Chita|Yakutsk|Vladivostok|Magadan|Sakhalin|Kamchatka|Anadyr|Almaty|Bishkek|Tashkent|Dushanbe|Ashgabat))$/.test(tz)) return 'ru';
     return 'en';
   }
+  /* On the real site every language has its own address (/, /he/, /ru/) so Google can list each one.
+     In a single-file preview the text is swapped in place instead. */
+  var PAGES = !!document.querySelector('meta[name="rg-pages"]');
+  var ROOT = new URL('.', document.baseURI).href;
+  var BOT = navigator.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|preview/i.test(navigator.userAgent || '');
   var saved = ls('rg-lang');
-  var L = TX[saved] ? saved : detectLang();
+  var L = PAGES ? (TX[root.lang] ? root.lang : 'en') : (TX[saved] ? saved : detectLang());
+  if (PAGES && L === 'en' && !BOT) {
+    var want = TX[saved] ? saved : detectLang();
+    if (want !== 'en') { location.replace(ROOT + want + '/' + location.hash); return; }
+  }
   window.RG_LANG = L;
   function tr(k, vars) { var s = (TX[L] && TX[L][k]) || TX.en[k] || ''; if (vars) Object.keys(vars).forEach(function (v) { s = s.replace('{' + v + '}', vars[v]); }); return s; }
   function title(g) { var t = TITLES[g.title]; return L === 'he' && t ? t[0] : L === 'ru' && t ? t[1] : g.title; }
@@ -48,7 +57,10 @@
     drawGallery(); drawCarousel(); drawProducts(); drawCart();
     if (window.rgChatLang) window.rgChatLang(L);
   }
-  window.rgSiteLang = function (l) { applyLang(l, true); closeAll(); };
+  window.rgSiteLang = function (l) {
+    if (PAGES) { ls('rg-lang', l); if (l !== L) { location.href = ROOT + (l === 'en' ? '' : l + '/'); return; } closeAll(); return; }
+    applyLang(l, true); closeAll();
+  };
   window.rgSetSiteLang = window.rgSiteLang;
 
   /* ---------- toast ---------- */
