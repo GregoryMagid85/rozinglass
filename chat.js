@@ -5,15 +5,15 @@ const T = {
   en: { title: "Olga's assistant", hi: "Hi, welcome to Rozin Glass! Ask me anything, in any language, or tap a question:", ph: "Type a message…",
     q: ["Do you make custom orders?", "How much do pieces cost?", "Can I visit the studio?", "Who is Olga Rozin?", "How do I care for glass?", "Tell me when new pieces are ready", "I'd like to leave a message for Olga"],
     vhi: "Hi! I'm listening. How can I help?", listen: "Listening… speak now (tap the phone to stop)", speak: "Speaking…", conn: "Connecting…",
-    sorry: "Sorry, the assistant is resting right now. Please use the phone or email icons at the top of the page.", err: "Connection problem. Please try again.", mic: "Please allow the microphone to talk by voice.", tr: "Show the whole website in English", orig: "Show the original website", code: "EN", name: "English", ex_t: "Before you go…", ex_p: "Every piece is one of a kind and sells once. Get first pick of Olga's new pieces before they go online, or ask about one made just for you.", ex_voice: "Talk with Olga's voice", ex_chat: "Get first pick of new pieces", ex_new: "I'd like first pick of new pieces before they go online", ex_cb: "Have Olga call me back", ex_call: "Call Olga now", ex_no: "No thanks", cbmsg: "I would like Olga to call me back.", vid: "Watch Olga at work", vidtxt: "Every piece is blown and shaped by hand in Olga's studio in Ramat Gan. Would you like something made just for you?" },
+    sorry: "Sorry, the assistant is resting right now. Please use the phone or email icons at the top of the page.", err: "Connection problem. Please try again.", mic: "Please allow the microphone to talk by voice.", tr: "Show the whole website in English", orig: "Show the original website", code: "EN", name: "English", ex_t: "Before you go…", ex_p: "Every piece is one of a kind and sells once. Get first pick of Olga's new pieces before they go online, or ask about one made just for you.", ex_voice: "Talk with Olga's voice", ex_chat: "Get first pick of new pieces", ex_new: "I'd like first pick of new pieces before they go online", ex_cb: "Have Olga call me back", ex_cb_ph: "Your phone number", ex_cb_send: "Call me back", ex_cb_ok: "Thank you! Olga will call you back soon.", ex_cb_bad: "Please write a phone number.", ex_cart_t: "Need help with your order?", ex_cart_p: "Olga can answer any question about a piece, shipping or payment, or call you back to finish the order together.", ex_call: "Call Olga now", ex_no: "No thanks", cbmsg: "I would like Olga to call me back.", vid: "Watch Olga at work", vidtxt: "Every piece is blown and shaped by hand in Olga's studio in Ramat Gan. Would you like something made just for you?" },
   he: { title: "העוזרת של אולגה", hi: "שלום, ברוכים הבאים לרוזין גלאס! אפשר לשאול אותי כל דבר, בכל שפה, או ללחוץ על שאלה:", ph: "כתבו הודעה…",
     q: ["האם את מקבלת הזמנות אישיות?", "כמה עולות העבודות?", "אפשר לבקר בסטודיו?", "מי זו אולגה רוזין?", "איך מטפלים בזכוכית?", "עדכנו אותי כשיש עבודות חדשות", "אני רוצה להשאיר הודעה לאולגה"],
     vhi: "שלום! אני מקשיבה. במה אפשר לעזור?", listen: "מקשיבה… דברו עכשיו (לחצו על הטלפון כדי לסיים)", speak: "מדברת…", conn: "מתחבר…",
-    sorry: "מצטערים, העוזרת לא זמינה כרגע. אפשר ליצור קשר דרך הטלפון או המייל בראש העמוד.", err: "בעיית חיבור. נסו שוב.", mic: "יש לאשר את המיקרופון כדי לדבר.", tr: "לתרגם את כל האתר לעברית", orig: "להציג את האתר המקורי", code: "עב", name: "Hebrew", ex_t: "רגע לפני שהולכים…", ex_p: "כל עבודה היא יחידה במינה ונמכרת פעם אחת. קבלו זכות ראשונים על העבודות החדשות של אולגה לפני שהן עולות לאתר, או שאלו על עבודה שתיווצר במיוחד בשבילכם.", ex_voice: "לדבר בקול של אולגה", ex_chat: "זכות ראשונים על עבודות חדשות", ex_new: "אשמח לקבל זכות ראשונים על עבודות חדשות לפני שהן עולות לאתר", ex_cb: "שאולגה תחזור אליי", ex_call: "להתקשר לאולגה עכשיו", ex_no: "לא תודה", cbmsg: "אשמח שאולגה תחזור אליי בטלפון.", vid: "לראות את אולגה בעבודה", vidtxt: "כל עבודה נופחת ומעוצבת ביד בסטודיו של אולגה ברמת גן. רוצים שתכין משהו במיוחד בשבילכם?" },
+    sorry: "מצטערים, העוזרת לא זמינה כרגע. אפשר ליצור קשר דרך הטלפון או המייל בראש העמוד.", err: "בעיית חיבור. נסו שוב.", mic: "יש לאשר את המיקרופון כדי לדבר.", tr: "לתרגם את כל האתר לעברית", orig: "להציג את האתר המקורי", code: "עב", name: "Hebrew", ex_t: "רגע לפני שהולכים…", ex_p: "כל עבודה היא יחידה במינה ונמכרת פעם אחת. קבלו זכות ראשונים על העבודות החדשות של אולגה לפני שהן עולות לאתר, או שאלו על עבודה שתיווצר במיוחד בשבילכם.", ex_voice: "לדבר בקול של אולגה", ex_chat: "זכות ראשונים על עבודות חדשות", ex_new: "אשמח לקבל זכות ראשונים על עבודות חדשות לפני שהן עולות לאתר", ex_cb: "שאולגה תחזור אליי", ex_cb_ph: "מספר הטלפון שלך", ex_cb_send: "שתחזור אליי", ex_cb_ok: "תודה! אולגה תחזור אליך בקרוב.", ex_cb_bad: "נא לכתוב מספר טלפון.", ex_cart_t: "צריכים עזרה עם ההזמנה?", ex_cart_p: "אולגה תענה על כל שאלה על עבודה, משלוח או תשלום, או תחזור אליכם כדי להשלים את ההזמנה יחד.", ex_call: "להתקשר לאולגה עכשיו", ex_no: "לא תודה", cbmsg: "אשמח שאולגה תחזור אליי בטלפון.", vid: "לראות את אולגה בעבודה", vidtxt: "כל עבודה נופחת ומעוצבת ביד בסטודיו של אולגה ברמת גן. רוצים שתכין משהו במיוחד בשבילכם?" },
   ru: { title: "Помощница Ольги", hi: "Здравствуйте, добро пожаловать в Rozin Glass! Спросите что угодно на любом языке или нажмите на вопрос:", ph: "Напишите сообщение…",
     q: ["Вы делаете изделия на заказ?", "Сколько стоят работы?", "Можно посетить студию?", "Кто такая Ольга Розин?", "Как ухаживать за стеклом?", "Сообщите мне о новых работах", "Хочу оставить сообщение Ольге"],
     vhi: "Здравствуйте! Я слушаю. Чем могу помочь?", listen: "Слушаю… говорите (нажмите на телефон, чтобы завершить)", speak: "Говорю…", conn: "Подключение…",
-    sorry: "Извините, помощница сейчас недоступна. Свяжитесь через телефон или почту вверху страницы.", err: "Проблема со связью. Попробуйте ещё раз.", mic: "Разрешите доступ к микрофону, чтобы говорить.", tr: "Перевести весь сайт на русский", orig: "Показать сайт без перевода", code: "RU", name: "Russian", ex_t: "Прежде чем уйти…", ex_p: "Каждая работа уникальна и продаётся один раз. Узнайте о новых работах Ольги первыми, ещё до появления на сайте, или спросите о работе, сделанной специально для вас.", ex_voice: "Поговорить голосом Ольги", ex_chat: "Первым узнать о новых работах", ex_new: "Хочу первым узнавать о новых работах, ещё до появления на сайте", ex_cb: "Попросить Ольгу перезвонить", ex_call: "Позвонить Ольге сейчас", ex_no: "Нет, спасибо", cbmsg: "Я бы хотел(а), чтобы Ольга мне перезвонила.", vid: "Посмотреть, как работает Ольга", vidtxt: "Каждое изделие выдувается и формируется вручную в студии Ольги в Рамат-Гане. Хотите, чтобы она сделала что-то специально для вас?" }
+    sorry: "Извините, помощница сейчас недоступна. Свяжитесь через телефон или почту вверху страницы.", err: "Проблема со связью. Попробуйте ещё раз.", mic: "Разрешите доступ к микрофону, чтобы говорить.", tr: "Перевести весь сайт на русский", orig: "Показать сайт без перевода", code: "RU", name: "Russian", ex_t: "Прежде чем уйти…", ex_p: "Каждая работа уникальна и продаётся один раз. Узнайте о новых работах Ольги первыми, ещё до появления на сайте, или спросите о работе, сделанной специально для вас.", ex_voice: "Поговорить голосом Ольги", ex_chat: "Первым узнать о новых работах", ex_new: "Хочу первым узнавать о новых работах, ещё до появления на сайте", ex_cb: "Попросить Ольгу перезвонить", ex_cb_ph: "Ваш номер телефона", ex_cb_send: "Перезвоните мне", ex_cb_ok: "Спасибо! Ольга скоро вам перезвонит.", ex_cb_bad: "Пожалуйста, напишите номер телефона.", ex_cart_t: "Нужна помощь с заказом?", ex_cart_p: "Ольга ответит на любой вопрос о работе, доставке или оплате или перезвонит, чтобы вместе оформить заказ.", ex_call: "Позвонить Ольге сейчас", ex_no: "Нет, спасибо", cbmsg: "Я бы хотел(а), чтобы Ольга мне перезвонила.", vid: "Посмотреть, как работает Ольга", vidtxt: "Каждое изделие выдувается и формируется вручную в студии Ольги в Рамат-Гане. Хотите, чтобы она сделала что-то специально для вас?" }
 };
 function detectLang() {
   const langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']).map(x => String(x).slice(0, 2).toLowerCase());
@@ -304,39 +304,69 @@ function inHours() {
     return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'].includes(day) && m >= 600 && m < 1110;
   } catch (e) { return false; }
 }
+let exitKind = 'leave';
 function fillExit() {
   ex.dir = LANG === 'he' ? 'rtl' : 'ltr';
-  $('rg-ex-t').textContent = t.ex_t; $('rg-ex-p').textContent = t.ex_p;
+  $('rg-ex-t').textContent = exitKind === 'cart' ? t.ex_cart_t : t.ex_t;
+  $('rg-ex-p').textContent = exitKind === 'cart' ? t.ex_cart_p : t.ex_p;
   $('rg-ex-voice').querySelector('span').textContent = t.ex_voice;
   $('rg-ex-chat').querySelector('span').textContent = t.ex_chat;
+  $('rg-ex-chat').style.display = exitKind === 'cart' ? 'none' : 'flex';
   $('rg-ex-cb').querySelector('span').textContent = t.ex_cb;
+  $('rg-cb-in').placeholder = t.ex_cb_ph; $('rg-cb-send').textContent = t.ex_cb_send;
+  $('rg-cb-form').hidden = true; $('rg-cb-msg').textContent = '';
   $('rg-ex-call').querySelector('span').textContent = t.ex_call;
   $('rg-ex-call').style.display = inHours() ? 'flex' : 'none';
   $('rg-ex-no').textContent = t.ex_no;
 }
-let exitShown = sstore('rg-exit-shown') === '1', viaBack = false;
-function showExit(back) {
-  if (exitShown || isBot || panel.classList.contains('open')) return false;
-  exitShown = true; sstore('rg-exit-shown', '1'); viaBack = !!back;
+/* "Before you go" shows whenever a visitor is about to leave (Back button, or the mouse heading to close the tab),
+   and when someone closes the cart without ordering. Never on a timer; at most every 45 seconds, 4 times a visit. */
+let exitCount = Number(sstore('rg-exit-count') || 0), lastExit = 0, viaBack = false;
+function showExit(back, kind) {
+  if (isBot || panel.classList.contains('open') || ex.classList.contains('open')) return false;
+  if ((kind !== 'cart' && Date.now() - lastExit < 45000) || exitCount >= 4) return false;
+  exitCount++; sstore('rg-exit-count', String(exitCount)); lastExit = Date.now(); viaBack = !!back; exitKind = kind || 'leave';
   fillExit(); ex.classList.add('open'); return true;
 }
-function hideExit() { ex.classList.remove('open'); }
+window.rgShowExit = (kind) => showExit(false, kind);
+function hideExit() { if (!ex.classList.contains('open')) return; ex.classList.remove('open'); rearm(); }
 function openPanel() { panel.classList.add('open'); $('rg-fab').style.display = 'none'; chatOpened = true; restoreVids(); }
 $('rg-ex-voice').onclick = () => { hideExit(); openPanel(); toggleVoice(); };
 $('rg-ex-chat').onclick = () => { hideExit(); openPanel(); send(t.ex_new); };
-$('rg-ex-cb').onclick = () => { hideExit(); openPanel(); send(t.cbmsg); };
-$('rg-ex-call').onclick = () => { hideExit(); leadSent = true; alertTG('📞 Rozin Glass: a visitor tapped "Call Olga now"', visitInfo()); };
-$('rg-ex-no').onclick = () => { hideExit(); if (viaBack) window.history.back(); };
+/* call back: the visitor leaves a number right here, Olga gets it by email (and Telegram) */
+$('rg-ex-cb').onclick = () => { $('rg-cb-form').hidden = false; $('rg-cb-in').focus(); };
+$('rg-cb-form').onsubmit = (e) => {
+  e.preventDefault();
+  const num = $('rg-cb-in').value.trim();
+  if (!/\d[\d\s()+-]{6,}/.test(num)) { $('rg-cb-msg').textContent = t.ex_cb_bad; return; }
+  leadSent = true;
+  const body = 'Phone: ' + num + '\nLanguage: ' + t.name + '\n' + visitInfo();
+  alertTG('📞 Rozin Glass: please call back ' + num, body);
+  if (/(^|\.)rozinglass\.com$/.test(location.hostname) && window.RG) {
+    const payload = JSON.stringify({ phone: num, language: t.name, _subject: 'Call-back request from rozinglass.com', _template: 'table', _captcha: 'false' });
+    [window.RG.email.join('@'), ['grigorimagid', 'gmail.com'].join('@')].forEach(to => fetch('https://formsubmit.co/ajax/' + to, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: payload }).catch(() => {}));
+  }
+  $('rg-cb-msg').textContent = t.ex_cb_ok; $('rg-cb-in').value = '';
+  setTimeout(() => { ex.classList.remove('open'); rearm(); }, 2200);
+};
+$('rg-ex-call').onclick = () => { ex.classList.remove('open'); rearm(); leadSent = true; alertTG('📞 Rozin Glass: a visitor tapped "Call Olga now"', visitInfo()); };
+$('rg-ex-no').onclick = () => { ex.classList.remove('open'); if (viaBack) window.history.back(); else rearm(); };
 ex.addEventListener('click', (e) => { if (e.target === ex) hideExit(); });
-document.addEventListener('mouseout', (e) => { if (!e.relatedTarget && e.clientY <= 0 && activeSec >= 20) showExit(false); });
+/* desktop: the mouse leaves through the top of the window, moving up (towards the tabs or the close button) */
+document.addEventListener('mouseout', (e) => { if (!e.relatedTarget && e.clientY <= 0 && e.movementY < 0 && activeSec >= 15) showExit(false); });
+/* phones and desktop: the Back button */
 let trapArmed = false;
-function armTrap() { if (trapArmed || exitShown) return; trapArmed = true; try { window.history.pushState({ rgTrap: 1 }, '', location.href); } catch (e) {} }
+function armTrap() { if (trapArmed) return; trapArmed = true; try { window.history.pushState({ rgTrap: 1 }, '', location.href); } catch (e) {} }
+function rearm() { armTrap(); }
 ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, armTrap, { passive: true }));
-window.addEventListener('popstate', () => { if (trapArmed && !exitShown) { if (!showExit(true)) window.history.back(); } });
-
+window.addEventListener('popstate', () => {
+  if (!trapArmed) return; trapArmed = false;
+  if (panel.classList.contains('open')) { closePanel(); armTrap(); return; }   /* Back while chatting closes the chat first */
+  if (!showExit(true)) window.history.back();
+});
 
 /* ---------- open the chat from buttons on the page ---------- */
-window.rgOpenChat = (text) => { hideExit(); openPanel(); if (text) send(text); else setTimeout(() => input.focus(), 50); };
+window.rgOpenChat = (text) => { ex.classList.remove('open'); openPanel(); if (text) send(text); else setTimeout(() => input.focus(), 50); };
 window.rgChatLang = (l) => { if (!T[l]) return; DEFAULT_LANG = l; applyLang(l); };
 document.querySelectorAll('[data-chat]').forEach(b => b.addEventListener('click', (e) => { e.preventDefault(); window.rgOpenChat(b.dataset.chat || ''); }));
 document.querySelectorAll('[data-video]').forEach(b => b.addEventListener('click', (e) => { e.preventDefault(); hideExit(); openPanel(); showVideo(); }));

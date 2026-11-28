@@ -419,6 +419,12 @@
     var a = e.target.closest('[data-add]'); if (a && !a.disabled) { cart.push(a.dataset.add); saveCart(); drawCart(); toast(tr('added')); }
     var r = e.target.closest('[data-rm]'); if (r) { cart.splice(+r.dataset.rm, 1); saveCart(); drawCart(); }
   });
+  /* closing the cart with pieces in it, without starting the order, offers help */
+  var ordering = false;
+  ['#cart-wa', '#cart-paypal'].forEach(function (q) { $(q).addEventListener('click', function () { ordering = true; }); });
+  function cartClosed() { if (cart.length && !ordering && window.rgShowExit) setTimeout(function () { window.rgShowExit('cart'); }, 450); }
+  $('#cart .x').addEventListener('click', cartClosed);
+  $('#scrim').addEventListener('click', cartClosed);
   $('#open-cart').addEventListener('click', function () { closeAll(); lastFocus = this; $('#cart').hidden = false; $('#scrim').hidden = false; lock(true); $('#cart .x').focus(); });
   $('#cart .x').addEventListener('click', closeAll);
   $('#scrim').addEventListener('click', closeAll);

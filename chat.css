@@ -66,3 +66,9 @@ html body{top:0!important}
 @keyframes rgbr{50%{box-shadow:0 0 0 9px rgba(154,215,230,.5),0 0 18px rgba(154,215,230,.6)}}
 
 :root{--rg-olga:url("images/olga.jpg")}
+
+#rg-cb-form{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+#rg-cb-form[hidden]{display:none}
+#rg-cb-in{flex:1 1 160px;min-width:0;border:1px solid #d9d9de;border-radius:12px;padding:11px 12px;font:16px system-ui,sans-serif}
+#rg-cb-send{flex:0 0 auto;border:0;border-radius:12px;padding:11px 14px;background:#111;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer}
+#rg-cb-msg{flex:1 1 100%;font-size:14px;color:#2b5a71;min-height:0}
