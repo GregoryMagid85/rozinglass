@@ -5,6 +5,7 @@
     "images/media/nevalyashky.jpg"
   ],
   "featured": true,
+  "new": false,
   "order": 30,
   "hidden": false
 }

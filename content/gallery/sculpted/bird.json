@@ -5,6 +5,7 @@
     "images/media/bird.jpg"
   ],
   "featured": true,
+  "new": false,
   "order": 90,
   "hidden": false
 }

@@ -5,6 +5,7 @@
     "images/media/frosted-vase.jpg"
   ],
   "featured": false,
+  "new": false,
   "order": 120,
   "hidden": false
 }

@@ -5,6 +5,7 @@
     "images/media/three-vases.jpg"
   ],
   "featured": true,
+  "new": true,
   "order": 24,
   "hidden": false
 }

@@ -7,6 +7,7 @@
     "images/media/face-side2.jpg"
   ],
   "featured": true,
+  "new": false,
   "order": 50,
   "hidden": false
 }

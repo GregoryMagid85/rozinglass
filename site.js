@@ -156,11 +156,11 @@
   function tile(g, k, late) {
     var i = C.gallery.indexOf(g), n = g.images.length, t = title(g);
     return '<figure class="tile' + (late ? ' late' : '') + '" style="--k:' + k + '" tabindex="0" role="button" aria-label="' + esc(t) + '" data-i="' + i + '"' + (n > 1 ? ' data-multi="' + n + '"' : '') + '>' + photos(g, '', ' loading="lazy" alt="' + esc(t) + '"') +
-      (n > 1 ? '<span class="count">' + esc(tr('photos', { n: n })) + '</span>' : '') + '<figcaption>' + esc(t) + '</figcaption></figure>';
+      (n > 1 ? '<span class="count">' + esc(tr('photos', { n: n })) + '</span>' : '') + (g.new ? '<span class="new-badge">' + esc(tr('new_badge')) + '</span>' : '') + '<figcaption>' + esc(t) + '</figcaption></figure>';
   }
   function drawGallery(animateFrom) {
     if (!HAS('gallery')) return;
-    var items = C.gallery.filter(function (g) { return filter === 'all' || g.cat === filter; });
+    var items = C.gallery.filter(function (g) { return filter === 'all' || (filter === 'new' ? g.new : g.cat === filter); });
     var shown = expanded ? items : items.slice(0, FIRST);
     grid.innerHTML = shown.map(function (g, k) { var late = animateFrom !== undefined && k >= animateFrom; return tile(g, late ? k - animateFrom : 0, late); }).join('');
     moreBtn.parentNode.hidden = items.length <= FIRST;
@@ -177,6 +177,7 @@
       window.scrollBy({ top: moreBtn.getBoundingClientRect().top - before, behavior: 'instant' });
     }
   });
+  if (!C.gallery.some(function (g) { return g.new; })) $$('.filters .f-new').forEach(function (b) { b.hidden = true; });
   $$('.filters button').forEach(function (b) {
     b.addEventListener('click', function () { $$('.filters button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); filter = b.dataset.f; drawGallery(0); });
   });

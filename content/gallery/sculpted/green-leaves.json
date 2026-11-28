@@ -5,6 +5,7 @@
     "images/media/green-leaves.jpg"
   ],
   "featured": false,
+  "new": false,
   "order": 70,
   "hidden": false
 }

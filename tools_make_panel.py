@@ -28,6 +28,7 @@ NAME = '      - { name: title_en, label: Name, description: %s, type: string, re
 PIECE = NAME + '''      - { name: category, label: Rubric, description: "Changing it moves the piece to that rubric when you publish.", type: select, options: { values: [ { value: blown, label: "Blown" }, { value: sculpted, label: "Hot sculpted" } ] } }
       - { name: images, label: Photos, description: "Drag the ⠿ handle to reorder. The first photo is the main one. Phone photos are fine: the site makes them smaller automatically.", type: image, list: true }
       - { name: featured, label: "Show in the top carousel", type: boolean }
+      - { name: new, label: "New work (shown under \"Fresh from the furnace\" with a New badge)", description: "Switch it off when the piece is no longer new.", type: boolean }
       - { name: hidden, label: "Hide from the site", type: boolean }
       - { name: order, type: number, hidden: true }
 '''

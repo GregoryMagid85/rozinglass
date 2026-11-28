@@ -5,6 +5,7 @@
     "images/media/green-rose.jpg"
   ],
   "featured": false,
+  "new": false,
   "order": 180,
   "hidden": false
 }

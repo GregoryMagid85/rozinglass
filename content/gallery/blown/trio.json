@@ -5,6 +5,7 @@
     "images/media/venetian-goblets.jpg"
   ],
   "featured": true,
+  "new": true,
   "order": 5,
   "hidden": false
 }

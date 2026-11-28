@@ -5,6 +5,7 @@
     "images/media/snifter.jpg"
   ],
   "featured": false,
+  "new": false,
   "order": 210,
   "hidden": false
 }

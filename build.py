@@ -115,7 +115,7 @@ if _fav and _fav != DEFAULT_FAV and os.path.exists(R + _fav) and Image:
     sq.save(OUT + 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
 
 # ---------- data for the page scripts ----------
-gallery = [{'title': fl(g, 'title', 'en'), 'cat': g.get('category', 'blown'), 'images': [photo(p) for p in g.get('images') or [] if p], 'featured': bool(g.get('featured'))} for g in GALLERY]
+gallery = [{'title': fl(g, 'title', 'en'), 'cat': g.get('category', 'blown'), 'images': [photo(p) for p in g.get('images') or [] if p], 'featured': bool(g.get('featured')), 'new': bool(g.get('new'))} for g in GALLERY]
 gallery = [g for g in gallery if g['images']]
 products = []
 for p in SHOP:

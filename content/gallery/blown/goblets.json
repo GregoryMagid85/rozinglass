@@ -5,6 +5,7 @@
     "images/media/goblets.jpg"
   ],
   "featured": false,
+  "new": false,
   "order": 140,
   "hidden": false
 }

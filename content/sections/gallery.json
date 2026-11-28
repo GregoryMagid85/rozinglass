@@ -4,6 +4,7 @@
   "texts": {
     "ga_title": "Gallery",
     "f_all": "All",
+    "f_new": "Fresh from the furnace",
     "f_blown": "Blown",
     "f_sculpted": "Hot sculpted",
     "blown": "Blown",
@@ -14,6 +15,7 @@
     "photo_of": "photo {k} of {n}",
     "zoom_hint": "Hold to zoom",
     "zoom": "Zoom in",
-    "drag": "Swipe to see more"
+    "drag": "Swipe to see more",
+    "new_badge": "New"
   }
 }

@@ -5,6 +5,7 @@
     "images/media/candelabra.jpg"
   ],
   "featured": true,
+  "new": true,
   "order": 20,
   "hidden": false
 }

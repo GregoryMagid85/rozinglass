@@ -5,6 +5,7 @@
     "images/media/candle-in-hand.jpg"
   ],
   "featured": true,
+  "new": true,
   "order": 21,
   "hidden": false
 }

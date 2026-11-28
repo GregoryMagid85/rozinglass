@@ -5,6 +5,7 @@
     "images/media/blue-rose.jpg"
   ],
   "featured": true,
+  "new": true,
   "order": 22,
   "hidden": false
 }

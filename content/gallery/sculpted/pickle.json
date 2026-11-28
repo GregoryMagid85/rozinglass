@@ -5,6 +5,7 @@
     "images/media/pickle.jpg"
   ],
   "featured": false,
+  "new": false,
   "order": 110,
   "hidden": false
 }

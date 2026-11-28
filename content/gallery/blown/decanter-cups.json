@@ -5,6 +5,7 @@
     "images/media/decanter-cups.jpg"
   ],
   "featured": true,
+  "new": false,
   "order": 20,
   "hidden": false
 }

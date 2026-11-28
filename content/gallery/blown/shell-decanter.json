@@ -5,6 +5,7 @@
     "images/media/shell-decanter.jpg"
   ],
   "featured": false,
+  "new": false,
   "order": 80,
   "hidden": false
 }

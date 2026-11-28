@@ -345,3 +345,9 @@ body.ov-open .site-switch, html.chat-lock .site-switch { display: none; }
 .sec-text .prose { margin-top: 0; }
 .page-head { padding-bottom: 0; }
 .page-head + .sec-text { padding-top: 0; }
+
+/* "New" badge on fresh pieces, and their filter button */
+.tile .new-badge { position: absolute; left: 10px; top: 10px; z-index: 2; background: var(--hl, #e8742a); color: #fff; font: 700 11px var(--body); letter-spacing: .1em; text-transform: uppercase; padding: 4px 9px; border-radius: 2px; box-shadow: 0 2px 8px rgba(0,0,0,.18); pointer-events: none; }
+[dir="rtl"] .tile .new-badge { left: auto; right: 10px; }
+.filters .f-new { border-color: var(--hl, #e8742a); color: var(--hl, #e8742a); }
+.filters .f-new[aria-pressed="true"] { background: var(--hl, #e8742a); color: #fff; }

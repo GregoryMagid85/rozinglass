@@ -5,6 +5,7 @@
     "images/media/green-splash-platter-and-vase.jpg"
   ],
   "featured": true,
+  "new": false,
   "order": 7,
   "hidden": false
 }

@@ -5,6 +5,7 @@
     "images/media/hand.jpg"
   ],
   "featured": false,
+  "new": false,
   "order": 200,
   "hidden": false
 }

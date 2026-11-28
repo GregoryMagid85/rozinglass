@@ -5,6 +5,7 @@
     "images/media/spiky-decanter.jpg"
   ],
   "featured": false,
+  "new": false,
   "order": 100,
   "hidden": false
 }

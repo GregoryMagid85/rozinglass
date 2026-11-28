@@ -5,6 +5,7 @@
     "images/media/red-rose.jpg"
   ],
   "featured": true,
+  "new": false,
   "order": 150,
   "hidden": false
 }

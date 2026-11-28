@@ -123,6 +123,7 @@ content:
       - { name: category, label: Rubric, description: "Changing it moves the piece to that rubric when you publish.", type: select, options: { values: [ { value: blown, label: "Blown" }, { value: sculpted, label: "Hot sculpted" } ] } }
       - { name: images, label: Photos, description: "Drag the ⠿ handle to reorder. The first photo is the main one. Phone photos are fine: the site makes them smaller automatically.", type: image, list: true }
       - { name: featured, label: "Show in the top carousel", type: boolean }
+      - { name: new, label: "New work (shown under "Fresh from the furnace" with a New badge)", description: "Switch it off when the piece is no longer new.", type: boolean }
       - { name: hidden, label: "Hide from the site", type: boolean }
       - { name: order, type: number, hidden: true }
 
@@ -143,6 +144,7 @@ content:
       - { name: category, label: Rubric, description: "Changing it moves the piece to that rubric when you publish.", type: select, options: { values: [ { value: blown, label: "Blown" }, { value: sculpted, label: "Hot sculpted" } ] } }
       - { name: images, label: Photos, description: "Drag the ⠿ handle to reorder. The first photo is the main one. Phone photos are fine: the site makes them smaller automatically.", type: image, list: true }
       - { name: featured, label: "Show in the top carousel", type: boolean }
+      - { name: new, label: "New work (shown under "Fresh from the furnace" with a New badge)", description: "Switch it off when the piece is no longer new.", type: boolean }
       - { name: hidden, label: "Hide from the site", type: boolean }
       - { name: order, type: number, hidden: true }
 
@@ -163,6 +165,7 @@ content:
       - { name: category, label: Rubric, description: "Changing it moves the piece to that rubric when you publish.", type: select, options: { values: [ { value: blown, label: "Blown" }, { value: sculpted, label: "Hot sculpted" } ] } }
       - { name: images, label: Photos, description: "Drag the ⠿ handle to reorder. The first photo is the main one. Phone photos are fine: the site makes them smaller automatically.", type: image, list: true }
       - { name: featured, label: "Show in the top carousel", type: boolean }
+      - { name: new, label: "New work (shown under "Fresh from the furnace" with a New badge)", description: "Switch it off when the piece is no longer new.", type: boolean }
       - { name: hidden, label: "Hide from the site", type: boolean }
       - { name: order, type: number, hidden: true }
 
@@ -182,6 +185,7 @@ content:
         fields:
           - { name: ga_title, label: "Gallery", type: string }
           - { name: f_all, label: "All", type: string }
+          - { name: f_new, label: "Fresh from the furnace", type: string }
           - { name: f_blown, label: "Blown", type: string }
           - { name: f_sculpted, label: "Hot sculpted", type: string }
           - { name: blown, label: "Blown", type: string }
@@ -192,6 +196,7 @@ content:
           - { name: photo_of, label: "photo {k} of {n}", type: string }
           - { name: zoom_hint, label: "Hold to zoom", type: string }
           - { name: zoom, label: "Zoom in", type: string }
+          - { name: new_badge, label: "New", type: string }
 
   - name: shop_items
     label: "· Shop · Pieces for sale"

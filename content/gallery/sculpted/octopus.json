@@ -6,6 +6,7 @@
     "images/media/octopus.jpg"
   ],
   "featured": false,
+  "new": false,
   "order": 170,
   "hidden": false
 }

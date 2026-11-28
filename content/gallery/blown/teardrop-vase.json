@@ -6,6 +6,7 @@
     "images/media/teardrop-vase.jpg"
   ],
   "featured": true,
+  "new": false,
   "order": 40,
   "hidden": false
 }

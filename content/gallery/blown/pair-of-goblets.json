@@ -5,6 +5,7 @@
     "images/media/pair-of-goblets.jpg"
   ],
   "featured": true,
+  "new": true,
   "order": 25,
   "hidden": false
 }

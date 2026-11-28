@@ -5,6 +5,7 @@
     "images/media/optic-cup.jpg"
   ],
   "featured": false,
+  "new": false,
   "order": 160,
   "hidden": false
 }
