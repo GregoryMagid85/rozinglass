@@ -1,89 +1,61 @@
 {
   "texts": {
-    "cart": {
-      "en": "Your Cart",
-      "he": "הסל שלך",
-      "ru": "Ваша корзина"
+    "cart": "Your Cart",
+    "cart_empty": "Your shopping cart is empty",
+    "total": "Total",
+    "pay_pp": "Pay with PayPal",
+    "send_wa": "Send order to Olga on WhatsApp",
+    "keep": "Continue shopping",
+    "remove": "Remove",
+    "f_h": "Contact Us",
+    "f_p": "Fill out the form or write to Olga directly:",
+    "f_name": "Full Name",
+    "f_mail": "Email address",
+    "f_desc": "Message",
+    "f_send": "Send",
+    "f_err": "Please fill in your name, a valid email address and your message.",
+    "f_sending": "Sending…",
+    "f_ok": "Thank you, your message was sent. Olga will reply soon.",
+    "f_prev": "Preview only: on the live site this is sent to Olga."
+  },
+  "translations": {
+    "he": {
+      "cart": "הסל שלך",
+      "cart_empty": "סל הקניות ריק",
+      "total": "סה\"כ",
+      "pay_pp": "תשלום ב-PayPal",
+      "send_wa": "שליחת ההזמנה לאולגה בוואטסאפ",
+      "keep": "להמשך קנייה",
+      "remove": "הסרה",
+      "f_h": "צור קשר",
+      "f_p": "מלאו את הטופס או כתבו לאולגה ישירות:",
+      "f_name": "שם מלא",
+      "f_mail": "כתובת מייל",
+      "f_desc": "הודעה",
+      "f_send": "שליחה",
+      "f_err": "נא למלא שם, כתובת מייל תקינה והודעה.",
+      "f_sending": "שולח…",
+      "f_ok": "תודה, ההודעה נשלחה. אולגה תחזור אליכם בקרוב.",
+      "f_prev": "תצוגה מקדימה בלבד: באתר החי ההודעה נשלחת לאולגה."
     },
-    "cart_empty": {
-      "en": "Your shopping cart is empty",
-      "he": "סל הקניות ריק",
-      "ru": "Корзина пуста"
-    },
-    "total": {
-      "en": "Total",
-      "he": "סה\"כ",
-      "ru": "Итого"
-    },
-    "pay_pp": {
-      "en": "Pay with PayPal",
-      "he": "תשלום ב-PayPal",
-      "ru": "Оплатить через PayPal"
-    },
-    "send_wa": {
-      "en": "Send order to Olga on WhatsApp",
-      "he": "שליחת ההזמנה לאולגה בוואטסאפ",
-      "ru": "Отправить заказ Ольге в WhatsApp"
-    },
-    "keep": {
-      "en": "Continue shopping",
-      "he": "להמשך קנייה",
-      "ru": "Продолжить покупки"
-    },
-    "remove": {
-      "en": "Remove",
-      "he": "הסרה",
-      "ru": "Удалить"
-    },
-    "f_h": {
-      "en": "Contact Us",
-      "he": "צור קשר",
-      "ru": "Связаться"
-    },
-    "f_p": {
-      "en": "Fill out the form or write to Olga directly:",
-      "he": "מלאו את הטופס או כתבו לאולגה ישירות:",
-      "ru": "Заполните форму или напишите Ольге напрямую:"
-    },
-    "f_name": {
-      "en": "Full Name",
-      "he": "שם מלא",
-      "ru": "Имя и фамилия"
-    },
-    "f_mail": {
-      "en": "Email address",
-      "he": "כתובת מייל",
-      "ru": "Электронная почта"
-    },
-    "f_desc": {
-      "en": "Message",
-      "he": "הודעה",
-      "ru": "Сообщение"
-    },
-    "f_send": {
-      "en": "Send",
-      "he": "שליחה",
-      "ru": "Отправить"
-    },
-    "f_err": {
-      "en": "Please fill in your name, a valid email address and your message.",
-      "he": "נא למלא שם, כתובת מייל תקינה והודעה.",
-      "ru": "Пожалуйста, укажите имя, правильный адрес почты и сообщение."
-    },
-    "f_sending": {
-      "en": "Sending…",
-      "he": "שולח…",
-      "ru": "Отправка…"
-    },
-    "f_ok": {
-      "en": "Thank you, your message was sent. Olga will reply soon.",
-      "he": "תודה, ההודעה נשלחה. אולגה תחזור אליכם בקרוב.",
-      "ru": "Спасибо, сообщение отправлено. Ольга скоро ответит."
-    },
-    "f_prev": {
-      "en": "Preview only: on the live site this is sent to Olga.",
-      "he": "תצוגה מקדימה בלבד: באתר החי ההודעה נשלחת לאולגה.",
-      "ru": "Только предпросмотр: на сайте сообщение уйдёт Ольге."
+    "ru": {
+      "cart": "Ваша корзина",
+      "cart_empty": "Корзина пуста",
+      "total": "Итого",
+      "pay_pp": "Оплатить через PayPal",
+      "send_wa": "Отправить заказ Ольге в WhatsApp",
+      "keep": "Продолжить покупки",
+      "remove": "Удалить",
+      "f_h": "Связаться",
+      "f_p": "Заполните форму или напишите Ольге напрямую:",
+      "f_name": "Имя и фамилия",
+      "f_mail": "Электронная почта",
+      "f_desc": "Сообщение",
+      "f_send": "Отправить",
+      "f_err": "Пожалуйста, укажите имя, правильный адрес почты и сообщение.",
+      "f_sending": "Отправка…",
+      "f_ok": "Спасибо, сообщение отправлено. Ольга скоро ответит.",
+      "f_prev": "Только предпросмотр: на сайте сообщение уйдёт Ольге."
     }
   }
 }

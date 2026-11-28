@@ -31,7 +31,8 @@ def coll(folder):
         if not d.get('hidden'): items.append(d)
     return sorted(items, key=lambda d: (d.get('order') if isinstance(d.get('order'), (int, float)) else 999, d['_slug']))
 def fl(d, name, l):
-    return ((d.get('%s_%s' % (name, l)) or d.get('%s_en' % name) or '')).strip()
+    v = d.get('%s_%s' % (name, l)) or (d.get('translations') or {}).get('%s_%s' % (name, l)) or d.get('%s_en' % name) or ''
+    return v.strip()
 ORDER = load('content/order.json') if os.path.exists(R + 'content/order.json') else {}
 def arrange(items, folder):
     """the drag-and-drop order from the panel; pieces not in that list go at the end"""
@@ -41,13 +42,15 @@ def arrange(items, folder):
         pos.setdefault(p.strip().lower(), i); pos.setdefault(os.path.splitext(os.path.basename(p))[0], i)
     return sorted(items, key=lambda d: (pos.get(fl(d, 'title', 'en').lower(), pos.get(d['_slug'], 10000)), d.get('order') if isinstance(d.get('order'), (int, float)) else 999))
 GALLERY, SHOP, PAGES = arrange(coll('gallery'), 'gallery'), arrange(coll('shop'), 'shop'), arrange(coll('pages'), 'pages')
-TX = {l: {k: v.get(l) or v.get('en', '') for sec in TEXTS.values() for k, v in sec.items()} for l in LANGS}
+TX = {l: {} for l in LANGS}
+for name, sec in SEC.items():
+    for k, en in (sec.get('texts') or {}).items():
+        en = en.get('en', '') if isinstance(en, dict) else (en or '')
+        TX['en'][k] = en
+        for l in ('he', 'ru'): TX[l][k] = ((sec.get('translations') or {}).get(l) or {}).get(k) or en
 def tl(obj, l):
     obj = obj or {}
     return (obj.get(l) or obj.get('en') or '').strip()
-def fl(d, name, l):
-    """title_en / title_he / title_ru style fields, falling back to English"""
-    return ((d.get('%s_%s' % (name, l)) or d.get('%s_en' % name) or '')).strip()
 
 # ---------- output folder ----------
 shutil.rmtree(OUT, ignore_errors=True)

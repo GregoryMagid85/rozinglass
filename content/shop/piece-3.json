@@ -1,13 +1,15 @@
 {
   "title_en": "",
-  "title_he": "",
-  "title_ru": "",
   "description_en": "",
-  "description_he": "",
-  "description_ru": "",
   "price": null,
   "images": [],
   "paypal": "",
   "status": "soon",
-  "order": 30
+  "order": 30,
+  "translations": {
+    "title_he": "",
+    "title_ru": "",
+    "description_he": "",
+    "description_ru": ""
+  }
 }

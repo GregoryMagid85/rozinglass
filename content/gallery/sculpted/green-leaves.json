@@ -1,12 +1,14 @@
 {
   "title_en": "Green leaves",
-  "title_he": "עלים ירוקים",
-  "title_ru": "Зелёные листья",
   "category": "sculpted",
   "images": [
     "images/media/green-leaves.jpg"
   ],
   "featured": false,
   "order": 70,
-  "hidden": false
+  "hidden": false,
+  "translations": {
+    "title_he": "עלים ירוקים",
+    "title_ru": "Зелёные листья"
+  }
 }

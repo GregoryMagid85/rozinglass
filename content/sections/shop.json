@@ -1,50 +1,38 @@
 {
   "show": true,
   "texts": {
-    "sh_title": {
-      "en": "Fine Art Glass",
-      "he": "אמנות זכוכית",
-      "ru": "Художественное стекло"
+    "sh_title": "Fine Art Glass",
+    "sh_sub": "Pieces for sale. Add to the cart, then pay or send the order straight to Olga.",
+    "new_piece": "New piece",
+    "soon_line": "Being photographed",
+    "soon_btn": "Coming soon",
+    "add": "Add to cart",
+    "added": "Added to cart",
+    "photo_soon": "Photo coming soon",
+    "sold": "Sold"
+  },
+  "translations": {
+    "he": {
+      "sh_title": "אמנות זכוכית",
+      "sh_sub": "עבודות למכירה. מוסיפים לסל, ואז משלמים או שולחים את ההזמנה ישירות לאולגה.",
+      "new_piece": "עבודה חדשה",
+      "soon_line": "בצילום עכשיו",
+      "soon_btn": "בקרוב",
+      "add": "הוספה לסל",
+      "added": "נוסף לסל",
+      "photo_soon": "התמונה בדרך",
+      "sold": "נמכר"
     },
-    "sh_sub": {
-      "en": "Pieces for sale. Add to the cart, then pay or send the order straight to Olga.",
-      "he": "עבודות למכירה. מוסיפים לסל, ואז משלמים או שולחים את ההזמנה ישירות לאולגה.",
-      "ru": "Работы на продажу. Добавьте в корзину, затем оплатите или отправьте заказ Ольге напрямую."
-    },
-    "new_piece": {
-      "en": "New piece",
-      "he": "עבודה חדשה",
-      "ru": "Новая работа"
-    },
-    "soon_line": {
-      "en": "Being photographed",
-      "he": "בצילום עכשיו",
-      "ru": "Сейчас фотографируется"
-    },
-    "soon_btn": {
-      "en": "Coming soon",
-      "he": "בקרוב",
-      "ru": "Скоро"
-    },
-    "add": {
-      "en": "Add to cart",
-      "he": "הוספה לסל",
-      "ru": "В корзину"
-    },
-    "added": {
-      "en": "Added to cart",
-      "he": "נוסף לסל",
-      "ru": "Добавлено в корзину"
-    },
-    "photo_soon": {
-      "en": "Photo coming soon",
-      "he": "התמונה בדרך",
-      "ru": "Фото скоро будет"
-    },
-    "sold": {
-      "en": "Sold",
-      "he": "נמכר",
-      "ru": "Продано"
+    "ru": {
+      "sh_title": "Художественное стекло",
+      "sh_sub": "Работы на продажу. Добавьте в корзину, затем оплатите или отправьте заказ Ольге напрямую.",
+      "new_piece": "Новая работа",
+      "soon_line": "Сейчас фотографируется",
+      "soon_btn": "Скоро",
+      "add": "В корзину",
+      "added": "Добавлено в корзину",
+      "photo_soon": "Фото скоро будет",
+      "sold": "Продано"
     }
   }
 }

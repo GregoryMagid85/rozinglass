@@ -9,40 +9,32 @@
     "youtube": "https://youtu.be/Et8KFwQmsZY"
   },
   "texts": {
-    "co_title": {
-      "en": "Contact",
-      "he": "צור קשר",
-      "ru": "Контакты"
+    "co_title": "Contact",
+    "co_studio": "Studio",
+    "co_studio_t": "Ramat Gan, Israel · Visits by arrangement",
+    "co_phone": "Phone",
+    "co_hours": "Hours",
+    "co_hours_t": "Sunday to Thursday, 10:00 – 18:30",
+    "co_mail": "Email"
+  },
+  "translations": {
+    "he": {
+      "co_title": "צור קשר",
+      "co_studio": "סטודיו",
+      "co_studio_t": "רמת גן · ביקורים בתיאום מראש",
+      "co_phone": "טלפון",
+      "co_hours": "שעות",
+      "co_hours_t": "ראשון עד חמישי, 10:00 – 18:30",
+      "co_mail": "מייל"
     },
-    "co_studio": {
-      "en": "Studio",
-      "he": "סטודיו",
-      "ru": "Студия"
-    },
-    "co_studio_t": {
-      "en": "Ramat Gan, Israel · Visits by arrangement",
-      "he": "רמת גן · ביקורים בתיאום מראש",
-      "ru": "Рамат-Ган, Израиль · Визиты по договорённости"
-    },
-    "co_phone": {
-      "en": "Phone",
-      "he": "טלפון",
-      "ru": "Телефон"
-    },
-    "co_hours": {
-      "en": "Hours",
-      "he": "שעות",
-      "ru": "Часы работы"
-    },
-    "co_hours_t": {
-      "en": "Sunday to Thursday, 10:00 – 18:30",
-      "he": "ראשון עד חמישי, 10:00 – 18:30",
-      "ru": "Воскресенье – четверг, 10:00 – 18:30"
-    },
-    "co_mail": {
-      "en": "Email",
-      "he": "מייל",
-      "ru": "Почта"
+    "ru": {
+      "co_title": "Контакты",
+      "co_studio": "Студия",
+      "co_studio_t": "Рамат-Ган, Израиль · Визиты по договорённости",
+      "co_phone": "Телефон",
+      "co_hours": "Часы работы",
+      "co_hours_t": "Воскресенье – четверг, 10:00 – 18:30",
+      "co_mail": "Почта"
     }
   }
 }

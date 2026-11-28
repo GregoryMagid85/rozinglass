@@ -1,9 +1,10 @@
 """Automatic translation, run when "Publish site" is pressed.
 
-For every text that exists in English, Hebrew and Russian:
-  - if only ONE language changed since the last publish, the other two are re-translated from it;
-  - if a language is empty, it is filled from one that has text;
-  - if two or three languages changed together, they are left as written (manual translation).
+English is the main language. For every text:
+  - when the English changes, Hebrew and Russian are re-translated from it
+    (unless you corrected that language by hand in the same save);
+  - a Hebrew or Russian correction on its own is kept exactly as written;
+  - empty languages are always filled in.
 The translations are saved back into the content files, so they can still be corrected in the panel.
 Remembers the last published texts in content/.published.json.
 """
@@ -62,19 +63,26 @@ def translate(text, src, dst):
     return translate_plain(text, src, dst)
 
 def groups(obj, path=''):
-    """yield (path, getter, setter) for every en/he/ru trio in a JSON structure"""
-    if isinstance(obj, dict):
-        if set(LANGS) <= set(obj) and all(isinstance(obj[l], (str, type(None))) for l in LANGS):
-            yield path, (lambda l, o=obj: o.get(l) or ''), (lambda l, v, o=obj: o.__setitem__(l, v))
-            return
-        bases = {k[:-3] for k in obj if re.search(r'_(en|he|ru)$', k)}
-        for b in sorted(bases):
-            if all(isinstance(obj.get('%s_%s' % (b, l), ''), (str, type(None))) for l in LANGS):
-                yield path + '/' + b, (lambda l, o=obj, b=b: o.get('%s_%s' % (b, l)) or ''), (lambda l, v, o=obj, b=b: o.__setitem__('%s_%s' % (b, l), v))
-        for k, v in obj.items():
-            if isinstance(v, (dict, list)): yield from groups(v, path + '/' + k)
-    elif isinstance(obj, list):
-        for i, v in enumerate(obj): yield from groups(v, '%s/%d' % (path, i))
+    """yield (path, getter, setter) for every text that exists in English, Hebrew and Russian.
+    English sits in the main fields; Hebrew and Russian sit under "translations"."""
+    if not isinstance(obj, dict): return
+    tr = obj.setdefault('translations', {}) if ('texts' in obj or any(k.endswith('_en') for k in obj)) else None
+    if isinstance(obj.get('texts'), dict):   # a section of the site
+        for k in obj['texts']:
+            def get(l, k=k):
+                return obj['texts'].get(k) or '' if l == 'en' else (tr.get(l) or {}).get(k) or ''
+            def put(l, v, k=k):
+                if l == 'en': obj['texts'][k] = v
+                else: tr.setdefault(l, {})[k] = v
+            yield path + '/' + k, get, put
+    for k in [k for k in obj if k.endswith('_en') and isinstance(obj[k], (str, type(None)))]:   # a piece or a page
+        b = k[:-3]
+        def get(l, b=b):
+            return obj.get(b + '_en') or '' if l == 'en' else tr.get(b + '_' + l) or ''
+        def put(l, v, b=b):
+            if l == 'en': obj[b + '_en'] = v
+            else: tr[b + '_' + l] = v
+        yield path + '/' + b, get, put
 
 def sort_gallery():
     """a gallery piece lives in the folder of its category (blown / sculpted), so the panel can show each category"""
@@ -135,12 +143,17 @@ def main(dry=False):
                 edited = [l for l in LANGS if cur[l]] if len(filled) < 3 else []
             else:
                 edited = [l for l in LANGS if cur[l] != (old.get(l) or '')]
-            src = None
-            if len(edited) == 1 and cur[edited[0]]:
-                src, targets = edited[0], [l for l in LANGS if l != edited[0]]
+            # English is the main language: when it changes, Hebrew and Russian follow it,
+            # except a language you edited by hand in the same save. Empty languages are always filled in.
+            src, targets = None, []
+            if cur['en']:
+                src = 'en'
+                en_changed = old is None or cur['en'] != (old.get('en') or '')
+                for l in ('he', 'ru'):
+                    hand = old is not None and cur[l] != (old.get(l) or '')
+                    if not cur[l] or (en_changed and not hand and old is not None): targets.append(l)
             else:
-                targets = [l for l in LANGS if not cur[l]]
-                if targets: src = next(l for l in LANGS if cur[l])
+                src = next(l for l in LANGS if cur[l]); targets = [l for l in LANGS if not cur[l]]
             for t in targets if src else []:
                 out = translate(cur[src], src, t)
                 if out is None: continue

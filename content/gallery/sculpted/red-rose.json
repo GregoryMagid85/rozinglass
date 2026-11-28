@@ -1,12 +1,14 @@
 {
   "title_en": "Red rose",
-  "title_he": "ורד אדום",
-  "title_ru": "Красная роза",
   "category": "sculpted",
   "images": [
     "images/media/red-rose.jpg"
   ],
   "featured": true,
   "order": 150,
-  "hidden": false
+  "hidden": false,
+  "translations": {
+    "title_he": "ורד אדום",
+    "title_ru": "Красная роза"
+  }
 }

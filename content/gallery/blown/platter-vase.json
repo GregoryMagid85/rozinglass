@@ -1,12 +1,14 @@
 {
   "title_en": "Platter and vase",
-  "title_he": "צלחת ואגרטל",
-  "title_ru": "Блюдо и ваза",
   "category": "blown",
   "images": [
     "images/media/platter-vase.jpg"
   ],
   "featured": true,
   "order": 60,
-  "hidden": false
+  "hidden": false,
+  "translations": {
+    "title_he": "צלחת ואגרטל",
+    "title_ru": "Блюдо и ваза"
+  }
 }

@@ -1,7 +1,5 @@
 {
   "title_en": "Face",
-  "title_he": "פנים",
-  "title_ru": "Лицо",
   "category": "sculpted",
   "images": [
     "images/media/face.jpg",
@@ -10,5 +8,9 @@
   ],
   "featured": true,
   "order": 50,
-  "hidden": false
+  "hidden": false,
+  "translations": {
+    "title_he": "פנים",
+    "title_ru": "Лицо"
+  }
 }

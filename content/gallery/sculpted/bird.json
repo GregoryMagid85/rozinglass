@@ -1,12 +1,14 @@
 {
   "title_en": "Bird",
-  "title_he": "ציפור",
-  "title_ru": "Птица",
   "category": "sculpted",
   "images": [
     "images/media/bird.jpg"
   ],
   "featured": true,
   "order": 90,
-  "hidden": false
+  "hidden": false,
+  "translations": {
+    "title_he": "ציפור",
+    "title_ru": "Птица"
+  }
 }

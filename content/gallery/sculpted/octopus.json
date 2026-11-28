@@ -1,12 +1,14 @@
 {
   "title_en": "Octopus",
-  "title_he": "תמנון",
-  "title_ru": "Осьминог",
   "category": "sculpted",
   "images": [
     "images/media/octopus.jpg"
   ],
   "featured": false,
   "order": 170,
-  "hidden": false
+  "hidden": false,
+  "translations": {
+    "title_he": "תמנון",
+    "title_ru": "Осьминог"
+  }
 }

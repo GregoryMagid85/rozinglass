@@ -1,7 +1,5 @@
 {
   "title_en": "Roger No.5",
-  "title_he": "רוג'ר מס' 5",
-  "title_ru": "Роджер №5",
   "category": "sculpted",
   "images": [
     "images/media/roger-no5.jpg",
@@ -9,5 +7,9 @@
   ],
   "featured": true,
   "order": 10,
-  "hidden": false
+  "hidden": false,
+  "translations": {
+    "title_he": "רוג'ר מס' 5",
+    "title_ru": "Роджер №5"
+  }
 }

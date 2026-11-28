@@ -10,25 +10,35 @@ def trio(name, label, typ='string', ind='          '):
     return '%s- name: %s\n%s  label: %s\n%s  type: object\n%s  fields:\n%s' % (ind, name, ind, q(label), ind, ind, o)
 def texts_block(sec):
     d = json.load(open(R + 'content/sections/%s.json' % sec, encoding='utf8'))['texts']
-    o = '      - name: texts\n        label: Texts\n        description: "Write in any one language; the others are translated when you publish."\n        type: object\n        fields:\n'
-    for k, v in d.items():
-        if k in ('scroll', 'drag'): continue
-        o += trio(k, (v.get('en') or k)[:70], 'text' if len(v.get('en') or '') > 70 else 'string')
+    keys = [k for k in d if k not in ('scroll', 'drag')]
+    typ = lambda k: 'text' if len(d[k] or '') > 70 else 'string'
+    o = '      - name: texts\n        label: "Texts (English)"\n        description: "Write in English. Hebrew and Russian are translated automatically when you publish."\n        type: object\n        fields:\n'
+    for k in keys:
+        o += '          - { name: %s, label: %s, type: %s }\n' % (k, q((d[k] or k)[:70]), typ(k))
+    o += '      - name: translations\n        label: "Hebrew and Russian (advanced: only to correct a translation)"\n        type: object\n        fields:\n'
+    for l, ln in [('he', 'Hebrew'), ('ru', 'Russian')]:
+        o += '          - name: %s\n            label: %s\n            type: object\n            fields:\n' % (l, ln)
+        for k in keys:
+            o += '              - { name: %s, label: %s, type: %s }\n' % (k, q((d[k] or k)[:70]), typ(k))
     return o
 def section(sec, label, desc, extra='', show=True):
     o = '  - name: %s\n    label: %s\n    description: %s\n    type: file\n    path: content/sections/%s.json\n    format: json\n    fields:\n' % (sec, q(label), q(desc), sec)
     if show: o += '      - { name: show, label: "Show this section on the site", type: boolean }\n'
     return o + extra + texts_block(sec)
-names = '''      - { name: title_en, label: "Name (English)", type: string, required: true }
-      - { name: title_he, label: "Name (Hebrew)", type: string }
-      - { name: title_ru, label: "Name (Russian)", type: string }
+names = '''      - { name: title_en, label: "Name", description: "In English; Hebrew and Russian are translated when you publish.", type: string, required: true }
 '''
+def adv(*fields):
+    o = '      - name: translations\n        label: "Hebrew and Russian (advanced: only to correct a translation)"\n        type: object\n        fields:\n'
+    for name, label, typ in fields:
+        for l, ln in [('he', 'Hebrew'), ('ru', 'Russian')]:
+            o += '          - { name: %s_%s, label: "%s (%s)", type: %s%s }\n' % (name, l, label, ln, typ, ', options: { format: html }' if typ == 'rich-text' else '')
+    return o
 piece_fields = names + '''      - { name: category, label: Rubric, description: "Changing it moves the piece to that rubric when you publish.", type: select, options: { values: [ { value: blown, label: "Blown" }, { value: sculpted, label: "Hot sculpted" } ] } }
       - { name: images, label: Photos, description: "The first photo is the main one. Phone photos are fine: the site makes them smaller automatically.", type: image, list: true }
       - { name: featured, label: "Show in the top carousel", type: boolean }
       - { name: hidden, label: "Hide from the site", type: boolean }
       - { name: order, type: number, hidden: true }
-'''
+''' + adv(('title', 'Name', 'string'))
 def gallery(name, label, path, desc, sub=False):
     return '''  - name: %s
     label: %s
@@ -41,7 +51,7 @@ def gallery(name, label, path, desc, sub=False):
       fields: [ images, title_en, category, featured ]%s
       primary: title_en
       sort: [ title_en ]
-      search: [ title_en, title_he, title_ru ]
+      search: [ title_en ]
     fields:
 %s''' % (name, q(label), q(desc), path, '\n    subfolders: true' if sub else '', '\n      layout: tree' if sub else '', piece_fields)
 cv = ''.join('''      - name: %s
@@ -80,16 +90,14 @@ content:
       primary: title_en
       sort: [ title_en ]
     fields:
-''' + names + '''      - { name: description_en, label: "Short description (English)", type: text }
-      - { name: description_he, label: "Short description (Hebrew)", type: text }
-      - { name: description_ru, label: "Short description (Russian)", type: text }
+''' + names + '''      - { name: description_en, label: "Short description", type: text }
       - { name: price, label: "Price in shekels (₪)", type: number }
       - { name: status, label: Status, type: select, options: { values: [ { value: available, label: "Available" }, { value: sold, label: "Sold" }, { value: soon, label: "Coming soon" } ] } }
       - { name: images, label: Photos, type: image, list: true }
       - { name: paypal, label: "PayPal payment link (optional)", type: string }
       - { name: hidden, label: "Hide from the site", type: boolean }
       - { name: order, type: number, hidden: true }
-
+''' + adv(('title', 'Name', 'string'), ('description', 'Short description', 'text')) + '''
 ''' + section('shop', '4 · Shop · Titles', 'The shop heading and buttons.') + '''
 ''' + section('custom_pieces', '5 · Custom pieces', 'The "Custom pieces" block under the shop.') + '''
 ''' + section('education_and_experience', '6 · Education and experience', 'The three lists and their headings.', cv) + '''
@@ -115,13 +123,11 @@ content:
       fields: [ title_en, show_in_menu ]
       primary: title_en
     fields:
-''' + names.replace('Name', 'Page title') + '''      - { name: body_en, label: "Page text (English)", type: rich-text, options: { format: html } }
-      - { name: body_he, label: "Page text (Hebrew)", type: rich-text, options: { format: html } }
-      - { name: body_ru, label: "Page text (Russian)", type: rich-text, options: { format: html } }
+''' + names.replace('"Name"', '"Page title"') + '''      - { name: body_en, label: "Page text", type: rich-text, options: { format: html } }
       - { name: show_in_menu, label: "Show in the menu", type: boolean }
       - { name: hidden, label: "Hide this page", type: boolean }
       - { name: order, type: number, hidden: true }
-
+''' + adv(('title', 'Page title', 'string'), ('body', 'Page text', 'rich-text')) + '''
   - name: order
     label: "9 · Order of pieces"
     description: "Drag the pieces up and down (⠿ handle) to set their order on the site, then Save and Publish. New pieces are added at the end when you publish."

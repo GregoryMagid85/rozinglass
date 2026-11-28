@@ -1,42 +1,5 @@
 {
   "show": true,
-  "texts": {
-    "ex_title": {
-      "en": "Education & Experience",
-      "he": "השכלה וניסיון",
-      "ru": "Образование и опыт"
-    },
-    "ex_edu": {
-      "en": "Education",
-      "he": "השכלה",
-      "ru": "Образование"
-    },
-    "ex_exh": {
-      "en": "Selected Exhibitions",
-      "he": "תערוכות נבחרות",
-      "ru": "Избранные выставки"
-    },
-    "ex_aw": {
-      "en": "Awards and Honors",
-      "he": "פרסים ומלגות",
-      "ru": "Награды и стипендии"
-    },
-    "ex_edu_s": {
-      "en": "BFA Bezalel and 17 master classes",
-      "he": "תואר ראשון בבצלאל ו-17 כיתות אמן",
-      "ru": "Бакалавр «Бецалеля» и 17 мастер-классов"
-    },
-    "ex_exh_s": {
-      "en": "Israel, the USA and Norway",
-      "he": "ישראל, ארה\"ב ונורווגיה",
-      "ru": "Израиль, США и Норвегия"
-    },
-    "ex_aw_s": {
-      "en": "Scholarships, AIDA awards, New Glass Review 34",
-      "he": "מלגות, פרסי AIDA, ‏New Glass Review 34",
-      "ru": "Стипендии, награды AIDA, New Glass Review 34"
-    }
-  },
   "education": [
     {
       "year": "2005–2010",
@@ -174,5 +137,34 @@
       "year": "2011",
       "text": "Scholarship for William Gudenrath's Venetian Glass Blowing Techniques, CMOG, Corning, NY"
     }
-  ]
+  ],
+  "texts": {
+    "ex_title": "Education & Experience",
+    "ex_edu": "Education",
+    "ex_exh": "Selected Exhibitions",
+    "ex_aw": "Awards and Honors",
+    "ex_edu_s": "BFA Bezalel and 17 master classes",
+    "ex_exh_s": "Israel, the USA and Norway",
+    "ex_aw_s": "Scholarships, AIDA awards, New Glass Review 34"
+  },
+  "translations": {
+    "he": {
+      "ex_title": "השכלה וניסיון",
+      "ex_edu": "השכלה",
+      "ex_exh": "תערוכות נבחרות",
+      "ex_aw": "פרסים ומלגות",
+      "ex_edu_s": "תואר ראשון בבצלאל ו-17 כיתות אמן",
+      "ex_exh_s": "ישראל, ארה\"ב ונורווגיה",
+      "ex_aw_s": "מלגות, פרסי AIDA, ‏New Glass Review 34"
+    },
+    "ru": {
+      "ex_title": "Образование и опыт",
+      "ex_edu": "Образование",
+      "ex_exh": "Избранные выставки",
+      "ex_aw": "Награды и стипендии",
+      "ex_edu_s": "Бакалавр «Бецалеля» и 17 мастер-классов",
+      "ex_exh_s": "Израиль, США и Норвегия",
+      "ex_aw_s": "Стипендии, награды AIDA, New Glass Review 34"
+    }
+  }
 }

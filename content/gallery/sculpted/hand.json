@@ -1,12 +1,14 @@
 {
   "title_en": "Hand",
-  "title_he": "יד",
-  "title_ru": "Рука",
   "category": "sculpted",
   "images": [
     "images/media/hand.jpg"
   ],
   "featured": false,
   "order": 200,
-  "hidden": false
+  "hidden": false,
+  "translations": {
+    "title_he": "יד",
+    "title_ru": "Рука"
+  }
 }
