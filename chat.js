@@ -125,6 +125,12 @@ function applyLang(l) {
 }
 /* bring back the conversation after the visitor moved to another page or language */
 try {
+  /* the conversation is carried over only when the visitor moves to another page or language of the site;
+     a refresh, a new visit or the Back button starts a clean chat */
+  const carry = sessionStorage.getItem('rg-chat-carry') === '1';
+  sessionStorage.removeItem('rg-chat-carry');
+  const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type;
+  if (!carry || nav === 'reload' || nav === 'back_forward') { sessionStorage.removeItem('rg-chat-hist'); sessionStorage.removeItem('rg-chat-open'); }
   const old = JSON.parse(sessionStorage.getItem('rg-chat-hist') || '[]');
   old.forEach(x => { if (x && x.text) { history.push(x); const d = bubble(x.who, x.text); d.classList.add('rg-msg'); d._orig = x.text; } });
   if (old.length) msgs.appendChild(chips);
@@ -337,3 +343,9 @@ document.querySelectorAll('[data-video]').forEach(b => b.addEventListener('click
 document.querySelectorAll('[data-voice]').forEach(b => b.addEventListener('click', (e) => { e.preventDefault(); hideExit(); openPanel(); toggleVoice(); }));
 /* the chat stays open when the visitor switches language or page */
 try { wasOpen = false; if (sessionStorage.getItem('rg-chat-open') === '1' && history.length) { openPanel(); setTimeout(() => { msgs.scrollTop = msgs.scrollHeight; }, 60); } } catch (e) {}
+/* mark a move inside the site, so the next page keeps the conversation */
+window.rgCarryChat = () => { try { if (history.length) sessionStorage.setItem('rg-chat-carry', '1'); } catch (e) {} };
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href]'); if (!a || a.target === '_blank') return;
+  try { const u = new URL(a.href, location.href); if (u.origin === location.origin && u.pathname !== location.pathname) window.rgCarryChat(); } catch (err) {}
+}, true);

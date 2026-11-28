@@ -64,7 +64,7 @@
     if (!TX[l]) return;
     /* the main page switches in place, instantly, with the chat staying open;
        other pages (own texts) open in the chosen language */
-    if (PAGES && SLUG) { ls('rg-lang', l); if (l !== L) location.href = langURL(l); return; }
+    if (PAGES && SLUG) { ls('rg-lang', l); if (l !== L) { if (window.rgCarryChat) window.rgCarryChat(); location.href = langURL(l); } return; }
     applyLang(l, true); closeAll();
     if (PAGES) { var t = { en: 'Olga Rozin – Art In Glass', he: 'אולגה רוזין – אמנות בזכוכית', ru: 'Ольга Розин – Искусство в стекле' }; document.title = t[l]; }
   };
