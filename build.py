@@ -189,7 +189,9 @@ def url(l, slug=''): return SITE + path(l, slug)
 person = {"@context": "https://schema.org", "@type": "Person", "name": "Olga Rozin", "alternateName": ["אולגה רוזין", "Ольга Розин"], "jobTitle": "Glass artist", "url": SITE,
           "image": SITE + "images/olga.jpg", "alumniOf": {"@type": "CollegeOrUniversity", "name": "Bezalel Academy of Arts and Design"},
           "worksFor": {"@type": "LocalBusiness", "name": "Olga Rozin Glass"}, "sameAs": [c['instagram'], c['facebook']]}
-NOINDEX = '<script>if(!/(^|\\.)rozinglass\\.com$/.test(location.hostname)){var m=document.createElement("meta");m.name="robots";m.content="noindex";document.head.appendChild(m)}</script>\n'
+# Hidden from Google and other search engines until launch day (content/settings.json -> launch.visible_to_search_engines)
+LAUNCHED = bool(json.load(open(R + 'content/settings.json', encoding='utf8')).get('launch', {}).get('visible_to_search_engines'))
+NOINDEX = ('' if LAUNCHED else '<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">\n') + '<script>if(!/(^|\\.)rozinglass\\.com$/.test(location.hostname)){var m=document.createElement("meta");m.name="robots";m.content="noindex";document.head.appendChild(m)}</script>\n'
 
 # ---------- pages are built from blocks ----------
 # the sections of the layout, cut out of the template so a page can use them in any order
@@ -303,5 +305,9 @@ for slug in [slug_of(p) for p in LIVE]:
     for l in LANGS:
         sm += '<url><loc>%s</loc>%s%s</url>\n' % (url(l, slug), alts, imgs if (l == 'en' and not slug) else '')
 open(OUT + 'sitemap.xml', 'w', encoding='utf8').write(sm + '</urlset>\n')
+if not LAUNCHED:   # not launched yet: ask every search engine and scraper to stay away
+    open(OUT + 'robots.txt', 'w').write('# Not launched yet\nUser-agent: *\nDisallow: /\n')
+    os.remove(OUT + 'sitemap.xml')
+    open(OUT + '_headers', 'w').write('/*\n  X-Robots-Tag: noindex, nofollow, noarchive, noimageindex\n')
 open(OUT + '.nojekyll', 'w').close()
 print('built: %d pages, %d gallery pieces, %d shop items, %d photos' % (len(LIVE), len(gallery), len(products), len(KEYS)))
