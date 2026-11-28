@@ -482,7 +482,7 @@
   $('#year').textContent = new Date().getFullYear();
 
   /* ---------- test address only: a quick switch to the current SITE123 site ---------- */
-  if (/github\.io$|^localhost$|^127\./.test(location.hostname)) {
+  if (/github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)) {
     var sw = document.createElement('a');
     sw.className = 'site-switch'; sw.href = 'https://www.rozinglass.com/'; sw.target = '_blank'; sw.rel = 'noopener';
     sw.innerHTML = '<b>NEW</b><span>⇄ Open current site</span>';
