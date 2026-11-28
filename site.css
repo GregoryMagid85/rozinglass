@@ -235,11 +235,16 @@ body.ov-open #rg-fab { display: none !important; }
 .tile.late { animation: tileIn .7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--k, 0) * 60ms); }
 @keyframes tileIn { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
 
-/* shop row on phones: swipe sideways instead of a long stack */
+/* shop on phones: small cards, three across, everything visible without sideways scrolling */
 @media (max-width: 640px) {
-  .products { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: none; margin-right: calc(-1 * var(--gut-r)); padding-right: var(--gut-r); }
-  .products::-webkit-scrollbar { display: none; }
-  .product { flex: 0 0 62%; scroll-snap-align: start; }
+  .products { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; justify-content: center; }
+  .product { gap: 4px; }
+  .product .img { font-size: 10.5px; line-height: 1.3; padding: 4px; text-align: center; }
+  .product h3 { font-size: 14px; }
+  .product .soon { font-size: 9.5px; letter-spacing: .06em; }
+  .product .price { font-size: 13px; }
+  .product .desc { display: none; }
+  .product .add { font-size: 10.5px; padding: 7px 2px; letter-spacing: .03em; }
 }
 
 /* section line icons: drawn in when the section scrolls into view */
