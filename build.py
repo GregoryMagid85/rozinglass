@@ -197,7 +197,7 @@ for p in PAGES:
 
 # admin shortcut: www.rozinglass.com/admin opens the editing panel
 os.makedirs(OUT + 'admin', exist_ok=True)
-open(OUT + 'admin/index.html', 'w').write('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Admin</title><meta http-equiv="refresh" content="0;url=https://app.pagescms.org/"><a href="https://app.pagescms.org/">Open the admin panel</a>')
+open(OUT + 'admin/index.html', 'w').write('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Admin</title><meta http-equiv="refresh" content="0;url=https://app.pagescms.org/gregorymagid85/rozinglass/main"><a href="https://app.pagescms.org/gregorymagid85/rozinglass/main">Open the admin panel</a>')
 
 # sitemap with language versions and every gallery photo
 imgs = ''.join('<image:image><image:loc>%simages/%s.jpg</image:loc></image:image>' % (SITE, k) for g in gallery for k in g['images'])
