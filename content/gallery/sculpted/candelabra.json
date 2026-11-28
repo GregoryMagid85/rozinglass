@@ -1,0 +1,10 @@
+{
+  "title_en": "Candelabra",
+  "category": "sculpted",
+  "images": [
+    "images/media/candelabra.jpg"
+  ],
+  "featured": true,
+  "order": 20,
+  "hidden": false
+}

@@ -1,0 +1,10 @@
+{
+  "title_en": "Blue rose",
+  "category": "sculpted",
+  "images": [
+    "images/media/blue-rose.jpg"
+  ],
+  "featured": true,
+  "order": 22,
+  "hidden": false
+}

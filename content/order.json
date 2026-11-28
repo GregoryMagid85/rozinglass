@@ -20,6 +20,48 @@
     },
     {
       "photos": [
+        "images/media/candelabra.jpg"
+      ],
+      "piece": "Candelabra"
+    },
+    {
+      "photos": [
+        "images/media/candle-in-hand.jpg"
+      ],
+      "piece": "Candle in hand"
+    },
+    {
+      "photos": [
+        "images/media/blue-rose.jpg"
+      ],
+      "piece": "Blue rose"
+    },
+    {
+      "photos": [
+        "images/media/rose-cup-and-rose-face.jpg"
+      ],
+      "piece": "Rose cup and rose face"
+    },
+    {
+      "photos": [
+        "images/media/three-vases.jpg"
+      ],
+      "piece": "Three vases"
+    },
+    {
+      "photos": [
+        "images/media/pair-of-goblets.jpg"
+      ],
+      "piece": "Pair of goblets"
+    },
+    {
+      "photos": [
+        "images/media/platter-vase-3.jpg"
+      ],
+      "piece": "Platter and vase #3"
+    },
+    {
+      "photos": [
         "images/media/roger-no5.jpg",
         "images/media/roger-no5-back.jpg"
       ],
@@ -39,6 +81,7 @@
     },
     {
       "photos": [
+        "images/media/teardrop-vase-2.jpg",
         "images/media/teardrop-vase.jpg"
       ],
       "piece": "Teardrop vase"
@@ -113,6 +156,7 @@
     },
     {
       "photos": [
+        "images/media/octopus-2.jpg",
         "images/media/octopus.jpg"
       ],
       "piece": "Octopus"
