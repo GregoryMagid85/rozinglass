@@ -104,7 +104,7 @@ content:
 
 ''' % (q(AUTO), BLOCKS)
 y += section('top_banner', '· Top banner', 'The big photo or video at the top of the home page.',
-             '      - { name: photo, label: "Banner photo", type: image }\n      - { name: video, label: "Banner video (optional, mp4)", type: file }\n')
+             '      - { name: photo, label: "Banner photo", type: image }\n      - { name: video, label: "Banner video (optional, mp4)", description: "After you publish, the moving preview and the check below show what the video really is.", type: file }\n      - { name: video_preview, label: "Video preview (moving, updated on Publish)", type: image, readonly: true }\n      - { name: video_check, label: "Video check", type: string, readonly: true }\n')
 y += section('artist_statement', '· Artist statement', "Olga's statement and photo.", '      - { name: photo, label: Photo, type: image }\n')
 y += gallery('gallery_all', '· Gallery · All pieces', 'content/gallery', 'Every piece, in its rubric folders. "Add an entry" adds a new piece; it is placed in its rubric when you publish.', True)
 y += gallery('gallery_blown', '· Gallery · Blown', 'content/gallery/blown', 'The pieces in the "Blown" rubric.')

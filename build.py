@@ -28,7 +28,8 @@ ed = SEC.get('education_and_experience', {})
 CV = {k: ed.get(k) or [] for k in ['education', 'exhibitions', 'awards']}
 show = lambda k: SEC.get(k, {}).get('show', True) is not False
 S['contact'] = SEC.get('contact', {}).get('details') or {}
-S['design'].update(hero_image=SEC.get('top_banner', {}).get('photo'), hero_video=SEC.get('top_banner', {}).get('video'), statement_image=SEC.get('artist_statement', {}).get('photo'))
+_tb = SEC.get('top_banner', {})
+S['design'].update(hero_image=_tb.get('photo'), hero_video=None if str(_tb.get('video_check', '')).startswith('⚠') else _tb.get('video'), statement_image=SEC.get('artist_statement', {}).get('photo'))
 S['sections'] = {'statement': show('artist_statement'), 'gallery': show('gallery'), 'shop': show('shop'), 'custom': show('custom_pieces'), 'experience': show('education_and_experience'), 'contact': show('contact')}
 S['gallery'] = {'first_count': SEC.get('gallery', {}).get('first_count'), 'carousel_seconds': SEC.get('gallery', {}).get('carousel_seconds')}
 def coll(folder):

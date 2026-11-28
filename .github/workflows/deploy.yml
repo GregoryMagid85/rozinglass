@@ -30,11 +30,12 @@ jobs:
       - name: Translate changed texts into the other languages
         run: |
           python translate.py
-          if [ -n "$(git status --porcelain content)" ]; then
+          python prepare_media.py || true
+          if [ -n "$(git status --porcelain content images)" ]; then
             git config user.name "Rozin Glass publisher"
             git config user.email "actions@users.noreply.github.com"
-            git add content
-            git commit -m "Automatic translations"
+            git add content images
+            git commit -m "Automatic translations and previews"
             git push
           fi
       - run: python build.py

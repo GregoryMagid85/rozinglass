@@ -71,7 +71,9 @@ content:
     format: json
     fields:
       - { name: photo, label: "Banner photo", type: image }
-      - { name: video, label: "Banner video (optional, mp4)", type: file }
+      - { name: video, label: "Banner video (optional, mp4)", description: "After you publish, the moving preview and the check below show what the video really is.", type: file }
+      - { name: video_preview, label: "Video preview (moving, updated on Publish)", type: image, readonly: true }
+      - { name: video_check, label: "Video check", type: string, readonly: true }
       - name: texts
         label: Texts
         description: "Write in English. Hebrew and Russian are translated automatically when you press Publish site. To check or correct them, open \"Translations\" at the bottom of the menu."
