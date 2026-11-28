@@ -311,3 +311,10 @@ body.ov-open .site-switch, html.chat-lock .site-switch { display: none; }
 /* selected text: no box, the letters themselves turn glowing-glass orange */
 ::selection { background: transparent; color: #e8742a; }
 ::-moz-selection { background: transparent; color: #e8742a; }
+
+/* pieces with several photos: the photos are stacked and cross-fade */
+.ph-stack { position: relative; display: block; }
+.tile .ph-stack { height: 100%; }
+.ph-stack .ph:not(.first) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.1s ease; }
+.ph-stack .ph.on { opacity: 1; }
+.slide .ph-stack .ph:not(.first) { aspect-ratio: auto; }
