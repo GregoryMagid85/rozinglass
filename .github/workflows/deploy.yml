@@ -23,12 +23,20 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pillow
-      - name: Video tools (for the banner video check)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+          cache: pip
+      - run: pip install -q pillow
+      - name: Video tools (only when the banner video changed)
+        run: |
+          if git rev-parse -q --verify origin/live >/dev/null && [ -z "$(git diff --name-only origin/live HEAD -- '*.mp4' '*.mov' '*.webm' content/sections/top_banner.json)" ]; then
+            echo "Video unchanged: skipping the video check"
+          else
+            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+          fi
       - name: Translate changed texts into the other languages
         run: |
           python translate.py
@@ -41,8 +49,18 @@ jobs:
             git pull --rebase -q origin main && git push || (sleep 5 && git pull --rebase -q origin main && git push)
           fi
       - run: python build.py
-      - name: Publish to rozinglass.pages.dev (Cloudflare builds the "live" branch)
-        run: git push --force origin HEAD:live
+      - name: Publish to rozinglass.pages.dev
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 3dd2c370dfd96678a3b1c92ac9c45627
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
+            # fast way: upload the finished site straight to Cloudflare (no second build there)
+            npx -y wrangler@3.114.0 pages deploy _site --project-name rozinglass --branch live --commit-dirty=true
+          else
+            # slower way: Cloudflare builds the "live" branch itself (about a minute more)
+            git push --force origin HEAD:live
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
