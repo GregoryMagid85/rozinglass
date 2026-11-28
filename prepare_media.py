@@ -1,6 +1,9 @@
 """Run on Publish. Checks the top-banner video and makes a small moving preview (GIF) of it,
 so the admin panel shows what the video really is."""
 import json, os, subprocess, hashlib
+import shutil, sys
+if not shutil.which('ffprobe') or not shutil.which('ffmpeg'):
+    print('ffmpeg is not installed here: video check skipped, nothing changed'); sys.exit(0)
 R = os.path.dirname(os.path.abspath(__file__)) + '/'
 P = R + 'content/sections/top_banner.json'
 d = json.load(open(P, encoding='utf8'))

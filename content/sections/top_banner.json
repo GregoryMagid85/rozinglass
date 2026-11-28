@@ -6,6 +6,6 @@
     "hero_name": "Olga Rozin",
     "scroll": "Scroll down"
   },
-  "video_check": "⚠ This file is not a playable video ([Errno 2] No such file or directory: 'ffprobe'). The banner shows the photo instead.",
-  "video_preview": ""
+  "video_check": "✓ Real video: 1092×784, 54 seconds (h264).",
+  "video_preview": "images/media/previews/hero-fab5947937.gif"
 }

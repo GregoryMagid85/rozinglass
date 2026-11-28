@@ -27,6 +27,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pillow
+      - name: Video tools (for the banner video check)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
       - name: Translate changed texts into the other languages
         run: |
           python translate.py
