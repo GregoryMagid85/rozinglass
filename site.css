@@ -308,7 +308,6 @@ html[dir="rtl"] .lb-zoom::before { left: auto; right: 9px; }
 .site-switch b { background: #e8742a; border-radius: 14px; padding: 3px 9px; font-size: 11px; letter-spacing: .08em; }
 body.ov-open .site-switch, html.chat-lock .site-switch { display: none; }
 
-/* selected text: Olga's glowing-glass orange */
-::selection { background: #e8742a; color: #fff; }
-::-moz-selection { background: #e8742a; color: #fff; }
-.ov ::selection, footer ::selection, .bar ::selection { background: #e8742a; color: #000; }
+/* selected text: no box, the letters themselves turn glowing-glass orange */
+::selection { background: transparent; color: #e8742a; }
+::-moz-selection { background: transparent; color: #e8742a; }
