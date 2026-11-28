@@ -1,0 +1,21 @@
+{
+  "texts": {
+    "hero_title": {
+      "en": "Art In Glass",
+      "he": "אמנות בזכוכית",
+      "ru": "Искусство в стекле"
+    },
+    "hero_name": {
+      "en": "Olga Rozin",
+      "he": "אולגה רוזין",
+      "ru": "Ольга Розин"
+    },
+    "scroll": {
+      "en": "Scroll down",
+      "he": "גללו למטה",
+      "ru": "Прокрутите вниз"
+    }
+  },
+  "photo": "images/media/hero.jpg",
+  "video": "images/media/hero.mp4"
+}

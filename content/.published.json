@@ -1,108 +1,108 @@
 {
- "content/gallery/bird.json/title": {
-  "en": "Bird",
-  "he": "ציפור",
-  "ru": "Птица"
- },
- "content/gallery/decanter-cups.json/title": {
+ "content/gallery/blown/decanter-cups.json/title": {
   "en": "Decanter with two cups",
   "he": "קנקן עם שתי כוסות",
   "ru": "Графин с двумя стаканами"
  },
- "content/gallery/face.json/title": {
-  "en": "Face",
-  "he": "פנים",
-  "ru": "Лицо"
- },
- "content/gallery/frosted-domes.json/title": {
+ "content/gallery/blown/frosted-domes.json/title": {
   "en": "Frosted domes",
   "he": "כיפות חלביות",
   "ru": "Матовые купола"
  },
- "content/gallery/frosted-vase.json/title": {
+ "content/gallery/blown/frosted-vase.json/title": {
   "en": "Frosted vase",
   "he": "אגרטל חלבי",
   "ru": "Матовая ваза"
  },
- "content/gallery/goblets.json/title": {
+ "content/gallery/blown/goblets.json/title": {
   "en": "Goblets",
   "he": "גביעים",
   "ru": "Бокалы"
  },
- "content/gallery/green-leaves.json/title": {
-  "en": "Green leaves",
-  "he": "עלים ירוקים",
-  "ru": "Зелёные листья"
- },
- "content/gallery/green-rose.json/title": {
-  "en": "Green rose",
-  "he": "ורד ירוק",
-  "ru": "Зелёная роза"
- },
- "content/gallery/hand.json/title": {
-  "en": "Hand",
-  "he": "יד",
-  "ru": "Рука"
- },
- "content/gallery/nevalyashky.json/title": {
-  "en": "Nevalyashky",
-  "he": "נבליאשקי",
-  "ru": "Неваляшки"
- },
- "content/gallery/octopus.json/title": {
-  "en": "Octopus",
-  "he": "תמנון",
-  "ru": "Осьминог"
- },
- "content/gallery/optic-cup.json/title": {
+ "content/gallery/blown/optic-cup.json/title": {
   "en": "Twisted cup",
   "he": "כוס מסולסלת",
   "ru": "Витой стакан"
  },
- "content/gallery/pickle.json/title": {
-  "en": "Pickle",
-  "he": "מלפפון חמוץ",
-  "ru": "Огурчик"
- },
- "content/gallery/platter-vase.json/title": {
+ "content/gallery/blown/platter-vase.json/title": {
   "en": "Platter and vase",
   "he": "צלחת ואגרטל",
   "ru": "Блюдо и ваза"
  },
- "content/gallery/red-rose.json/title": {
-  "en": "Red rose",
-  "he": "ורד אדום",
-  "ru": "Красная роза"
- },
- "content/gallery/roger-no5.json/title": {
-  "en": "Roger No.5",
-  "he": "רוג'ר מס' 5",
-  "ru": "Роджер №5"
- },
- "content/gallery/shell-decanter.json/title": {
+ "content/gallery/blown/shell-decanter.json/title": {
   "en": "Decanter with stopper",
   "he": "קנקן עם פקק",
   "ru": "Графин с пробкой"
  },
- "content/gallery/skull.json/title": {
-  "en": "Skull",
-  "he": "גולגולת",
-  "ru": "Череп"
- },
- "content/gallery/snifter.json/title": {
+ "content/gallery/blown/snifter.json/title": {
   "en": "Snifter",
   "he": "כוס קוניאק",
   "ru": "Коньячный бокал"
  },
- "content/gallery/spiky-decanter.json/title": {
+ "content/gallery/blown/spiky-decanter.json/title": {
   "en": "Spiked decanter",
   "he": "קנקן קוצני",
   "ru": "Колючий графин"
  },
- "content/gallery/teardrop-vase.json/title": {
+ "content/gallery/blown/teardrop-vase.json/title": {
   "en": "Teardrop vase",
   "he": "אגרטל טיפה",
   "ru": "Ваза-капля"
+ },
+ "content/gallery/sculpted/bird.json/title": {
+  "en": "Bird",
+  "he": "ציפור",
+  "ru": "Птица"
+ },
+ "content/gallery/sculpted/face.json/title": {
+  "en": "Face",
+  "he": "פנים",
+  "ru": "Лицо"
+ },
+ "content/gallery/sculpted/green-leaves.json/title": {
+  "en": "Green leaves",
+  "he": "עלים ירוקים",
+  "ru": "Зелёные листья"
+ },
+ "content/gallery/sculpted/green-rose.json/title": {
+  "en": "Green rose",
+  "he": "ורד ירוק",
+  "ru": "Зелёная роза"
+ },
+ "content/gallery/sculpted/hand.json/title": {
+  "en": "Hand",
+  "he": "יד",
+  "ru": "Рука"
+ },
+ "content/gallery/sculpted/nevalyashky.json/title": {
+  "en": "Nevalyashky",
+  "he": "נבליאשקי",
+  "ru": "Неваляшки"
+ },
+ "content/gallery/sculpted/octopus.json/title": {
+  "en": "Octopus",
+  "he": "תמנון",
+  "ru": "Осьминог"
+ },
+ "content/gallery/sculpted/pickle.json/title": {
+  "en": "Pickle",
+  "he": "מלפפון חמוץ",
+  "ru": "Огурчик"
+ },
+ "content/gallery/sculpted/red-rose.json/title": {
+  "en": "Red rose",
+  "he": "ורד אדום",
+  "ru": "Красная роза"
+ },
+ "content/gallery/sculpted/roger-no5.json/title": {
+  "en": "Roger No.5",
+  "he": "רוג'ר מס' 5",
+  "ru": "Роджер №5"
+ },
+ "content/gallery/sculpted/skull.json/title": {
+  "en": "Skull",
+  "he": "גולגולת",
+  "ru": "Череп"
  },
  "content/pages/glass-care.json/body": {
   "en": "<p>Hand-blown glass lasts for generations with a little care.</p><ul><li>Wash by hand with lukewarm water and mild soap.</li><li>Avoid sudden temperature changes, such as boiling water in a cold piece.</li><li>Dry with a soft lint-free cloth.</li><li>Keep pieces away from the edge of shelves and out of strong direct sun.</li></ul>",
@@ -113,6 +113,421 @@
   "en": "Caring for your glass",
   "he": "איך שומרים על הזכוכית",
   "ru": "Уход за стеклом"
+ },
+ "content/sections/artist_statement.json/texts/st_img": {
+  "en": "Olga Rozin shaping hot glass at the bench in her studio",
+  "he": "אולגה רוזין מעצבת זכוכית חמה בסטודיו שלה",
+  "ru": "Ольга Розин работает с горячим стеклом в своей студии"
+ },
+ "content/sections/artist_statement.json/texts/st_link": {
+  "en": "I work with glass",
+  "he": "אני עובדת עם זכוכית",
+  "ru": "я работаю со стеклом,"
+ },
+ "content/sections/artist_statement.json/texts/st_p1a": {
+  "en": "Any given moment",
+  "he": "כל רגע שבו",
+  "ru": "Каждый момент, когда"
+ },
+ "content/sections/artist_statement.json/texts/st_p1b": {
+  "en": "is an opportunity for me to celebrate the qualities of this amazing material. Surreal material!",
+  "he": "הוא הזדמנות עבורי לחגוג את תכונותיו של החומר המופלא הזה. חומר סוריאליסטי!",
+  "ru": "— это возможность отпраздновать свойства этого удивительного материала. Сюрреалистичный материал!"
+ },
+ "content/sections/artist_statement.json/texts/st_p2": {
+  "en": "By definition, Surrealism gives different meanings to every object. Personally I have found the medium itself surreal enough as it is. With color or without, useful or not, sometimes it doesn't matter.",
+  "he": "על פי ההגדרה, הסוריאליזם מעניק משמעויות שונות לכל חפץ. אישית, גיליתי שהחומר עצמו סוריאליסטי מספיק כפי שהוא. עם צבע או בלעדיו, שימושי או לא – לפעמים זה לא משנה.",
+  "ru": "По определению сюрреализм придаёт каждому предмету разные значения. Лично я нахожу сам материал достаточно сюрреалистичным. С цветом или без, полезный или нет — иногда это неважно."
+ },
+ "content/sections/artist_statement.json/texts/st_p3": {
+  "en": "The curiosity of discovery, the curiosity of creation always keeps me motivated and driven towards this wonderful medium whose process I will always respect.",
+  "he": "סקרנות הגילוי, סקרנות היצירה, תמיד מניעות אותי ומקרבות אותי אל החומר הנפלא הזה, שאת התהליך שלו אכבד תמיד.",
+  "ru": "Любопытство открытия, любопытство творчества всегда вдохновляют меня и ведут к этому чудесному материалу, к процессу которого я всегда буду относиться с уважением."
+ },
+ "content/sections/artist_statement.json/texts/st_sig": {
+  "en": "Olga Rozin",
+  "he": "אולגה רוזין",
+  "ru": "Ольга Розин"
+ },
+ "content/sections/artist_statement.json/texts/st_title": {
+  "en": "Artist statement",
+  "he": "הצהרת אמנית",
+  "ru": "Заявление художника"
+ },
+ "content/sections/cart_and_form.json/texts/cart": {
+  "en": "Your Cart",
+  "he": "הסל שלך",
+  "ru": "Ваша корзина"
+ },
+ "content/sections/cart_and_form.json/texts/cart_empty": {
+  "en": "Your shopping cart is empty",
+  "he": "סל הקניות ריק",
+  "ru": "Корзина пуста"
+ },
+ "content/sections/cart_and_form.json/texts/f_desc": {
+  "en": "Message",
+  "he": "הודעה",
+  "ru": "Сообщение"
+ },
+ "content/sections/cart_and_form.json/texts/f_err": {
+  "en": "Please fill in your name, a valid email address and your message.",
+  "he": "נא למלא שם, כתובת מייל תקינה והודעה.",
+  "ru": "Пожалуйста, укажите имя, правильный адрес почты и сообщение."
+ },
+ "content/sections/cart_and_form.json/texts/f_h": {
+  "en": "Contact Us",
+  "he": "צור קשר",
+  "ru": "Связаться"
+ },
+ "content/sections/cart_and_form.json/texts/f_mail": {
+  "en": "Email address",
+  "he": "כתובת מייל",
+  "ru": "Электронная почта"
+ },
+ "content/sections/cart_and_form.json/texts/f_name": {
+  "en": "Full Name",
+  "he": "שם מלא",
+  "ru": "Имя и фамилия"
+ },
+ "content/sections/cart_and_form.json/texts/f_ok": {
+  "en": "Thank you, your message was sent. Olga will reply soon.",
+  "he": "תודה, ההודעה נשלחה. אולגה תחזור אליכם בקרוב.",
+  "ru": "Спасибо, сообщение отправлено. Ольга скоро ответит."
+ },
+ "content/sections/cart_and_form.json/texts/f_p": {
+  "en": "Fill out the form or write to Olga directly:",
+  "he": "מלאו את הטופס או כתבו לאולגה ישירות:",
+  "ru": "Заполните форму или напишите Ольге напрямую:"
+ },
+ "content/sections/cart_and_form.json/texts/f_prev": {
+  "en": "Preview only: on the live site this is sent to Olga.",
+  "he": "תצוגה מקדימה בלבד: באתר החי ההודעה נשלחת לאולגה.",
+  "ru": "Только предпросмотр: на сайте сообщение уйдёт Ольге."
+ },
+ "content/sections/cart_and_form.json/texts/f_send": {
+  "en": "Send",
+  "he": "שליחה",
+  "ru": "Отправить"
+ },
+ "content/sections/cart_and_form.json/texts/f_sending": {
+  "en": "Sending…",
+  "he": "שולח…",
+  "ru": "Отправка…"
+ },
+ "content/sections/cart_and_form.json/texts/keep": {
+  "en": "Continue shopping",
+  "he": "להמשך קנייה",
+  "ru": "Продолжить покупки"
+ },
+ "content/sections/cart_and_form.json/texts/pay_pp": {
+  "en": "Pay with PayPal",
+  "he": "תשלום ב-PayPal",
+  "ru": "Оплатить через PayPal"
+ },
+ "content/sections/cart_and_form.json/texts/remove": {
+  "en": "Remove",
+  "he": "הסרה",
+  "ru": "Удалить"
+ },
+ "content/sections/cart_and_form.json/texts/send_wa": {
+  "en": "Send order to Olga on WhatsApp",
+  "he": "שליחת ההזמנה לאולגה בוואטסאפ",
+  "ru": "Отправить заказ Ольге в WhatsApp"
+ },
+ "content/sections/cart_and_form.json/texts/total": {
+  "en": "Total",
+  "he": "סה\"כ",
+  "ru": "Итого"
+ },
+ "content/sections/contact.json/texts/co_hours": {
+  "en": "Hours",
+  "he": "שעות",
+  "ru": "Часы работы"
+ },
+ "content/sections/contact.json/texts/co_hours_t": {
+  "en": "Sunday to Thursday, 10:00 – 18:30",
+  "he": "ראשון עד חמישי, 10:00 – 18:30",
+  "ru": "Воскресенье – четверг, 10:00 – 18:30"
+ },
+ "content/sections/contact.json/texts/co_mail": {
+  "en": "Email",
+  "he": "מייל",
+  "ru": "Почта"
+ },
+ "content/sections/contact.json/texts/co_phone": {
+  "en": "Phone",
+  "he": "טלפון",
+  "ru": "Телефон"
+ },
+ "content/sections/contact.json/texts/co_studio": {
+  "en": "Studio",
+  "he": "סטודיו",
+  "ru": "Студия"
+ },
+ "content/sections/contact.json/texts/co_studio_t": {
+  "en": "Ramat Gan, Israel · Visits by arrangement",
+  "he": "רמת גן · ביקורים בתיאום מראש",
+  "ru": "Рамат-Ган, Израиль · Визиты по договорённости"
+ },
+ "content/sections/contact.json/texts/co_title": {
+  "en": "Contact",
+  "he": "צור קשר",
+  "ru": "Контакты"
+ },
+ "content/sections/custom_pieces.json/texts/cu_btn": {
+  "en": "Ask Olga about a custom piece",
+  "he": "לשאול את אולגה על הזמנה אישית",
+  "ru": "Спросить Ольгу о работе на заказ"
+ },
+ "content/sections/custom_pieces.json/texts/cu_msg": {
+  "en": "Do you make custom orders?",
+  "he": "האם את מקבלת הזמנות אישיות?",
+  "ru": "Вы делаете изделия на заказ?"
+ },
+ "content/sections/custom_pieces.json/texts/cu_text": {
+  "en": "Olga takes personal commissions: a gift, a wedding piece, lighting or Judaica. Tell her what you have in mind and she'll reply personally.",
+  "he": "אולגה מקבלת הזמנות אישיות: מתנה, עבודה לחתונה, תאורה או יודאיקה. ספרו לה מה אתם מדמיינים והיא תחזור אליכם אישית.",
+  "ru": "Ольга принимает индивидуальные заказы: подарок, работа к свадьбе, светильник или иудаика. Расскажите, что вы задумали, и она ответит лично."
+ },
+ "content/sections/custom_pieces.json/texts/cu_title": {
+  "en": "Custom pieces",
+  "he": "עבודות בהזמנה אישית",
+  "ru": "Работы на заказ"
+ },
+ "content/sections/education_and_experience.json/texts/ex_aw": {
+  "en": "Awards and Honors",
+  "he": "פרסים ומלגות",
+  "ru": "Награды и стипендии"
+ },
+ "content/sections/education_and_experience.json/texts/ex_aw_s": {
+  "en": "Scholarships, AIDA awards, New Glass Review 34",
+  "he": "מלגות, פרסי AIDA, ‏New Glass Review 34",
+  "ru": "Стипендии, награды AIDA, New Glass Review 34"
+ },
+ "content/sections/education_and_experience.json/texts/ex_edu": {
+  "en": "Education",
+  "he": "השכלה",
+  "ru": "Образование"
+ },
+ "content/sections/education_and_experience.json/texts/ex_edu_s": {
+  "en": "BFA Bezalel and 17 master classes",
+  "he": "תואר ראשון בבצלאל ו-17 כיתות אמן",
+  "ru": "Бакалавр «Бецалеля» и 17 мастер-классов"
+ },
+ "content/sections/education_and_experience.json/texts/ex_exh": {
+  "en": "Selected Exhibitions",
+  "he": "תערוכות נבחרות",
+  "ru": "Избранные выставки"
+ },
+ "content/sections/education_and_experience.json/texts/ex_exh_s": {
+  "en": "Israel, the USA and Norway",
+  "he": "ישראל, ארה\"ב ונורווגיה",
+  "ru": "Израиль, США и Норвегия"
+ },
+ "content/sections/education_and_experience.json/texts/ex_title": {
+  "en": "Education & Experience",
+  "he": "השכלה וניסיון",
+  "ru": "Образование и опыт"
+ },
+ "content/sections/gallery.json/texts/blown": {
+  "en": "Blown",
+  "he": "ניפוח",
+  "ru": "Выдувное"
+ },
+ "content/sections/gallery.json/texts/drag": {
+  "en": "Swipe to see more",
+  "he": "החליקו לעוד",
+  "ru": "Листайте дальше"
+ },
+ "content/sections/gallery.json/texts/f_all": {
+  "en": "All",
+  "he": "הכול",
+  "ru": "Все"
+ },
+ "content/sections/gallery.json/texts/f_blown": {
+  "en": "Blown",
+  "he": "ניפוח",
+  "ru": "Выдувное"
+ },
+ "content/sections/gallery.json/texts/f_sculpted": {
+  "en": "Hot sculpted",
+  "he": "פיסול חם",
+  "ru": "Горячая скульптура"
+ },
+ "content/sections/gallery.json/texts/ga_title": {
+  "en": "Gallery",
+  "he": "גלריה",
+  "ru": "Галерея"
+ },
+ "content/sections/gallery.json/texts/less": {
+  "en": "Show fewer",
+  "he": "להצגת פחות",
+  "ru": "Показать меньше"
+ },
+ "content/sections/gallery.json/texts/more": {
+  "en": "Show all {n} pieces",
+  "he": "להצגת כל {n} העבודות",
+  "ru": "Показать все работы ({n})"
+ },
+ "content/sections/gallery.json/texts/photo_of": {
+  "en": "photo {k} of {n}",
+  "he": "תמונה {k} מתוך {n}",
+  "ru": "фото {k} из {n}"
+ },
+ "content/sections/gallery.json/texts/photos": {
+  "en": "{n} photos",
+  "he": "{n} תמונות",
+  "ru": "Фото: {n}"
+ },
+ "content/sections/gallery.json/texts/sculpted": {
+  "en": "Hot sculpted",
+  "he": "פיסול חם",
+  "ru": "Горячая скульптура"
+ },
+ "content/sections/gallery.json/texts/zoom": {
+  "en": "Zoom in",
+  "he": "הגדלה",
+  "ru": "Увеличить"
+ },
+ "content/sections/gallery.json/texts/zoom_hint": {
+  "en": "Hold to zoom",
+  "he": "לחיצה ארוכה להגדלה",
+  "ru": "Удерживайте, чтобы увеличить"
+ },
+ "content/sections/menu_and_footer.json/texts/close": {
+  "en": "Close",
+  "he": "סגירה",
+  "ru": "Закрыть"
+ },
+ "content/sections/menu_and_footer.json/texts/copied": {
+  "en": "Link copied",
+  "he": "הקישור הועתק",
+  "ru": "Ссылка скопирована"
+ },
+ "content/sections/menu_and_footer.json/texts/lang": {
+  "en": "Language",
+  "he": "שפה",
+  "ru": "Язык"
+ },
+ "content/sections/menu_and_footer.json/texts/lang_code": {
+  "en": "EN",
+  "he": "עב",
+  "ru": "RU"
+ },
+ "content/sections/menu_and_footer.json/texts/menu": {
+  "en": "Menu",
+  "he": "תפריט",
+  "ru": "Меню"
+ },
+ "content/sections/menu_and_footer.json/texts/nav_contact": {
+  "en": "Contact",
+  "he": "צור קשר",
+  "ru": "Контакты"
+ },
+ "content/sections/menu_and_footer.json/texts/nav_exp": {
+  "en": "Education & Experience",
+  "he": "השכלה וניסיון",
+  "ru": "Образование и опыт"
+ },
+ "content/sections/menu_and_footer.json/texts/nav_gallery": {
+  "en": "Gallery",
+  "he": "גלריה",
+  "ru": "Галерея"
+ },
+ "content/sections/menu_and_footer.json/texts/nav_home": {
+  "en": "Home",
+  "he": "בית",
+  "ru": "Главная"
+ },
+ "content/sections/menu_and_footer.json/texts/nav_shop": {
+  "en": "Order",
+  "he": "הזמנה",
+  "ru": "Заказ"
+ },
+ "content/sections/menu_and_footer.json/texts/nav_statement": {
+  "en": "Artist statement",
+  "he": "הצהרת אמנית",
+  "ru": "О художнике"
+ },
+ "content/sections/menu_and_footer.json/texts/phone_line": {
+  "en": "Olga Rozin Glass · Sunday to Thursday, 10:00 – 18:30",
+  "he": "אולגה רוזין זכוכית · ראשון עד חמישי, 10:00 – 18:30",
+  "ru": "Olga Rozin Glass · Воскресенье – четверг, 10:00 – 18:30"
+ },
+ "content/sections/menu_and_footer.json/texts/rights": {
+  "en": "All rights reserved – Olga Rozin",
+  "he": "כל הזכויות שמורות – אולגה רוזין",
+  "ru": "Все права защищены – Ольга Розин"
+ },
+ "content/sections/menu_and_footer.json/texts/share": {
+  "en": "Share this site",
+  "he": "שיתוף האתר",
+  "ru": "Поделиться сайтом"
+ },
+ "content/sections/menu_and_footer.json/texts/top": {
+  "en": "Back to top",
+  "he": "חזרה למעלה",
+  "ru": "Наверх"
+ },
+ "content/sections/shop.json/texts/add": {
+  "en": "Add to cart",
+  "he": "הוספה לסל",
+  "ru": "В корзину"
+ },
+ "content/sections/shop.json/texts/added": {
+  "en": "Added to cart",
+  "he": "נוסף לסל",
+  "ru": "Добавлено в корзину"
+ },
+ "content/sections/shop.json/texts/new_piece": {
+  "en": "New piece",
+  "he": "עבודה חדשה",
+  "ru": "Новая работа"
+ },
+ "content/sections/shop.json/texts/photo_soon": {
+  "en": "Photo coming soon",
+  "he": "התמונה בדרך",
+  "ru": "Фото скоро будет"
+ },
+ "content/sections/shop.json/texts/sh_sub": {
+  "en": "Pieces for sale. Add to the cart, then pay or send the order straight to Olga.",
+  "he": "עבודות למכירה. מוסיפים לסל, ואז משלמים או שולחים את ההזמנה ישירות לאולגה.",
+  "ru": "Работы на продажу. Добавьте в корзину, затем оплатите или отправьте заказ Ольге напрямую."
+ },
+ "content/sections/shop.json/texts/sh_title": {
+  "en": "Fine Art Glass",
+  "he": "אמנות זכוכית",
+  "ru": "Художественное стекло"
+ },
+ "content/sections/shop.json/texts/sold": {
+  "en": "Sold",
+  "he": "נמכר",
+  "ru": "Продано"
+ },
+ "content/sections/shop.json/texts/soon_btn": {
+  "en": "Coming soon",
+  "he": "בקרוב",
+  "ru": "Скоро"
+ },
+ "content/sections/shop.json/texts/soon_line": {
+  "en": "Being photographed",
+  "he": "בצילום עכשיו",
+  "ru": "Сейчас фотографируется"
+ },
+ "content/sections/top_banner.json/texts/hero_name": {
+  "en": "Olga Rozin",
+  "he": "אולגה רוזין",
+  "ru": "Ольга Розин"
+ },
+ "content/sections/top_banner.json/texts/hero_title": {
+  "en": "Art In Glass",
+  "he": "אמנות בזכוכית",
+  "ru": "Искусство в стекле"
+ },
+ "content/sections/top_banner.json/texts/scroll": {
+  "en": "Scroll down",
+  "he": "גללו למטה",
+  "ru": "Прокрутите вниз"
  },
  "content/shop/piece-1.json/description": {
   "en": "",
@@ -143,420 +558,5 @@
   "en": "",
   "he": "",
   "ru": ""
- },
- "content/texts.json/artist_statement/st_img": {
-  "en": "Olga Rozin shaping hot glass at the bench in her studio",
-  "he": "אולגה רוזין מעצבת זכוכית חמה בסטודיו שלה",
-  "ru": "Ольга Розин работает с горячим стеклом в своей студии"
- },
- "content/texts.json/artist_statement/st_link": {
-  "en": "I work with glass",
-  "he": "אני עובדת עם זכוכית",
-  "ru": "я работаю со стеклом,"
- },
- "content/texts.json/artist_statement/st_p1a": {
-  "en": "Any given moment",
-  "he": "כל רגע שבו",
-  "ru": "Каждый момент, когда"
- },
- "content/texts.json/artist_statement/st_p1b": {
-  "en": "is an opportunity for me to celebrate the qualities of this amazing material. Surreal material!",
-  "he": "הוא הזדמנות עבורי לחגוג את תכונותיו של החומר המופלא הזה. חומר סוריאליסטי!",
-  "ru": "— это возможность отпраздновать свойства этого удивительного материала. Сюрреалистичный материал!"
- },
- "content/texts.json/artist_statement/st_p2": {
-  "en": "By definition, Surrealism gives different meanings to every object. Personally I have found the medium itself surreal enough as it is. With color or without, useful or not, sometimes it doesn't matter.",
-  "he": "על פי ההגדרה, הסוריאליזם מעניק משמעויות שונות לכל חפץ. אישית, גיליתי שהחומר עצמו סוריאליסטי מספיק כפי שהוא. עם צבע או בלעדיו, שימושי או לא – לפעמים זה לא משנה.",
-  "ru": "По определению сюрреализм придаёт каждому предмету разные значения. Лично я нахожу сам материал достаточно сюрреалистичным. С цветом или без, полезный или нет — иногда это неважно."
- },
- "content/texts.json/artist_statement/st_p3": {
-  "en": "The curiosity of discovery, the curiosity of creation always keeps me motivated and driven towards this wonderful medium whose process I will always respect.",
-  "he": "סקרנות הגילוי, סקרנות היצירה, תמיד מניעות אותי ומקרבות אותי אל החומר הנפלא הזה, שאת התהליך שלו אכבד תמיד.",
-  "ru": "Любопытство открытия, любопытство творчества всегда вдохновляют меня и ведут к этому чудесному материалу, к процессу которого я всегда буду относиться с уважением."
- },
- "content/texts.json/artist_statement/st_sig": {
-  "en": "Olga Rozin",
-  "he": "אולגה רוזין",
-  "ru": "Ольга Розин"
- },
- "content/texts.json/artist_statement/st_title": {
-  "en": "Artist statement",
-  "he": "הצהרת אמנית",
-  "ru": "Заявление художника"
- },
- "content/texts.json/cart/cart": {
-  "en": "Your Cart",
-  "he": "הסל שלך",
-  "ru": "Ваша корзина"
- },
- "content/texts.json/cart/cart_empty": {
-  "en": "Your shopping cart is empty",
-  "he": "סל הקניות ריק",
-  "ru": "Корзина пуста"
- },
- "content/texts.json/cart/keep": {
-  "en": "Continue shopping",
-  "he": "להמשך קנייה",
-  "ru": "Продолжить покупки"
- },
- "content/texts.json/cart/pay_pp": {
-  "en": "Pay with PayPal",
-  "he": "תשלום ב-PayPal",
-  "ru": "Оплатить через PayPal"
- },
- "content/texts.json/cart/remove": {
-  "en": "Remove",
-  "he": "הסרה",
-  "ru": "Удалить"
- },
- "content/texts.json/cart/send_wa": {
-  "en": "Send order to Olga on WhatsApp",
-  "he": "שליחת ההזמנה לאולגה בוואטסאפ",
-  "ru": "Отправить заказ Ольге в WhatsApp"
- },
- "content/texts.json/cart/total": {
-  "en": "Total",
-  "he": "סה\"כ",
-  "ru": "Итого"
- },
- "content/texts.json/contact/co_hours": {
-  "en": "Hours",
-  "he": "שעות",
-  "ru": "Часы работы"
- },
- "content/texts.json/contact/co_hours_t": {
-  "en": "Sunday to Thursday, 10:00 – 18:30",
-  "he": "ראשון עד חמישי, 10:00 – 18:30",
-  "ru": "Воскресенье – четверг, 10:00 – 18:30"
- },
- "content/texts.json/contact/co_mail": {
-  "en": "Email",
-  "he": "מייל",
-  "ru": "Почта"
- },
- "content/texts.json/contact/co_phone": {
-  "en": "Phone",
-  "he": "טלפון",
-  "ru": "Телефон"
- },
- "content/texts.json/contact/co_studio": {
-  "en": "Studio",
-  "he": "סטודיו",
-  "ru": "Студия"
- },
- "content/texts.json/contact/co_studio_t": {
-  "en": "Ramat Gan, Israel · Visits by arrangement",
-  "he": "רמת גן · ביקורים בתיאום מראש",
-  "ru": "Рамат-Ган, Израиль · Визиты по договорённости"
- },
- "content/texts.json/contact/co_title": {
-  "en": "Contact",
-  "he": "צור קשר",
-  "ru": "Контакты"
- },
- "content/texts.json/contact_form/f_desc": {
-  "en": "Message",
-  "he": "הודעה",
-  "ru": "Сообщение"
- },
- "content/texts.json/contact_form/f_err": {
-  "en": "Please fill in your name, a valid email address and your message.",
-  "he": "נא למלא שם, כתובת מייל תקינה והודעה.",
-  "ru": "Пожалуйста, укажите имя, правильный адрес почты и сообщение."
- },
- "content/texts.json/contact_form/f_h": {
-  "en": "Contact Us",
-  "he": "צור קשר",
-  "ru": "Связаться"
- },
- "content/texts.json/contact_form/f_mail": {
-  "en": "Email address",
-  "he": "כתובת מייל",
-  "ru": "Электронная почта"
- },
- "content/texts.json/contact_form/f_name": {
-  "en": "Full Name",
-  "he": "שם מלא",
-  "ru": "Имя и фамилия"
- },
- "content/texts.json/contact_form/f_ok": {
-  "en": "Thank you, your message was sent. Olga will reply soon.",
-  "he": "תודה, ההודעה נשלחה. אולגה תחזור אליכם בקרוב.",
-  "ru": "Спасибо, сообщение отправлено. Ольга скоро ответит."
- },
- "content/texts.json/contact_form/f_p": {
-  "en": "Fill out the form or write to Olga directly:",
-  "he": "מלאו את הטופס או כתבו לאולגה ישירות:",
-  "ru": "Заполните форму или напишите Ольге напрямую:"
- },
- "content/texts.json/contact_form/f_prev": {
-  "en": "Preview only: on the live site this is sent to Olga.",
-  "he": "תצוגה מקדימה בלבד: באתר החי ההודעה נשלחת לאולגה.",
-  "ru": "Только предпросмотр: на сайте сообщение уйдёт Ольге."
- },
- "content/texts.json/contact_form/f_send": {
-  "en": "Send",
-  "he": "שליחה",
-  "ru": "Отправить"
- },
- "content/texts.json/contact_form/f_sending": {
-  "en": "Sending…",
-  "he": "שולח…",
-  "ru": "Отправка…"
- },
- "content/texts.json/custom_pieces/cu_btn": {
-  "en": "Ask Olga about a custom piece",
-  "he": "לשאול את אולגה על הזמנה אישית",
-  "ru": "Спросить Ольгу о работе на заказ"
- },
- "content/texts.json/custom_pieces/cu_msg": {
-  "en": "Do you make custom orders?",
-  "he": "האם את מקבלת הזמנות אישיות?",
-  "ru": "Вы делаете изделия на заказ?"
- },
- "content/texts.json/custom_pieces/cu_text": {
-  "en": "Olga takes personal commissions: a gift, a wedding piece, lighting or Judaica. Tell her what you have in mind and she'll reply personally.",
-  "he": "אולגה מקבלת הזמנות אישיות: מתנה, עבודה לחתונה, תאורה או יודאיקה. ספרו לה מה אתם מדמיינים והיא תחזור אליכם אישית.",
-  "ru": "Ольга принимает индивидуальные заказы: подарок, работа к свадьбе, светильник или иудаика. Расскажите, что вы задумали, и она ответит лично."
- },
- "content/texts.json/custom_pieces/cu_title": {
-  "en": "Custom pieces",
-  "he": "עבודות בהזמנה אישית",
-  "ru": "Работы на заказ"
- },
- "content/texts.json/education_and_experience/ex_aw": {
-  "en": "Awards and Honors",
-  "he": "פרסים ומלגות",
-  "ru": "Награды и стипендии"
- },
- "content/texts.json/education_and_experience/ex_aw_s": {
-  "en": "Scholarships, AIDA awards, New Glass Review 34",
-  "he": "מלגות, פרסי AIDA, ‏New Glass Review 34",
-  "ru": "Стипендии, награды AIDA, New Glass Review 34"
- },
- "content/texts.json/education_and_experience/ex_edu": {
-  "en": "Education",
-  "he": "השכלה",
-  "ru": "Образование"
- },
- "content/texts.json/education_and_experience/ex_edu_s": {
-  "en": "BFA Bezalel and 17 master classes",
-  "he": "תואר ראשון בבצלאל ו-17 כיתות אמן",
-  "ru": "Бакалавр «Бецалеля» и 17 мастер-классов"
- },
- "content/texts.json/education_and_experience/ex_exh": {
-  "en": "Selected Exhibitions",
-  "he": "תערוכות נבחרות",
-  "ru": "Избранные выставки"
- },
- "content/texts.json/education_and_experience/ex_exh_s": {
-  "en": "Israel, the USA and Norway",
-  "he": "ישראל, ארה\"ב ונורווגיה",
-  "ru": "Израиль, США и Норвегия"
- },
- "content/texts.json/education_and_experience/ex_title": {
-  "en": "Education & Experience",
-  "he": "השכלה וניסיון",
-  "ru": "Образование и опыт"
- },
- "content/texts.json/gallery/blown": {
-  "en": "Blown",
-  "he": "ניפוח",
-  "ru": "Выдувное"
- },
- "content/texts.json/gallery/drag": {
-  "en": "Swipe to see more",
-  "he": "החליקו לעוד",
-  "ru": "Листайте дальше"
- },
- "content/texts.json/gallery/f_all": {
-  "en": "All",
-  "he": "הכול",
-  "ru": "Все"
- },
- "content/texts.json/gallery/f_blown": {
-  "en": "Blown",
-  "he": "ניפוח",
-  "ru": "Выдувное"
- },
- "content/texts.json/gallery/f_sculpted": {
-  "en": "Hot sculpted",
-  "he": "פיסול חם",
-  "ru": "Горячая скульптура"
- },
- "content/texts.json/gallery/ga_title": {
-  "en": "Gallery",
-  "he": "גלריה",
-  "ru": "Галерея"
- },
- "content/texts.json/gallery/less": {
-  "en": "Show fewer",
-  "he": "להצגת פחות",
-  "ru": "Показать меньше"
- },
- "content/texts.json/gallery/more": {
-  "en": "Show all {n} pieces",
-  "he": "להצגת כל {n} העבודות",
-  "ru": "Показать все работы ({n})"
- },
- "content/texts.json/gallery/photo_of": {
-  "en": "photo {k} of {n}",
-  "he": "תמונה {k} מתוך {n}",
-  "ru": "фото {k} из {n}"
- },
- "content/texts.json/gallery/photos": {
-  "en": "{n} photos",
-  "he": "{n} תמונות",
-  "ru": "Фото: {n}"
- },
- "content/texts.json/gallery/sculpted": {
-  "en": "Hot sculpted",
-  "he": "פיסול חם",
-  "ru": "Горячая скульптура"
- },
- "content/texts.json/gallery/zoom": {
-  "en": "Zoom in",
-  "he": "הגדלה",
-  "ru": "Увеличить"
- },
- "content/texts.json/gallery/zoom_hint": {
-  "en": "Hold to zoom",
-  "he": "לחיצה ארוכה להגדלה",
-  "ru": "Удерживайте, чтобы увеличить"
- },
- "content/texts.json/menu_and_header/close": {
-  "en": "Close",
-  "he": "סגירה",
-  "ru": "Закрыть"
- },
- "content/texts.json/menu_and_header/copied": {
-  "en": "Link copied",
-  "he": "הקישור הועתק",
-  "ru": "Ссылка скопирована"
- },
- "content/texts.json/menu_and_header/lang": {
-  "en": "Language",
-  "he": "שפה",
-  "ru": "Язык"
- },
- "content/texts.json/menu_and_header/lang_code": {
-  "en": "EN",
-  "he": "עב",
-  "ru": "RU"
- },
- "content/texts.json/menu_and_header/menu": {
-  "en": "Menu",
-  "he": "תפריט",
-  "ru": "Меню"
- },
- "content/texts.json/menu_and_header/nav_contact": {
-  "en": "Contact",
-  "he": "צור קשר",
-  "ru": "Контакты"
- },
- "content/texts.json/menu_and_header/nav_exp": {
-  "en": "Education & Experience",
-  "he": "השכלה וניסיון",
-  "ru": "Образование и опыт"
- },
- "content/texts.json/menu_and_header/nav_gallery": {
-  "en": "Gallery",
-  "he": "גלריה",
-  "ru": "Галерея"
- },
- "content/texts.json/menu_and_header/nav_home": {
-  "en": "Home",
-  "he": "בית",
-  "ru": "Главная"
- },
- "content/texts.json/menu_and_header/nav_shop": {
-  "en": "Order",
-  "he": "הזמנה",
-  "ru": "Заказ"
- },
- "content/texts.json/menu_and_header/nav_statement": {
-  "en": "Artist statement",
-  "he": "הצהרת אמנית",
-  "ru": "О художнике"
- },
- "content/texts.json/menu_and_header/phone_line": {
-  "en": "Olga Rozin Glass · Sunday to Thursday, 10:00 – 18:30",
-  "he": "אולגה רוזין זכוכית · ראשון עד חמישי, 10:00 – 18:30",
-  "ru": "Olga Rozin Glass · Воскресенье – четверг, 10:00 – 18:30"
- },
- "content/texts.json/menu_and_header/rights": {
-  "en": "All rights reserved – Olga Rozin",
-  "he": "כל הזכויות שמורות – אולגה רוזין",
-  "ru": "Все права защищены – Ольга Розин"
- },
- "content/texts.json/menu_and_header/share": {
-  "en": "Share this site",
-  "he": "שיתוף האתר",
-  "ru": "Поделиться сайтом"
- },
- "content/texts.json/menu_and_header/top": {
-  "en": "Back to top",
-  "he": "חזרה למעלה",
-  "ru": "Наверх"
- },
- "content/texts.json/shop/add": {
-  "en": "Add to cart",
-  "he": "הוספה לסל",
-  "ru": "В корзину"
- },
- "content/texts.json/shop/added": {
-  "en": "Added to cart",
-  "he": "נוסף לסל",
-  "ru": "Добавлено в корзину"
- },
- "content/texts.json/shop/new_piece": {
-  "en": "New piece",
-  "he": "עבודה חדשה",
-  "ru": "Новая работа"
- },
- "content/texts.json/shop/photo_soon": {
-  "en": "Photo coming soon",
-  "he": "התמונה בדרך",
-  "ru": "Фото скоро будет"
- },
- "content/texts.json/shop/sh_sub": {
-  "en": "Pieces for sale. Add to the cart, then pay or send the order straight to Olga.",
-  "he": "עבודות למכירה. מוסיפים לסל, ואז משלמים או שולחים את ההזמנה ישירות לאולגה.",
-  "ru": "Работы на продажу. Добавьте в корзину, затем оплатите или отправьте заказ Ольге напрямую."
- },
- "content/texts.json/shop/sh_title": {
-  "en": "Fine Art Glass",
-  "he": "אמנות זכוכית",
-  "ru": "Художественное стекло"
- },
- "content/texts.json/shop/sold": {
-  "en": "Sold",
-  "he": "נמכר",
-  "ru": "Продано"
- },
- "content/texts.json/shop/soon_btn": {
-  "en": "Coming soon",
-  "he": "בקרוב",
-  "ru": "Скоро"
- },
- "content/texts.json/shop/soon_line": {
-  "en": "Being photographed",
-  "he": "בצילום עכשיו",
-  "ru": "Сейчас фотографируется"
- },
- "content/texts.json/top_banner/hero_name": {
-  "en": "Olga Rozin",
-  "he": "אולגה רוזין",
-  "ru": "Ольга Розин"
- },
- "content/texts.json/top_banner/hero_title": {
-  "en": "Art In Glass",
-  "he": "אמנות בזכוכית",
-  "ru": "Искусство в стекле"
- },
- "content/texts.json/top_banner/scroll": {
-  "en": "Scroll down",
-  "he": "גללו למטה",
-  "ru": "Прокрутите вниз"
  }
 }

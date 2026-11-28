@@ -12,12 +12,22 @@ LANGS = ['en', 'he', 'ru']
 
 def load(p): return json.load(open(R + p, encoding='utf8'))
 S = load('content/settings.json')
-TEXTS = load('content/texts.json')
-CV = load('content/cv.json')
+# each section of the site has its own file in content/sections (same order as the admin panel)
+SEC = {os.path.splitext(os.path.basename(f))[0]: json.load(open(f, encoding='utf8')) for f in sorted(glob.glob(R + 'content/sections/*.json'))}
+TEXTS = {k: v.get('texts') or {} for k, v in SEC.items()}
+ed = SEC.get('education_and_experience', {})
+CV = {k: ed.get(k) or [] for k in ['education', 'exhibitions', 'awards']}
+show = lambda k: SEC.get(k, {}).get('show', True) is not False
+S['contact'] = SEC.get('contact', {}).get('details') or {}
+S['design'].update(hero_image=SEC.get('top_banner', {}).get('photo'), hero_video=SEC.get('top_banner', {}).get('video'), statement_image=SEC.get('artist_statement', {}).get('photo'))
+S['sections'] = {'statement': show('artist_statement'), 'gallery': show('gallery'), 'shop': show('shop'), 'custom': show('custom_pieces'), 'experience': show('education_and_experience'), 'contact': show('contact')}
+S['gallery'] = {'first_count': SEC.get('gallery', {}).get('first_count'), 'carousel_seconds': SEC.get('gallery', {}).get('carousel_seconds')}
 def coll(folder):
     items = []
-    for f in sorted(glob.glob(R + 'content/%s/*.json' % folder)):
+    for f in sorted(glob.glob(R + 'content/%s/**/*.json' % folder, recursive=True)):
         d = json.load(open(f, encoding='utf8')); d['_slug'] = os.path.splitext(os.path.basename(f))[0]
+        sub = os.path.basename(os.path.dirname(f))
+        if folder == 'gallery' and not d.get('category') and sub in ('blown', 'sculpted'): d['category'] = sub
         if not d.get('hidden'): items.append(d)
     return sorted(items, key=lambda d: (d.get('order') if isinstance(d.get('order'), (int, float)) else 999, d['_slug']))
 def fl(d, name, l):

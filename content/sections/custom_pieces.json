@@ -1,0 +1,25 @@
+{
+  "show": true,
+  "texts": {
+    "cu_title": {
+      "en": "Custom pieces",
+      "he": "עבודות בהזמנה אישית",
+      "ru": "Работы на заказ"
+    },
+    "cu_text": {
+      "en": "Olga takes personal commissions: a gift, a wedding piece, lighting or Judaica. Tell her what you have in mind and she'll reply personally.",
+      "he": "אולגה מקבלת הזמנות אישיות: מתנה, עבודה לחתונה, תאורה או יודאיקה. ספרו לה מה אתם מדמיינים והיא תחזור אליכם אישית.",
+      "ru": "Ольга принимает индивидуальные заказы: подарок, работа к свадьбе, светильник или иудаика. Расскажите, что вы задумали, и она ответит лично."
+    },
+    "cu_btn": {
+      "en": "Ask Olga about a custom piece",
+      "he": "לשאול את אולגה על הזמנה אישית",
+      "ru": "Спросить Ольгу о работе на заказ"
+    },
+    "cu_msg": {
+      "en": "Do you make custom orders?",
+      "he": "האם את מקבלת הזמנות אישיות?",
+      "ru": "Вы делаете изделия на заказ?"
+    }
+  }
+}

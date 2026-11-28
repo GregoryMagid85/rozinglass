@@ -1,0 +1,72 @@
+{
+  "show": true,
+  "texts": {
+    "ga_title": {
+      "en": "Gallery",
+      "he": "גלריה",
+      "ru": "Галерея"
+    },
+    "f_all": {
+      "en": "All",
+      "he": "הכול",
+      "ru": "Все"
+    },
+    "f_blown": {
+      "en": "Blown",
+      "he": "ניפוח",
+      "ru": "Выдувное"
+    },
+    "f_sculpted": {
+      "en": "Hot sculpted",
+      "he": "פיסול חם",
+      "ru": "Горячая скульптура"
+    },
+    "blown": {
+      "en": "Blown",
+      "he": "ניפוח",
+      "ru": "Выдувное"
+    },
+    "sculpted": {
+      "en": "Hot sculpted",
+      "he": "פיסול חם",
+      "ru": "Горячая скульптура"
+    },
+    "more": {
+      "en": "Show all {n} pieces",
+      "he": "להצגת כל {n} העבודות",
+      "ru": "Показать все работы ({n})"
+    },
+    "less": {
+      "en": "Show fewer",
+      "he": "להצגת פחות",
+      "ru": "Показать меньше"
+    },
+    "photos": {
+      "en": "{n} photos",
+      "he": "{n} תמונות",
+      "ru": "Фото: {n}"
+    },
+    "photo_of": {
+      "en": "photo {k} of {n}",
+      "he": "תמונה {k} מתוך {n}",
+      "ru": "фото {k} из {n}"
+    },
+    "zoom_hint": {
+      "en": "Hold to zoom",
+      "he": "לחיצה ארוכה להגדלה",
+      "ru": "Удерживайте, чтобы увеличить"
+    },
+    "zoom": {
+      "en": "Zoom in",
+      "he": "הגדלה",
+      "ru": "Увеличить"
+    },
+    "drag": {
+      "en": "Swipe to see more",
+      "he": "החליקו לעוד",
+      "ru": "Листайте дальше"
+    }
+  },
+  "first_count": 8,
+  "carousel_seconds": 4.2
+}

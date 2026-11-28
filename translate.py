@@ -12,7 +12,7 @@ import json, glob, os, re, sys, time, html, urllib.parse, urllib.request
 R = os.path.dirname(os.path.abspath(__file__)) + '/'
 LANGS = ['en', 'he', 'ru']
 SNAP = R + 'content/.published.json'
-FILES = ['content/texts.json'] + sorted(glob.glob('content/gallery/*.json', root_dir=R)) + sorted(glob.glob('content/shop/*.json', root_dir=R)) + sorted(glob.glob('content/pages/*.json', root_dir=R))
+FILES = sorted(f for f in glob.glob('content/**/*.json', root_dir=R, recursive=True) if os.path.basename(f) not in ('settings.json', 'order.json'))
 
 def _get(url):
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 rozinglass-publish'})
@@ -76,6 +76,22 @@ def groups(obj, path=''):
     elif isinstance(obj, list):
         for i, v in enumerate(obj): yield from groups(v, '%s/%d' % (path, i))
 
+def sort_gallery():
+    """a gallery piece lives in the folder of its category (blown / sculpted), so the panel can show each category"""
+    moved = 0
+    for f in glob.glob('content/gallery/**/*.json', root_dir=R, recursive=True):
+        d = json.load(open(R + f, encoding='utf8'))
+        sub = os.path.basename(os.path.dirname(f))
+        cat = d.get('category') if d.get('category') in ('blown', 'sculpted') else (sub if sub in ('blown', 'sculpted') else 'blown')
+        if d.get('category') != cat:
+            d['category'] = cat; open(R + f, 'w', encoding='utf8').write(json.dumps(d, ensure_ascii=False, indent=2) + '\n')
+        dst = 'content/gallery/%s/%s' % (cat, os.path.basename(f))
+        if f != dst:
+            os.makedirs(os.path.dirname(R + dst), exist_ok=True)
+            if os.path.exists(R + dst): dst = dst.replace('.json', '-%d.json' % int(time.time()))
+            os.replace(R + f, R + dst); moved += 1
+    return moved
+
 def sync_order():
     """keeps "Order of pieces" complete: adds new pieces at the end, drops deleted ones, refreshes the preview photos"""
     p = R + 'content/order.json'
@@ -83,7 +99,7 @@ def sync_order():
     before = json.dumps(order, sort_keys=True)
     for folder in ['gallery', 'shop', 'pages']:
         pieces = {}
-        for f in sorted(glob.glob('content/%s/*.json' % folder, root_dir=R)):
+        for f in sorted(glob.glob('content/%s/**/*.json' % folder, root_dir=R, recursive=True)):
             d = json.load(open(R + f, encoding='utf8'))
             name = (d.get('title_en') or '').strip()
             if name: pieces[name] = ([x for x in d.get('images') or [] if x] or [''])[0]
@@ -138,5 +154,7 @@ def main(dry=False):
     print('translated %d texts in %d files' % (n, len(changed_files)))
 
 if __name__ == '__main__':
+    print('gallery pieces moved to their category:', sort_gallery())
+    FILES[:] = sorted(f for f in glob.glob('content/**/*.json', root_dir=R, recursive=True) if os.path.basename(f) not in ('settings.json', 'order.json'))
     main(dry='--dry' in sys.argv)
     print('order list updated:', sync_order())

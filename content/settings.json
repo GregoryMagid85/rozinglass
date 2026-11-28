@@ -1,32 +1,9 @@
 {
-  "contact": {
-    "phone": "+972-54-643-7772",
-    "whatsapp": "972546437772",
-    "email": "rozinolga@gmail.com",
-    "instagram": "https://www.instagram.com/olga_rozin/",
-    "facebook": "https://www.facebook.com/olga.rozin.5",
-    "youtube": "https://youtu.be/Et8KFwQmsZY"
-  },
   "design": {
     "accent": "#37718d",
     "highlight": "#e8742a",
     "heading_font": "Oswald",
-    "body_font": "Open Sans",
-    "hero_image": "images/media/hero.jpg",
-    "hero_video": "images/media/hero.mp4",
-    "statement_image": "images/media/olga-at-work.jpg"
-  },
-  "sections": {
-    "statement": true,
-    "gallery": true,
-    "shop": true,
-    "custom": true,
-    "experience": true,
-    "contact": true
-  },
-  "gallery": {
-    "first_count": 8,
-    "carousel_seconds": 4.2
+    "body_font": "Open Sans"
   },
   "translation": {
     "automatic": true
