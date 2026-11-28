@@ -15,9 +15,11 @@ content:
     format: json
     filename: "{primary}.json"
     view:
-      fields: [ title_en, category, featured, order ]
+      fields: [ images, title_en, category, featured, order ]
       primary: title_en
-      sort: order
+      sort: [ order, title_en ]
+      search: [ title_en, title_he, title_ru ]
+      default: { sort: order, order: asc }
     fields:
       - { name: title_en, label: "Name of the piece (English)", type: string }
       - { name: title_he, label: "Name of the piece (Hebrew)", type: string }
@@ -36,9 +38,10 @@ content:
     format: json
     filename: "{primary}.json"
     view:
-      fields: [ title_en, status, price, order ]
+      fields: [ images, title_en, status, price, order ]
       primary: title_en
-      sort: order
+      sort: [ order, title_en ]
+      default: { sort: order, order: asc }
     fields:
       - { name: title_en, label: "Name of the piece (English)", type: string }
       - { name: title_he, label: "Name of the piece (Hebrew)", type: string }
