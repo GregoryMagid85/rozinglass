@@ -119,6 +119,11 @@
   "he": "נבליאשקי",
   "ru": "Неваляшки"
  },
+ "content/gallery/sculpted/octopus-1.json|title": {
+  "en": "Octopus",
+  "he": "תָמְנוּן",
+  "ru": "Осьминог"
+ },
  "content/gallery/sculpted/octopus.json|title": {
   "en": "Octopus",
   "he": "תמנון",
