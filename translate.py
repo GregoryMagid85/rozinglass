@@ -83,7 +83,7 @@ def set_thumbs(base):
         d = json.load(open(R + f, encoding='utf8'))
         imgs = [p for p in d.get('images') or [] if p]
         key = re.sub(r'[^a-z0-9]+', '-', re.sub(r'^images/(media/)?', '', os.path.splitext(imgs[0].lstrip('/'))[0]).lower()).strip('-') if imgs else ''
-        thumb = (base + 'images/' + key + '-sm.jpg') if key else ''
+        thumb = imgs[0] if imgs else ''   # the panel shows media-library photos itself
         if d.get('thumb') != thumb:
             d['thumb'] = thumb
             open(R + f, 'w', encoding='utf8').write(json.dumps(d, ensure_ascii=False, indent=2) + '\n'); changed.append(f)
