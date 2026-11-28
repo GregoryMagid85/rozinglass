@@ -73,7 +73,125 @@
       "text": "Mitchell Gaudet & Erica Larkin, Hot casting & Metal working, Glass Furnace, Istanbul"
     }
   ],
+  "work": [
+    {
+      "year": "2025",
+      "text": "Beginners hot shop class, AYULA Glass House, Maayan Zvi, Israel"
+    },
+    {
+      "year": "2023–now",
+      "text": "Freelance glassblower, AYULA Glass House, Maayan Zvi, Israel"
+    },
+    {
+      "year": "2022–now",
+      "text": "Gaffer, AYULA Glass House, Maayan Zvi, Israel"
+    },
+    {
+      "year": "2019–now",
+      "text": "Ceramics and glass teacher, Rehabilitation Art Center for IDF veterans with PTSD, Kfar Saba, Israel"
+    },
+    {
+      "year": "2018",
+      "text": "Advanced beginners hot shop master class, Tour De Glass Studio, Moscow, Russia"
+    },
+    {
+      "year": "2017",
+      "text": "Beginners hot shop instructor, Tour De Glass Studio, Moscow, Russia"
+    },
+    {
+      "year": "2017",
+      "text": "Gaffer for Randi Bruaset, Fredrikstad, Norway"
+    },
+    {
+      "year": "2016–2018",
+      "text": "Screen printing art and design on ceramic and glass tiles, studio of Vera & Dafna, Jerusalem, Israel (January–May)"
+    },
+    {
+      "year": "2015–2018",
+      "text": "Hot shop production maker and assistant to the master glassblower, Glashytta, Fredrikstad, Norway (three seasons, June–December)"
+    },
+    {
+      "year": "2016",
+      "text": "Production and quality-control instructor, glass and screen printing department, \"Susan's House\" art project for teens, Israel"
+    },
+    {
+      "year": "2016",
+      "text": "Beginners hot shop instructor, G-Studio Hot Shop, Tel Aviv, Israel"
+    },
+    {
+      "year": "2015",
+      "text": "Guest artist and teacher, Jyderup Højskole, Jyderup, Denmark"
+    },
+    {
+      "year": "2015",
+      "text": "Hot shop production assistant, Skagen Glasspusteri, Skagen, Denmark"
+    },
+    {
+      "year": "2014",
+      "text": "Glassblowing instructor, Liberal Arts Glass, Alfred University, NY, USA"
+    },
+    {
+      "year": "2013",
+      "text": "Teaching assistant to Angus Powers, Intro to Glass, Alfred University, NY, USA"
+    },
+    {
+      "year": "2013",
+      "text": "Poleturners team production of the auction centerpieces, Pilchuck Glass School, Seattle, WA, USA"
+    },
+    {
+      "year": "2013",
+      "text": "Production of lighting fixtures for Lee Boroson, Alfred University, NY, USA"
+    },
+    {
+      "year": "2012–2013",
+      "text": "\"Make Your Own Glass\" and beginners hot shop classes, G-Studio Hot Shop, Tel Aviv, Israel"
+    },
+    {
+      "year": "2012",
+      "text": "Teaching assistant for the teen glassblowing class and instructor for the Road Scholar program, The Studio of the Corning Museum of Glass, NY, USA"
+    },
+    {
+      "year": "2012",
+      "text": "Production painter, Medium Glass Sandblasting Studio, Holon, Israel"
+    },
+    {
+      "year": "2010–2011",
+      "text": "Tour guide, Litvak Glass Gallery, Tel Aviv, Israel"
+    },
+    {
+      "year": "2010",
+      "text": "Designed and produced the lighting fixtures for the \"MahniYuda\" chef restaurant, Jerusalem, Israel"
+    },
+    {
+      "year": "2009–2010",
+      "text": "Manager, Art & Soul Gallery, Jerusalem, Israel"
+    },
+    {
+      "year": "2008",
+      "text": "Designed and produced the lighting fixtures for the \"D.Grey\" jazz bar, Jerusalem, Israel"
+    }
+  ],
   "exhibitions": [
+    {
+      "year": "2026",
+      "text": "\"Since the Autumn\", glass and poetry show, Gallery Al HaAgam, Ra'anana, Israel (on display now)"
+    },
+    {
+      "year": "2026",
+      "text": "Glass Fashion Show, Corning Museum of Glass, Corning, NY, USA"
+    },
+    {
+      "year": "2023",
+      "text": "\"Home\", Gallery Haorgim, Holon, Israel"
+    },
+    {
+      "year": "2023",
+      "text": "\"Hai, Tzomeach, Domem\" (Animal, Vegetable, Mineral), Gallery Haorgim, Holon, Israel"
+    },
+    {
+      "year": "2019",
+      "text": "\"Israeli Glass\", Gallery Haorgim, Holon, Israel"
+    },
     {
       "year": "2017",
       "text": "\"Life Inspired\", Gallery Stallen, Fredrikstad, Norway (organizer, curator and exhibitor)"
@@ -100,6 +218,10 @@
     }
   ],
   "awards": [
+    {
+      "year": "2026",
+      "text": "AIDA travel scholarship for GFS"
+    },
     {
       "year": "2015",
       "text": "AIDA scholarship for Rob Stern's Concept to Construction, Pilchuck Glass School, Seattle, WA"
@@ -140,10 +262,12 @@
   "texts": {
     "ex_title": "Education & Experience",
     "ex_edu": "Education",
+    "ex_work": "Teaching & Studio Work",
     "ex_exh": "Selected Exhibitions",
     "ex_aw": "Awards and Honors",
     "ex_edu_s": "BFA Bezalel and 17 master classes",
-    "ex_exh_s": "Israel, the USA and Norway",
+    "ex_work_s": "Teaching, gaffing and production since 2008",
+    "ex_exh_s": "Israel, the USA and Norway, up to 2026",
     "ex_aw_s": "Scholarships, AIDA awards, New Glass Review 34"
   }
 }

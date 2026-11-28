@@ -25,7 +25,7 @@ def trl(file, tid, l, en):
 SEC = {os.path.splitext(os.path.basename(f))[0]: json.load(open(f, encoding='utf8')) for f in sorted(glob.glob(R + 'content/sections/*.json'))}
 TEXTS = {k: v.get('texts') or {} for k, v in SEC.items()}
 ed = SEC.get('education_and_experience', {})
-CV = {k: ed.get(k) or [] for k in ['education', 'exhibitions', 'awards']}
+CV = {k: ed.get(k) or [] for k in ['education', 'work', 'exhibitions', 'awards']}
 show = lambda k: SEC.get(k, {}).get('show', True) is not False
 S['contact'] = SEC.get('contact', {}).get('details') or {}
 _tb = SEC.get('top_banner', {})
@@ -158,7 +158,7 @@ for p in [hero_img, d.get('hero_video'), d.get('statement_image')]:
         else: shutil.copy(R + p.lstrip('/'), dst)
 # education & experience
 def cvlist(items): return '<ul>' + ''.join('<li><b>%s</b><span>%s</span></li>' % (e(str(i.get('year', ''))), e(i.get('text', ''))) for i in items or []) + '</ul>'
-parts = iter([cvlist(CV.get('education')), cvlist(CV.get('exhibitions')), cvlist(CV.get('awards'))])
+parts = iter([cvlist(CV.get(k)) for k in ['education', 'work', 'exhibitions', 'awards']])
 tpl = re.sub(r'(<div class="acc-body" dir="ltr">)<ul>.*?</ul>', lambda m: m.group(1) + next(parts), tpl, flags=re.S)
 # design: colors, fonts, hidden sections
 def darker(hx, f=.8):

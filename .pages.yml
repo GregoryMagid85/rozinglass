@@ -267,6 +267,13 @@ content:
         fields:
           - { name: year, label: Year, type: string }
           - { name: text, label: Text, type: text }
+      - name: work
+        label: "Teaching and studio work list"
+        type: object
+        list: true
+        fields:
+          - { name: year, label: Year, type: string }
+          - { name: text, label: Text, type: text }
       - name: exhibitions
         label: "Selected exhibitions list"
         type: object
@@ -288,10 +295,12 @@ content:
         fields:
           - { name: ex_title, label: "Education & Experience", type: string }
           - { name: ex_edu, label: "Education", type: string }
+          - { name: ex_work, label: "Teaching & Studio Work", type: string }
           - { name: ex_exh, label: "Selected Exhibitions", type: string }
           - { name: ex_aw, label: "Awards and Honors", type: string }
           - { name: ex_edu_s, label: "BFA Bezalel and 17 master classes", type: string }
-          - { name: ex_exh_s, label: "Israel, the USA and Norway", type: string }
+          - { name: ex_work_s, label: "Teaching, gaffing and production since 2008", type: string }
+          - { name: ex_exh_s, label: "Israel, the USA and Norway, up to 2026", type: string }
           - { name: ex_aw_s, label: "Scholarships, AIDA awards, New Glass Review 34", type: string }
 
   - name: contact

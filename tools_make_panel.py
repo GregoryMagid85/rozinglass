@@ -55,7 +55,7 @@ CV = ''.join('''      - name: %s
         fields:
           - { name: year, label: Year, type: string }
           - { name: text, label: Text, type: text }
-''' % (k, q(l)) for k, l in [('education', 'Education list'), ('exhibitions', 'Selected exhibitions list'), ('awards', 'Awards and honors list')])
+''' % (k, q(l)) for k, l in [('education', 'Education list'), ('work', 'Teaching and studio work list'), ('exhibitions', 'Selected exhibitions list'), ('awards', 'Awards and honors list')])
 
 BUILTIN = [('banner', 'Top banner (photo or video)'), ('statement', 'Artist statement'), ('gallery', 'Gallery'), ('shop', 'Shop'),
            ('custom', 'Custom pieces'), ('experience', 'Education and experience'), ('contact', 'Contact')]
