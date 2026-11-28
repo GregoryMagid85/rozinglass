@@ -1,11 +1,11 @@
 {
-  "of": "Platter and vase",
+  "of": "Platter and vase #1",
   "items": [
     {
       "id": "title",
-      "en": "Platter and vase",
-      "he": "פלטה ואגרטל",
-      "ru": "Блюдо и ваза"
+      "en": "Platter and vase #1",
+      "he": "פלטה ואגרטל #1",
+      "ru": "Блюдо и ваза № 1"
     }
   ]
 }
