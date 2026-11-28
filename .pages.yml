@@ -88,17 +88,17 @@ content:
         label: Gallery order
         type: reference
         list: true
-        options: { collection: gallery, label: "{title_en}", image: "{images.0}", search: "title_en" }
+        options: { collection: gallery, value: "{title_en}", label: "{title_en}", image: "{images.0}", search: "title_en" }
       - name: shop
         label: Shop order
         type: reference
         list: true
-        options: { collection: shop, label: "{title_en}", image: "{images.0}", search: "title_en" }
+        options: { collection: shop, value: "{title_en}", label: "{title_en}", image: "{images.0}", search: "title_en" }
       - name: pages
         label: Pages order (menu)
         type: reference
         list: true
-        options: { collection: pages, label: "{title_en}", search: "title_en" }
+        options: { collection: pages, value: "{title_en}", label: "{title_en}", search: "title_en" }
 
   - name: texts
     label: Texts

@@ -20,12 +20,16 @@ def coll(folder):
         d = json.load(open(f, encoding='utf8')); d['_slug'] = os.path.splitext(os.path.basename(f))[0]
         if not d.get('hidden'): items.append(d)
     return sorted(items, key=lambda d: (d.get('order') if isinstance(d.get('order'), (int, float)) else 999, d['_slug']))
+def fl(d, name, l):
+    return ((d.get('%s_%s' % (name, l)) or d.get('%s_en' % name) or '')).strip()
 ORDER = load('content/order.json') if os.path.exists(R + 'content/order.json') else {}
 def arrange(items, folder):
     """the drag-and-drop order from the panel; pieces not in that list go at the end"""
     lst = [re.sub(r'^/', '', p) for p in ORDER.get(folder) or []]
-    pos = {os.path.splitext(os.path.basename(p))[0]: i for i, p in enumerate(lst)}
-    return sorted(items, key=lambda d: (pos.get(d['_slug'], 10000), d.get('order') if isinstance(d.get('order'), (int, float)) else 999))
+    pos = {}
+    for i, p in enumerate(lst):   # entries are piece names (or file paths)
+        pos.setdefault(p.strip().lower(), i); pos.setdefault(os.path.splitext(os.path.basename(p))[0], i)
+    return sorted(items, key=lambda d: (pos.get(fl(d, 'title', 'en').lower(), pos.get(d['_slug'], 10000)), d.get('order') if isinstance(d.get('order'), (int, float)) else 999))
 GALLERY, SHOP, PAGES = arrange(coll('gallery'), 'gallery'), arrange(coll('shop'), 'shop'), arrange(coll('pages'), 'pages')
 TX = {l: {k: v.get(l) or v.get('en', '') for sec in TEXTS.values() for k, v in sec.items()} for l in LANGS}
 def tl(obj, l):

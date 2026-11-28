@@ -1,26 +1,26 @@
 {
   "gallery": [
-    "content/gallery/roger-no5.json",
-    "content/gallery/decanter-cups.json",
-    "content/gallery/nevalyashky.json",
-    "content/gallery/teardrop-vase.json",
-    "content/gallery/face.json",
-    "content/gallery/platter-vase.json",
-    "content/gallery/green-leaves.json",
-    "content/gallery/shell-decanter.json",
-    "content/gallery/bird.json",
-    "content/gallery/spiky-decanter.json",
-    "content/gallery/pickle.json",
-    "content/gallery/frosted-vase.json",
-    "content/gallery/skull.json",
-    "content/gallery/goblets.json",
-    "content/gallery/red-rose.json",
-    "content/gallery/optic-cup.json",
-    "content/gallery/octopus.json",
-    "content/gallery/green-rose.json",
-    "content/gallery/frosted-domes.json",
-    "content/gallery/hand.json",
-    "content/gallery/snifter.json"
+    "Roger No.5",
+    "Decanter with two cups",
+    "Nevalyashky",
+    "Teardrop vase",
+    "Face",
+    "Platter and vase",
+    "Green leaves",
+    "Decanter with stopper",
+    "Bird",
+    "Spiked decanter",
+    "Pickle",
+    "Frosted vase",
+    "Skull",
+    "Goblets",
+    "Red rose",
+    "Twisted cup",
+    "Octopus",
+    "Green rose",
+    "Frosted domes",
+    "Hand",
+    "Snifter"
   ],
   "shop": [
     "content/shop/piece-1.json",
@@ -28,6 +28,6 @@
     "content/shop/piece-3.json"
   ],
   "pages": [
-    "content/pages/glass-care.json"
+    "Caring for your glass"
   ]
 }
