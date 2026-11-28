@@ -1,0 +1,304 @@
+
+const AGENT = 'agent_4701m8ecy9vvef6ajvhg18gvmvgx';
+const SDK = 'https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.38.0/+esm';
+const T = {
+  en: { title: "Olga's assistant", hi: "Hi, welcome to Rozin Glass! Ask me anything, in any language, or tap a question:", ph: "Type a message…",
+    q: ["Do you make custom orders?", "How much do pieces cost?", "Can I visit the studio?", "Who is Olga Rozin?", "How do I care for glass?", "Tell me when new pieces are ready", "I'd like to leave a message for Olga"],
+    vhi: "Hi! I'm listening. How can I help?", listen: "Listening… speak now (tap the phone to stop)", speak: "Speaking…", conn: "Connecting…",
+    sorry: "Sorry, the assistant is resting right now. Please use the phone or email icons at the top of the page.", err: "Connection problem. Please try again.", mic: "Please allow the microphone to talk by voice.", tr: "Show the whole website in English", orig: "Show the original website", code: "EN", name: "English", ex_t: "Before you go…", ex_p: "Every piece is one of a kind and sells once. Get first pick of Olga's new pieces before they go online, or ask about one made just for you.", ex_voice: "Talk with Olga's voice", ex_chat: "Get first pick of new pieces", ex_new: "I'd like first pick of new pieces before they go online", ex_cb: "Have Olga call me back", ex_call: "Call Olga now", ex_no: "No thanks", cbmsg: "I would like Olga to call me back.", vid: "Watch Olga at work", vidtxt: "Every piece is blown and shaped by hand in Olga's studio in Ramat Gan. Would you like something made just for you?" },
+  he: { title: "העוזרת של אולגה", hi: "שלום, ברוכים הבאים לרוזין גלאס! אפשר לשאול אותי כל דבר, בכל שפה, או ללחוץ על שאלה:", ph: "כתבו הודעה…",
+    q: ["האם את מקבלת הזמנות אישיות?", "כמה עולות העבודות?", "אפשר לבקר בסטודיו?", "מי זו אולגה רוזין?", "איך מטפלים בזכוכית?", "עדכנו אותי כשיש עבודות חדשות", "אני רוצה להשאיר הודעה לאולגה"],
+    vhi: "שלום! אני מקשיבה. במה אפשר לעזור?", listen: "מקשיבה… דברו עכשיו (לחצו על הטלפון כדי לסיים)", speak: "מדברת…", conn: "מתחבר…",
+    sorry: "מצטערים, העוזרת לא זמינה כרגע. אפשר ליצור קשר דרך הטלפון או המייל בראש העמוד.", err: "בעיית חיבור. נסו שוב.", mic: "יש לאשר את המיקרופון כדי לדבר.", tr: "לתרגם את כל האתר לעברית", orig: "להציג את האתר המקורי", code: "עב", name: "Hebrew", ex_t: "רגע לפני שהולכים…", ex_p: "כל עבודה היא יחידה במינה ונמכרת פעם אחת. קבלו זכות ראשונים על העבודות החדשות של אולגה לפני שהן עולות לאתר, או שאלו על עבודה שתיווצר במיוחד בשבילכם.", ex_voice: "לדבר בקול של אולגה", ex_chat: "זכות ראשונים על עבודות חדשות", ex_new: "אשמח לקבל זכות ראשונים על עבודות חדשות לפני שהן עולות לאתר", ex_cb: "שאולגה תחזור אליי", ex_call: "להתקשר לאולגה עכשיו", ex_no: "לא תודה", cbmsg: "אשמח שאולגה תחזור אליי בטלפון.", vid: "לראות את אולגה בעבודה", vidtxt: "כל עבודה נופחת ומעוצבת ביד בסטודיו של אולגה ברמת גן. רוצים שתכין משהו במיוחד בשבילכם?" },
+  ru: { title: "Помощница Ольги", hi: "Здравствуйте, добро пожаловать в Rozin Glass! Спросите что угодно на любом языке или нажмите на вопрос:", ph: "Напишите сообщение…",
+    q: ["Вы делаете изделия на заказ?", "Сколько стоят работы?", "Можно посетить студию?", "Кто такая Ольга Розин?", "Как ухаживать за стеклом?", "Сообщите мне о новых работах", "Хочу оставить сообщение Ольге"],
+    vhi: "Здравствуйте! Я слушаю. Чем могу помочь?", listen: "Слушаю… говорите (нажмите на телефон, чтобы завершить)", speak: "Говорю…", conn: "Подключение…",
+    sorry: "Извините, помощница сейчас недоступна. Свяжитесь через телефон или почту вверху страницы.", err: "Проблема со связью. Попробуйте ещё раз.", mic: "Разрешите доступ к микрофону, чтобы говорить.", tr: "Перевести весь сайт на русский", orig: "Показать сайт без перевода", code: "RU", name: "Russian", ex_t: "Прежде чем уйти…", ex_p: "Каждая работа уникальна и продаётся один раз. Узнайте о новых работах Ольги первыми, ещё до появления на сайте, или спросите о работе, сделанной специально для вас.", ex_voice: "Поговорить голосом Ольги", ex_chat: "Первым узнать о новых работах", ex_new: "Хочу первым узнавать о новых работах, ещё до появления на сайте", ex_cb: "Попросить Ольгу перезвонить", ex_call: "Позвонить Ольге сейчас", ex_no: "Нет, спасибо", cbmsg: "Я бы хотел(а), чтобы Ольга мне перезвонила.", vid: "Посмотреть, как работает Ольга", vidtxt: "Каждое изделие выдувается и формируется вручную в студии Ольги в Рамат-Гане. Хотите, чтобы она сделала что-то специально для вас?" }
+};
+function detectLang() {
+  const langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']).map(x => String(x).slice(0, 2).toLowerCase());
+  const phone = langs[0] === 'iw' ? 'he' : langs[0];
+  if (phone === 'he' || phone === 'ru') return phone;
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  const ruZones = /^(Europe\/(Moscow|Minsk|Kaliningrad|Samara|Volgograd|Kirov|Ulyanovsk|Saratov|Astrakhan|Simferopol)|Asia\/(Yekaterinburg|Omsk|Novosibirsk|Barnaul|Tomsk|Novokuznetsk|Krasnoyarsk|Irkutsk|Chita|Yakutsk|Khandyga|Vladivostok|Ust-Nera|Magadan|Sakhalin|Srednekolymsk|Kamchatka|Anadyr|Almaty|Qostanay|Bishkek|Tashkent|Dushanbe|Ashgabat))$/;
+  if (ruZones.test(tz)) return 'ru';
+  return 'en';
+}
+let DEFAULT_LANG = (window.RG_LANG && T[window.RG_LANG]) ? window.RG_LANG : detectLang();
+let LANG = DEFAULT_LANG;
+let t = T[LANG];
+const LIMIT = /quota|credit|limit|exceed|insufficient|payment|billing|balance|429|402/i;
+const $ = (id) => document.getElementById(id);
+const panel = $('rg-panel'), msgs = $('rg-msgs'), chips = $('rg-chips'), input = $('rg-in'), status = $('rg-status'), mic = $('rg-mic');
+
+let Conversation = null, conv = null, mode = null, connecting = null, typing = null, voiceBusy = false, unmuteTimer = null, agentSpeaking = false;
+const sessions = new Set();
+const history = [];
+
+function esc(s) { return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function linkify(s) {
+  return esc(s)
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>')
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+}
+function bubble(who, text) {
+  const d = document.createElement('div');
+  d.className = 'rg-b ' + (who === 'me' ? 'rg-me' : 'rg-ai');
+  d.innerHTML = linkify(text);
+  msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+  return d;
+}
+function add(who, text) { history.push({ who, text }); stopTyping(); bubble(who, text); }
+function startTyping() { stopTyping(); typing = bubble('ai', '…'); typing.classList.add('rg-typing'); }
+function stopTyping() { if (typing) { typing.remove(); typing = null; } }
+const ICON = { mic: 'M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z', speaker: 'M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z', dots: 'M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z' };
+function setStatus(s, icon) {
+  status.innerHTML = '';
+  if (s && icon) { const ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'), pa = document.createElementNS(ns, 'path'); sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('class', 'rg-i'); pa.setAttribute('d', ICON[icon]); sv.appendChild(pa); status.appendChild(sv); }
+  if (s) { const sp = document.createElement('span'); sp.textContent = s; status.appendChild(sp); }
+  status.style.padding = s ? '4px 16px' : '0 16px';
+}
+function fail(e) { stopTyping(); const s = String((e && (e.message || e.reason)) || e || ''); setStatus(LIMIT.test(s) ? t.sorry : t.err); }
+
+function gcode(l) { return l === 'he' ? 'iw' : l; }
+function siteLang() { let ck = ''; try { ck = document.cookie; } catch (e) {} const m = ck.match(/(?:^|;\s*)googtrans=\/[^/]*\/([^;]+)/); return m ? decodeURIComponent(m[1]) : ''; }
+function setGT(v) {
+  const host = location.hostname, base = host.replace(/^www\./, '');
+  const exp = v ? '' : ';expires=Thu, 01 Jan 1970 00:00:00 GMT';
+  const val = v ? '/auto/' + v : '';
+  try {
+    document.cookie = 'googtrans=' + val + ';path=/' + exp;
+    document.cookie = 'googtrans=' + val + ';path=/;domain=' + host + exp;
+    document.cookie = 'googtrans=' + val + ';path=/;domain=.' + base + exp;
+  } catch (e) {}
+}
+function loadGT() {
+  if (window.__rgGT) return; window.__rgGT = true;
+  window.rgGTInit = () => { try { new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'rg-gt'); } catch (e) {} };
+  const sc = document.createElement('script'); sc.src = 'https://translate.google.com/translate_a/element.js?cb=rgGTInit'; sc.async = true; document.head.appendChild(sc);
+}
+if (siteLang()) setGT(''); /* the site has its own translations now; clear any old Google Translate setting */
+const hiEl = bubble('ai', t.hi);
+msgs.appendChild(chips);
+const menu = $('rg-menu');
+function applyLang(l) {
+  LANG = l; t = T[l];
+  panel.dir = l === 'he' ? 'rtl' : 'ltr';
+  $('rg-title').textContent = t.title;
+  $('rg-code').textContent = t.code;
+  input.placeholder = t.ph;
+  hiEl.textContent = t.hi;
+  chips.innerHTML = '';
+  { const v = document.createElement('button'); v.type = 'button'; v.className = 'vid'; v.innerHTML = '<svg class="rg-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'; const sp = document.createElement('span'); sp.textContent = t.vid; v.appendChild(sp); v.onclick = showVideo; chips.appendChild(v); }
+  t.q.forEach(q => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => send(q); chips.appendChild(b); });
+  const tr = $('rg-tr'), orig = $('rg-orig'), cur = document.documentElement.lang || 'en';
+  tr.querySelector('span').textContent = t.tr; orig.querySelector('span').textContent = t.orig;
+  tr.style.display = cur === l ? 'none' : 'flex';
+  orig.style.display = 'none';
+  menu.querySelector('hr').style.display = (tr.style.display === 'none' && orig.style.display === 'none') ? 'none' : 'block';
+  if (conv) { try { conv.sendContextualUpdate('The visitor chose ' + t.name + '. From now on always answer in ' + t.name + '.'); } catch (e) {} }
+}
+applyLang(LANG);
+$('rg-lang').onclick = (e) => { e.stopPropagation(); menu.classList.toggle('open'); };
+menu.querySelectorAll('button[data-l]').forEach(b => b.onclick = () => { menu.classList.remove('open'); applyLang(b.dataset.l); });
+$('rg-tr').onclick = () => { menu.classList.remove('open'); if (window.rgSiteLang) window.rgSiteLang(LANG); };
+$('rg-orig').onclick = () => { menu.classList.remove('open'); if (window.rgSiteLang) window.rgSiteLang('en'); };
+panel.addEventListener('click', (e) => { if (!menu.contains(e.target) && !$('rg-lang').contains(e.target)) menu.classList.remove('open'); });
+const VID = 'https://www.youtube-nocookie.com/embed/Et8KFwQmsZY?rel=0&playsinline=1&modestbranding=1';
+function showVideo() {
+  if (mode === 'voice') { endAll(); setStatus(''); }
+  add('me', t.vid);
+  const w = document.createElement('div'); w.className = 'rg-vid';
+  const f = document.createElement('iframe'); f.src = VID + '&autoplay=1'; f.dataset.s = VID; f.title = 'Olga Rozin glass';
+  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.setAttribute('allowfullscreen', ''); f.loading = 'lazy';
+  w.appendChild(f); msgs.appendChild(w);
+  add('ai', t.vidtxt);
+  setTimeout(() => { msgs.scrollTop = msgs.scrollHeight; }, 50);
+  if (conv) { try { conv.sendContextualUpdate('The visitor just watched the video of Olga working with glass in the chat.'); } catch (e) {} }
+}
+function langNote() { return 'The visitor\'s chosen language is ' + t.name + '. Answer in ' + t.name + ' unless they write in another language.'; }
+
+async function lib() { if (!Conversation) Conversation = (await import(SDK)).Conversation; return Conversation; }
+function onMessage(m) {
+  const role = m.source || m.role, text = (m.message || m.text || '').trim();
+  if (!text) return;
+  if (role === 'user') { if (mode === 'voice') add('me', text); }
+  else add('ai', text);
+}
+function onDisconnect(c) { return () => { sessions.delete(c); if (conv === c || !conv) { conv = null; mode = null; mic.classList.remove('on'); if (status.textContent !== t.sorry) setStatus(''); } }; }
+function onError(e) { const s = String((e && e.message) || e); if (LIMIT.test(s)) setStatus(t.sorry); }
+function priorContext(skipLast) {
+  const h = history.slice(0, skipLast ? -1 : undefined).slice(-12);
+  return h.length ? 'Earlier in this chat:\n' + h.map(x => (x.who === 'me' ? 'Visitor: ' : 'Assistant: ') + x.text).join('\n') : '';
+}
+async function ensureText() {
+  if (conv && mode === 'text') return conv;
+  if (connecting) return connecting;
+  connecting = (async () => {
+    const C = await lib();
+    let c;
+    c = await C.startSession({
+      agentId: AGENT, connectionType: 'websocket', textOnly: true,
+      overrides: { conversation: { textOnly: true }, agent: { firstMessage: '', language: LANG } },
+      onMessage, onError, onDisconnect: () => onDisconnect(c)()
+    });
+    sessions.add(c);
+    if (!panel.classList.contains('open')) { endAll(); throw new Error('closed'); }
+    conv = c; mode = 'text';
+    const ctx = priorContext(true);
+    c.sendContextualUpdate(langNote() + (ctx ? '\n' + ctx : ''));
+    return c;
+  })();
+  try { return await connecting; } finally { connecting = null; }
+}
+async function send(text) {
+  text = (text || '').trim(); if (!text) return;
+  setStatus('');
+  if (voiceBusy) return;
+  if (mode === 'voice' && conv) { add('me', text); conv.sendUserMessage(text); return; }
+  add('me', text); startTyping();
+  try { const c = await ensureText(); c.sendUserMessage(text); }
+  catch (e) { fail(e); }
+}
+async function endAll() {
+  clearTimeout(unmuteTimer); panel.classList.remove('rg-voice', 'rg-listen'); panel.style.setProperty('--rg-v', 0);
+  const list = Array.from(sessions); sessions.clear();
+  conv = null; mode = null; mic.classList.remove('on');
+  for (const c of list) { try { await c.endSession(); } catch (e) {} }
+}
+async function toggleVoice() {
+  if (voiceBusy) return;
+  if (mode === 'voice') { await endAll(); setStatus(''); return; }
+  voiceBusy = true; agentSpeaking = false;
+  try {
+    try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(tr => tr.stop()); }
+    catch (e) { setStatus(t.mic); return; }
+    await endAll();
+    setStatus(t.conn, 'dots'); mic.classList.add('on'); panel.classList.add('rg-voice');
+    const C = await lib();
+    let c;
+    c = await C.startSession({
+      agentId: AGENT,
+      overrides: { agent: { firstMessage: history.length > 1 ? '' : t.vhi, language: LANG } },
+      onMessage, onError, onDisconnect: () => onDisconnect(c)(),
+      onModeChange: (m) => {
+        const speaking = (m && m.mode) === 'speaking'; agentSpeaking = speaking;
+        if (mode === 'voice') setStatus(speaking ? t.speak : t.listen, speaking ? 'speaker' : 'mic');
+        clearTimeout(unmuteTimer);
+        if (speaking) { try { c && c.setMicMuted(true); } catch (e) {} }
+        else { unmuteTimer = setTimeout(() => { try { if (c && sessions.has(c)) c.setMicMuted(false); } catch (e) {} }, 400); }
+      }
+    });
+    sessions.add(c);
+    if (agentSpeaking) { try { c.setMicMuted(true); } catch (e) {} }
+    if (!panel.classList.contains('open')) { await endAll(); return; }
+    conv = c; mode = 'voice'; if (!agentSpeaking) setStatus(t.listen, 'mic');
+    panel.classList.add('rg-voice');
+    const tick = () => {
+      if (conv !== c || mode !== 'voice') { panel.classList.remove('rg-voice', 'rg-listen'); panel.style.setProperty('--rg-v', 0); return; }
+      let v = 0; try { if (agentSpeaking) v = Math.min(1, (c.getOutputVolume() || 0) * 2.2); } catch (e) {}
+      panel.style.setProperty('--rg-v', v.toFixed(3)); panel.classList.toggle('rg-listen', !agentSpeaking);
+      requestAnimationFrame(tick);
+    };
+    tick();
+    const ctx = priorContext(false);
+    c.sendContextualUpdate(langNote() + (ctx ? '\n' + ctx : ''));
+  } catch (e) { mic.classList.remove('on'); panel.classList.remove('rg-voice', 'rg-listen'); fail(e); }
+  finally { voiceBusy = false; }
+}
+function closePanel() {
+  menu.classList.remove('open');
+  panel.classList.remove('open'); $('rg-fab').style.display = 'flex';
+  setStatus(''); stopTyping(); endAll();
+  msgs.querySelectorAll('.rg-vid iframe').forEach(f => { f.removeAttribute('src'); });
+  if (LANG !== DEFAULT_LANG) applyLang(DEFAULT_LANG);
+}
+window.addEventListener('pagehide', endAll);
+document.addEventListener('visibilitychange', () => { if (document.hidden) endAll(); });
+function restoreVids() { msgs.querySelectorAll('.rg-vid iframe').forEach(f => { if (!f.getAttribute('src')) f.src = f.dataset.s; }); }
+$('rg-fab').onclick = () => { panel.classList.add('open'); $('rg-fab').style.display = 'none'; chatOpened = true; restoreVids(); };
+let swallowUntil = 0;
+document.addEventListener('click', (e) => { if (Date.now() < swallowUntil) { e.preventDefault(); e.stopPropagation(); } }, true);
+$('rg-x').addEventListener('pointerdown', (e) => { e.preventDefault(); swallowUntil = Date.now() + 450; closePanel(); });
+$('rg-x').onclick = closePanel;
+mic.onclick = toggleVoice;
+$('rg-form').onsubmit = (e) => { e.preventDefault(); const v = input.value; input.value = ''; send(v); };
+/* ---------- alerts to Telegram ---------- */
+const TG = 'https://api.telegram.org/bot9295597713:AAH2Q675Ls4xqDND6ujsndkf9gBr6jo_mv0/sendMessage', TG_CHAT = '5376910919';
+const isBot = navigator.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|preview/i.test(navigator.userAgent || '');
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+function sstore(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+let chatOpened = false, activeSec = Number(sstore('rg-active') || 0), leadSent = false;
+function visitInfo() {
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  const ua = navigator.userAgent || '', dev = /iphone|ipad/i.test(ua) ? 'iPhone/iPad' : /android/i.test(ua) ? 'Android' : /mac/i.test(ua) ? 'Mac' : /windows/i.test(ua) ? 'Windows' : 'Other';
+  return 'Time on site: ' + (Math.round(activeSec / 6) / 10) + ' min\nPages: ' + (sstore('rg-pages') || location.pathname) + '\nDevice: ' + dev + '\nRegion: ' + tz + '\nPhone language: ' + (navigator.language || '') + '\nCame from: ' + (document.referrer || 'direct') + '\nOpened chat: ' + (chatOpened ? 'yes' : 'no');
+}
+function alertTG(subject, body) {
+  if (isBot || !/(^|\.)rozinglass\.com$/.test(location.hostname)) return;
+  try { const f = new FormData(); f.append('chat_id', TG_CHAT); f.append('text', (subject + '\n' + body).slice(0, 3900)); navigator.sendBeacon(TG, f); } catch (e) {}
+}
+(function () { const p = sstore('rg-pages'); const here = location.pathname + location.hash; if (!p || p.split(', ').slice(-1)[0] !== here) sstore('rg-pages', (p ? p + ', ' : '') + here); })();
+const today = new Date().toISOString().slice(0, 10);
+setInterval(() => {
+  if (document.hidden) return;
+  activeSec += 5; sstore('rg-active', String(activeSec));
+  if (activeSec >= 120 && store('rg-visit-alert') !== today) { store('rg-visit-alert', today); alertTG('🟢 Rozin Glass: a visitor has been on the site for 2+ minutes', visitInfo()); }
+}, 5000);
+function hasContact(txt) { return /[\w.+-]+@[\w-]+\.[\w.]+/.test(txt) || /(\+?\d[\d\s-]{7,}\d)/.test(txt); }
+window.addEventListener('pagehide', () => {
+  const asked = history.filter(x => x.who === 'me').map(x => x.text);
+  if (!asked.length || sstore('rg-left-alert')) return;
+  if (leadSent || asked.some(hasContact)) return;
+  sstore('rg-left-alert', '1');
+  alertTG('🟠 Rozin Glass: a visitor chatted and left without leaving details', 'They asked:\n- ' + asked.slice(-6).join('\n- ') + '\n\n' + visitInfo());
+});
+
+/* ---------- "before you go" popup ---------- */
+const ex = $('rg-exit');
+function inHours() {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jerusalem', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+    const g = (k) => (parts.find(p => p.type === k) || {}).value;
+    const day = g('weekday'), m = (Number(g('hour')) % 24) * 60 + Number(g('minute'));
+    return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'].includes(day) && m >= 600 && m < 1110;
+  } catch (e) { return false; }
+}
+function fillExit() {
+  ex.dir = LANG === 'he' ? 'rtl' : 'ltr';
+  $('rg-ex-t').textContent = t.ex_t; $('rg-ex-p').textContent = t.ex_p;
+  $('rg-ex-voice').querySelector('span').textContent = t.ex_voice;
+  $('rg-ex-chat').querySelector('span').textContent = t.ex_chat;
+  $('rg-ex-cb').querySelector('span').textContent = t.ex_cb;
+  $('rg-ex-call').querySelector('span').textContent = t.ex_call;
+  $('rg-ex-call').style.display = inHours() ? 'flex' : 'none';
+  $('rg-ex-no').textContent = t.ex_no;
+}
+let exitShown = sstore('rg-exit-shown') === '1', viaBack = false;
+function showExit(back) {
+  if (exitShown || isBot || panel.classList.contains('open')) return false;
+  exitShown = true; sstore('rg-exit-shown', '1'); viaBack = !!back;
+  fillExit(); ex.classList.add('open'); return true;
+}
+function hideExit() { ex.classList.remove('open'); }
+function openPanel() { panel.classList.add('open'); $('rg-fab').style.display = 'none'; chatOpened = true; restoreVids(); }
+$('rg-ex-voice').onclick = () => { hideExit(); openPanel(); toggleVoice(); };
+$('rg-ex-chat').onclick = () => { hideExit(); openPanel(); send(t.ex_new); };
+$('rg-ex-cb').onclick = () => { hideExit(); openPanel(); send(t.cbmsg); };
+$('rg-ex-call').onclick = () => { hideExit(); leadSent = true; alertTG('📞 Rozin Glass: a visitor tapped "Call Olga now"', visitInfo()); };
+$('rg-ex-no').onclick = () => { hideExit(); if (viaBack) window.history.back(); };
+ex.addEventListener('click', (e) => { if (e.target === ex) hideExit(); });
+document.addEventListener('mouseout', (e) => { if (!e.relatedTarget && e.clientY <= 0 && activeSec >= 20) showExit(false); });
+let trapArmed = false;
+function armTrap() { if (trapArmed || exitShown) return; trapArmed = true; try { window.history.pushState({ rgTrap: 1 }, '', location.href); } catch (e) {} }
+['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, armTrap, { passive: true }));
+window.addEventListener('popstate', () => { if (trapArmed && !exitShown) { if (!showExit(true)) window.history.back(); } });
+
+
+/* ---------- open the chat from buttons on the page ---------- */
+window.rgOpenChat = (text) => { hideExit(); openPanel(); if (text) send(text); else setTimeout(() => input.focus(), 50); };
+window.rgChatLang = (l) => { if (!T[l]) return; DEFAULT_LANG = l; applyLang(l); };
+document.querySelectorAll('[data-chat]').forEach(b => b.addEventListener('click', (e) => { e.preventDefault(); window.rgOpenChat(b.dataset.chat || ''); }));
+document.querySelectorAll('[data-video]').forEach(b => b.addEventListener('click', (e) => { e.preventDefault(); hideExit(); openPanel(); showVideo(); }));
+document.querySelectorAll('[data-voice]').forEach(b => b.addEventListener('click', (e) => { e.preventDefault(); hideExit(); openPanel(); toggleVoice(); }));
