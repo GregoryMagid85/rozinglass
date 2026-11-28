@@ -14,6 +14,12 @@
       "ru": "Все"
     },
     {
+      "id": "f_new",
+      "en": "Fresh from the furnace",
+      "he": "טרי מהתנור",
+      "ru": "Свежее из печи"
+    },
+    {
       "id": "f_blown",
       "en": "Blown",
       "he": "ניפוח",
@@ -78,6 +84,12 @@
       "en": "Swipe to see more",
       "he": "החליקו לעוד",
       "ru": "Листайте дальше"
+    },
+    {
+      "id": "new_badge",
+      "en": "New",
+      "he": "חדש",
+      "ru": "Создать"
     }
   ]
 }

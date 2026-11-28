@@ -24,10 +24,20 @@
   "he": "כוס מסולסלת",
   "ru": "Витой стакан"
  },
+ "content/gallery/blown/pair-of-goblets.json|title": {
+  "en": "Pair of goblets",
+  "he": "זוג גביעים",
+  "ru": "Пара бокалов"
+ },
  "content/gallery/blown/platter-vase-2.json|title": {
   "en": "Platter and vase #2",
   "he": "פלטה ואגרטל #2",
   "ru": "Поднос и ваза №2"
+ },
+ "content/gallery/blown/platter-vase-3.json|title": {
+  "en": "Platter and vase #3",
+  "he": "פלטה ואגרטל #3",
+  "ru": "Поднос и ваза № 3"
  },
  "content/gallery/blown/platter-vase.json|title": {
   "en": "Platter and vase #1",
@@ -54,6 +64,11 @@
   "he": "אגרטל טיפה",
   "ru": "Ваза-капля"
  },
+ "content/gallery/blown/three-vases.json|title": {
+  "en": "Three vases",
+  "he": "שלושה אגרטלים",
+  "ru": "Три вазы"
+ },
  "content/gallery/blown/trio.json|title": {
   "en": "Trio",
   "he": "טריו",
@@ -63,6 +78,21 @@
   "en": "Bird",
   "he": "ציפור",
   "ru": "Птица"
+ },
+ "content/gallery/sculpted/blue-rose.json|title": {
+  "en": "Blue rose",
+  "he": "ורד כחול",
+  "ru": "'Синяя роза'"
+ },
+ "content/gallery/sculpted/candelabra.json|title": {
+  "en": "Candelabra",
+  "he": "קנדלברה",
+  "ru": "Канделябр"
+ },
+ "content/gallery/sculpted/candle-in-hand.json|title": {
+  "en": "Candle in hand",
+  "he": "נר ביד",
+  "ru": "Свеча в руке"
  },
  "content/gallery/sculpted/face.json|title": {
   "en": "Face",
@@ -108,6 +138,11 @@
   "en": "Roger No.5",
   "he": "רוג'ר מס' 5",
   "ru": "Роджер №5"
+ },
+ "content/gallery/sculpted/rose-cup-and-rose-face.json|title": {
+  "en": "Rose cup and rose face",
+  "he": "כוס ורדים ופנים ורדים",
+  "ru": "Чашечка розы и лицо розы"
  },
  "content/gallery/sculpted/skull.json|title": {
   "en": "Skull",
@@ -335,14 +370,24 @@
   "ru": "Избранные выставки"
  },
  "content/sections/education_and_experience.json|ex_exh_s": {
-  "en": "Israel, the USA and Norway",
-  "he": "ישראל, ארה\"ב ונורווגיה",
-  "ru": "Израиль, США и Норвегия"
+  "en": "Israel, the USA and Norway, up to 2026",
+  "he": "ישראל, ארה\"ב ונורווגיה, עד 2026",
+  "ru": "Израиль, США и Норвегия — до 2026 года"
  },
  "content/sections/education_and_experience.json|ex_title": {
   "en": "Education & Experience",
   "he": "השכלה וניסיון",
   "ru": "Образование и опыт"
+ },
+ "content/sections/education_and_experience.json|ex_work": {
+  "en": "Teaching & Studio Work",
+  "he": "הוראה ועבודה בסטודיו",
+  "ru": "Преподавание и работа в студии"
+ },
+ "content/sections/education_and_experience.json|ex_work_s": {
+  "en": "Teaching, gaffing and production since 2008",
+  "he": "הוראה, עבודת גאף ופיתוח הפקה מאז 2008",
+  "ru": "Преподавание, работа главным осветителем и продюсирование с 2008 года"
  },
  "content/sections/gallery.json|blown": {
   "en": "Blown",
@@ -364,6 +409,11 @@
   "he": "ניפוח",
   "ru": "Выдувное"
  },
+ "content/sections/gallery.json|f_new": {
+  "en": "Fresh from the furnace",
+  "he": "טרי מהתנור",
+  "ru": "Свежее из печи"
+ },
  "content/sections/gallery.json|f_sculpted": {
   "en": "Hot sculpted",
   "he": "פיסול חם",
@@ -383,6 +433,11 @@
   "en": "Show all {n} pieces",
   "he": "להצגת כל {n} העבודות",
   "ru": "Показать все работы ({n})"
+ },
+ "content/sections/gallery.json|new_badge": {
+  "en": "New",
+  "he": "חדש",
+  "ru": "Создать"
  },
  "content/sections/gallery.json|photo_of": {
   "en": "photo {k} of {n}",
