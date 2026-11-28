@@ -117,6 +117,16 @@ def sync_order():
             name = (row.get('piece') if isinstance(row, dict) else row) or ''
             if name in pieces and name not in seen:
                 seen.add(name); rows.append({'photos': pieces[name], 'piece': name} if folder != 'pages' else {'piece': name})
+        # a renamed piece keeps its place: an old name that is gone, with the same photos, becomes the new name
+        new = [n for n in pieces if n not in seen]
+        for row in order.get(folder) or []:
+            old = (row.get('piece') if isinstance(row, dict) else row) or ''
+            if old in pieces or not isinstance(row, dict): continue
+            match = [n for n in new if pieces[n] and pieces[n] == [x for x in row.get('photos') or [] if x]]
+            if match:
+                n = match[0]; new.remove(n); seen.add(n)
+                pos = len([r for r in (order.get(folder) or [])[:(order.get(folder) or []).index(row)] if (r.get('piece') if isinstance(r, dict) else r) in seen])
+                rows.insert(min(pos, len(rows)), {'photos': pieces[n], 'piece': n})
         for name in pieces:
             if name not in seen: rows.append({'photos': pieces[name], 'piece': name} if folder != 'pages' else {'piece': name})
         order[folder] = rows
