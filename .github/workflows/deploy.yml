@@ -28,11 +28,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
       - run: pip install -q pillow
       - name: Video tools (only when the banner video changed)
         run: |
-          if git rev-parse -q --verify origin/live >/dev/null && [ -z "$(git diff --name-only origin/live HEAD -- '*.mp4' '*.mov' '*.webm' content/sections/top_banner.json)" ]; then
+          if git rev-parse -q --verify origin/published >/dev/null && [ -z "$(git diff --name-only origin/published HEAD -- '*.mp4' '*.mov' '*.webm' content/sections/top_banner.json)" ]; then
             echo "Video unchanged: skipping the video check"
           else
             sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
@@ -61,6 +60,7 @@ jobs:
             # slower way: Cloudflare builds the "live" branch itself (about a minute more)
             git push --force origin HEAD:live
           fi
+          git push -q --force origin HEAD:published   # remembers what was last published
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
