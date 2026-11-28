@@ -27,5 +27,8 @@
   "gallery": {
     "first_count": 8,
     "carousel_seconds": 4.2
+  },
+  "translation": {
+    "automatic": true
   }
 }

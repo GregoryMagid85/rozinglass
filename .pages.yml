@@ -1,5 +1,6 @@
 # Admin panel for rozinglass.com  (Pages CMS – https://app.pagescms.org)
 # Edit, save, then press "Publish site" to put the changes live.
+# Write each text in ONE language: on Publish the other two languages are translated automatically.
 media:
   input: images/media
   output: images/media
@@ -75,7 +76,7 @@ content:
 
   - name: texts
     label: Texts
-    description: All the wording on the site, in English, Hebrew and Russian.
+    description: All the wording on the site. Change it in any one language; on Publish the other two languages update automatically.
     type: file
     path: content/texts.json
     format: json
@@ -767,6 +768,11 @@ content:
           - { name: custom, label: "Custom pieces", type: boolean }
           - { name: experience, label: "Education and experience", type: boolean }
           - { name: contact, label: Contact, type: boolean }
+      - name: translation
+        label: Translation
+        type: object
+        fields:
+          - { name: automatic, label: "Translate automatically on Publish", description: "Write or change a text in any one language; the other two are translated when you press Publish site. You can still correct a translation by hand.", type: boolean }
       - name: gallery
         label: Gallery options
         type: object
