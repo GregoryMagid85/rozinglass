@@ -445,8 +445,8 @@ content:
         label: Design
         type: object
         fields:
-          - { name: accent, label: "Main color (title lines, buttons)", description: "Click the color, then pick one from the palette.", type: image, options: { path: images/media/swatches/palette, extensions: [ png ] } }
-          - { name: highlight, label: "Highlight color (selected text)", description: "Click the color, then pick one from the palette.", type: image, options: { path: images/media/swatches/palette, extensions: [ png ] } }
+          - { name: accent, label: "Main color (title lines, buttons)", description: "To change it: click the bin icon on the color, then Select, and pick a color from the palette. Save and Publish.", type: image, options: { path: images/media/swatches/palette, extensions: [ png ] } }
+          - { name: highlight, label: "Highlight color (selected text)", description: "To change it: click the bin icon on the color, then Select, and pick a color from the palette. Save and Publish.", type: image, options: { path: images/media/swatches/palette, extensions: [ png ] } }
           - { name: heading_font, label: "Headings font", type: select, options: { values: [ Oswald, Playfair Display, Cormorant Garamond, Montserrat, Raleway, Josefin Sans ] } }
           - { name: body_font, label: "Text font", type: select, options: { values: [ Open Sans, Lato, Nunito Sans, Source Sans 3, Lora ] } }
       - name: translation
