@@ -293,9 +293,10 @@ for p in PAGES:
                     im = ImageOps.exif_transpose(Image.open(src)); im.thumbnail((1600, 3200)); im.convert('RGB').save(dst, 'JPEG', quality=84) if m.lower().endswith(('.jpg', '.jpeg')) else im.save(dst)
                 else: shutil.copy(src, dst)
 
-# admin shortcut: www.rozinglass.com/admin opens the editing panel
+# the editor (Rozin Glass Editor) lives at /admin; it talks to the small server in functions/api
 os.makedirs(OUT + 'admin', exist_ok=True)
-open(OUT + 'admin/index.html', 'w').write('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Admin</title><meta http-equiv="refresh" content="0;url=https://app.pagescms.org/gregorymagid85/rozinglass/main"><a href="https://app.pagescms.org/gregorymagid85/rozinglass/main">Open the admin panel</a>')
+_ed = open(R + 'editor/editor.html', encoding='utf8').read().replace('__DATA__', json.dumps({'live': True}))
+open(OUT + 'admin/index.html', 'w', encoding='utf8').write('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><link rel="icon" href="/favicon.ico"><title>Rozin Glass Editor</title></head><body>' + _ed + '</body></html>')
 
 # sitemap with language versions and every gallery photo
 imgs = ''.join('<image:image><image:loc>%simages/%s.jpg</image:loc></image:image>' % (SITE, k) for g in gallery for k in g['images'])

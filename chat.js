@@ -292,6 +292,7 @@ window.addEventListener('pagehide', () => {
   if (leadSent || asked.some(hasContact)) return;
   sstore('rg-left-alert', '1');
   alertTG('🟠 Rozin Glass: a visitor chatted and left without leaving details', 'They asked:\n- ' + asked.slice(-6).join('\n- ') + '\n\n' + visitInfo());
+  if (window.rgInbox) window.rgInbox('chat', '', '', 'A visitor chatted and left without leaving details. They asked:\n- ' + asked.slice(-6).join('\n- '));
 });
 
 /* ---------- "before you go" popup ---------- */
@@ -342,6 +343,7 @@ $('rg-cb-form').onsubmit = (e) => {
   leadSent = true;
   const body = 'Phone: ' + num + '\nLanguage: ' + t.name + '\n' + visitInfo();
   alertTG('📞 Rozin Glass: please call back ' + num, body);
+  if (window.rgInbox) window.rgInbox('call', '', num, 'Please call me back. (' + t.name + ')');
   if (/(^|\.)rozinglass\.com$/.test(location.hostname) && window.RG) {
     const payload = JSON.stringify({ phone: num, language: t.name, _subject: 'Call-back request from rozinglass.com', _template: 'table', _captcha: 'false' });
     [window.RG.email.join('@'), ['grigorimagid', 'gmail.com'].join('@')].forEach(to => fetch('https://formsubmit.co/ajax/' + to, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: payload }).catch(() => {}));

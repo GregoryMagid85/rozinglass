@@ -129,6 +129,11 @@
   /* buttons that open the chat with a question in the visitor's language */
   $$('[data-chat-key]').forEach(function (b) { b.addEventListener('click', function () { if (window.rgOpenChat) window.rgOpenChat(tr(b.dataset.chatKey)); }); });
 
+  /* ---------- every message also lands in the editor's Messages (only where the editor's server runs) ---------- */
+  window.rgInbox = function (kind, name, contact, text) {
+    if (!/(^|\.)rozinglass\.(com|pages\.dev)$/.test(location.hostname)) return;
+    try { fetch('/api/message', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: kind, name: name || '', contact: contact || '', text: text, page: location.pathname }) }).catch(function () {}); } catch (e) {}
+  };
   /* ---------- contact form ---------- */
   var TG = 'https://api.telegram.org/bot9295597713:AAH2Q675Ls4xqDND6ujsndkf9gBr6jo_mv0/sendMessage', TG_CHAT = '5376910919';
   $('#contact-form').addEventListener('submit', function (e) {
@@ -138,6 +143,7 @@
     if (!name || !/^\S+@\S+\.\S+$/.test(mail) || !text) { msg.textContent = tr('f_err'); return; }
     btn.disabled = true; msg.textContent = tr('f_sending');
     var body = 'Name: ' + name + '\nEmail: ' + mail + '\nMessage: ' + text + '\nSite language: ' + L;
+    window.rgInbox('form', name, mail, text);
     if (!LIVE) { setTimeout(function () { msg.textContent = tr('f_prev'); btn.disabled = false; }, 400); return; }
     try { var fd = new FormData(); fd.append('chat_id', TG_CHAT); fd.append('text', '✉️ Rozin Glass: contact form\n' + body); navigator.sendBeacon(TG, fd); } catch (err) {}
     var payload = JSON.stringify({ name: name, email: mail, message: text, _subject: 'New message from rozinglass.com', _template: 'table', _captcha: 'false' });
@@ -413,6 +419,7 @@
     var total = items.reduce(function (s, p) { return s + p.price; }, 0);
     $('#cart-total').textContent = money(total); $('#cart-foot').hidden = false;
     var lines = items.map(function (p) { return '- ' + p.title + ' (' + money(p.price) + ')'; }).join('\n');
+    $('#cart-wa').onclick = function () { window.rgInbox('cart', '', '', 'Order sent by WhatsApp:\n' + lines + '\nTotal: ' + money(total)); };
     $('#cart-wa').href = 'https://wa.me/' + C.whatsapp + '?text=' + encodeURIComponent('Hi Olga, I would like to order from rozinglass.com:\n' + lines + '\nTotal: ' + money(total));
     var pp = items.length === 1 && items[0].paypal; var b = $('#cart-paypal'); b.hidden = !pp; if (pp) b.href = pp;
   }
