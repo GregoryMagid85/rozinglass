@@ -385,11 +385,43 @@ let trapArmed = false;
 function armTrap() { if (trapArmed || window.RG_PREVIEW) return; trapArmed = true; try { window.history.pushState({ rgTrap: 1 }, '', location.href); } catch (e) {} }
 function rearm() { armTrap(); }
 ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, armTrap, { passive: true }));
+/* a visitor who chatted but left no phone or email is the one we most want to keep */
+function chattedNoDetails() {
+  const asked = history.filter(x => x.who === 'me').map(x => x.text);
+  return asked.length > 0 && !leadSent && !asked.some(hasContact);
+}
 window.addEventListener('popstate', () => {
   if (!trapArmed) return; trapArmed = false;
-  if (panel.classList.contains('open')) { closePanel(); armTrap(); return; }   /* Back while chatting closes the chat first */
+  if (panel.classList.contains('open')) {
+    /* Back while chatting: close the chat, and if they chatted without leaving details, show "before you go" now.
+       (A second Back would otherwise leave the site at once: phones skip a history entry added without a tap.) */
+    closePanel();
+    if (chattedNoDetails() && showExit(true)) return;
+    armTrap(); return;
+  }
   if (!showExit(true)) window.history.back();
 });
+/* closing the chat with X after chatting, without leaving details: show "before you go" once a visit */
+$('rg-x').addEventListener('pointerdown', () => {
+  if (sstore('rg-exit-chatclose') || !chattedNoDetails()) return;
+  sstore('rg-exit-chatclose', '1');
+  setTimeout(() => showExit(false), 450);
+});
+/* phones have no mouse leaving the window: a fast swipe back up towards the address bar, after reading down
+   the page, is the usual sign of leaving. Once a visit. */
+if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+  let deepest = 0, lastY = window.scrollY, lastT = Date.now(), upRun = 0;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY, now = Date.now(), h = window.innerHeight;
+    deepest = Math.max(deepest, y);
+    if (y < lastY) upRun = (now - lastT < 250 ? upRun : 0) + (lastY - y); else upRun = 0;
+    lastY = y; lastT = now;
+    if (upRun > h * 0.9 && deepest > h * 1.5 && activeSec >= 15 && !sstore('rg-exit-swipe')) {
+      if (showExit(false)) sstore('rg-exit-swipe', '1');
+      upRun = 0;
+    }
+  }, { passive: true });
+}
 
 /* ---------- open the chat from buttons on the page ---------- */
 window.rgOpenChat = (text) => { ex.classList.remove('open'); openPanel(); if (text) send(text); else setTimeout(() => input.focus(), 50); };
