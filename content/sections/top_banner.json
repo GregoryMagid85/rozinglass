@@ -3,7 +3,7 @@
   "video": "images/media/hero.mp4",
   "texts": {
     "hero_title": "Art In Glass",
-    "hero_name": "<i>Olga</i> <i>Rozin</i>",
+    "hero_name": "<u><i>Olga</i> <i>Rozin</i></u>",
     "scroll": "Scroll down"
   },
   "video_check": "✓ Real video: 1092×784, 54 seconds (h264).",
