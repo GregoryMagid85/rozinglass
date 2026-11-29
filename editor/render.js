@@ -35,6 +35,17 @@
     var hls = rgb2hls(c[0], c[1], c[2]); c = hls2rgb(hls[0], hls[1] * (f || 0.8), hls[2]);
     return '#' + c.map(function (v) { return ('0' + Math.trunc(v * 255).toString(16)).slice(-2); }).join('');
   }
+  function iconCss(mode, speed) {
+    var dur = { slow: 2.4, fast: 0.6 }[speed] || 1.2, base = '.js .si path{stroke-dashoffset:0!important;transition:none!important}', show = '.js .in .si,.js .rv.in.si{transform:none;opacity:1}';
+    var css = { fade: base + '.js .si{opacity:0;transition:opacity ' + dur + 's ease}' + show,
+      pop: base + '.js .si{transform:scale(.2);opacity:0;transition:transform ' + dur + 's cubic-bezier(.34,1.56,.64,1),opacity ' + num(dur * 0.6) + 's ease}' + show,
+      spin: base + '.js .si{transform:rotate(-200deg) scale(.4);opacity:0;transition:transform ' + dur + 's cubic-bezier(.22,.61,.36,1),opacity ' + num(dur * 0.6) + 's ease}' + show,
+      drop: base + '.js .si{transform:translateY(-40px);opacity:0;transition:transform ' + dur + 's cubic-bezier(.34,1.56,.64,1),opacity ' + num(dur * 0.5) + 's ease}' + show,
+      none: base + '.js .rv-stagger .ic{transform:none!important;transition:none!important}' }[mode];
+    if (css == null && (speed === 'slow' || speed === 'fast')) css = '.js .si path{transition-duration:' + { slow: 3, fast: 0.7 }[speed] + 's!important}';
+    return css ? '@media (prefers-reduced-motion:no-preference){' + css + '}' : '';
+    function num(x) { return String(Math.round(x * 1e10) / 1e10); }
+  }
   function color(v, dflt) { var m = /#?([0-9a-fA-F]{6})(?:\.png)?$/.exec(v || ''); return m ? '#' + m[1].toLowerCase() : dflt; }
   var FONTS = { 'Oswald': 'Oswald:wght@400;500;600', 'Playfair Display': 'Playfair+Display:wght@400;600', 'Cormorant Garamond': 'Cormorant+Garamond:wght@400;600',
     'Montserrat': 'Montserrat:wght@400;500;600', 'Raleway': 'Raleway:wght@400;500;600', 'Josefin Sans': 'Josefin+Sans:wght@400;600',
@@ -140,6 +151,7 @@
     tpl = tpl.replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]*">/, function () { return '<link rel="stylesheet" href="' + fonts + '">'; });
     var style = ':root{--teal:' + accent + ';--teal-dark:' + darker(accent) + ';--hl:' + hl + ';--head:"' + hf + '","Arial Narrow",Arial,sans-serif;--body:"' + bf + '",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}';
     if (d.heading_line === false) style += '.title h2::after{display:none}';
+    style += iconCss(d.icon_anim, d.icon_speed);
     tpl = tpl.replace('<link rel="stylesheet" href="chat.css">', function () { return '<link rel="stylesheet" href="chat.css">\n<style id="rg-design">' + style + '</style>'; });
 
     /* ---------- pages are built from blocks ---------- */

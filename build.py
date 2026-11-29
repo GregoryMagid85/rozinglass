@@ -165,6 +165,18 @@ def cvlist(items): return '<ul>' + ''.join('<li><b>%s</b><span>%s</span></li>' %
 parts = iter([cvlist(CV.get(k)) for k in ['education', 'work', 'exhibitions', 'awards']])
 tpl = re.sub(r'(<div class="acc-body" dir="ltr">)<ul>.*?</ul>', lambda m: m.group(1) + next(parts), tpl, flags=re.S)
 # design: colors, fonts, hidden sections
+# the small drawn icons above the headings (Design -> Animations & lines -> Icons)
+def icon_css(mode, speed):
+    dur = {'slow': 2.4, 'fast': .6}.get(speed, 1.2)
+    base = '.js .si path{stroke-dashoffset:0!important;transition:none!important}'
+    show = '.js .in .si,.js .rv.in.si{transform:none;opacity:1}'
+    css = {'fade': base + '.js .si{opacity:0;transition:opacity %ss ease}' % dur + show,
+           'pop': base + '.js .si{transform:scale(.2);opacity:0;transition:transform %ss cubic-bezier(.34,1.56,.64,1),opacity %ss ease}' % (dur, dur * .6) + show,
+           'spin': base + '.js .si{transform:rotate(-200deg) scale(.4);opacity:0;transition:transform %ss cubic-bezier(.22,.61,.36,1),opacity %ss ease}' % (dur, dur * .6) + show,
+           'drop': base + '.js .si{transform:translateY(-40px);opacity:0;transition:transform %ss cubic-bezier(.34,1.56,.64,1),opacity %ss ease}' % (dur, dur * .5) + show,
+           'none': base + '.js .rv-stagger .ic{transform:none!important;transition:none!important}'}.get(mode)
+    if css is None and speed in ('slow', 'fast'): css = '.js .si path{transition-duration:%ss!important}' % {'slow': 3, 'fast': .7}[speed]
+    return '@media (prefers-reduced-motion:no-preference){%s}' % css if css else ''
 def darker(hx, f=.8):
     hx = hx.lstrip('#'); r, g, b = (int(hx[i:i + 2], 16) / 255 for i in (0, 2, 4))
     h, li, s = colorsys.rgb_to_hls(r, g, b); r, g, b = colorsys.hls_to_rgb(h, li * f, s)
@@ -181,7 +193,8 @@ hf, bf = d.get('heading_font') if d.get('heading_font') in FONTS else 'Oswald', 
 fonts = 'https://fonts.googleapis.com/css2?family=%s&family=%s&family=Heebo:wght@400;500;700&display=swap' % (FONTS[hf], FONTS[bf])
 tpl = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2\?[^"]*">', '<link rel="stylesheet" href="%s">' % fonts, tpl, count=1)
 style = ':root{--teal:%s;--teal-dark:%s;--hl:%s;--head:"%s","Arial Narrow",Arial,sans-serif;--body:"%s",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}' % (accent, darker(accent), hl, hf, bf)
-if d.get('heading_line') is False: style += '.title h2::after{display:none}'   # no short line under the section headings
+if d.get('heading_line') is False: style += '.title h2::after{display:none}'
+style += icon_css(d.get('icon_anim'), d.get('icon_speed'))   # no short line under the section headings
 tpl = tpl.replace('<link rel="stylesheet" href="chat.css">', '<link rel="stylesheet" href="chat.css">\n<style id="rg-design">%s</style>' % style, 1)
 
 META = {
