@@ -402,3 +402,6 @@ body.ov-open .site-switch, html.chat-lock .site-switch { display: none; }
   .js .kin-none .kin .ch { opacity: 1; filter: none; transform: none; transition: none; }
   .js [class*="kin-"] .in .kin .ch, .js [class*="kin-"] .kin.in .ch, .js [class*="kin-"].in .kin .ch { opacity: 1; filter: none; transform: none; }
 }
+/* motions from the Animate.css library: wait hidden until the section is reached */
+.js .mo-wait { opacity: 0 !important; animation: none !important; }
+.js [data-motion] .rv, .js [data-motion] .rv-stagger > * { transition: none; transform: none; clip-path: none; filter: none; opacity: 1; }

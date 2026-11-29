@@ -211,6 +211,11 @@ input,textarea,select{font:inherit}
 .tri label{font-size:12px;color:var(--sheet-mute)}
 .vid{width:100%;border-radius:6px;background:#000;max-height:220px}
 [dir=rtl] .gcard .mv{left:auto;right:8px} [dir=rtl] .field label{flex-direction:row-reverse}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.mtile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--sheet-ink);overflow:hidden}
+.mtile:hover{border-color:var(--blue)} .mtile.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue);background:#eef4fd}
+.mtile .demo{display:block;width:34px;height:34px;border-radius:7px;background:linear-gradient(135deg,#37718d,#8fd3e8)}
+.mtile small{font-size:11px;line-height:1.2;text-align:center}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);border-radius:16px;padding:6px 12px;font-size:14px;background:#fff;color:var(--sheet-ink)}
 .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -971,14 +976,44 @@ const ANI={in:[['rise','Rise'],['fade','Fade in'],['zoom','Zoom in'],['left','Fr
 const ANI_ASK={in:'How it appears when visitors scroll to it',hover:'When the mouse is over its photos and buttons',text:'How the letters of its headings arrive'};
 function aniChips(obj,prefix,withSite){return Object.keys(ANI).map(g=>`<p class="hint" style="margin:14px 0 8px">${ANI_ASK[g]}:</p><div class="chips">${(withSite?[['','Same as the whole site']]:[]).concat(ANI[g]).map(([v,n])=>`<button class="chip ${(obj[prefix+g]||'')===v||(!withSite&&!obj[prefix+g]&&v===ANI[g][0][0])?'on':''}" data-g="${g}" data-v="${v}">${n}</button>`).join('')}</div>`).join('')}
 function aniBind(s,obj,prefix,after){s.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g,v=b.dataset.v;if(v)obj[prefix+g]=v;else delete obj[prefix+g];s.querySelectorAll('[data-g="'+g+'"]').forEach(x=>x.classList.toggle('on',x===b));after()})}
+/* ---------- Motion library (Animate.css): pick any motion, see it play, choose the speed ---------- */
+const MOTIONS={'Fade':['fadeIn','fadeInUp','fadeInDown','fadeInLeft','fadeInRight','fadeInUpBig','fadeInDownBig','fadeInLeftBig','fadeInRightBig','fadeInTopLeft','fadeInTopRight','fadeInBottomLeft','fadeInBottomRight'],
+  'Slide':['slideInUp','slideInDown','slideInLeft','slideInRight'],'Zoom':['zoomIn','zoomInUp','zoomInDown','zoomInLeft','zoomInRight'],
+  'Bounce':['bounceIn','bounceInUp','bounceInDown','bounceInLeft','bounceInRight'],'Back':['backInUp','backInDown','backInLeft','backInRight'],
+  'Flip & turn':['flipInX','flipInY','rotateIn','rotateInDownLeft','rotateInDownRight','rotateInUpLeft','rotateInUpRight'],
+  'Special':['lightSpeedInLeft','lightSpeedInRight','jackInTheBox','rollIn']};
+const HOVERS=['pulse','heartBeat','rubberBand','bounce','tada','jello','swing','wobble','headShake','shakeX','shakeY','flash','flip'];
+const human=n=>n.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase()).replace(/ (\w)/g,(m,c)=>' '+c.toLowerCase()).replace(/ (x|y)$/,m=>m.toUpperCase());
+function playDemo(el,name,sp){el.classList.remove('animate__animated');void el.offsetWidth;el.className='demo animate__animated animate__'+name+(sp&&sp!=='normal'?' animate__'+sp:'');}
+function motionLibrary(obj,prefix,after){
+  let tab='in';
+  sheet(`<h3>Motion library</h3><p class="hint" style="margin:0 0 10px">Point at a motion to see it, click to choose it. ${'<a href="https://animate.style" target="_blank" rel="noopener" style="color:var(--blue)">Animate.css</a>'}, free to use.</p>
+    <div class="tabs"><button class="on" data-tab="in">Appearing</button><button data-tab="hover">On mouse over</button></div><div id="mlb"></div>`,(s,close)=>{
+    const paint=()=>{const cur=obj[prefix+(tab==='in'?'motion':'motion_hover')]||'',sp=obj[prefix+'motion_speed']||'normal';
+      const group=(title,list)=>`<p class="hint" style="margin:12px 0 6px">${title}</p><div class="mgrid">${list.map(n=>`<button class="mtile ${cur===n?'on':''}" data-n="${n}"><span class="demo"></span><small>${human(n)}</small></button>`).join('')}</div>`;
+      $('#mlb',s).innerHTML=(tab==='in'?Object.keys(MOTIONS).map(k=>group(k,MOTIONS[k])).join(''):group('Plays each time the mouse comes over a photo or button',HOVERS))+
+        (tab==='in'?`<p class="hint" style="margin:14px 0 6px">Speed</p><div class="chips">${[['slow','Slow'],['normal','Normal'],['fast','Fast']].map(([v,n])=>`<button class="chip ${sp===v?'on':''}" data-sp="${v}">${n}</button>`).join('')}</div>`:'')+
+        `<div class="acts"><button class="btn link" data-x>${cur?'Stop using a library motion here':''}</button><button class="btn green" data-c>Done</button></div>`;
+      s.querySelectorAll('.mtile').forEach(b=>{const d=$('.demo',b);b.onmouseenter=()=>playDemo(d,b.dataset.n,tab==='in'?sp:'');
+        b.onclick=()=>{obj[prefix+(tab==='in'?'motion':'motion_hover')]=b.dataset.n;after();paint()}});
+      s.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{if(b.dataset.sp==='normal')delete obj[prefix+'motion_speed'];else obj[prefix+'motion_speed']=b.dataset.sp;after();paint()});
+      $('[data-x]',s).onclick=()=>{if(!cur)return;delete obj[prefix+(tab==='in'?'motion':'motion_hover')];after();paint()};
+      $('[data-c]',s).onclick=close;
+      s.querySelectorAll('.mtile .demo').forEach((d,k)=>setTimeout(()=>playDemo(d,s.querySelectorAll('.mtile')[k].dataset.n,tab==='in'?sp:''),k*40));
+    };
+    s.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;s.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));paint()});
+    paint();
+  });
+}
 function animSheet(file,i){const blk=C[file].sections[i];
   sheet(`<h3>Animate · ${esc(blk.type==='text'?(blk.heading_en||'Text section'):BLOCKNAME[blk.type]||blk.type)}</h3>${aniChips(blk,'anim_',true)}
-   <p class="hint" style="margin-top:14px">It plays in the preview straight away. To set it for the whole site: Design → Animations &amp; lines.</p>`,s=>aniBind(s,blk,'anim_',()=>{PV.replay=i;saved('Animation set.')}))}
+   <div class="card" style="margin-top:16px"><div class="in"><b>Motion library</b>${blk.anim_motion||blk.anim_motion_hover?`<p class="hint" style="margin:4px 0 8px">Using: ${[blk.anim_motion&&human(blk.anim_motion),blk.anim_motion_hover&&('mouse over: '+human(blk.anim_motion_hover))].filter(Boolean).join(' · ')} (instead of the choices above)</p>`:'<p class="hint" style="margin:4px 0 8px">More than 50 ready motions to choose from, with a live demo of each.</p>'}<button class="btn blue" id="mlib">Open the motion library</button></div></div>
+   <p class="hint" style="margin-top:14px">It plays in the preview straight away. To set it for the whole site: Design → Animations &amp; lines.</p>`,(s,close)=>{aniBind(s,blk,'anim_',()=>{PV.replay=i;saved('Animation set.')});$('#mlib',s).onclick=()=>{close();motionLibrary(blk,'anim_',()=>{PV.replay=i;saved('Motion chosen.')})}})}
 function motionScreen(){const st=C['content/settings.json'];st.design=st.design||{};const a=st.design.anim=st.design.anim||{};const tb=C['content/sections/top_banner.json'];
-  mgr('Animations & lines',body=>{const draw=()=>{body.innerHTML=`<div class="card"><h3>The whole site</h3><div class="in">${aniChips(a,'',false)}<p class="hint" style="margin-top:14px">A section can still have its own: hover it in the preview → Animate.</p></div></div>
+  mgr('Animations & lines',body=>{const draw=()=>{body.innerHTML=`<div class="card"><h3>The whole site</h3><div class="in">${aniChips(a,'',false)}<div style="margin-top:14px"><button class="btn blue" id="mlib">Open the motion library</button>${a.motion||a.motion_hover?` <small class="hint">Using: ${[a.motion&&human(a.motion),a.motion_hover&&('mouse over: '+human(a.motion_hover))].filter(Boolean).join(' · ')}</small>`:''}</div><p class="hint" style="margin-top:14px">A section can still have its own: hover it in the preview → Animate.</p></div></div>
     <div class="card"><h3>Lines</h3><div class="in"><div class="sw"><span>Short line under the section headings</span><button class="toggle ${st.design.heading_line===false?'':'on'}" id="hl"></button></div>
     <div class="sw"><span>Line under the name on the banner</span><button class="toggle ${tb.name_line===false?'':'on'}" id="nl"></button></div></div></div>`;
-    aniBind(body,a,'',()=>{PV.replay=0;saved('Animation set for the whole site.')});
+    aniBind(body,a,'',()=>{PV.replay=0;saved('Animation set for the whole site.')});$('#mlib',body).onclick=()=>motionLibrary(a,'',()=>{saved('Motion chosen for the whole site.');draw()});
     $('#hl',body).onclick=()=>{if(st.design.heading_line===false)delete st.design.heading_line;else st.design.heading_line=false;saved();draw()};
     $('#nl',body).onclick=()=>{if(tb.name_line===false)delete tb.name_line;else tb.name_line=false;saved();draw()}};draw()})}
 

@@ -219,11 +219,14 @@ for p in LIVE:
 ANI_IN = ('fade', 'zoom', 'left', 'right', 'high', 'blur', 'flip', 'bounce', 'spin', 'none')
 ANI_HOVER = ('lift', 'zoom', 'glow', 'tilt')
 ANI_TEXT = ('type', 'drop', 'wave', 'zoom', 'none')
+MOTION_CSS = 'https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css'   # Animate.css (MIT), the motion library
 ANI_DEF = S['design'].get('anim') or {}   # the whole site (Design -> Animations); a section can choose its own
 def animate(x, blk):
     """how a section appears, how its photos react to the mouse and how heading letters arrive (chosen in the editor)"""
     g = lambda k: blk.get('anim_' + k) or ANI_DEF.get(k)
     cls = (['ani-' + g('in')] if g('in') in ANI_IN else []) + (['hov-' + g('hover')] if g('hover') in ANI_HOVER else []) + (['kin-' + g('text')] if g('text') in ANI_TEXT else [])
+    mo = ''.join(' data-motion%s="%s"' % (a, re.sub(r'[^A-Za-z]', '', g(k))) for a, k in (('', 'motion'), ('-hover', 'motion_hover'), ('-speed', 'motion_speed')) if g(k))
+    if mo: x = x.replace('<section', '<section' + mo, 1)
     return re.sub(r'<section\b([^>]*?) class="([^"]*)"', lambda m: '<section%s class="%s %s"' % (m.group(1), m.group(2), ' '.join(cls)), x, count=1) if cls else x
 # links chosen in the editor for a text that is a link or a button (content/sections/<name>.json -> "links")
 LINKS = {}
@@ -283,6 +286,7 @@ def page(p, l):
     depth = (0 if l == 'en' else 1) + (1 if slug else 0)
     title = META[l][0] if p is HOME else fl(p, 'title', l) + ' – ' + ('אולגה רוזין' if l == 'he' else 'Ольга Розин' if l == 'ru' else 'Olga Rozin')
     s = re.sub(r'<main id="top">.*?</main>', lambda m: assemble(p, l), s, count=1, flags=re.S)
+    if 'data-motion' in s: s = s.replace('</head>', '<link rel="stylesheet" href="%s">\n</head>' % MOTION_CSS, 1)   # the motion library, only when used
     text = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', ''.join(fl(b, 'body', l) for b in p.get('sections') or []))).strip()
     desc = META[l][1] if p is HOME or not text else text[:155]
     s = s.replace('<html lang="en" translate="no">', '<html lang="%s" dir="%s" translate="no">' % (l, 'rtl' if l == 'he' else 'ltr'), 1)
@@ -341,7 +345,7 @@ _ed = open(R + 'editor/editor.html', encoding='utf8').read().replace('__DATA__',
 for f in ('render.js', 'preview.js'): shutil.copy(R + 'editor/' + f, OUT + 'admin/' + f)
 _tpl = json.dumps({'tpl': open(R + 'index.template.html', encoding='utf8').read(), 'chat': open(R + 'chat-markup.html', encoding='utf8').read()}, ensure_ascii=False).replace('</', '<\\/')
 _ed = '<script>window.RGE_TPL=%s;</script><script src="/admin/render.js"></script>' % _tpl + _ed
-open(OUT + 'admin/index.html', 'w', encoding='utf8').write('<!doctype html><html lang="en" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><link rel="icon" href="/favicon.ico"><title>Rozin Glass Editor</title></head><body>' + _ed + '</body></html>')
+open(OUT + 'admin/index.html', 'w', encoding='utf8').write('<!doctype html><html lang="en" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"><title>Rozin Glass Editor</title></head><body>' + _ed + '</body></html>')
 
 # sitemap with language versions and every gallery photo
 imgs = ''.join('<image:image><image:loc>%simages/%s.jpg</image:loc></image:image>' % (SITE, k) for g in gallery for k in g['images'])

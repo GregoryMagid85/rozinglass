@@ -160,6 +160,8 @@
     function animate(x, blk) {
       var g = function (k) { return blk['anim_' + k] || ANI_DEF[k]; };
       var cls = (ANI_IN.indexOf(g('in')) >= 0 ? ['ani-' + g('in')] : []).concat(ANI_HOVER.indexOf(g('hover')) >= 0 ? ['hov-' + g('hover')] : []).concat(ANI_TEXT.indexOf(g('text')) >= 0 ? ['kin-' + g('text')] : []);
+      var mo = [['', 'motion'], ['-hover', 'motion_hover'], ['-speed', 'motion_speed']].filter(function (a) { return g(a[1]); }).map(function (a) { return ' data-motion' + a[0] + '="' + String(g(a[1])).replace(/[^A-Za-z]/g, '') + '"'; }).join('');
+      if (mo) x = x.replace('<section', '<section' + mo);
       return cls.length ? x.replace(/<section\b([^>]*?) class="([^"]*)"/, function (m, a, b) { return '<section' + a + ' class="' + b + ' ' + cls.join(' ') + '"'; }) : x;
     }
     var LINKS = {};
@@ -213,6 +215,7 @@
     var slug = slugOf(p), dt = TX[l], s = tpl;
     var title = p === HOME ? META[l] : fl(p, 'title', l) + ' – ' + (l === 'he' ? 'אולגה רוזין' : l === 'ru' ? 'Ольга Розин' : 'Olga Rozin');
     s = s.replace(/<main id="top">[\s\S]*?<\/main>/, function () { return assemble(p, l); });
+    if (s.indexOf('data-motion') >= 0) s = s.replace('</head>', function () { return '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">\n</head>'; });
     s = s.replace('<html lang="en" translate="no">', '<html lang="' + l + '" dir="' + (l === 'he' ? 'rtl' : 'ltr') + '" translate="no">');
     s = s.replace(/<title>[\s\S]*?<meta property="og:url"[^>]*>\n/, function () { return '<title>' + e(title) + '</title>\n'; });
     s = relink(s, l);

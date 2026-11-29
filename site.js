@@ -528,6 +528,35 @@
     document.body.appendChild(sw);
   }
 
+  /* ---------- motions from the Animate.css library, chosen in the editor (Animate → Motion library) ---------- */
+  function motion(sec) {
+    var name = sec.dataset.motion, sp = sec.dataset.motionSpeed;
+    var els = $$('.rv, .rv-stagger > *', sec).filter(function (el) { return !el.closest('#rg-stubs'); }); if (!els.length) els = [sec.firstElementChild || sec];
+    els.forEach(function (el, k) {
+      el.classList.remove('animate__animated', 'animate__' + name, 'animate__slow', 'animate__fast'); el.classList.add('mo-wait');
+      void el.offsetWidth;
+      setTimeout(function () { el.style.animationDelay = (k * 0.12) + 's'; el.classList.remove('mo-wait'); el.classList.add('animate__animated', 'animate__' + name); if (sp === 'slow' || sp === 'fast') el.classList.add('animate__' + sp); }, 20);
+    });
+  }
+  window.rgMotion = motion;
+  $$('[data-motion]').forEach(function (sec) {
+    if (REDUCED) return;
+    $$('.rv, .rv-stagger > *', sec).forEach(function (el) { el.classList.add('mo-wait'); });
+    if (!('IntersectionObserver' in window)) return motion(sec);
+    var o = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { o.disconnect(); motion(sec); } }); }, { threshold: 0.12 });
+    o.observe(sec);
+  });
+  $$('[data-motion-hover]').forEach(function (sec) {
+    if (REDUCED) return;
+    var name = sec.dataset.motionHover;
+    sec.addEventListener('mouseover', function (e) {
+      var t = e.target.closest && e.target.closest('.tile, .product, .prose img, .statement img, .btn-teal, .rge-cta .btn, .commission img');
+      if (!t || !sec.contains(t) || t.classList.contains('animate__' + name)) return;
+      t.classList.add('animate__animated', 'animate__' + name);
+      t.addEventListener('animationend', function f() { t.removeEventListener('animationend', f); t.classList.remove('animate__animated', 'animate__' + name); });
+    });
+  });
+
   /* ---------- start ---------- */
   applyLang(L, false);
   if (!REDUCED) requestAnimationFrame(function () { setTimeout(function () { hero.classList.add('in'); }, 60); });
