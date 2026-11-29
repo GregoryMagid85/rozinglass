@@ -43,41 +43,64 @@ function gh(env) {
     return r.status === 204 ? null : r.json();
   };
 }
-const dec = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, '')), c => c.charCodeAt(0)));
 
-async function readContent(G) {
-  const ref = await G(`/git/ref/heads/${BRANCH}`), head = ref.object.sha;
-  const tree = await G(`/git/trees/${head}?recursive=1`);
-  const files = tree.tree.filter(t => t.type === 'blob' && t.path.startsWith('content/') && t.path.endsWith('.json'));
-  const out = {};
-  for (let i = 0; i < files.length; i += 12) {
-    await Promise.all(files.slice(i, i + 12).map(async f => { const b = await G(`/git/blobs/${f.sha}`); try { out[f.path] = JSON.parse(dec(b.content)); } catch (e) {} }));
-  }
-  const palette = tree.tree.filter(t => t.path.startsWith('images/media/swatches/palette/') && t.path.endsWith('.png')).map(t => t.path.split('/').pop().replace(/\.png$/, ''));
-  return { head, content: out, palette };
+/* GraphQL: one request instead of one per file (the free plan allows 50 requests per call) */
+function gql(env) {
+  return async (query, variables) => {
+    const r = await fetch('https://api.github.com/graphql', { method: 'POST', headers: { authorization: 'Bearer ' + env.GITHUB_TOKEN, 'user-agent': 'rozin-glass-editor', 'content-type': 'application/json' }, body: JSON.stringify({ query, variables }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.errors) throw new Error('GitHub ' + r.status + ': ' + JSON.stringify(j.errors || j).slice(0, 300));
+    return j.data;
+  };
+}
+const [OWNER, NAME] = REPO.split('/');
+const LEVEL = inner => `entries { name type object { ... on Blob { text } ${inner ? '... on Tree { ' + inner + ' }' : ''} } }`;
+const TREE = LEVEL(LEVEL(LEVEL(LEVEL(''))));   // content/ is at most 4 folders deep
+
+async function readContent(Q) {
+  const d = await Q(`query($o:String!,$n:String!){ repository(owner:$o,name:$n){
+      ref(qualifiedName:"refs/heads/${BRANCH}"){ target{ oid } }
+      content: object(expression:"${BRANCH}:content"){ ... on Tree { ${TREE} } }
+      palette: object(expression:"${BRANCH}:images/media/swatches/palette"){ ... on Tree { entries { name } } } } }`, { o: OWNER, n: NAME });
+  const repo = d.repository, out = {};
+  (function walk(tree, dir) {
+    for (const e of (tree && tree.entries) || []) {
+      const path = dir + '/' + e.name;
+      if (e.type === 'tree') walk(e.object, path);
+      else if (e.type === 'blob' && e.name.endsWith('.json') && e.object && typeof e.object.text === 'string') { try { out[path] = JSON.parse(e.object.text); } catch (x) {} }
+    }
+  })(repo.content, 'content');
+  const palette = ((repo.palette && repo.palette.entries) || []).map(e => e.name).filter(n => n.endsWith('.png')).map(n => n.replace(/\.png$/, ''));
+  return { head: repo.ref.target.oid, content: out, palette };
 }
 
-// one Save = one commit: changed content files, deleted files and uploaded photos/videos together
-async function save(G, env, { files = {}, uploads = {}, message, base }, mail) {
-  const ref = await G(`/git/ref/heads/${BRANCH}`), head = ref.object.sha;
-  const commit = await G(`/git/commits/${head}`);
-  const entries = [];
+// one Save = one commit, made in a single GitHub request (createCommitOnBranch)
+async function save(G, Q, env, { files = {}, uploads = {}, message, base }, mail) {
+  const additions = [], deletions = [];
   for (const [path, data] of Object.entries(uploads)) {
     if (!/^images\/media\/[\w.\-]+$/.test(path)) throw new Error('bad file name ' + path);
-    const blob = await G('/git/blobs', { method: 'POST', body: JSON.stringify({ content: data, encoding: 'base64' }) });
-    entries.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
+    additions.push({ path, contents: data });
   }
+  const b64 = t => { const u = new TextEncoder().encode(t); let o = ''; for (let i = 0; i < u.length; i += 0x8000) o += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(o); };
   for (const [path, data] of Object.entries(files)) {
     if (!/^content\/[\w.\-\/]+\.json$/.test(path) || path.includes('..')) throw new Error('bad file name ' + path);
-    if (data === null) entries.push({ path, mode: '100644', type: 'blob', sha: null });
-    else entries.push({ path, mode: '100644', type: 'blob', content: JSON.stringify(data, null, 2) + '\n' });
+    if (data === null) deletions.push({ path });
+    else additions.push({ path, contents: b64(JSON.stringify(data, null, 2) + '\n') });
   }
-  if (!entries.length) return { head, unchanged: true };
-  const tree = await G('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: commit.tree.sha, tree: entries }) });
+  if (!additions.length && !deletions.length) return { head: base, unchanged: true };
   const name = nameOf(env, mail);
-  const c = await G('/git/commits', { method: 'POST', body: JSON.stringify({ message: String(message || 'Changes from the editor').slice(0, 200) + '\n\nSaved by ' + name + ' in the Rozin Glass Editor', tree: tree.sha, parents: [head], author: { name: name + ' (editor)', email: mail, date: new Date().toISOString() } }) });
-  await G(`/git/refs/heads/${BRANCH}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) });
-  return { head: c.sha, conflict: !!(base && base !== head) };
+  const headline = String(message || 'Changes from the editor').slice(0, 200);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const h = await Q(`query($o:String!,$n:String!){ repository(owner:$o,name:$n){ ref(qualifiedName:"refs/heads/${BRANCH}"){ target{ oid } } } }`, { o: OWNER, n: NAME });
+    const head = h.repository.ref.target.oid;
+    try {
+      const r = await Q(`mutation($i:CreateCommitOnBranchInput!){ createCommitOnBranch(input:$i){ commit{ oid } } }`, { i: {
+        branch: { repositoryNameWithOwner: REPO, branchName: BRANCH }, expectedHeadOid: head,
+        message: { headline, body: 'Saved by ' + name + ' in the Rozin Glass Editor' },
+        fileChanges: { additions, deletions } } });
+      return { head: r.createCommitOnBranch.commit.oid, conflict: !!(base && base !== head) };
+    } catch (e) { if (attempt || !/expected|head/i.test(e.message)) throw e; }   // the site published meanwhile: try once more
+  }
 }
 
 // bring back the content of an earlier version (photos stay; it becomes a new save, so it can be undone too)
@@ -96,7 +119,7 @@ async function restore(G, env, sha, mail) {
 
 async function history(G) {
   const list = await G(`/commits?sha=${BRANCH}&path=content&per_page=40`);
-  return list.filter(c => !/^Automatic translations/.test(c.commit.message)).map(c => ({ sha: c.sha, when: c.commit.author.date, what: c.commit.message.split('\n')[0], by: (c.commit.author.name || '').replace(' (editor)', '') }));
+  return list.filter(c => !/^Automatic translations/.test(c.commit.message)).map(c => { const m = /Saved by (.+?) in the Rozin Glass Editor/.exec(c.commit.message); return { sha: c.sha, when: c.commit.author.date, what: c.commit.message.split('\n')[0], by: m ? m[1] : (/Pages CMS/.test(c.commit.message) ? 'old panel' : '') }; });
 }
 
 async function status(G) {
@@ -130,11 +153,11 @@ export async function onRequest({ request, env, params }) {
     const mail = await who(request, env);
     if (!mail) return json({ error: 'Please sign in to the editor.' }, 401);
     if (!env.GITHUB_TOKEN) return json({ error: 'The editor is not connected to GitHub yet (GITHUB_TOKEN is missing).' }, 503);
-    const G = gh(env);
+    const G = gh(env), Q = gql(env);
 
     if (path === '/me') return json({ email: mail, name: nameOf(env, mail) });
-    if (path === '/content' && method === 'GET') return json(await readContent(G));
-    if (path === '/save' && method === 'POST') return json(await save(G, env, await request.json(), mail));
+    if (path === '/content' && method === 'GET') return json(await readContent(Q));
+    if (path === '/save' && method === 'POST') return json(await save(G, Q, env, await request.json(), mail));
     if (path === '/restore' && method === 'POST') return json(await restore(G, env, (await request.json()).sha, mail));
     if (path === '/history') return json(await history(G));
     if (path === '/status') return json(await status(G));

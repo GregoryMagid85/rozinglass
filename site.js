@@ -459,12 +459,23 @@
   var io = ('IntersectionObserver' in window && !REDUCED) ? new IntersectionObserver(function (es) {
     es.forEach(function (en) {
       if (en.isIntersecting) en.target.classList.add('in');
-      else if (en.boundingClientRect.top > 0 || en.boundingClientRect.bottom < 0) en.target.classList.remove('in');
+      else if (!en.target.closest('.hero') && (en.boundingClientRect.top > 0 || en.boundingClientRect.bottom < 0)) en.target.classList.remove('in');
       if (en.target.classList.contains('carousel')) { carVisible = en.isIntersecting; if (carVisible) startAuto(); }
     });
   }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }) : null;
   function observe(els) { els.forEach(function (el) { if (io) io.observe(el); else el.classList.add('in'); }); }
 
+  /* hero video: fade in once it really plays, pause while it is off screen, never show a half-loaded or frozen frame */
+  var hv = $('.hero video');
+  if (hv) {
+    var showV = function () { hv.classList.add('on'); };
+    hv.addEventListener('playing', showV);
+    if (!hv.paused && hv.readyState > 2) showV();
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+      es.forEach(function (en) { if (en.isIntersecting) { var p = hv.play(); if (p && p.catch) p.catch(function () {}); } else hv.pause(); });
+    }).observe($('.hero'));
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && window.scrollY < $('.hero').offsetHeight) { var p = hv.play(); if (p && p.catch) p.catch(function () {}); } });
+  }
   /* hero text drifts and fades as the page scrolls (kinetic) */
   var hero = $('.hero'), heroT = $('.hero .t');
   if (!REDUCED) {
@@ -475,8 +486,7 @@
         ticking = false;
         var h = hero.offsetHeight, y = Math.min(window.scrollY, h);
         heroT.style.transform = 'translate3d(0,' + (y * 0.35) + 'px,0)';
-        heroT.style.opacity = String(1 - y / (h * 0.85));
-        heroT.style.letterSpacing = (y / h * 0.12) + 'em';
+        heroT.style.opacity = String(Math.max(0, 1 - y / (h * 0.85)));
       });
     }, { passive: true });
   }

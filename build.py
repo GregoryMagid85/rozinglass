@@ -245,7 +245,7 @@ def page(p, l):
     s = re.sub(r'<main id="top">.*?</main>', lambda m: assemble(p, l), s, count=1, flags=re.S)
     text = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', ''.join(fl(b, 'body', l) for b in p.get('sections') or []))).strip()
     desc = META[l][1] if p is HOME or not text else text[:155]
-    s = s.replace('<html lang="en">', '<html lang="%s" dir="%s">' % (l, 'rtl' if l == 'he' else 'ltr'), 1)
+    s = s.replace('<html lang="en" translate="no">', '<html lang="%s" dir="%s" translate="no">' % (l, 'rtl' if l == 'he' else 'ltr'), 1)
     head = ('<meta name="rg-pages" content="1">\n' + ('<meta name="rg-slug" content="%s">\n' % slug if slug else '') + NOINDEX +
             ('<base href="%s">\n' % ('../' * depth) if depth else '') +
             '<title>%s</title>\n<meta name="description" content="%s">\n<link rel="canonical" href="%s">\n' % (e(title), e(desc), url(l, slug)) +
@@ -296,7 +296,7 @@ for p in PAGES:
 # the editor (Rozin Glass Editor) lives at /admin; it talks to the small server in functions/api
 os.makedirs(OUT + 'admin', exist_ok=True)
 _ed = open(R + 'editor/editor.html', encoding='utf8').read().replace('__DATA__', json.dumps({'live': True}))
-open(OUT + 'admin/index.html', 'w', encoding='utf8').write('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><link rel="icon" href="/favicon.ico"><title>Rozin Glass Editor</title></head><body>' + _ed + '</body></html>')
+open(OUT + 'admin/index.html', 'w', encoding='utf8').write('<!doctype html><html lang="en" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><link rel="icon" href="/favicon.ico"><title>Rozin Glass Editor</title></head><body>' + _ed + '</body></html>')
 
 # sitemap with language versions and every gallery photo
 imgs = ''.join('<image:image><image:loc>%simages/%s.jpg</image:loc></image:image>' % (SITE, k) for g in gallery for k in g['images'])
