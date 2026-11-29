@@ -8,8 +8,7 @@
       "text": "blur",
       "hover": "zoom"
     },
-    "icon_speed": "fast",
-    "heading_line": false
+    "icon_speed": "fast"
   },
   "translation": {
     "automatic": true
