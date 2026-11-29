@@ -296,7 +296,8 @@ html[dir="rtl"] .ov .x { left: auto; right: calc(12px + env(safe-area-inset-righ
 .lb-frame { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .lb-frame img { -webkit-user-drag: none; }
 .lb-ghost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-#lb-img.zooming { transition: transform .45s cubic-bezier(.22,.61,.36,1), transform-origin .18s linear; cursor: zoom-in; }
+#lb-img.pressing { transition: transform .23s cubic-bezier(.3,.5,.4,1), transform-origin .12s linear; }
+#lb-img.zooming { transition: transform .5s cubic-bezier(.16,.84,.3,1), transform-origin .18s linear; cursor: zoom-in; }
 
 /* zoom hint: a magnifier that is always there; on the first views it also says "Hold to zoom" with a soft touch ripple */
 .lb-zoom { position: absolute; z-index: 3; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 0; height: 40px; padding: 0 9px; border: 0; border-radius: 20px; background: rgba(0, 0, 0, .55); color: #fff; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font: 500 13px var(--body); white-space: nowrap; }

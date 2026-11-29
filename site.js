@@ -375,23 +375,28 @@
     P = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, moved: false, zoom: false, t: Date.now() };
     try { lbFrame.setPointerCapture(e.pointerId); } catch (err) {}
     if (btnZoom) { P.pan = true; return; }
-    if (!REDUCED) P.timer = setTimeout(function () {
-      if (!P || P.moved) return;
-      P.zoom = true; zb.classList.remove('talk'); ls('rg-zoom-hint', '9'); zoomTo(P.x, P.y); setZoomed(true);
-      if (navigator.vibrate) { try { navigator.vibrate(8); } catch (err) {} }
-    }, 380);
+    if (!REDUCED) {
+      /* the photo starts growing under the finger at once, then glides on into the full zoom */
+      zoomTo(P.x, P.y); lbImg.classList.add('pressing'); lbImg.style.transform = 'scale(1.12)';
+      P.timer = setTimeout(function () {
+        if (!P || P.moved) return;
+        P.zoom = true; zb.classList.remove('talk'); ls('rg-zoom-hint', '9'); lbImg.classList.remove('pressing'); zoomTo(P.x, P.y); setZoomed(true);
+        if (navigator.vibrate) { try { navigator.vibrate(8); } catch (err) {} }
+      }, 230);
+    }
   });
   lbFrame.addEventListener('pointermove', function (e) {
     if (!P || e.pointerId !== P.id) return;
     if (P.pan && !P.moved && Math.hypot(e.clientX - P.x, e.clientY - P.y) > 10) P.moved = true;
     if (P.zoom || P.pan) { zoomTo(e.clientX, e.clientY); return; }
     P.dx = e.clientX - P.x;
-    if (!P.moved && Math.hypot(P.dx, e.clientY - P.y) > 10) { P.moved = true; clearTimeout(P.timer); }
+    if (!P.moved && Math.hypot(P.dx, e.clientY - P.y) > 10) { P.moved = true; clearTimeout(P.timer); lbImg.classList.remove('pressing'); lbImg.style.transformOrigin = ''; }
     if (P.moved) lbImg.style.transform = 'translateX(' + (count() > 1 ? P.dx : P.dx * 0.25) + 'px)';
   });
   function endPointer(e) {
     if (!P || e.pointerId !== P.id) return;
     var p = P; P = null; clearTimeout(p.timer);
+    if (lbImg.classList.contains('pressing')) { lbImg.style.transform = ''; setTimeout(function () { if (!P) { lbImg.classList.remove('pressing'); lbImg.style.transformOrigin = ''; } }, 260); }
     if (p.pan) { if (!p.moved) { btnZoom = false; setZoomed(false); } return; }
     if (p.zoom) { setZoomed(false); return; }
     if (p.moved) {
