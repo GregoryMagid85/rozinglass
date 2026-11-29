@@ -879,7 +879,7 @@ function pvMount(box,ctl){
   let html;try{html=pvHTML(ctl)}catch(e){console.error(e);return}
   const old=box.querySelector('iframe.on');if(old&&box._last===html&&!PV.hash)return;box._last=html;
   box.querySelectorAll('iframe:not(.on)').forEach(x=>x.remove());
-  let y=0;try{y=old&&!PV.hash?old.contentWindow.scrollY:0}catch(e){}
+  let y=0;try{y=old&&(!PV.hash||PV.hash[0]==='@')?old.contentWindow.scrollY:0}catch(e){}
   const f=document.createElement('iframe');f.title='Your site';f.dataset.quiet=old?'1':'';f.dataset.y=y;f.dataset.hash=PV.hash||'';PV.hash='';f.dataset.replay=PV.replay==null?'':PV.replay;PV.replay=null;
   f.onload=()=>{requestAnimationFrame(()=>{f.classList.add('on');box.querySelectorAll('iframe').forEach(x=>{if(x!==f)x.remove()})})};
   f.srcdoc=html;box.append(f);
@@ -1062,9 +1062,9 @@ function motionScreen(){const st=C['content/settings.json'];st.design=st.design|
     aniBind(body,a,'',()=>{PV.replay=0;saved('Animation set for the whole site.')});$('#mlib',body).onclick=()=>motionLibrary(a,'',()=>{saved('Motion chosen for the whole site.');draw()});
     body.querySelectorAll('[data-ia]').forEach(b=>b.onclick=()=>{if(b.dataset.ia)st.design.icon_anim=b.dataset.ia;else delete st.design.icon_anim;PV.replay=1;saved('Icon animation set.');draw()});
     body.querySelectorAll('[data-is]').forEach(b=>b.onclick=()=>{if(b.dataset.is)st.design.icon_speed=b.dataset.is;else delete st.design.icon_speed;PV.replay=1;saved('Icon speed set.');draw()});
-    $('#hl',body).onclick=()=>{if(st.design.heading_line===false)delete st.design.heading_line;else st.design.heading_line=false;saved();draw()};
-    $('#nl',body).onclick=()=>{if(tb.name_line===false)delete tb.name_line;else tb.name_line=false;saved();draw()};
-    $('#tl',body).onclick=()=>{if(tb.title_line===true)delete tb.title_line;else tb.title_line=true;PV.replay=0;saved();draw()}};draw()})}
+    $('#hl',body).onclick=()=>{if(st.design.heading_line===false)delete st.design.heading_line;else st.design.heading_line=false;PV.hash='@title';saved();draw()};
+    $('#nl',body).onclick=()=>{if(tb.name_line===false)delete tb.name_line;else tb.name_line=false;PV.hash='@hero';saved();draw()};
+    $('#tl',body).onclick=()=>{if(tb.title_line===true)delete tb.title_line;else tb.title_line=true;PV.replay=0;PV.hash='@hero';saved();draw()}};draw()})}
 
 /* ---------- Files: everything stored for the site (photos, videos), where each is used ---------- */
 function usedIn(p){const out=[];for(const k of Object.keys(C)){if(k.startsWith('content/translations/')||k==='content/order.json'||k==='content/library.json')continue;if(JSON.stringify(C[k]).includes(p)){const v=C[k];
