@@ -9,8 +9,7 @@
       "hover": "zoom"
     },
     "heading_line": false,
-    "icon_speed": "fast",
-    "icon_anim": "pop"
+    "icon_speed": "fast"
   },
   "translation": {
     "automatic": true
