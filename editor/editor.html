@@ -616,8 +616,8 @@ function colorsScreen(){
      body.innerHTML=`<div class="card"><h3>How it looks</h3><div class="in"><div class="sample"><h4 style="font-family:'${s.design.heading_font}'">Gallery</h4><div class="ln" style="background:${a}"></div>Blown and hot-sculpted pieces. <span class="sel" style="color:${h}">Selected text looks like this.</span><br><span class="bt" style="background:${a}">Ask Olga</span></div></div></div>
      <div class="card"><h3>Main color <small style="font-weight:400;color:var(--sheet-mute)">lines and buttons</small></h3><div class="in"><div class="colors">${pal.map(p=>`<button class="dot ${p===s.design.accent?'on':''}" style="background:${hexOf(p)}" data-a="${p}" aria-label="${nameOf(p)}"></button>`).join('')}</div><div class="dotname">${esc(nameOf(s.design.accent))}</div></div></div>
      <div class="card"><h3>Highlight color <small style="font-weight:400;color:var(--sheet-mute)">selected text</small></h3><div class="in"><div class="colors">${pal.map(p=>`<button class="dot ${p===s.design.highlight?'on':''}" style="background:${hexOf(p)}" data-h="${p}" aria-label="${nameOf(p)}"></button>`).join('')}</div><div class="dotname">${esc(nameOf(s.design.highlight))}</div></div></div>`;
-     body.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{s.design.accent=b.dataset.a;draw()});
-     body.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{s.design.highlight=b.dataset.h;draw()});};draw();
+     body.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{s.design.accent=b.dataset.a;draw();pvTry(s)});
+     body.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{s.design.highlight=b.dataset.h;draw();pvTry(s)});};draw();pvRevertOnClose();
   },()=>{C['content/settings.json']=s;saved()});
 }
 function fontsScreen(){
@@ -625,8 +625,8 @@ function fontsScreen(){
   mgr('Fonts',body=>{
     const draw=()=>{body.innerHTML=`<div class="card"><h3>Headings</h3><div class="in fonts">${FONTS_H.map(f=>`<button class="${s.design.heading_font===f?'on':''}" data-h="${f}"><span class="big" style="font-family:'${f}';text-transform:uppercase;letter-spacing:.05em">Art in Glass</span><small>${f}</small></button>`).join('')}</div></div>
      <div class="card"><h3>Text</h3><div class="in fonts">${FONTS_B.map(f=>`<button class="${s.design.body_font===f?'on':''}" data-b="${f}"><span style="font-family:'${f}'">Any given moment I work with glass is an opportunity to celebrate it.</span><small>${f}</small></button>`).join('')}</div></div>`;
-     body.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{s.design.heading_font=b.dataset.h;draw()});
-     body.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{s.design.body_font=b.dataset.b;draw()});};draw();
+     body.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{s.design.heading_font=b.dataset.h;draw();pvTry(s)});
+     body.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{s.design.body_font=b.dataset.b;draw();pvTry(s)});};draw();pvRevertOnClose();
   },()=>{C['content/settings.json']=s;saved()});
 }
 
@@ -887,6 +887,9 @@ function pvTools(){const t=$('#desk .pvtools');if(!t)return;
    <span class="hint">${PV.lang==='en'?'Click any text on the page to change it. Hover a part for Edit, move, hide and +.':'Texts are changed in English; Hebrew and Russian are translated when you publish (fix them in Settings → Languages).'}</span>`;
   $('#pvpg',t).onchange=e=>RGE.go(e.target.value);$('#pvl',t).onchange=e=>RGE.lang(e.target.value);
 }
+/* try a colour or font in the preview straight away, before Save; closing without saving puts the preview back */
+function pvTry(st){const box=$('#desk .pvbox')||$('.pvwrap .pvbox');if(!box||!LIVE||!window.rgRender)return;const keep=C['content/settings.json'];C['content/settings.json']=st;try{pvMount(box,!box.closest('.pvwrap'))}finally{C['content/settings.json']=keep}}
+function pvRevertOnClose(){const all=document.querySelectorAll('.mgr'),m=all[all.length-1];if(!m)return;const ob=new MutationObserver(()=>{if(!m.isConnected){ob.disconnect();const box=$('#desk .pvbox');if(box){box._last='';setTimeout(renderDesk,30)}}});ob.observe(document.body,{childList:true,subtree:true})}
 function pvPeek(k,v){const w=pvFrame();if(!w||PV.lang!=='en')return;try{w.document.querySelectorAll('[data-t="'+k+'"]').forEach(el=>{el.textContent=v})}catch(e){}}
 function textOwner(k){let f=null;Object.keys(C).sort().forEach(x=>{if(/^content\/sections\/[^/]+\.json$/.test(x)&&C[x].texts&&k in C[x].texts)f=x});return f}
 function editTextBlock(file,i){const p=deep(C[file]),blk=p.sections[i];
