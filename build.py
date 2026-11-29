@@ -154,6 +154,11 @@ if d.get('hero_video'): tpl = tpl.replace('images/hero.mp4', e(d['hero_video'].l
 else: tpl = re.sub(r'<video [^>]*>.*?</video>', '', tpl, count=1, flags=re.S)
 if d.get('statement_image'): tpl = tpl.replace('images/olga-at-work.jpg', e(d['statement_image'].lstrip('/')))
 if _tb.get('name_line') is False: tpl = tpl.replace('<section class="hero"', '<section class="hero" data-noline', 1)   # no line under the name
+# how the banner title and the name arrive (letter animations), and how long after the title the name starts
+_KA = ('blur', 'type', 'drop', 'wave', 'zoom', 'fade', 'none')
+_ta, _na = _tb.get('title_anim'), _tb.get('name_anim')
+tpl = tpl.replace('<h1 class="kin"', '<h1 class="kin%s"' % (' ka-' + _ta if _ta in _KA else ''), 1)
+tpl = tpl.replace('<div class="sub" data-t="hero_name">', '<div class="sub kin%s" style="--ko:%ss" data-t="hero_name">' % (' ka-' + _na if _na in _KA else '', {'together': '.1', 'after': '1.3'}.get(_tb.get('name_delay'), '.7')), 1)
 for p in [hero_img, d.get('hero_video'), d.get('statement_image')]:
     if p and os.path.exists(R + p.lstrip('/')):
         dst = OUT + p.lstrip('/'); os.makedirs(os.path.dirname(dst), exist_ok=True)

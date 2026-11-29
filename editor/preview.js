@@ -44,7 +44,7 @@
   if (frame && frame.dataset.replay !== '' && frame.dataset.replay != null) setTimeout(function () {
     var sec = d.querySelector('[data-rge="' + frame.dataset.replay + '"]'); if (!sec) return;
     if (sec.dataset.motion && window.rgMotion) { sec.scrollIntoView({ block: 'center' }); return window.rgMotion(sec); }
-    var els = sec.querySelectorAll('.rv,.rv-stagger'); els.forEach(function (x) { x.classList.remove('in'); });
+    var els = sec.classList.contains('hero') ? [sec] : Array.prototype.slice.call(sec.querySelectorAll('.rv,.rv-stagger')); els.forEach(function (x) { x.classList.remove('in'); });
     void sec.offsetHeight; setTimeout(function () { els.forEach(function (x) { x.classList.add('in'); }); }, 120);
   }, 950);
 

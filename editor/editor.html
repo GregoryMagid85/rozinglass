@@ -410,7 +410,18 @@ function voiceCard(u){
    <a class="btn ghost" href="https://elevenlabs.io/app/subscription" target="_blank" rel="noopener">Open ElevenLabs</a>`}
 function voiceReminder(){voiceUsage().then(u=>{if(!u||!u.connected||!u.limit)return;const pct=u.used/u.limit*100;if(pct<75)return;let seen='';try{seen=localStorage.getItem('rge-vu')}catch(e){}const key=Math.floor(pct/5)+'|'+u.reset;if(seen===key)return;try{localStorage.setItem('rge-vu',key)}catch(e){}
   sheet(`<h3>The chat's voice credits are running low</h3>${voiceCard(u)}<div class="acts"><button class="btn green" data-c>OK</button></div>`,(s,c)=>$('[data-c]',s).onclick=c)})}
-function nameLine(){return {html:d=>`<div class="card"><h3>Look</h3><div class="in"><div class="sw"><span>Line under the name (Title 2)</span><button class="toggle ${d.name_line===false?'':'on'}" id="nl"></button></div></div></div>`,bind:(body,d)=>{$('#nl',body).onclick=e=>{d.name_line=d.name_line===false;e.target.classList.toggle('on',d.name_line!==false);if(d.name_line)delete d.name_line;const w=pvFrame();if(w){const sb=w.document.querySelector('.hero .sub');if(sb)sb.style.borderBottom=e.target.classList.contains('on')?'':'0'}}}}}
+const KA=[['','Letters rise from a blur'],['type','Typewriter'],['drop','Letters drop in'],['wave','Letters pop up'],['zoom','Letters zoom in'],['fade','Gentle fade'],['none','No animation']];
+function nameLine(){return {html:d=>`<div class="card"><h3>How they appear</h3><div class="in">
+   <p class="hint" style="margin:0 0 8px">Title 1 (Art In Glass):</p><div class="chips">${KA.map(([v,n])=>`<button class="chip ${(d.title_anim||'')===v?'on':''}" data-ta="${v}">${n}</button>`).join('')}</div>
+   <p class="hint" style="margin:14px 0 8px">Title 2 (the name):</p><div class="chips">${KA.map(([v,n])=>`<button class="chip ${(d.name_anim||'')===v?'on':''}" data-na="${v}">${n}</button>`).join('')}</div>
+   <p class="hint" style="margin:14px 0 8px">Title 2 starts:</p><div class="chips">${[['together','With the title'],['','A moment after'],['after','After the title']].map(([v,n])=>`<button class="chip ${(d.name_delay||'')===v?'on':''}" data-nd="${v}">${n}</button>`).join('')}</div>
+   <p class="hint" style="margin-top:12px">It plays in the preview as you choose. Press Save to keep it.</p></div></div>
+  <div class="card"><h3>Look</h3><div class="in"><div class="sw"><span>Line under the name (Title 2)</span><button class="toggle ${d.name_line===false?'':'on'}" id="nl"></button></div></div></div>`,
+ bind:(body,d)=>{
+  const tryIt=()=>{const keep=C['content/sections/top_banner.json'];C['content/sections/top_banner.json']=d;try{const box=$('#desk .pvbox');if(box&&LIVE&&window.rgRender){box._last='';PV.replay=0;pvMount(box,true)}}finally{C['content/sections/top_banner.json']=keep}};
+  const pick=(attr,key)=>body.querySelectorAll('['+attr+']').forEach(b=>b.onclick=()=>{const v=b.getAttribute(attr);if(v)d[key]=v;else delete d[key];body.querySelectorAll('['+attr+']').forEach(x=>x.classList.toggle('on',x===b));tryIt()});
+  pick('data-ta','title_anim');pick('data-na','name_anim');pick('data-nd','name_delay');pvRevertOnClose();
+  $('#nl',body).onclick=e=>{d.name_line=d.name_line===false;e.target.classList.toggle('on',d.name_line!==false);if(d.name_line)delete d.name_line;tryIt()}}}}
 function labelFrom(k){return k.replace(/^[a-z]{2}_/,'').replace(/_/g,' ').replace(/^./,c=>c.toUpperCase())}
 function bannerMedia(){
   const d=deep(SEC('top_banner'));
