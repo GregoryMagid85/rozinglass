@@ -62,6 +62,18 @@
     }).join('');
   }
 
+  /* Education & Experience: the lines and the PDF in the chosen language (the page switches language in place) */
+  function cvLang() {
+    var CV = window.RG_CV && window.RG_CV[L]; if (!CV) return;
+    $$('#experience .acc-body').forEach(function (body, k) {
+      var rows = CV[k] || [], lis = body.querySelectorAll('li');
+      body.dir = L === 'he' ? 'rtl' : 'ltr';
+      if (lis.length !== rows.length) return;
+      lis.forEach(function (li, i) { var b = li.querySelector('b'), sp = li.querySelector('span'); if (b) b.textContent = rows[i][0]; if (sp) sp.textContent = rows[i][1]; });
+    });
+    var a = document.querySelector('.cv-dl a');
+    if (a) { a.setAttribute('href', a.getAttribute('href').replace(/olga-rozin-cv-\w+\.pdf/, 'olga-rozin-cv-' + L + '.pdf')); a.setAttribute('download', 'Olga-Rozin-CV' + (L === 'en' ? '' : '-' + L.toUpperCase()) + '.pdf'); }
+  }
   function applyLang(l, user) {
     L = TX[l] ? l : 'en'; window.RG_LANG = L;
     if (user) ls('rg-lang', L);
@@ -70,6 +82,7 @@
     $$('[data-t-aria]').forEach(function (el) { el.setAttribute('aria-label', plain(tr(el.dataset.tAria))); });
     $$('[data-t-alt]').forEach(function (el) { el.alt = plain(tr(el.dataset.tAlt)); });
     $$('.kin').forEach(kinetic);
+    cvLang();
     $$('.langs-list button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.l === L); });
     drawGallery(); drawCarousel(); drawProducts(); drawCart();
     if (window.rgChatLang) window.rgChatLang(L);

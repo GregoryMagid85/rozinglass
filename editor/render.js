@@ -154,14 +154,16 @@
     var logo = strip((SEC.menu_and_footer || {}).logo);
     if (logo) FB['images/logo.png'] = o.src(logo);
     var cvn = 0;
-    function cvrow(i) {
+    function cvrow(i, lg) {
+      lg = lg || l;
       var y = i.year == null ? '' : String(i.year), t = i.text || '';
-      if (l !== 'en') { y = y.replace(/\b(now|present|today)\b/gi, CV_NOW[l]); t = trl(CV_FILE, cvid(t), l, t); }
-      if (l === 'he' && y && !/[\u0590-\u05ff]/.test(y)) y = '\u2066' + y + '\u2069';   /* keep 2005–2010 in reading order on a right-to-left page */
+      if (lg !== 'en') { y = y.replace(/\b(now|present|today)\b/gi, CV_NOW[lg]); t = trl(CV_FILE, cvid(t), lg, t); }
+      if (lg === 'he' && y && !/[\u0590-\u05ff]/.test(y)) y = '\u2066' + y + '\u2069';   /* keep 2005–2010 in reading order on a right-to-left page */
       return [y, t];
     }
     function cvlist(items, list) { return '<ul>' + (items || []).map(function (i, n) { var r = cvrow(i); return '<li' + (o.ctl ? ' data-rge-cv="' + list + ':' + n + '"' : '') + '><b>' + e(r[0]) + '</b><span>' + e(r[1]) + '</span></li>'; }).join('') + '</ul>'; }
     var cvk = ['education', 'work', 'exhibitions', 'awards'], ci = 0;
+    function cvAll() { var r = {}; LANGS.forEach(function (lg) { r[lg] = cvk.map(function (k) { return (CV[k] || []).map(function (i) { return cvrow(i, lg); }); }); }); return r; }
     tpl = tpl.replace(/<div class="acc-body" dir="ltr"><ul>[\s\S]*?<\/ul>/g, function () { var k = cvk[ci++]; return '<div class="acc-body" dir="' + (l === 'he' ? 'rtl' : 'ltr') + '">' + cvlist(CV[k], k); });
     tpl = tpl.replace('href="cv/olga-rozin-cv-en.pdf" download="Olga-Rozin-CV.pdf"', 'href="cv/olga-rozin-cv-' + l + '.pdf" download="Olga-Rozin-CV' + (l === 'en' ? '' : '-' + l.toUpperCase()) + '.pdf"');
     var accent = color(d.accent, '#37718d'), hl = color(d.highlight, '#e8742a');
@@ -283,7 +285,7 @@
     s = s.replace(/<head>/, function () { return '<head>\n' + boot; });
     if (FB['images/logo.png']) s = s.replace(/src="images\/logo\.png"/g, function () { return 'src="' + e(FB['images/logo.png']) + '"'; });
     s = s.replace(/<script src="content\.js"><\/script>\n?<script src="i18n\.js"><\/script>/, function () {
-      return '<script>window.RG=' + esc(data) + ';window.RG_T=' + esc(TX) + ';window.RG_TITLES=' + esc(titles) + ';<\/script>';
+      return '<script>window.RG=' + esc(data) + ';window.RG_T=' + esc(TX) + ';window.RG_TITLES=' + esc(titles) + ';window.RG_CV=' + esc(cvAll()) + ';<\/script>';
     });
     if (o.tail) s = s.replace('</body>', function () { return o.tail + '\n</body>'; });
     return s;
