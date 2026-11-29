@@ -1140,12 +1140,14 @@ function motionScreen(){const st=C['content/settings.json'];st.design=st.design|
      <p class="hint" style="margin:12px 0 8px">Speed:</p><div class="chips">${[['slow','Slow'],['','Normal'],['fast','Fast']].map(([v,n])=>`<button class="chip ${(st.design.icon_speed||'')===v?'on':''}" data-is="${v}">${n}</button>`).join('')}</div></div></div>
     <div class="card"><h3>Lines</h3><div class="in"><div class="sw"><span>Short line under the section headings</span><button class="toggle ${st.design.heading_line===false?'':'on'}" id="hl"></button></div>
     <div class="sw"><span>Line under the title on the banner</span><button class="toggle ${tb.title_line===true?'on':''}" id="tl"></button></div>
-    <div class="sw"><span>Line under the name on the banner</span><button class="toggle ${tb.name_line===false?'':'on'}" id="nl"></button></div></div></div>`;
+    <div class="sw"><span>Line under the name on the banner</span><button class="toggle ${tb.name_line===false?'':'on'}" id="nl"></button></div></div></div>
+    <div class="card"><h3>Badges</h3><div class="in"><div class="sw"><span>"New" badge on new gallery pieces</span><button class="toggle ${(C['content/sections/gallery.json']||{}).new_badges===false?'':'on'}" id="nbd"></button></div></div></div>`;
     aniBind(body,a,'',()=>{PV.replay=0;saved('Animation set for the whole site.')});$('#mlib',body).onclick=()=>motionLibrary(a,'',()=>{saved('Motion chosen for the whole site.');draw()});
     body.querySelectorAll('[data-ia]').forEach(b=>b.onclick=()=>{if(b.dataset.ia)st.design.icon_anim=b.dataset.ia;else delete st.design.icon_anim;PV.replay=1;saved('Icon animation set.');draw()});
     body.querySelectorAll('[data-is]').forEach(b=>b.onclick=()=>{if(b.dataset.is)st.design.icon_speed=b.dataset.is;else delete st.design.icon_speed;PV.replay=1;saved('Icon speed set.');draw()});
     $('#hl',body).onclick=()=>{if(st.design.heading_line===false)delete st.design.heading_line;else st.design.heading_line=false;PV.hash='@title';saved();draw()};
     $('#nl',body).onclick=()=>{if(tb.name_line===false)delete tb.name_line;else tb.name_line=false;PV.hash='@hero';saved();draw()};
+    $('#nbd',body).onclick=()=>{const g=C['content/sections/gallery.json'];if(!g)return;if(g.new_badges===false)delete g.new_badges;else g.new_badges=false;PV.hash='@gallery';saved();draw()};
     $('#tl',body).onclick=()=>{if(tb.title_line===true)delete tb.title_line;else tb.title_line=true;PV.replay=0;PV.hash='@hero';saved();draw()}};draw()})}
 
 /* ---------- Files: everything stored for the site (photos, videos), where each is used ---------- */

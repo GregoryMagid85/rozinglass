@@ -23,6 +23,7 @@
       if (y) window.scrollTo(0, y);
       var see = function (el) { var r = el.getBoundingClientRect(); return r.bottom > 60 && r.top < innerHeight - 40; };
       if (h === '@hero') { var hb = d.querySelector('.hero'); if (hb && !see(hb)) window.scrollTo(0, 0); }
+      else if (h === '@gallery') { var gl = d.getElementById('grid') || d.getElementById('gallery'); if (gl && !see(gl)) gl.scrollIntoView({ block: 'start' }); }
       else { var ts = [].slice.call(d.querySelectorAll('.title h2')); if (ts.length && !ts.some(see)) ts[0].scrollIntoView({ block: 'center' }); }
     }
     else if (h) { var t = d.getElementById(h); if (t) t.scrollIntoView(); } else if (y) window.scrollTo(0, y);
