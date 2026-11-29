@@ -13,6 +13,6 @@
     "automatic": true
   },
   "launch": {
-    "visible_to_search_engines": false
+    "visible_to_search_engines": true
   }
 }
