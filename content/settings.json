@@ -5,10 +5,11 @@
     "heading_font": "Oswald",
     "body_font": "Open Sans",
     "anim": {
-      "text": "type",
+      "text": "blur",
       "hover": "zoom"
     },
-    "heading_line": false
+    "heading_line": false,
+    "icon_speed": "fast"
   },
   "translation": {
     "automatic": true
