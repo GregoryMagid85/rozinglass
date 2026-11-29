@@ -1045,9 +1045,9 @@
   "ru": "Сейчас фотографируется"
  },
  "content/sections/top_banner.json|hero_name": {
-  "en": "Olga</i> Rozin</i>",
-  "he": "אולגה</i> רוז'ין</i>",
-  "ru": "Ольга</i> Розина</i>"
+  "en": "<i>Olga Rozin</i>",
+  "he": "<i>אולגה רוז'ין</i>",
+  "ru": "<i>Ольга Розин</i>"
  },
  "content/sections/top_banner.json|hero_title": {
   "en": "Art In Glass",
