@@ -91,8 +91,12 @@ async function readContent(Q) {
 }
 
 // one Save = one commit, made in a single GitHub request (createCommitOnBranch)
-async function save(G, Q, env, { files = {}, uploads = {}, message, base }, mail) {
+async function save(G, Q, env, { files = {}, uploads = {}, remove = [], message, base }, mail) {
   const additions = [], deletions = [];
+  for (const path of remove) {   // photos and videos deleted in Files
+    if (!/^images\/media\/[^\/]+$/.test(path) || path.includes('..')) throw new Error('bad file name ' + path);
+    deletions.push({ path });
+  }
   for (const [path, data] of Object.entries(uploads)) {
     if (!/^images\/media\/[\w.\-]+$/.test(path)) throw new Error('bad file name ' + path);
     additions.push({ path, contents: data });

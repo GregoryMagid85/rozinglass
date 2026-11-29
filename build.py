@@ -137,6 +137,9 @@ open(OUT + 'i18n.js', 'w', encoding='utf8').write('window.RG_T = ' + json.dumps(
 
 # ---------- layout ----------
 e = lambda x: html.escape(x or '', quote=True)
+# short texts may have bold, italic, underline and strikethrough (made in the editor); everything else is shown as written
+rich = lambda x: re.sub(r'&lt;(/?)(b|i|u|s)&gt;', r'<\1\2>', e(x))
+plain = lambda x: re.sub(r'</?(b|i|u|s)>', '', x or '')
 tpl = open(R + 'index.template.html', encoding='utf8').read().replace('{{CHAT_MARKUP}}', open(R + 'chat-markup.html', encoding='utf8').read())
 # contact details
 tel = '+' + data['whatsapp']
@@ -150,6 +153,7 @@ tpl = tpl.replace('images/hero.jpg', e(hero_img))
 if d.get('hero_video'): tpl = tpl.replace('images/hero.mp4', e(d['hero_video'].lstrip('/')))
 else: tpl = re.sub(r'<video [^>]*>.*?</video>', '', tpl, count=1, flags=re.S)
 if d.get('statement_image'): tpl = tpl.replace('images/olga-at-work.jpg', e(d['statement_image'].lstrip('/')))
+if _tb.get('name_line') is False: tpl = tpl.replace('<section class="hero"', '<section class="hero" data-noline', 1)   # no line under the name
 for p in [hero_img, d.get('hero_video'), d.get('statement_image')]:
     if p and os.path.exists(R + p.lstrip('/')):
         dst = OUT + p.lstrip('/'); os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -211,6 +215,37 @@ for p in LIVE:
     for blk in p.get('sections') or []:
         WHERE.setdefault(blk.get('type'), slug_of(p))
 
+ANI_IN = ('fade', 'zoom', 'left', 'right', 'high', 'none')
+ANI_HOVER = ('lift', 'zoom', 'glow', 'tilt')
+def animate(x, blk):
+    """how a section appears and how its photos react to the mouse (chosen in the editor)"""
+    cls = ([('ani-' + blk['anim_in'])] if blk.get('anim_in') in ANI_IN else []) + ([('hov-' + blk['anim_hover'])] if blk.get('anim_hover') in ANI_HOVER else [])
+    return re.sub(r'<section\b([^>]*?) class="([^"]*)"', lambda m: '<section%s class="%s %s"' % (m.group(1), m.group(2), ' '.join(cls)), x, count=1) if cls else x
+# links chosen in the editor for a text that is a link or a button (content/sections/<name>.json -> "links")
+LINKS = {}
+for _n, _sec in SEC.items():
+    for _k, _v in (_sec.get('links') or {}).items():
+        if isinstance(_v, dict) and _v.get('type'): LINKS[_k] = _v
+def relink(s, l, path):
+    def one(m):
+        tag, attrs, txt = m.group(1), m.group(2), m.group(3)
+        k = re.search(r'data-t="(\w+)"', attrs).group(1)
+        lk = LINKS.get(k)
+        if not lk: return m.group(0)
+        attrs = re.sub(r'\s(?:href|target|rel|type|data-video|data-voice|data-chat-key|data-chat)(?=[\s=]|$)(?:="[^"]*")?', '', attrs)
+        t, v = lk.get('type'), str(lk.get('value') or '').strip()
+        if t == 'video': new = ' href="#" data-video'
+        elif t == 'voice': new = ' href="#" data-voice'
+        elif t == 'chat': new = ' href="#" data-chat="%s"' % e(v)
+        elif t == 'section': new = ' href="#%s"' % e(re.sub(r'[^\w-]', '', v) or 'top')
+        elif t == 'page': new = ' href="%s"' % e(path(l, '' if v == 'home' else re.sub(r'[^\w-]', '', v)) or './')
+        elif t == 'whatsapp': new = ' href="https://wa.me/%s" target="_blank" rel="noopener"' % re.sub(r'\D', '', v)
+        elif t == 'phone': new = ' href="tel:+%s"' % re.sub(r'\D', '', v)
+        elif t == 'url': new = ' href="%s" target="_blank" rel="noopener"' % e(v if re.match(r'^https?://', v) else 'https://' + v)
+        else: return m.group(0)
+        return '<a%s%s>%s</a>' % (new, attrs, txt)
+    return re.sub(r'<(a|button)\b([^>]*\sdata-t="\w+"[^>]*)>([^<]*)</\1>', one, s)
+
 def assemble(p, l):
     parts, used, n = [], set(), 0
     for blk in p.get('sections') or []:
@@ -223,13 +258,14 @@ def assemble(p, l):
         elif t in BLOCK_IDS and BLOCK_IDS[t] in BLOCKS and BLOCK_IDS[t] not in used:
             used.add(BLOCK_IDS[t]); parts.append(BLOCKS[BLOCK_IDS[t]])
         else: continue
+        parts[-1] = animate(parts[-1], blk)
     # a heading for pages that don't start with the banner or a section title
     if p is not HOME and not (p.get('sections') or [{}])[0].get('type') == 'banner':
         parts.insert(0, '\n  <section class="sec page-head"><div class="wrap"><div class="title rv"><h2 class="kin">%s</h2></div></div></section>' % e(fl(p, 'title', l)))
     # alternate the light grey background like the original layout
     out = []
     for x in parts:
-        if x.startswith('\n  <section class="hero"') or 'page-head' in x: out.append(x); continue
+        if x.startswith('\n  <section class="hero') or 'page-head' in x: out.append(x); continue
         cls = 'sec alt' if n % 2 else 'sec'
         x = re.sub(r'class="sec(?: alt)?', 'class="' + cls, x, count=1) if 'sec-custom' not in x else x
         if 'sec-custom' not in x: n += 1
@@ -254,9 +290,10 @@ def page(p, l):
             '<meta property="og:type" content="website">\n<meta property="og:locale" content="%s">\n<meta property="og:title" content="%s">\n<meta property="og:description" content="%s">\n<meta property="og:url" content="%s">\n' % (META[l][2], e(title), e(desc), url(l, slug)))
     s = re.sub(r'<title>.*?<meta property="og:url"[^>]*>\n', lambda m: head, s, count=1, flags=re.S)
     s = s.replace('</head>', '<script type="application/ld+json">%s</script>\n</head>' % json.dumps(person, ensure_ascii=False), 1)
-    s = re.sub(r'<(\w+)([^>]*?) data-t="(\w+)"([^>]*)>([^<]*)</\1>', lambda m: '<%s%s data-t="%s"%s>%s</%s>' % (m.group(1), m.group(2), m.group(3), m.group(4), e(dt.get(m.group(3), m.group(5))), m.group(1)), s)
-    s = re.sub(r'data-t-aria="(\w+)"([^>]*?)aria-label="[^"]*"', lambda m: 'data-t-aria="%s"%saria-label="%s"' % (m.group(1), m.group(2), e(dt.get(m.group(1), ''))), s)
-    s = re.sub(r'data-t-alt="(\w+)"([^>]*?)alt="[^"]*"', lambda m: 'data-t-alt="%s"%salt="%s"' % (m.group(1), m.group(2), e(dt.get(m.group(1), ''))), s)
+    s = relink(s, l, path)
+    s = re.sub(r'<(\w+)([^>]*?) data-t="(\w+)"([^>]*)>([^<]*)</\1>', lambda m: '<%s%s data-t="%s"%s>%s</%s>' % (m.group(1), m.group(2), m.group(3), m.group(4), rich(dt.get(m.group(3), m.group(5))), m.group(1)), s)
+    s = re.sub(r'data-t-aria="(\w+)"([^>]*?)aria-label="[^"]*"', lambda m: 'data-t-aria="%s"%saria-label="%s"' % (m.group(1), m.group(2), e(plain(dt.get(m.group(1), '')))), s)
+    s = re.sub(r'data-t-alt="(\w+)"([^>]*?)alt="[^"]*"', lambda m: 'data-t-alt="%s"%salt="%s"' % (m.group(1), m.group(2), e(plain(dt.get(m.group(1), '')))), s)
     # section links in the menus go to the page that has that section, or disappear when no page has it
     def sec_link(m):
         sec = {'statement': 'statement', 'gallery': 'gallery', 'shop': 'shop', 'experience': 'experience', 'contact': 'contact'}[m.group(2)]

@@ -1,0 +1,167 @@
+{
+  "of": "Chat assistant",
+  "items": [
+    {
+      "id": "ch_title",
+      "en": "Olga's assistant",
+      "he": "העוזרת של אולגה",
+      "ru": "Помощница Ольги"
+    },
+    {
+      "id": "ch_hi",
+      "en": "Hi, welcome to Rozin Glass! Ask me anything, in any language, or tap a question:",
+      "he": "שלום, ברוכים הבאים לרוזין גלאס! אפשר לשאול אותי כל דבר, בכל שפה, או ללחוץ על שאלה:",
+      "ru": "Здравствуйте, добро пожаловать в Rozin Glass! Спросите что угодно на любом языке или нажмите на вопрос:"
+    },
+    {
+      "id": "ch_ph",
+      "en": "Type a message…",
+      "he": "כתבו הודעה…",
+      "ru": "Напишите сообщение…"
+    },
+    {
+      "id": "ch_vhi",
+      "en": "Hi! I'm listening. How can I help?",
+      "he": "שלום! אני מקשיבה. במה אפשר לעזור?",
+      "ru": "Здравствуйте! Я слушаю. Чем могу помочь?"
+    },
+    {
+      "id": "ch_sorry",
+      "en": "Sorry, the assistant is resting right now. Please use the phone or email icons at the top of the page.",
+      "he": "מצטערים, העוזרת לא זמינה כרגע. אפשר ליצור קשר דרך הטלפון או המייל בראש העמוד.",
+      "ru": "Извините, помощница сейчас недоступна. Свяжитесь через телефон или почту вверху страницы."
+    },
+    {
+      "id": "ch_vid",
+      "en": "Watch Olga at work",
+      "he": "לראות את אולגה בעבודה",
+      "ru": "Посмотреть, как работает Ольга"
+    },
+    {
+      "id": "ch_vidtxt",
+      "en": "Every piece is blown and shaped by hand in Olga's studio in Ramat Gan. Would you like something made just for you?",
+      "he": "כל עבודה נופחת ומעוצבת ביד בסטודיו של אולגה ברמת גן. רוצים שתכין משהו במיוחד בשבילכם?",
+      "ru": "Каждое изделие выдувается и формируется вручную в студии Ольги в Рамат-Гане. Хотите, чтобы она сделала что-то специально для вас?"
+    },
+    {
+      "id": "ch_ex_t",
+      "en": "Before you go…",
+      "he": "רגע לפני שהולכים…",
+      "ru": "Прежде чем уйти…"
+    },
+    {
+      "id": "ch_ex_p",
+      "en": "Every piece is one of a kind and sells once. Get first pick of Olga's new pieces before they go online, or ask about one made just for you.",
+      "he": "כל עבודה היא יחידה במינה ונמכרת פעם אחת. קבלו זכות ראשונים על העבודות החדשות של אולגה לפני שהן עולות לאתר, או שאלו על עבודה שתיווצר במיוחד בשבילכם.",
+      "ru": "Каждая работа уникальна и продаётся один раз. Узнайте о новых работах Ольги первыми, ещё до появления на сайте, или спросите о работе, сделанной специально для вас."
+    },
+    {
+      "id": "ch_ex_voice",
+      "en": "Talk with Olga's voice",
+      "he": "לדבר בקול של אולגה",
+      "ru": "Поговорить голосом Ольги"
+    },
+    {
+      "id": "ch_ex_chat",
+      "en": "Get first pick of new pieces",
+      "he": "זכות ראשונים על עבודות חדשות",
+      "ru": "Первым узнать о новых работах"
+    },
+    {
+      "id": "ch_ex_new",
+      "en": "I'd like first pick of new pieces before they go online",
+      "he": "אשמח לקבל זכות ראשונים על עבודות חדשות לפני שהן עולות לאתר",
+      "ru": "Хочу первым узнавать о новых работах, ещё до появления на сайте"
+    },
+    {
+      "id": "ch_ex_cb",
+      "en": "Have Olga call me back",
+      "he": "שאולגה תחזור אליי",
+      "ru": "Попросить Ольгу перезвонить"
+    },
+    {
+      "id": "ch_ex_cb_ph",
+      "en": "Your phone number",
+      "he": "מספר הטלפון שלך",
+      "ru": "Ваш номер телефона"
+    },
+    {
+      "id": "ch_ex_cb_send",
+      "en": "Call me back",
+      "he": "שתחזור אליי",
+      "ru": "Перезвоните мне"
+    },
+    {
+      "id": "ch_ex_cb_ok",
+      "en": "Thank you! Olga will call you back soon.",
+      "he": "תודה! אולגה תחזור אליך בקרוב.",
+      "ru": "Спасибо! Ольга скоро вам перезвонит."
+    },
+    {
+      "id": "ch_ex_call",
+      "en": "Call Olga now",
+      "he": "להתקשר לאולגה עכשיו",
+      "ru": "Позвонить Ольге сейчас"
+    },
+    {
+      "id": "ch_ex_no",
+      "en": "No thanks",
+      "he": "לא תודה",
+      "ru": "Нет, спасибо"
+    },
+    {
+      "id": "ch_ex_cart_t",
+      "en": "Need help with your order?",
+      "he": "צריכים עזרה עם ההזמנה?",
+      "ru": "Нужна помощь с заказом?"
+    },
+    {
+      "id": "ch_ex_cart_p",
+      "en": "Olga can answer any question about a piece, shipping or payment, or call you back to finish the order together.",
+      "he": "אולגה תענה על כל שאלה על עבודה, משלוח או תשלום, או תחזור אליכם כדי להשלים את ההזמנה יחד.",
+      "ru": "Ольга ответит на любой вопрос о работе, доставке или оплате или перезвонит, чтобы вместе оформить заказ."
+    },
+    {
+      "id": "ch_q1",
+      "en": "Do you make custom orders?",
+      "he": "האם את מקבלת הזמנות אישיות?",
+      "ru": "Вы делаете изделия на заказ?"
+    },
+    {
+      "id": "ch_q2",
+      "en": "How much do pieces cost?",
+      "he": "כמה עולות העבודות?",
+      "ru": "Сколько стоят работы?"
+    },
+    {
+      "id": "ch_q3",
+      "en": "Can I visit the studio?",
+      "he": "אפשר לבקר בסטודיו?",
+      "ru": "Можно посетить студию?"
+    },
+    {
+      "id": "ch_q4",
+      "en": "Who is Olga Rozin?",
+      "he": "מי זו אולגה רוזין?",
+      "ru": "Кто такая Ольга Розин?"
+    },
+    {
+      "id": "ch_q5",
+      "en": "How do I care for glass?",
+      "he": "איך מטפלים בזכוכית?",
+      "ru": "Как ухаживать за стеклом?"
+    },
+    {
+      "id": "ch_q6",
+      "en": "Tell me when new pieces are ready",
+      "he": "עדכנו אותי כשיש עבודות חדשות",
+      "ru": "Сообщите мне о новых работах"
+    },
+    {
+      "id": "ch_q7",
+      "en": "I'd like to leave a message for Olga",
+      "he": "אני רוצה להשאיר הודעה לאולגה",
+      "ru": "Хочу оставить сообщение Ольге"
+    }
+  ]
+}

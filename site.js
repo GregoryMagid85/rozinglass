@@ -3,6 +3,9 @@
   var C = window.RG, TX = window.RG_T, TITLES = window.RG_TITLES || {};
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  /* short texts may have bold, italic, underline and strikethrough; nothing else */
+  var rich = function (s) { return esc(s).replace(/&lt;(\/?)(b|i|u|s)&gt;/g, '<$1$2>'); };
+  var plain = function (s) { return String(s || '').replace(/<\/?(b|i|u|s)>/g, ''); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var EMAIL = C.email.join('@');
   var LIVE = /(^|\.)rozinglass\.com$/.test(location.hostname);
@@ -42,10 +45,16 @@
 
   /* split headline text into letters for the kinetic reveal */
   function kinetic(el) {
-    var text = el.textContent, i = 0;
+    var text = el.textContent, i = 0, chars = [];
+    /* keep bold, italic, underline and strikethrough on each letter */
+    (function walk(n, tags) { Array.prototype.forEach.call(n.childNodes, function (c) {
+      if (c.nodeType === 3) Array.from(c.nodeValue).forEach(function (ch) { chars.push([ch, tags]); });
+      else if (c.nodeType === 1) walk(c, /^(B|I|U|S)$/.test(c.tagName) ? tags.concat(c.tagName.toLowerCase()) : tags);
+    }); })(el, []);
     el.setAttribute('aria-label', text);
-    el.innerHTML = text.split(' ').map(function (w) {
-      return '<span class="w" aria-hidden="true">' + Array.from(w).map(function (c) { return '<span class="ch" style="--i:' + (i++) + '">' + esc(c) + '</span>'; }).join('') + '</span>';
+    var words = [[]]; chars.forEach(function (x) { if (x[0] === ' ') words.push([]); else words[words.length - 1].push(x); });
+    el.innerHTML = words.map(function (w) {
+      return '<span class="w" aria-hidden="true">' + w.map(function (x) { var h = '<span class="ch" style="--i:' + (i++) + '">' + esc(x[0]) + '</span>'; x[1].forEach(function (t) { h = '<' + t + '>' + h + '</' + t + '>'; }); return h; }).join('') + '</span>';
     }).join(' ');
   }
 
@@ -53,9 +62,9 @@
     L = TX[l] ? l : 'en'; window.RG_LANG = L;
     if (user) ls('rg-lang', L);
     root.lang = L; root.dir = L === 'he' ? 'rtl' : 'ltr';
-    $$('[data-t]').forEach(function (el) { el.textContent = tr(el.dataset.t); });
-    $$('[data-t-aria]').forEach(function (el) { el.setAttribute('aria-label', tr(el.dataset.tAria)); });
-    $$('[data-t-alt]').forEach(function (el) { el.alt = tr(el.dataset.tAlt); });
+    $$('[data-t]').forEach(function (el) { el.innerHTML = rich(tr(el.dataset.t)); });
+    $$('[data-t-aria]').forEach(function (el) { el.setAttribute('aria-label', plain(tr(el.dataset.tAria))); });
+    $$('[data-t-alt]').forEach(function (el) { el.alt = plain(tr(el.dataset.tAlt)); });
     $$('.kin').forEach(kinetic);
     $$('.langs-list button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.l === L); });
     drawGallery(); drawCarousel(); drawProducts(); drawCart();

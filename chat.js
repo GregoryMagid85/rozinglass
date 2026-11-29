@@ -24,6 +24,15 @@ function detectLang() {
   if (ruZones.test(tz)) return 'ru';
   return 'en';
 }
+/* the words in the chat can be changed in the editor (Settings → Chat assistant → Words in the chat) */
+(function () {
+  const X = window.RG_T || {};
+  for (const l of Object.keys(T)) {
+    const x = X[l] || {}, q = [];
+    for (const k of Object.keys(x)) { if (!/^ch_/.test(k) || !String(x[k] || '').trim()) continue; const n = /^ch_q(\d+)$/.exec(k); const v = String(x[k]).replace(/<\/?(b|i|u|s)>/g, ''); if (n) q[+n[1] - 1] = v; else T[l][k.slice(3)] = v; }
+    if (q.filter(Boolean).length) T[l].q = q.filter(Boolean);
+  }
+})();
 let DEFAULT_LANG = (window.RG_LANG && T[window.RG_LANG]) ? window.RG_LANG : detectLang();
 let LANG = DEFAULT_LANG;
 let t = T[LANG];

@@ -1,0 +1,31 @@
+{
+  "texts": {
+    "ch_title": "Olga's assistant",
+    "ch_hi": "Hi, welcome to Rozin Glass! Ask me anything, in any language, or tap a question:",
+    "ch_ph": "Type a message…",
+    "ch_vhi": "Hi! I'm listening. How can I help?",
+    "ch_sorry": "Sorry, the assistant is resting right now. Please use the phone or email icons at the top of the page.",
+    "ch_vid": "Watch Olga at work",
+    "ch_vidtxt": "Every piece is blown and shaped by hand in Olga's studio in Ramat Gan. Would you like something made just for you?",
+    "ch_ex_t": "Before you go…",
+    "ch_ex_p": "Every piece is one of a kind and sells once. Get first pick of Olga's new pieces before they go online, or ask about one made just for you.",
+    "ch_ex_voice": "Talk with Olga's voice",
+    "ch_ex_chat": "Get first pick of new pieces",
+    "ch_ex_new": "I'd like first pick of new pieces before they go online",
+    "ch_ex_cb": "Have Olga call me back",
+    "ch_ex_cb_ph": "Your phone number",
+    "ch_ex_cb_send": "Call me back",
+    "ch_ex_cb_ok": "Thank you! Olga will call you back soon.",
+    "ch_ex_call": "Call Olga now",
+    "ch_ex_no": "No thanks",
+    "ch_ex_cart_t": "Need help with your order?",
+    "ch_ex_cart_p": "Olga can answer any question about a piece, shipping or payment, or call you back to finish the order together.",
+    "ch_q1": "Do you make custom orders?",
+    "ch_q2": "How much do pieces cost?",
+    "ch_q3": "Can I visit the studio?",
+    "ch_q4": "Who is Olga Rozin?",
+    "ch_q5": "How do I care for glass?",
+    "ch_q6": "Tell me when new pieces are ready",
+    "ch_q7": "I'd like to leave a message for Olga"
+  }
+}
