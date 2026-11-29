@@ -60,6 +60,384 @@
       "en": "Download CV (PDF)",
       "he": "הורדת קורות חיים (PDF)",
       "ru": "Скачать резюме (PDF)"
+    },
+    {
+      "id": "cv:aba69e58",
+      "en": "BFA in Department of Ceramic & Glass Design, Bezalel Academy of Art and Design, Jerusalem, Israel",
+      "he": "BFA במחלקה לעיצוב קרמיקה וזכוכית, האקדמיה לאמנות ועיצוב בצלאל, ירושלים, ישראל",
+      "ru": "Бакалавр искусств на кафедре дизайна керамики и стекла, Академия искусств и дизайна Бецалель, Иерусалим, Израиль"
+    },
+    {
+      "id": "cv:7b347708",
+      "en": "Glass Seminar, Ned Cantrell guest artist, Oslo, Norway",
+      "he": "סמינר זכוכית, אמן אורח נד קנטרל, אוסלו, נורבגיה",
+      "ru": "Семинар по стеклу, приглашенный художник Нед Кантрелл, Осло, Норвегия"
+    },
+    {
+      "id": "cv:f7f0213d",
+      "en": "Karen Willenbrik and Jason Johnsen, Hot sculpting, CMOG, USA",
+      "he": "קארן וילנבריק וג'ייסון ג'ונסן, פיסול חם, CMOG, ארה\"ב",
+      "ru": "Карен Вилленбрик и Джейсон Джонсен, «Горячая скульптура», CMOG, США"
+    },
+    {
+      "id": "cv:83649d71",
+      "en": "Jeff Ballard, Hot sculpting, figure blowing, CMOG, USA",
+      "he": "ג'ף באלארד, פיסול חם, ניפוח דמויות, CMOG, ארה\"ב",
+      "ru": "Джефф Баллард, Горячая лепка, выдувание фигур, CMOG, США"
+    },
+    {
+      "id": "cv:d133899e",
+      "en": "Martin Janecky, New ways in sculpting, Hut Frantisek, Sazava, CZ",
+      "he": "Martin Janecky, דרכים חדשות בפיסול, Hut Frantisek, Sazava, CZ",
+      "ru": "Мартин Янецкий, Новые способы лепки, Хижина Франтишек, Сазава, Чехия"
+    },
+    {
+      "id": "cv:4250e72f",
+      "en": "Marc Petrovic, Hot Glass Sculpting, CMOG, USA",
+      "he": "מארק פטרוביץ', פיסול חם בזכוכית, CMOG, ארה\"ב",
+      "ru": "Марк Петрович, Hot Glass Sculpting, CMOG, США"
+    },
+    {
+      "id": "cv:d2c2dc61",
+      "en": "Michael Schunke and Josie Gluck, Cups and Color, CMOG",
+      "he": "מייקל שונקה וג'וזי גלוק, כוסות וצבע, CMOG",
+      "ru": "Майкл Шунке и Джози Глюк, Cups and Color, CMOG"
+    },
+    {
+      "id": "cv:08ba1c8a",
+      "en": "Kenny Pieper, Form and Techniques, CMOG, USA",
+      "he": "קני פייפר, צורה וטכניקות, CMOG, ארה\"ב",
+      "ru": "Кенни Пипер, «Форма и техника», CMOG, США"
+    },
+    {
+      "id": "cv:47454eef",
+      "en": "William Gudenrath, Advanced Venetian Glass Techniques, CMOG",
+      "he": "ויליאם Gudenrath, טכניקות זכוכית ונציאניות מתקדמות, CMOG",
+      "ru": "Уильям Гуденрат, Передовые технологии венецианского стекла, CMOG"
+    },
+    {
+      "id": "cv:0632a244",
+      "en": "Gianni Toso & Matthew Urban, Reinterpreting Italian Techniques, CMOG, USA",
+      "he": "Gianni Toso ומת'יו אורבן, פירוש מחדש של טכניקות איטלקיות, CMOG, ארה\"ב",
+      "ru": "Джанни Тосо и Мэтью Урбан, «Переосмысление итальянских техник», CMOG, США"
+    },
+    {
+      "id": "cv:8b0d2171",
+      "en": "William Gudenrath, Venetian Glass Blowing Techniques, CMOG",
+      "he": "וויליאם גודנראת', טכניקות ניפוח זכוכית ונציאניות, CMOG",
+      "ru": "Уильям Гуденрат, Техника выдувания венецианского стекла, CMOG"
+    },
+    {
+      "id": "cv:8922ce2f",
+      "en": "Hellen Millard, Cameo Engraving, CMOG, USA",
+      "he": "Hellen Millard, חריטת קמיע, CMOG, ארה\"ב",
+      "ru": "Хеллен Миллард, гравюра на камео, CMOG, США"
+    },
+    {
+      "id": "cv:7ed5351e",
+      "en": "Donald Friedlich & Pavel Novak, Cold-working, Jewelry design, CMOG",
+      "he": "דונלד פרידליך ופבל נובאק, עבודה קרה, עיצוב תכשיטים, CMOG",
+      "ru": "Дональд Фридлих и Павел Новак, Холодная обработка, Ювелирный дизайн, CMOG"
+    },
+    {
+      "id": "cv:54f55dc9",
+      "en": "Walter Lieberman, Glass Painting, Hot shop, Haystack Mountain School of Crafts",
+      "he": "וולטר ליברמן, ציור זכוכית, חנות חמה, בית הספר לאומנות של הר Haystack",
+      "ru": "Уолтер Либерман, роспись по стеклу, горячий цех, школа ремесел Haystack Mountain"
+    },
+    {
+      "id": "cv:1c0f0d29",
+      "en": "Rob Stern & Peter Novotny, Glass blowing, Hot Glass Sculpting, Glass Furnace, Istanbul",
+      "he": "רוב שטרן ופיטר נובוטני, ניפוח זכוכית, פיסול חם בזכוכית, תנור זכוכית, איסטנבול",
+      "ru": "Роб Стерн и Питер Новотны, Выдувание стекла, Скульптура из горячего стекла, Стекольная печь, Стамбул"
+    },
+    {
+      "id": "cv:f7cbb5de",
+      "en": "Steve Klein, Fusing, Bezalel, Jerusalem",
+      "he": "סטיב קליין, פיוזינג, בצלאל, ירושלים",
+      "ru": "Стив Кляйн, Фьюзинг, Бецалель, Иерусалим"
+    },
+    {
+      "id": "cv:02b1130d",
+      "en": "Christopher McElroy, Flame-working advanced studio, Bezalel, Jerusalem",
+      "he": "כריסטופר מקלרוי, סטודיו מתקדם לעבודת להבה, בצלאל, ירושלים",
+      "ru": "Кристофер МакЭлрой, Студия передового опыта работы с пламенем, Бецалель, Иерусалим"
+    },
+    {
+      "id": "cv:3e49d120",
+      "en": "Mitchell Gaudet & Erica Larkin, Hot casting & Metal working, Glass Furnace, Istanbul",
+      "he": "מיטשל גאודט ואריקה לרקין, יציקה חמה ועיבוד מתכת, תנור זכוכית, איסטנבול",
+      "ru": "Митчелл Годе и Эрика Ларкин, горячее литье и обработка металлов, стекольная печь, Стамбул"
+    },
+    {
+      "id": "cv:d6b3c351",
+      "en": "Beginners hot shop class, AYULA Glass House, Maayan Zvi, Israel",
+      "he": "שיעור חנות חמה למתחילים, AYULA Glass House, מעיין צבי, ישראל",
+      "ru": "Класс горячего цеха для начинающих, AYULA Glass House, Мааян Цви, Израиль"
+    },
+    {
+      "id": "cv:1ffb3f3d",
+      "en": "Freelance glassblower, AYULA Glass House, Maayan Zvi, Israel",
+      "he": "מנפח זכוכית עצמאי, בית הזכוכית AYULA, מעיין צבי, ישראל",
+      "ru": "Внештатный стеклодув, AYULA Glass House, Мааян Цви, Израиль"
+    },
+    {
+      "id": "cv:ce5a17ac",
+      "en": "Gaffer, AYULA Glass House, Maayan Zvi, Israel",
+      "he": "גפר, AYULA בית הזכוכית, מעיין צבי, ישראל",
+      "ru": "Гаффер, Стеклянный дом АЮЛА, Мааян Цви, Израиль"
+    },
+    {
+      "id": "cv:d4aa681c",
+      "en": "Ceramics and glass teacher, Rehabilitation Art Center for IDF veterans with PTSD, Kfar Saba, Israel",
+      "he": "מורה לקרמיקה וזכוכית, מרכז אמנות שיקומי ליוצאי צה\"ל עם PTSD, כפר סבא, ישראל",
+      "ru": "Преподаватель керамики и стекла, Реабилитационный центр искусств для ветеранов ЦАХАЛа с посттравматическим стрессовым расстройством, Кфар-Саба, Израиль"
+    },
+    {
+      "id": "cv:a341e71d",
+      "en": "Advanced beginners hot shop master class, Tour De Glass Studio, Moscow, Russia",
+      "he": "כיתת אמן למתחילים חמים למתחילים, סטודיו Tour De Glass, מוסקבה, רוסיה",
+      "ru": "Мастер-класс по горячему цеху для продвинутых новичков, Студия Tour De Glass, Москва, Россия"
+    },
+    {
+      "id": "cv:32b24028",
+      "en": "Beginners hot shop instructor, Tour De Glass Studio, Moscow, Russia",
+      "he": "מדריך חנות חמה למתחילים, סטודיו Tour De Glass, מוסקבה, רוסיה",
+      "ru": "Начинающий инструктор горячего цеха, Студия Tour De Glass, Москва, Россия"
+    },
+    {
+      "id": "cv:73c21e9a",
+      "en": "Gaffer for Randi Bruaset, Fredrikstad, Norway",
+      "he": "Gaffer עבור Randi Bruaset, Fredrikstad, נורבגיה",
+      "ru": "Мастер для Рэнди Бруасет, Фредрикстад, Норвегия"
+    },
+    {
+      "id": "cv:092d70f7",
+      "en": "Screen printing art and design on ceramic and glass tiles, studio of Vera & Dafna, Jerusalem, Israel (January–May)",
+      "he": "דפוס מסך אומנות ועיצוב על אריחי קרמיקה וזכוכית, סטודיו של ורה ודפנה, ירושלים, ישראל (ינואר-מאי)",
+      "ru": "Искусство и дизайн трафаретной печати на керамической и стеклянной плитке, студия Веры и Дафны, Иерусалим, Израиль (январь – май)"
+    },
+    {
+      "id": "cv:8409fbf2",
+      "en": "Hot shop production maker and assistant to the master glassblower, Glashytta, Fredrikstad, Norway (three seasons, June–December)",
+      "he": "יצרנית ייצור בחנות חמה ועוזרת למנפח הזכוכית הראשי, Glashytta, Fredrikstad, נורבגיה (שלוש עונות, יוני-דצמבר)",
+      "ru": "Мастер горячего цеха и помощник мастера-стеклодува, Глашитта, Фредрикстад, Норвегия (три сезона, июнь – декабрь)"
+    },
+    {
+      "id": "cv:3c71557b",
+      "en": "Production and quality-control instructor, glass and screen printing department, \"Susan's House\" art project for teens, Israel",
+      "he": "מדריכת הפקה ובקרת איכות, מחלקת דפוס זכוכית ורשת, פרויקט אמנות \"בית סוזן\" לבני נוער, ישראל",
+      "ru": "Инструктор по производству и контролю качества отдела стекла и трафаретной печати, арт-проект для подростков «Дом Сьюзан», Израиль"
+    },
+    {
+      "id": "cv:212fcbe0",
+      "en": "Beginners hot shop instructor, G-Studio Hot Shop, Tel Aviv, Israel",
+      "he": "מדריך חנות חמה למתחילים, G-Studio Hot Shop, תל אביב, ישראל",
+      "ru": "Инструктор по горячему цеху для начинающих, G-Studio Hot Shop, Тель-Авив, Израиль"
+    },
+    {
+      "id": "cv:f736a892",
+      "en": "Guest artist and teacher, Jyderup Højskole, Jyderup, Denmark",
+      "he": "אמן ומורה אורח, Jyderup Højskole, Jyderup, דנמרק",
+      "ru": "Приглашенный художник и преподаватель, Jyderup Højskole, Юдеруп, Дания"
+    },
+    {
+      "id": "cv:234c50f9",
+      "en": "Hot shop production assistant, Skagen Glasspusteri, Skagen, Denmark",
+      "he": "עוזר ייצור בחנות חמה, Skagen Glasspusteri, Skagen, דנמרק",
+      "ru": "Помощник производства горячего цеха, Skagen Glasspusteri, Скаген, Дания"
+    },
+    {
+      "id": "cv:113f2ab5",
+      "en": "Glassblowing instructor, Liberal Arts Glass, Alfred University, NY, USA",
+      "he": "מדריך ניפוח זכוכית, Liberal Arts Glass, אוניברסיטת אלפרד, ניו יורק, ארה\"ב",
+      "ru": "Преподаватель стеклодувного дела, Liberal Arts Glass, Университет Альфреда, Нью-Йорк, США"
+    },
+    {
+      "id": "cv:7a7d2f9c",
+      "en": "Teaching assistant to Angus Powers, Intro to Glass, Alfred University, NY, USA",
+      "he": "עוזר הוראה של אנגוס פאוורס, מבוא לזכוכית, אוניברסיטת אלפרד, ניו יורק, ארה\"ב",
+      "ru": "Ассистент преподавателя Ангуса Пауэрса, «Введение в стекло», Университет Альфреда, Нью-Йорк, США"
+    },
+    {
+      "id": "cv:b827f68f",
+      "en": "Poleturners team production of the auction centerpieces, Pilchuck Glass School, Seattle, WA, USA",
+      "he": "הפקת צוות פולטורנרס של מרכזי המכירה הפומבית, בית הספר לזכוכית פילצ'וק, סיאטל, וושינגטון, ארה\"ב",
+      "ru": "Команда Poleturners производит центральные предметы для аукциона, Pilchuck Glass School, Сиэтл, Вашингтон, США"
+    },
+    {
+      "id": "cv:3249576c",
+      "en": "Production of lighting fixtures for Lee Boroson, Alfred University, NY, USA",
+      "he": "ייצור גופי תאורה עבור לי בורוסון, אוניברסיטת אלפרד, ניו יורק, ארה\"ב",
+      "ru": "Производство осветительных приборов для Ли Боросона, Университет Альфреда, Нью-Йорк, США"
+    },
+    {
+      "id": "cv:2a016b4d",
+      "en": "\"Make Your Own Glass\" and beginners hot shop classes, G-Studio Hot Shop, Tel Aviv, Israel",
+      "he": "\"תכין זכוכית משלך\" ושיעורי חנויות חמות למתחילים, G-Studio Hot Shop, תל אביב, ישראל",
+      "ru": "«Сделай свое собственное стекло» и курсы горячего цеха для начинающих, G-Studio Hot Shop, Тель-Авив, Израиль"
+    },
+    {
+      "id": "cv:46f9c5aa",
+      "en": "Teaching assistant for the teen glassblowing class and instructor for the Road Scholar program, The Studio of the Corning Museum of Glass, NY, USA",
+      "he": "עוזר הוראה לשיעור ניפוח זכוכית לבני נוער ומדריך לתוכנית Road Scholar, הסטודיו של מוזיאון קורנינג לזכוכית, ניו יורק, ארה\"ב",
+      "ru": "Ассистент преподавателя подросткового класса стеклодувного дела и инструктор программы Road Scholar, Студия Музея стекла Корнинг, Нью-Йорк, США"
+    },
+    {
+      "id": "cv:54477b82",
+      "en": "Production painter, Medium Glass Sandblasting Studio, Holon, Israel",
+      "he": "צייר הפקה, סטודיו להתזת חול זכוכית בינונית, חולון, ישראל",
+      "ru": "Художник-постановщик, Студия пескоструйной обработки стекла Medium, Холон, Израиль"
+    },
+    {
+      "id": "cv:e8ac4dcf",
+      "en": "Tour guide, Litvak Glass Gallery, Tel Aviv, Israel",
+      "he": "מדריך טיולים, גלריית ליטבק לזכוכית, תל אביב, ישראל",
+      "ru": "Экскурсовод, Галерея стекла Литвак, Тель-Авив, Израиль."
+    },
+    {
+      "id": "cv:999e6679",
+      "en": "Designed and produced the lighting fixtures for the \"MahniYuda\" chef restaurant, Jerusalem, Israel",
+      "he": "עיצב וייצרו את גופי התאורה למסעדת השף \"מחנייודא\", ירושלים",
+      "ru": "Спроектировал и изготовил осветительные приборы для шеф-ресторана «МахниЮда», Иерусалим, Израиль."
+    },
+    {
+      "id": "cv:389e84a2",
+      "en": "Manager, Art & Soul Gallery, Jerusalem, Israel",
+      "he": "מנהל גלריה לאמנות ונשמה, ירושלים, ישראל",
+      "ru": "Менеджер, Галерея Art & Soul, Иерусалим, Израиль"
+    },
+    {
+      "id": "cv:3016ede9",
+      "en": "Designed and produced the lighting fixtures for the \"D.Grey\" jazz bar, Jerusalem, Israel",
+      "he": "עיצב וייצרו את גופי התאורה לבר הג'אז \"D.Grey\", ירושלים, ישראל",
+      "ru": "Спроектировал и изготовил осветительные приборы для джаз-бара «D.Grey», Иерусалим, Израиль."
+    },
+    {
+      "id": "cv:c1fecb56",
+      "en": "\"Since the Autumn\", glass and poetry show, Gallery Al HaAgam, Ra'anana, Israel",
+      "he": "\"מאז הסתיו\", מופע זכוכית ושירה, גלריה אל האגם, רעננה, ישראל",
+      "ru": "«С осени», выставка стекла и поэзии, Галерея Аль ХаАгам, Раанана, Израиль"
+    },
+    {
+      "id": "cv:a904b065",
+      "en": "Glass Fashion Show, Corning Museum of Glass, Corning, NY, USA",
+      "he": "תצוגת אופנה של זכוכית, מוזיאון קורנינג לזכוכית, קורנינג, ניו יורק, ארה\"ב",
+      "ru": "Показ мод стекла, Музей стекла Корнинг, Корнинг, Нью-Йорк, США"
+    },
+    {
+      "id": "cv:d610c797",
+      "en": "\"Home\", Gallery Haorgim, Holon, Israel",
+      "he": "\"בית\", גלריה האורגים, חולון, ישראל",
+      "ru": "«Дом», Галерея Хаоргим, Холон, Израиль"
+    },
+    {
+      "id": "cv:d62f3a63",
+      "en": "\"Hai, Tzomeach, Domem\" (Animal, Vegetable, Mineral), Gallery Haorgim, Holon, Israel",
+      "he": "\"חי, צומח, דומם\" (חיה, ירק, מינרל), גלריית האורגים, חולון, ישראל",
+      "ru": "«Хай, Цомеах, Домем» (Животное, Растение, Минерал), Галерея Хаоргим, Холон, Израиль"
+    },
+    {
+      "id": "cv:36d29101",
+      "en": "\"Israeli Glass\", Gallery Haorgim, Holon, Israel",
+      "he": "\"זכוכית ישראלית\", גלריה האורגים, חולון, ישראל",
+      "ru": "«Израильское стекло», Галерея Хаоргим, Холон, Израиль."
+    },
+    {
+      "id": "cv:4da23bbe",
+      "en": "\"Life Inspired\", Gallery Stallen, Fredrikstad, Norway (organizer, curator and exhibitor)",
+      "he": "\"בהשראת חיים\", גלריה סטלן, פרדריקסטאד, נורבגיה (מארגנת, אוצרת ומציגה)",
+      "ru": "«Life Inspired», Галерея Stallen, Фредрикстад, Норвегия (организатор, куратор и экспонент)"
+    },
+    {
+      "id": "cv:2d53f2ff",
+      "en": "\"Concept to Construction\", Pilchuck Glass School, Seattle, WA, USA (curator and exhibitor)",
+      "he": "\"קונספט לבנייה\", בית הספר לזכוכית פילצ'וק, סיאטל, וושינגטון, ארה\"ב (אוצר ומציג)",
+      "ru": "«От концепции к строительству», Pilchuck Glass School, Сиэтл, Вашингтон, США (куратор и участник выставки)"
+    },
+    {
+      "id": "cv:1b3de151",
+      "en": "\"Drawn to Diversity\", Alzheimer's Glass & Iron, Nursing Home, Hornell, NY, USA",
+      "he": "\"Drawn to Diversity\", זכוכית וברזל אלצהיימר, בית אבות, הורנל, ניו יורק, ארה\"ב",
+      "ru": "«Привлеченность к разнообразию», Alzheimer's Glass & Iron, Дом престарелых, Хорнелл, Нью-Йорк, США"
+    },
+    {
+      "id": "cv:b223ea14",
+      "en": "\"Human Condition\", Historical Ware House, Hornell, NY, USA",
+      "he": "\"מצב אנושי\", Historical Ware House, הורנל, ניו יורק, ארה\"ב",
+      "ru": "«Состояние человека», Исторический склад, Хорнелл, Нью-Йорк, США."
+    },
+    {
+      "id": "cv:b6ebea7c",
+      "en": "Secret Art 6 by Bank Leumi, Tel Aviv, Israel",
+      "he": "Secret Art 6 של בנק לאומי, תל אביב, ישראל",
+      "ru": "Secret Art 6, Банк Леуми, Тель-Авив, Израиль"
+    },
+    {
+      "id": "cv:a84103f4",
+      "en": "Bezalel Academy BFA thesis exhibition, Jerusalem, Israel",
+      "he": "תערוכת גמר BFA באקדמיית בצלאל, ירושלים, ישראל",
+      "ru": "Выставка дипломных работ Академии Бецалель БФА, Иерусалим, Израиль"
+    },
+    {
+      "id": "cv:18631731",
+      "en": "AIDA travel scholarship for GFS",
+      "he": "מלגת נסיעות של AIDA עבור GFS",
+      "ru": "Стипендия AIDA для путешествий GFS"
+    },
+    {
+      "id": "cv:99355d45",
+      "en": "AIDA scholarship for Rob Stern's Concept to Construction, Pilchuck Glass School, Seattle, WA",
+      "he": "מלגת AIDA עבור קונספט הבנייה של רוב סטרן, בית הספר לזכוכית פילצ'וק, סיאטל, וושינגטון",
+      "ru": "Стипендия AIDA за концепцию строительства Роба Стерна, Школа стекла Пилчака, Сиэтл, Вашингтон"
+    },
+    {
+      "id": "cv:3efdeffd",
+      "en": "Scholarship for Denise Stillwaggon Leone, The Graphic Image, CMOG, Corning, NY",
+      "he": "מלגה עבור דניס סטילוואגון לאונה, התמונה הגרפית, CMOG, קורנינג, ניו יורק",
+      "ru": "Стипендия для Дениз Стиллваггон Леоне, The Graphic Image, CMOG, Corning, Нью-Йорк"
+    },
+    {
+      "id": "cv:c8bec448",
+      "en": "Scholarship for William Gudenrath's Refining and Solidifying Your Techniques, CMOG, Corning, NY",
+      "he": "מלגה עבור חידוד וחיזוק הטכניקות של ויליאם גודנרת', CMOG, Corning, NY",
+      "ru": "Стипендия Уильяма Гуденрата «Совершенствование и укрепление ваших методов», CMOG, Corning, Нью-Йорк"
+    },
+    {
+      "id": "cv:413a8730",
+      "en": "AIDA award for 2013 Poleturners, Pilchuck Glass School, Seattle, WA",
+      "he": "פרס AIDA ל-2013 Poletturners, Pilchuck Glass School, סיאטל, WA",
+      "ru": "Награда AIDA для полярников 2013 года, Школа стекла Пилчака, Сиэтл, Вашингтон."
+    },
+    {
+      "id": "cv:f2c58ffb",
+      "en": "New Glass Review 34 (International Glass Magazine)",
+      "he": "New Glass Review 34 (מגזין זכוכית בינלאומי)",
+      "ru": "Обзор нового стекла 34 (Международный журнал Glass)"
+    },
+    {
+      "id": "cv:c91fad47",
+      "en": "Scholarship for Gianni Toso & Matthew Urban's Reinterpreting Italian Techniques, CMOG, Corning, NY",
+      "he": "מלגה לג'יאני טוסו ומת'יו אורבן לפירוש מחדש של טכניקות איטלקיות, CMOG, Corning, NY",
+      "ru": "Стипендия для Джанни Тосо и Мэтью Урбана «Переосмысление итальянских техник», CMOG, Corning, Нью-Йорк"
+    },
+    {
+      "id": "cv:32516ced",
+      "en": "Scholarship for Nadège Desgenétez's Inspired by History, CMOG, Corning, NY",
+      "he": "מלגה עבור Nadège Desgenétez's Inspired by History, CMOG, Corning, NY",
+      "ru": "Стипендия Надежды Деженетес, «Вдохновленная историей», CMOG, Корнинг, Нью-Йорк"
+    },
+    {
+      "id": "cv:85895c02",
+      "en": "Work Study Award for the Walter Lieberman Glass Painting/Hot Shop at The Haystack Mountain School of Crafts, Deer Isle, Maine",
+      "he": "פרס לימודי עבודה עבור ציור הזכוכית/חנות החמה של וולטר ליברמן בבית הספר לאמנויות האמנויות Haystack, Deer Isle, מיין",
+      "ru": "Премия за исследование работы за цех окраски стекла/горячий цех Уолтера Либермана в Школе ремесел Haystack Mountain, Дир-Айл, штат Мэн"
+    },
+    {
+      "id": "cv:cd1ca157",
+      "en": "Scholarship for William Gudenrath's Venetian Glass Blowing Techniques, CMOG, Corning, NY",
+      "he": "מלגה לטכניקות ניפוח זכוכית ונציאניות של ויליאם גודנרת', CMOG, Corning, NY",
+      "ru": "Стипендия Уильяма Гуденрата по технике выдувания венецианского стекла, CMOG, Corning, Нью-Йорк"
     }
   ]
 }
