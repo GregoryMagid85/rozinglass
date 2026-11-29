@@ -62,6 +62,8 @@
     '.rge-fmt{position:absolute;display:none;z-index:2147483002;background:#23272c;border-radius:5px;padding:3px;gap:2px;box-shadow:0 6px 18px rgba(0,0,0,.3)}',
     '.rge-fmt button{width:30px;height:28px;border:0;border-radius:3px;background:none;color:#fff;font:15px Georgia,serif;cursor:pointer}',
     '.rge-fmt button:hover{background:#3a83e6}',
+    '.rge-fmt button.on{background:#3a83e6}',
+    '.rge-fmt .ln{width:auto;padding:0 8px;font:500 12px system-ui,sans-serif;border-left:1px solid #444;border-radius:0 3px 3px 0}',
     '.rge-link{outline:2px dashed rgba(240,160,60,.9)!important;outline-offset:3px;cursor:pointer}',
     '.rge-add:hover{transform:translate(-50%,-50%) scale(1.1)}',
     '[data-rge-hidden]{opacity:.35;position:relative}',
@@ -150,8 +152,22 @@
   var fmt = d.createElement('div'); fmt.className = 'rge-fmt';
   fmt.innerHTML = '<button data-c="bold" title="Bold (Ctrl+B)"><b>B</b></button><button data-c="italic" title="Italic (Ctrl+I)"><i>I</i></button><button data-c="underline" title="Underline (Ctrl+U)"><u>U</u></button><button data-c="strikeThrough" title="Strikethrough (Ctrl+Shift+X)"><s>S</s></button><button data-c="removeFormat" title="Plain text">⌫</button>';
   d.body.appendChild(fmt);
-  fmt.addEventListener('mousedown', function (e) { e.preventDefault(); var b = e.target.closest('button'); if (!b || !editing) return; d.execCommand(b.dataset.c, false, null); push(editing); });
-  function showFmt(el) { var r = el.getBoundingClientRect(); fmt.style.cssText = 'display:flex;left:' + (r.left + window.scrollX) + 'px;top:' + Math.max(0, r.top + window.scrollY - 38) + 'px'; }
+  fmt.addEventListener('mousedown', function (e) {
+    e.preventDefault(); e.stopPropagation(); var b = e.target.closest('button'); if (!b || !editing) return;
+    if (b.dataset.c === 'line') { R.nameLine(); var on = !b.classList.contains('on'); b.classList.toggle('on', on); editing.style.borderBottomWidth = on ? '' : '0'; return; }
+    var sel = window.getSelection();
+    /* nothing selected: the button applies to the whole text */
+    if (!sel.rangeCount || sel.isCollapsed || !editing.contains(sel.anchorNode)) { var rg = d.createRange(); rg.selectNodeContents(editing); sel.removeAllRanges(); sel.addRange(rg); }
+    d.execCommand(b.dataset.c, false, null); push(editing); states();
+  });
+  fmt.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); }, true);
+  function states() { fmt.querySelectorAll('[data-c]').forEach(function (b) { if (b.dataset.c === 'line' || b.dataset.c === 'removeFormat') return; var on = false; try { on = d.queryCommandState(b.dataset.c); } catch (err) {} b.classList.toggle('on', on); }); }
+  d.addEventListener('selectionchange', function () { if (editing) states(); });
+  function showFmt(el) {
+    var ln = fmt.querySelector('.ln'); if (ln) ln.remove();
+    if (el.dataset.t === 'hero_name') { var b = d.createElement('button'); b.className = 'ln' + (getComputedStyle(el).borderBottomWidth !== '0px' ? ' on' : ''); b.dataset.c = 'line'; b.title = 'The line under the name'; b.textContent = 'Line under'; fmt.appendChild(b); }
+    var r = el.getBoundingClientRect(); fmt.style.cssText = 'display:flex;left:' + (r.left + window.scrollX) + 'px;top:' + Math.max(0, r.top + window.scrollY - 38) + 'px'; states();
+  }
   var editing = null, before = '', beforeHTML = '';
   function clean(el) {
     var c = el.cloneNode(true);
@@ -198,6 +214,7 @@
     R.done(changed);
   }
   d.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.rge-fmt')) return;
     var t = e.target.closest && e.target.closest('.rge-t');
     if (editing && t === editing) return;
     if (editing && !e.target.closest('.rge-on')) finish(true);

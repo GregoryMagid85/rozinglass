@@ -910,6 +910,7 @@ window.RGE={
     document.querySelectorAll('.mgr [data-k="'+k+'"]').forEach(i=>{if(i.value!==v){i.value=v;i.dispatchEvent(new Event('input'))}})},
   setField(i,f,v){const file=C[pvFile()]?pvFile():'content/pages/home.json',blk=(C[file].sections||[])[i];if(blk)blk[f+'_en']=v},
   start(){pvEditing=true},
+  nameLine(){const tb=C['content/sections/top_banner.json'];if(tb.name_line===false)delete tb.name_line;else tb.name_line=false;if(LIVE)sync('Line under the name '+(tb.name_line===false?'off':'on')+'.');if(!HIST){HIST=[BASE];HI=0}HIST=HIST.slice(0,HI+1);HIST.push(snap());HI++;updPub();drawTop()},
   textOf(k){const f=textOwner(k);if(!f)return '';const v=C[f].texts[k];return v&&typeof v==='object'?(v.en||''):(v||'')},
   rich(x){return window.rgRich?rgRich(x):esc(x)},
   link(o){linkSheet(o)},
