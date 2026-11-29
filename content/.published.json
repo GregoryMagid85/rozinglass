@@ -205,9 +205,9 @@
   "ru": "Ольга Розин"
  },
  "content/sections/artist_statement.json|st_title": {
-  "en": "Artist statement",
-  "he": "הצהרת אמנית",
-  "ru": "Заявление художника"
+  "en": "<s>Artist statement</s>",
+  "he": "<s>הצהרת אמן</s>",
+  "ru": "<s>Заявление исполнителя</s>"
  },
  "content/sections/cart_and_form.json|cart": {
   "en": "Your Cart",

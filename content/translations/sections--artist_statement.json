@@ -3,9 +3,9 @@
   "items": [
     {
       "id": "st_title",
-      "en": "Artist statement",
-      "he": "הצהרת אמנית",
-      "ru": "Заявление художника"
+      "en": "<s>Artist statement</s>",
+      "he": "<s>הצהרת אמן</s>",
+      "ru": "<s>Заявление исполнителя</s>"
     },
     {
       "id": "st_p1a",
