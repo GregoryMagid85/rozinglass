@@ -61,9 +61,13 @@ jobs:
             git push --force origin HEAD:live
           fi
           git push -q --force origin HEAD:published   # remembers what was last published
+      # backup copy on GitHub Pages: a hiccup there must never mark Publish as failed
       - uses: actions/configure-pages@v5
+        continue-on-error: true
       - uses: actions/upload-pages-artifact@v3
+        continue-on-error: true
         with:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
+        continue-on-error: true
