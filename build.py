@@ -358,12 +358,22 @@ for p in PAGES:
 
 # the editor (Rozin Glass Editor) lives at /admin; it talks to the small server in functions/api
 os.makedirs(OUT + 'admin', exist_ok=True)
+# the editor's tab icon: the site's icon in the editor's blue, so the two tabs are easy to tell apart
+_fsrc = OUT + 'images/favicon-512.png' if os.path.exists(OUT + 'images/favicon-512.png') else R + 'images/favicon-512.png'
+if Image and os.path.exists(_fsrc):
+    _im = Image.open(_fsrc).convert('RGBA'); _px = _im.load(); _blue = (58, 131, 230)
+    for _y in range(_im.height):
+        for _x in range(_im.width):
+            _r, _g, _b, _a = _px[_x, _y]; _l = (0.299 * _r + 0.587 * _g + 0.114 * _b) / 255
+            _px[_x, _y] = tuple(int(_blue[i] * (1 - _l) + 255 * _l) for i in range(3)) + (_a,)
+    for _n in (32, 180, 192):
+        _im.resize((_n, _n), Image.LANCZOS).save(OUT + 'admin/icon-%d.png' % _n)
 _ed = open(R + 'editor/editor.html', encoding='utf8').read().replace('__DATA__', json.dumps({'live': True}))
 # the editor shows the real site: it builds pages in the browser from the same layout (editor/render.js)
 for f in ('render.js', 'preview.js'): shutil.copy(R + 'editor/' + f, OUT + 'admin/' + f)
 _tpl = json.dumps({'tpl': open(R + 'index.template.html', encoding='utf8').read(), 'chat': open(R + 'chat-markup.html', encoding='utf8').read()}, ensure_ascii=False).replace('</', '<\\/')
 _ed = '<script>window.RGE_TPL=%s;</script><script src="/admin/render.js"></script>' % _tpl + _ed
-open(OUT + 'admin/index.html', 'w', encoding='utf8').write('<!doctype html><html lang="en" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"><title>Rozin Glass Editor</title></head><body>' + _ed + '</body></html>')
+open(OUT + 'admin/index.html', 'w', encoding='utf8').write('<!doctype html><html lang="en" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><link rel="icon" type="image/png" sizes="32x32" href="/admin/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/admin/icon-192.png"><link rel="apple-touch-icon" href="/admin/icon-180.png"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"><title>Rozin Glass Editor</title></head><body>' + _ed + '</body></html>')
 
 # sitemap with language versions and every gallery photo
 imgs = ''.join('<image:image><image:loc>%simages/%s.jpg</image:loc></image:image>' % (SITE, k) for g in gallery for k in g['images'])
