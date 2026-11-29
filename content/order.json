@@ -2,9 +2,9 @@
   "gallery": [
     {
       "photos": [
-        "images/media/venetian-goblets.jpg"
+        "images/media/green-splash-platter-and-vase.jpg"
       ],
-      "piece": "Trio"
+      "piece": "Platter and vase #1"
     },
     {
       "photos": [
@@ -14,9 +14,21 @@
     },
     {
       "photos": [
-        "images/media/green-splash-platter-and-vase.jpg"
+        "images/media/platter-vase-3.jpg"
       ],
-      "piece": "Platter and vase #1"
+      "piece": "Platter and vase #3"
+    },
+    {
+      "photos": [
+        "images/media/venetian-goblets.jpg"
+      ],
+      "piece": "Trio"
+    },
+    {
+      "photos": [
+        "images/media/pair-of-goblets.jpg"
+      ],
+      "piece": "Pair of goblets"
     },
     {
       "photos": [
@@ -47,18 +59,6 @@
         "images/media/three-vases.jpg"
       ],
       "piece": "Three vases"
-    },
-    {
-      "photos": [
-        "images/media/pair-of-goblets.jpg"
-      ],
-      "piece": "Pair of goblets"
-    },
-    {
-      "photos": [
-        "images/media/platter-vase-3.jpg"
-      ],
-      "piece": "Platter and vase #3"
     },
     {
       "photos": [
@@ -155,8 +155,13 @@
     },
     {
       "photos": [
-        "images/media/octopus-2.jpg",
-        "images/media/octopus.jpg"
+        "images/media/ChatGPT Image 29 בנוב׳ 2026, 01_22_50.png"
+      ],
+      "piece": "Octopus"
+    },
+    {
+      "photos": [
+        "images/media/ChatGPT Image 29 בנוב׳ 2026, 01_22_50.png"
       ],
       "piece": "Octopus"
     },
