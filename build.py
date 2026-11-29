@@ -181,6 +181,7 @@ hf, bf = d.get('heading_font') if d.get('heading_font') in FONTS else 'Oswald', 
 fonts = 'https://fonts.googleapis.com/css2?family=%s&family=%s&family=Heebo:wght@400;500;700&display=swap' % (FONTS[hf], FONTS[bf])
 tpl = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2\?[^"]*">', '<link rel="stylesheet" href="%s">' % fonts, tpl, count=1)
 style = ':root{--teal:%s;--teal-dark:%s;--hl:%s;--head:"%s","Arial Narrow",Arial,sans-serif;--body:"%s",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}' % (accent, darker(accent), hl, hf, bf)
+if d.get('heading_line') is False: style += '.title h2::after{display:none}'   # no short line under the section headings
 tpl = tpl.replace('<link rel="stylesheet" href="chat.css">', '<link rel="stylesheet" href="chat.css">\n<style id="rg-design">%s</style>' % style, 1)
 
 META = {
@@ -215,11 +216,14 @@ for p in LIVE:
     for blk in p.get('sections') or []:
         WHERE.setdefault(blk.get('type'), slug_of(p))
 
-ANI_IN = ('fade', 'zoom', 'left', 'right', 'high', 'none')
+ANI_IN = ('fade', 'zoom', 'left', 'right', 'high', 'blur', 'flip', 'bounce', 'spin', 'none')
 ANI_HOVER = ('lift', 'zoom', 'glow', 'tilt')
+ANI_TEXT = ('type', 'drop', 'wave', 'zoom', 'none')
+ANI_DEF = S['design'].get('anim') or {}   # the whole site (Design -> Animations); a section can choose its own
 def animate(x, blk):
-    """how a section appears and how its photos react to the mouse (chosen in the editor)"""
-    cls = ([('ani-' + blk['anim_in'])] if blk.get('anim_in') in ANI_IN else []) + ([('hov-' + blk['anim_hover'])] if blk.get('anim_hover') in ANI_HOVER else [])
+    """how a section appears, how its photos react to the mouse and how heading letters arrive (chosen in the editor)"""
+    g = lambda k: blk.get('anim_' + k) or ANI_DEF.get(k)
+    cls = (['ani-' + g('in')] if g('in') in ANI_IN else []) + (['hov-' + g('hover')] if g('hover') in ANI_HOVER else []) + (['kin-' + g('text')] if g('text') in ANI_TEXT else [])
     return re.sub(r'<section\b([^>]*?) class="([^"]*)"', lambda m: '<section%s class="%s %s"' % (m.group(1), m.group(2), ' '.join(cls)), x, count=1) if cls else x
 # links chosen in the editor for a text that is a link or a button (content/sections/<name>.json -> "links")
 LINKS = {}

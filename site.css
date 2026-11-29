@@ -387,3 +387,18 @@ body.ov-open .site-switch, html.chat-lock .site-switch { display: none; }
   .hov-zoom :is(.tile img, .product img, .prose img, .statement img):hover { transform: scale(1.08); }
 }
 .hero[data-noline] .sub { border-bottom: 0; }
+/* more motion for the editor's Animate: appearing, and the letters of headings */
+@media (prefers-reduced-motion: no-preference) {
+  .js [class*="ani-"] .rv, .js [class*="ani-"] .rv-stagger > * { transition-property: opacity, transform, filter, clip-path; }
+  .js .ani-blur .rv, .js .ani-blur .rv-stagger > * { transform: none; filter: blur(14px); }
+  .js .ani-flip .rv, .js .ani-flip .rv-stagger > * { transform: perspective(900px) rotateX(38deg) translateY(30px); transform-origin: 50% 0; }
+  .js .ani-bounce .rv, .js .ani-bounce .rv-stagger > * { transform: translateY(70px); transition-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+  .js .ani-spin .rv, .js .ani-spin .rv-stagger > * { transform: rotate(-7deg) scale(.88); }
+  .js [class*="ani-"] .rv.in, .js [class*="ani-"] .rv-stagger.in > * { opacity: 1; transform: none; filter: none; }
+  .js .kin-type .kin .ch { filter: none; transform: none; transition: opacity .01s linear; transition-delay: calc(var(--i) * 60ms + .1s); }
+  .js .kin-drop .kin .ch { filter: none; transform: translateY(-.9em); transition-timing-function: ease, ease, cubic-bezier(.34, 1.56, .64, 1); }
+  .js .kin-wave .kin .ch { filter: none; transform: translateY(.7em) scale(.5); transition-timing-function: ease, ease, cubic-bezier(.34, 1.56, .64, 1); }
+  .js .kin-zoom .kin .ch { filter: blur(3px); transform: scale(2.4); }
+  .js .kin-none .kin .ch { opacity: 1; filter: none; transform: none; transition: none; }
+  .js [class*="kin-"] .in .kin .ch, .js [class*="kin-"] .kin.in .ch, .js [class*="kin-"].in .kin .ch { opacity: 1; filter: none; transform: none; }
+}

@@ -138,6 +138,7 @@
     var fonts = 'https://fonts.googleapis.com/css2?family=' + FONTS[hf] + '&family=' + FONTS[bf] + '&family=Heebo:wght@400;500;700&display=swap';
     tpl = tpl.replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]*">/, function () { return '<link rel="stylesheet" href="' + fonts + '">'; });
     var style = ':root{--teal:' + accent + ';--teal-dark:' + darker(accent) + ';--hl:' + hl + ';--head:"' + hf + '","Arial Narrow",Arial,sans-serif;--body:"' + bf + '",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}';
+    if (d.heading_line === false) style += '.title h2::after{display:none}';
     tpl = tpl.replace('<link rel="stylesheet" href="chat.css">', function () { return '<link rel="stylesheet" href="chat.css">\n<style id="rg-design">' + style + '</style>'; });
 
     /* ---------- pages are built from blocks ---------- */
@@ -154,9 +155,11 @@
     LIVE.forEach(function (p) { (p.sections || []).forEach(function (b) { if (!(b.type in WHERE)) WHERE[b.type] = slugOf(p); }); });
     function path(lang, slug) { return (lang === 'en' ? '' : lang + '/') + (slug ? slug + '/' : ''); }
 
-    var ANI_IN = ['fade', 'zoom', 'left', 'right', 'high', 'none'], ANI_HOVER = ['lift', 'zoom', 'glow', 'tilt'];
+    var ANI_IN = ['fade', 'zoom', 'left', 'right', 'high', 'blur', 'flip', 'bounce', 'spin', 'none'], ANI_HOVER = ['lift', 'zoom', 'glow', 'tilt'], ANI_TEXT = ['type', 'drop', 'wave', 'zoom', 'none'];
+    var ANI_DEF = d.anim || {};
     function animate(x, blk) {
-      var cls = (ANI_IN.indexOf(blk.anim_in) >= 0 ? ['ani-' + blk.anim_in] : []).concat(ANI_HOVER.indexOf(blk.anim_hover) >= 0 ? ['hov-' + blk.anim_hover] : []);
+      var g = function (k) { return blk['anim_' + k] || ANI_DEF[k]; };
+      var cls = (ANI_IN.indexOf(g('in')) >= 0 ? ['ani-' + g('in')] : []).concat(ANI_HOVER.indexOf(g('hover')) >= 0 ? ['hov-' + g('hover')] : []).concat(ANI_TEXT.indexOf(g('text')) >= 0 ? ['kin-' + g('text')] : []);
       return cls.length ? x.replace(/<section\b([^>]*?) class="([^"]*)"/, function (m, a, b) { return '<section' + a + ' class="' + b + ' ' + cls.join(' ') + '"'; }) : x;
     }
     var LINKS = {};

@@ -587,8 +587,8 @@ function contactScreen(){
 const FONTS_H=['Oswald','Playfair Display','Cormorant Garamond','Montserrat','Raleway','Josefin Sans'];
 const FONTS_B=['Open Sans','Lato','Nunito Sans','Source Sans 3','Lora'];
 const DESIGN={title:'Design',render(el){
-  el.innerHTML=`<div class="tiles"><button class="tile small" id="c">Colors</button><button class="tile small" id="f">Fonts</button><button class="tile small" id="l">Logo &amp; tab icon</button></div>`;
-  $('#c').onclick=colorsScreen;$('#f').onclick=fontsScreen;$('#l').onclick=logoScreen;
+  el.innerHTML=`<div class="tiles"><button class="tile small" id="c">Colors</button><button class="tile small" id="f">Fonts</button><button class="tile small" id="l">Logo &amp; tab icon</button><button class="tile small" id="m">Animations &amp; lines</button></div>`;
+  $('#c').onclick=colorsScreen;$('#f').onclick=fontsScreen;$('#l').onclick=logoScreen;$('#m').onclick=()=>LIVE?motionScreen():toast('Animations for the whole site.');
 }};
 function colorsScreen(){
   const s=deep(C['content/settings.json']);
@@ -663,7 +663,7 @@ function drawTop(){
   d.innerHTML=`<button class="burger" onclick="openMenu()" aria-label="Menu" style="margin-right:8px">${ICON.menu.replace('<svg','<svg width="20" height="20" fill="none" stroke="#fff" stroke-width="2"')}${unread()?`<span class="dotn">${unread()}</span>`:''}</button>
    <img src="${thumb(SEC('menu_and_footer').logo)}" alt="" style="height:30px;margin-right:6px"><b style="margin-right:14px;color:#fff">Rozin Glass Editor</b>
    <button data-m="pages">${T('Pages')}</button><button data-m="gallery">${T('Gallery')}</button><button data-m="store">${T('Store')}</button><button data-m="files">Files</button>
-   <div class="dm"><button>${T('Design')} ▾</button><div class="menu"><button data-m="colors">${T('Colors')}</button><button data-m="fonts">${T('Fonts')}</button><button data-m="logo">${T('Logo & tab icon')}</button></div></div>
+   <div class="dm"><button>${T('Design')} ▾</button><div class="menu"><button data-m="colors">${T('Colors')}</button><button data-m="fonts">${T('Fonts')}</button><button data-m="logo">${T('Logo & tab icon')}</button><button data-m="motion">Animations &amp; lines</button></div></div>
    <div class="dm"><button>${T('Settings')} ▾</button><div class="menu"><button data-m="contact">${T('Contact details')}</button><button data-m="menuwords">Menu &amp; footer words</button><button data-m="cart">Cart &amp; form words</button><button data-m="langs">${T('Languages')}</button><button data-m="files">Files (photos &amp; videos)</button><button data-m="versions">${T('Earlier versions')}</button><button data-m="chat">${T('Chat assistant')}</button></div></div>
    <span class="sp"></span>
    <div class="dev"><button class="${DEV==='desktop'?'on':''}" data-dev="desktop">🖥 Computer</button><button class="${DEV==='phone'?'on':''}" data-dev="phone">📱 Phone</button></div>
@@ -673,7 +673,7 @@ function drawTop(){
    <button class="pub" onclick="$('#bPub').click()">📣 ${T('Publish')}<span class="badge ${pending?'':'hide'}" id="dPubN">${pending}</span></button>`;
   d.querySelectorAll('.dm>button').forEach(b=>b.onclick=e=>{e.stopPropagation();const o=b.parentNode.classList.contains('open');d.querySelectorAll('.dm').forEach(x=>x.classList.remove('open'));if(!o)b.parentNode.classList.add('open')});
   d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{d.querySelectorAll('.dm').forEach(x=>x.classList.remove('open'));document.querySelectorAll('.mgr').forEach(m=>m.remove());
-    ({pages:()=>{stack.length=1;go(PAGES)},gallery:openGallery,store:openShop,colors:colorsScreen,fonts:fontsScreen,logo:logoScreen,contact:contactScreen,menuwords:()=>formScreen('Menu & footer','menu_and_footer',null),cart:()=>formScreen('Cart & form','cart_and_form'),langs:translations,versions,chat:chatScreen,files:()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.')})[b.dataset.m]()});
+    ({pages:()=>{stack.length=1;go(PAGES)},gallery:openGallery,store:openShop,colors:colorsScreen,fonts:fontsScreen,logo:logoScreen,contact:contactScreen,menuwords:()=>formScreen('Menu & footer','menu_and_footer',null),cart:()=>formScreen('Cart & form','cart_and_form'),langs:translations,versions,chat:chatScreen,motion:()=>LIVE?motionScreen():toast('Animations for the whole site.'),files:()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.')})[b.dataset.m]()});
   d.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{DEV=b.dataset.dev;drawTop();renderDesk()});
 }
 document.addEventListener('click',()=>document.querySelectorAll('.dtop .dm').forEach(x=>x.classList.remove('open')));
@@ -964,17 +964,23 @@ function proseLink(o,nw){const file=C[pvFile()]?pvFile():'content/pages/home.jso
     if(nw.text&&nw.text!==a.textContent)a.textContent=nw.text}
   blk.body_en=doc.body.firstChild.innerHTML;saved(nw?'Link changed.':'Link removed.')}
 
-/* ---------- Animate: how a part appears, and how its photos react to the mouse ---------- */
+/* ---------- Animate: how a part appears, how its photos react to the mouse, how heading letters arrive ---------- */
+const ANI={in:[['rise','Rise'],['fade','Fade in'],['zoom','Zoom in'],['left','From the left'],['right','From the right'],['high','Rise from far'],['blur','Out of a blur'],['flip','Flip up'],['bounce','Bounce'],['spin','Turn in'],['none','No animation']],
+  hover:[['plain','Nothing'],['lift','Lift up'],['zoom','Zoom in'],['glow','Glow'],['tilt','Tilt']],
+  text:[['blur','Letters rise from a blur'],['type','Typewriter'],['drop','Letters drop in'],['wave','Letters pop up'],['zoom','Letters zoom in'],['none','No letter animation']]};
+const ANI_ASK={in:'How it appears when visitors scroll to it',hover:'When the mouse is over its photos and buttons',text:'How the letters of its headings arrive'};
+function aniChips(obj,prefix,withSite){return Object.keys(ANI).map(g=>`<p class="hint" style="margin:14px 0 8px">${ANI_ASK[g]}:</p><div class="chips">${(withSite?[['','Same as the whole site']]:[]).concat(ANI[g]).map(([v,n])=>`<button class="chip ${(obj[prefix+g]||'')===v||(!withSite&&!obj[prefix+g]&&v===ANI[g][0][0])?'on':''}" data-g="${g}" data-v="${v}">${n}</button>`).join('')}</div>`).join('')}
+function aniBind(s,obj,prefix,after){s.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g,v=b.dataset.v;if(v)obj[prefix+g]=v;else delete obj[prefix+g];s.querySelectorAll('[data-g="'+g+'"]').forEach(x=>x.classList.toggle('on',x===b));after()})}
 function animSheet(file,i){const blk=C[file].sections[i];
-  const IN=[['','Rise (as now)'],['fade','Fade in'],['zoom','Zoom in'],['left','From the left'],['right','From the right'],['high','Rise from far'],['none','No animation']];
-  const HV=[['','Nothing'],['lift','Lift up'],['zoom','Zoom in'],['glow','Glow'],['tilt','Tilt']];
-  sheet(`<h3>Animate · ${esc(blk.type==='text'?(blk.heading_en||'Text section'):BLOCKNAME[blk.type]||blk.type)}</h3>
-   <p class="hint" style="margin:0 0 8px">How it appears when visitors scroll to it:</p><div class="chips">${IN.map(([v,n])=>`<button class="chip ${(blk.anim_in||'')===v?'on':''}" data-in="${v}">${n}</button>`).join('')}</div>
-   <p class="hint" style="margin:16px 0 8px">When the mouse is over its photos and buttons:</p><div class="chips">${HV.map(([v,n])=>`<button class="chip ${(blk.anim_hover||'')===v?'on':''}" data-hv="${v}">${n}</button>`).join('')}</div>
-   <p class="hint" style="margin-top:14px">You see it play in the preview straight away. Phones show the same, without the mouse effects.</p>`,(s)=>{
-    s.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{if(b.dataset.in)blk.anim_in=b.dataset.in;else delete blk.anim_in;s.querySelectorAll('[data-in]').forEach(x=>x.classList.toggle('on',x===b));PV.replay=i;saved('Animation set.')});
-    s.querySelectorAll('[data-hv]').forEach(b=>b.onclick=()=>{if(b.dataset.hv)blk.anim_hover=b.dataset.hv;else delete blk.anim_hover;s.querySelectorAll('[data-hv]').forEach(x=>x.classList.toggle('on',x===b));saved('Mouse effect set.')});
-  })}
+  sheet(`<h3>Animate · ${esc(blk.type==='text'?(blk.heading_en||'Text section'):BLOCKNAME[blk.type]||blk.type)}</h3>${aniChips(blk,'anim_',true)}
+   <p class="hint" style="margin-top:14px">It plays in the preview straight away. To set it for the whole site: Design → Animations &amp; lines.</p>`,s=>aniBind(s,blk,'anim_',()=>{PV.replay=i;saved('Animation set.')}))}
+function motionScreen(){const st=C['content/settings.json'];st.design=st.design||{};const a=st.design.anim=st.design.anim||{};const tb=C['content/sections/top_banner.json'];
+  mgr('Animations & lines',body=>{const draw=()=>{body.innerHTML=`<div class="card"><h3>The whole site</h3><div class="in">${aniChips(a,'',false)}<p class="hint" style="margin-top:14px">A section can still have its own: hover it in the preview → Animate.</p></div></div>
+    <div class="card"><h3>Lines</h3><div class="in"><div class="sw"><span>Short line under the section headings</span><button class="toggle ${st.design.heading_line===false?'':'on'}" id="hl"></button></div>
+    <div class="sw"><span>Line under the name on the banner</span><button class="toggle ${tb.name_line===false?'':'on'}" id="nl"></button></div></div></div>`;
+    aniBind(body,a,'',()=>{PV.replay=0;saved('Animation set for the whole site.')});
+    $('#hl',body).onclick=()=>{if(st.design.heading_line===false)delete st.design.heading_line;else st.design.heading_line=false;saved();draw()};
+    $('#nl',body).onclick=()=>{if(tb.name_line===false)delete tb.name_line;else tb.name_line=false;saved();draw()}};draw()})}
 
 /* ---------- Files: everything stored for the site (photos, videos), where each is used ---------- */
 function usedIn(p){const out=[];for(const k of Object.keys(C)){if(k.startsWith('content/translations/')||k==='content/order.json'||k==='content/library.json')continue;if(JSON.stringify(C[k]).includes(p)){const v=C[k];
