@@ -114,7 +114,8 @@
     var data = { phone: c.phone, whatsapp: String(c.whatsapp || '').replace(/\D/g, ''), email: String(c.email || '').split('@'),
       instagram: c.instagram, facebook: c.facebook, youtube: c.youtube,
       first_count: parseInt(S.gallery.first_count, 10) || 8, carousel_seconds: parseFloat(S.gallery.carousel_seconds) || 4.2,
-      gallery: gallery, products: products };
+      gallery: gallery, products: products, video: String((SEC.chat_assistant || {}).video || '').trim() };
+    if (/^\/?images\/media\//.test(data.video)) media(data.video);
 
     /* ---------- layout ---------- */
     var tpl = rep(o.tpl, '{{CHAT_MARKUP}}', o.chat);
@@ -171,7 +172,7 @@
         var k = /data-t="(\w+)"/.exec(attrs)[1], lk = LINKS[k]; if (!lk) return m;
         attrs = attrs.replace(/\s(?:href|target|rel|type|data-video|data-voice|data-chat-key|data-chat)(?=[\s=]|$)(?:="[^"]*")?/g, '');
         var t = lk.type, v = String(lk.value || '').trim(), nw;
-        if (t === 'video') nw = ' href="#" data-video';
+        if (t === 'video') { nw = ' href="#" data-video' + (v ? '="' + e(v) + '"' : ''); if (/^\/?images\/media\//.test(v)) media(v); }
         else if (t === 'voice') nw = ' href="#" data-voice';
         else if (t === 'chat') nw = ' href="#" data-chat="' + e(v) + '"';
         else if (t === 'section') nw = ' href="#' + e(v.replace(/[^\w-]/g, '') || 'top') + '"';
@@ -244,6 +245,7 @@
       '(function(){function fb(u){try{var p=new URL(u,document.baseURI).pathname.replace(/^\\/+/,"");return RGE_FB[decodeURIComponent(p)]||RGE_FB[p]}catch(e){}}' +
       'document.addEventListener("error",function(ev){var t=ev.target,f;if(!t||!t.tagName)return;' +
       'if(t.tagName==="IMG"&&!t.dataset.rgeFb&&(f=fb(t.currentSrc||t.src))){t.dataset.rgeFb=1;t.dataset.rgeOrig=t.getAttribute("src");t.src=f}' +
+      'else if(t.tagName==="VIDEO"&&t.getAttribute("src")&&!t.dataset.rgeFb&&(f=fb(t.src))){t.dataset.rgeFb=1;t.src=f}'+
       'else if(t.tagName==="SOURCE"&&(f=fb(t.src))){var v=t.parentNode;t.remove();if(v&&!v.dataset.rgeFb){v.dataset.rgeFb=1;v.src=f;v.load()}}},true);' +
       'window.rgeFixBg=function(el){var m=/url\\(["\']?([^"\')]+)/.exec(el.style.backgroundImage||"");if(!m)return;var f=fb(m[1]);if(!f)return;var i=new Image();i.onerror=function(){el.style.backgroundImage="url(\'"+f+"\')"};i.src=m[1]};' +
       '})();<\/script>\n';

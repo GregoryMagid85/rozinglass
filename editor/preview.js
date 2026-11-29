@@ -129,7 +129,7 @@
   d.querySelectorAll('main a[data-t], main button[data-chat-key][data-t], .prose a').forEach(function (a) { a.classList.add('rge-link'); a.title = 'Click to change the words or where this leads'; });
   function describe(a) {
     var h = a.getAttribute('href') || '', o = { text: a.textContent.trim() };
-    if (a.hasAttribute('data-video')) o.type = 'video';
+    if (a.hasAttribute('data-video')) { o.type = 'video'; o.value = a.getAttribute('data-video') || ''; }
     else if (a.hasAttribute('data-voice')) o.type = 'voice';
     else if (a.hasAttribute('data-chat-key')) { o.type = 'chat'; o.key = a.dataset.chatKey; }
     else if (a.hasAttribute('data-chat')) { o.type = 'chat'; o.value = a.dataset.chat; }

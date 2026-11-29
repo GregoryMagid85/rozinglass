@@ -131,7 +131,7 @@ c = S['contact']
 data = {'phone': c['phone'], 'whatsapp': re.sub(r'\D', '', c['whatsapp']), 'email': c['email'].split('@'),
         'instagram': c['instagram'], 'facebook': c['facebook'], 'youtube': c['youtube'],
         'first_count': int(S['gallery'].get('first_count') or 8), 'carousel_seconds': float(S['gallery'].get('carousel_seconds') or 4.2),
-        'gallery': gallery, 'products': products}
+        'gallery': gallery, 'products': products, 'video': (SEC.get('chat_assistant', {}).get('video') or '').strip()}
 open(OUT + 'content.js', 'w', encoding='utf8').write('window.RG = ' + json.dumps(data, ensure_ascii=False) + ';\n')
 open(OUT + 'i18n.js', 'w', encoding='utf8').write('window.RG_T = ' + json.dumps(TX, ensure_ascii=False) + ';\nwindow.RG_TITLES = ' + json.dumps(titles, ensure_ascii=False) + ';\n')
 
@@ -241,7 +241,7 @@ def relink(s, l, path):
         if not lk: return m.group(0)
         attrs = re.sub(r'\s(?:href|target|rel|type|data-video|data-voice|data-chat-key|data-chat)(?=[\s=]|$)(?:="[^"]*")?', '', attrs)
         t, v = lk.get('type'), str(lk.get('value') or '').strip()
-        if t == 'video': new = ' href="#" data-video'
+        if t == 'video': new = ' href="#" data-video' + ('="%s"' % e(v) if v else '')
         elif t == 'voice': new = ' href="#" data-voice'
         elif t == 'chat': new = ' href="#" data-chat="%s"' % e(v)
         elif t == 'section': new = ' href="#%s"' % e(re.sub(r'[^\w-]', '', v) or 'top')
@@ -327,6 +327,11 @@ if HOME is None:   # safety: without a home page, use the classic layout
     HOME = {'_slug': 'home', 'title_en': 'Home', 'sections': [{'type': t} for t in BLOCK_IDS]}; LIVE.insert(0, HOME)
 for l in LANGS:
     for p in LIVE: page(p, l)
+# videos chosen for the chat or for a link: copy them
+for v in [data['video']] + [str(x.get('value') or '') for x in LINKS.values() if x.get('type') == 'video']:
+    v = v.lstrip('/')
+    if v.startswith('images/media/') and os.path.exists(R + v) and not os.path.exists(OUT + v):
+        os.makedirs(os.path.dirname(OUT + v), exist_ok=True); shutil.copy(R + v, OUT + v)
 # photos placed inside page texts: copy them, made smaller
 for p in PAGES:
     for l in LANGS:

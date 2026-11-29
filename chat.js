@@ -154,13 +154,28 @@ $('rg-tr').onclick = () => { menu.classList.remove('open'); if (window.rgSiteLan
 $('rg-orig').onclick = () => { menu.classList.remove('open'); if (window.rgSiteLang) window.rgSiteLang('en'); };
 panel.addEventListener('click', (e) => { if (!menu.contains(e.target) && !$('rg-lang').contains(e.target)) menu.classList.remove('open'); });
 const VID = 'https://www.youtube-nocookie.com/embed/Et8KFwQmsZY?rel=0&playsinline=1&modestbranding=1';
-function showVideo() {
+/* a YouTube link in any form, or a video uploaded to the site */
+function vidOf(v) {
+  v = String(v || (window.RG && window.RG.video) || '').trim(); if (!v) return { yt: VID };
+  const m = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/.exec(v);
+  if (m) return { yt: 'https://www.youtube-nocookie.com/embed/' + m[1] + '?rel=0&playsinline=1&modestbranding=1' };
+  if (/\.(mp4|webm|mov)(\?|$)/i.test(v)) return { file: v.replace(/^\/+/, '') };
+  return { yt: VID };
+}
+function showVideo(which) {
   if (mode === 'voice') { endAll(); setStatus(''); }
   add('me', t.vid);
   const w = document.createElement('div'); w.className = 'rg-vid';
-  const f = document.createElement('iframe'); f.src = VID + '&autoplay=1'; f.dataset.s = VID; f.title = 'Olga Rozin glass';
-  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.setAttribute('allowfullscreen', ''); f.loading = 'lazy';
-  w.appendChild(f); msgs.appendChild(w);
+  const src = vidOf(which);
+  if (src.file) {
+    const v = document.createElement('video'); v.src = src.file; v.controls = true; v.autoplay = true; v.playsInline = true; v.style.cssText = 'width:100%;display:block;background:#000;border-radius:8px';
+    w.appendChild(v);
+  } else {
+    const f = document.createElement('iframe'); f.src = src.yt + '&autoplay=1'; f.dataset.s = src.yt; f.title = 'Olga Rozin glass';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.setAttribute('allowfullscreen', ''); f.loading = 'lazy';
+    w.appendChild(f);
+  }
+  msgs.appendChild(w);
   add('ai', t.vidtxt);
   setTimeout(() => { msgs.scrollTop = msgs.scrollHeight; }, 50);
   if (conv) { try { conv.sendContextualUpdate('The visitor just watched the video of Olga working with glass in the chat.'); } catch (e) {} }
@@ -380,7 +395,7 @@ window.addEventListener('popstate', () => {
 window.rgOpenChat = (text) => { ex.classList.remove('open'); openPanel(); if (text) send(text); else setTimeout(() => input.focus(), 50); };
 window.rgChatLang = (l) => { if (!T[l]) return; DEFAULT_LANG = l; applyLang(l); };
 document.querySelectorAll('[data-chat]').forEach(b => b.addEventListener('click', (e) => { e.preventDefault(); window.rgOpenChat(b.dataset.chat || ''); }));
-document.querySelectorAll('[data-video]').forEach(b => b.addEventListener('click', (e) => { e.preventDefault(); hideExit(); openPanel(); showVideo(); }));
+document.querySelectorAll('[data-video]').forEach(b => b.addEventListener('click', (e) => { e.preventDefault(); hideExit(); openPanel(); showVideo(b.dataset.video); }));
 document.querySelectorAll('[data-voice]').forEach(b => b.addEventListener('click', (e) => { e.preventDefault(); hideExit(); openPanel(); toggleVoice(); }));
 /* the chat stays open when the visitor switches language or page */
 try { wasOpen = false; if (sessionStorage.getItem('rg-chat-open') === '1' && history.length) { openPanel(); setTimeout(() => { msgs.scrollTop = msgs.scrollHeight; }, 60); } } catch (e) {}

@@ -745,8 +745,10 @@ function chatScreen(){const s=C['content/settings.json'];s.chat=s.chat||{auto_up
   mgr(T('Chat assistant'),body=>{const draw=()=>{body.innerHTML=`<div class="card"><h3>Keep the chat up to date</h3><div class="in"><p class="hint" style="margin-top:0">The chat on the site answers in Olga's voice. When this is on, every Publish also teaches it what changed: new pieces, prices, texts, contact details.</p>
    <div class="sw"><span>Update the chat when I publish</span><button class="toggle ${s.chat.auto_update?'on':''}" id="t"></button></div>
    <div class="sw"><span>Last update</span><small style="color:var(--sheet-mute)">with the last Publish</small></div></div></div>
-   <div class="card"><h3>Words in the chat</h3><div class="in"><p class="hint" style="margin-top:0">The greeting, the question buttons, the "Before you go" window and the other texts visitors see in the chat. Write in English; Hebrew and Russian are translated when you publish.</p><button class="btn blue" id="cw">Change the words</button></div></div>`;
+   <div class="card"><h3>Words in the chat</h3><div class="in"><p class="hint" style="margin-top:0">The greeting, the question buttons, the "Before you go" window and the other texts visitors see in the chat. Write in English; Hebrew and Russian are translated when you publish.</p><button class="btn blue" id="cw">Change the words</button></div></div>
+   <div class="card"><h3>Video in the chat</h3><div class="in"><p class="hint" style="margin-top:0">The video visitors see when they press "Watch Olga at work" or a link that shows a video. Now: <b>${esc((C['content/sections/chat_assistant.json']||{}).video||'Olga at work (YouTube)')}</b></p><button class="btn blue" id="cv">Change the video</button></div></div>`;
    $('#cw',body).onclick=()=>formScreen('Words in the chat','chat_assistant');
+   $('#cv',body).onclick=()=>{const ca=C['content/sections/chat_assistant.json'];sheet(`<h3>Video in the chat</h3>${videoField(ca.video||'')}<div class="acts"><button class="btn link" data-c>Cancel</button><button class="btn green" data-y>Save</button></div>`,(s,close)=>{let v=ca.video||'';const x=$('#lx',s);x.oninput=()=>v=x.value;bindVideoField(s,n=>v=n);$('[data-c]',s).onclick=close;$('[data-y]',s).onclick=()=>{v=x.value.trim();if(v)ca.video=v;else delete ca.video;close();saved('Chat video changed.')}})};
    $('#t',body).onclick=()=>{s.chat.auto_update=!s.chat.auto_update;saved();draw()}};draw()})}
 
 /* ---------- Google (search result) settings per page ---------- */
@@ -943,8 +945,9 @@ function linkSheet(o){
        :type==='url'?`<div class="field"><label>Website address</label><input type="text" id="lx" value="${esc(/^https?:/.test(val)?val:'')}" placeholder="https://…"></div>`
        :type==='whatsapp'?`<div class="field"><label>WhatsApp number</label><input type="text" id="lx" value="${esc(/^\d+$/.test(val)?val:(co.whatsapp||''))}"></div>`
        :type==='phone'?`<div class="field"><label>Phone number</label><input type="text" id="lx" value="${esc(/^[+\d]/.test(val)?val:(co.phone||''))}"></div>`
-       :'<p class="hint">Opens the chat on the site and plays it there.</p>';
-      const x=$('#lx',s);if(x)x.oninput=x.onchange=()=>val=x.value};
+       :type==='video'?videoField(val)
+       :'<p class="hint">Opens the chat on the site and starts a voice conversation.</p>';
+      const x=$('#lx',s);if(x)x.oninput=x.onchange=()=>val=x.value;if(type==='video')bindVideoField(s,v=>val=v)};
     $('#lt',s).onchange=e=>{type=e.target.value;val='';paint()};paint();
     $('[data-c]',s).onclick=close;
     if($('#lrm',s))$('#lrm',s).onclick=()=>{close();proseLink(o,null)};
@@ -958,6 +961,14 @@ function linkSheet(o){
       else{sec.links=sec.links||{};sec.links[o.key]={type,value:val}}
       saved('Link changed.')}});
 }
+/* which video: a YouTube link, or a video stored with the site (Files), or upload one */
+function videoField(val){return `<div class="field"><label>Which video <small>empty = the chat's usual video</small></label><input type="text" id="lx" value="${esc(val||'')}" placeholder="Paste a YouTube link, or choose below"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 10px"><select id="lvf" style="flex:1;min-width:160px;padding:9px;border:1px solid var(--line);border-radius:4px;font:inherit;background:#fff;color:var(--sheet-ink)"><option value="">Videos in Files…</option></select><button class="btn ghost" id="lvu" type="button">Upload a video</button></div>
+  <p class="hint" style="margin-top:0">It opens in the chat window on the site.</p>`}
+function bindVideoField(s,set){const x=$('#lx',s),sel=$('#lvf',s);
+  api('/files').then(list=>{list.filter(f=>/\.(mp4|webm|mov)$/i.test(f.path)).forEach(f=>{const o=document.createElement('option');o.value=f.path;o.textContent=f.path.split('/').pop()+' ('+(f.size/1048576).toFixed(1)+' MB)';sel.append(o)})}).catch(()=>{});
+  sel.onchange=()=>{if(sel.value){x.value=sel.value;set(sel.value)}};
+  $('#lvu',s).onclick=()=>pickVideo((url,check,name)=>{if(/^⚠/.test(check))return alertSheet('Not a video',check);const p='images/media/'+name;x.value=p;set(p);toast('Video ready. Press Save.')})}
 function lnkChatKey(o){return o.key==='cu_btn'?'cu_msg':null}
 function proseLink(o,nw){const file=C[pvFile()]?pvFile():'content/pages/home.json',blk=(C[file].sections||[])[o.sec];if(!blk)return;
   const doc=new DOMParser().parseFromString('<div>'+(blk.body_en||'')+'</div>','text/html'),a=doc.querySelectorAll('a')[o.n];if(!a)return;
