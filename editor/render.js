@@ -53,6 +53,14 @@
   var META = { en: 'Olga Rozin – Art In Glass | Hand-blown glass, Ramat Gan', he: 'אולגה רוזין – אמנות בזכוכית | זכוכית מנופחת בעבודת יד, רמת גן', ru: 'Ольга Розин – Искусство в стекле | Выдувное стекло ручной работы, Рамат-Ган' };
   var BLOCK_IDS = { banner: 'hero', statement: 'statement', gallery: 'gallery', shop: 'shop', custom: 'custom', experience: 'experience', contact: 'contact' };
 
+  /* a line of Education & Experience is known by its English words (same as cvid in build.py) */
+  function cvid(t) {
+    var b = new TextEncoder().encode(String(t == null ? '' : t).split(/\s+/).filter(Boolean).join(' ')), h = 0x811c9dc5;
+    for (var i = 0; i < b.length; i++) h = Math.imul(h ^ b[i], 0x01000193) >>> 0;
+    return 'cv:' + ('0000000' + h.toString(16)).slice(-8);
+  }
+  window.rgCvId = cvid;
+  var CV_FILE = 'content/sections/education_and_experience.json', CV_NOW = { he: 'היום', ru: 'н. в.' };
   window.rgRender = function (C, o) {
     var l = LANGS.indexOf(o.lang) >= 0 ? o.lang : 'en';
     var files = Object.keys(C).sort(cmp);
@@ -146,9 +154,16 @@
     var logo = strip((SEC.menu_and_footer || {}).logo);
     if (logo) FB['images/logo.png'] = o.src(logo);
     var cvn = 0;
-    function cvlist(items, list) { return '<ul>' + (items || []).map(function (i, n) { return '<li' + (o.ctl ? ' data-rge-cv="' + list + ':' + n + '"' : '') + '><b>' + e(i.year == null ? '' : String(i.year)) + '</b><span>' + e(i.text || '') + '</span></li>'; }).join('') + '</ul>'; }
+    function cvrow(i) {
+      var y = i.year == null ? '' : String(i.year), t = i.text || '';
+      if (l !== 'en') { y = y.replace(/\b(now|present|today)\b/gi, CV_NOW[l]); t = trl(CV_FILE, cvid(t), l, t); }
+      if (l === 'he' && y && !/[\u0590-\u05ff]/.test(y)) y = '\u2066' + y + '\u2069';   /* keep 2005–2010 in reading order on a right-to-left page */
+      return [y, t];
+    }
+    function cvlist(items, list) { return '<ul>' + (items || []).map(function (i, n) { var r = cvrow(i); return '<li' + (o.ctl ? ' data-rge-cv="' + list + ':' + n + '"' : '') + '><b>' + e(r[0]) + '</b><span>' + e(r[1]) + '</span></li>'; }).join('') + '</ul>'; }
     var cvk = ['education', 'work', 'exhibitions', 'awards'], ci = 0;
-    tpl = tpl.replace(/(<div class="acc-body" dir="ltr">)<ul>[\s\S]*?<\/ul>/g, function (m, a) { var k = cvk[ci++]; return a + cvlist(CV[k], k); });
+    tpl = tpl.replace(/<div class="acc-body" dir="ltr"><ul>[\s\S]*?<\/ul>/g, function () { var k = cvk[ci++]; return '<div class="acc-body" dir="' + (l === 'he' ? 'rtl' : 'ltr') + '">' + cvlist(CV[k], k); });
+    tpl = tpl.replace('href="cv/olga-rozin-cv-en.pdf" download="Olga-Rozin-CV.pdf"', 'href="cv/olga-rozin-cv-' + l + '.pdf" download="Olga-Rozin-CV' + (l === 'en' ? '' : '-' + l.toUpperCase()) + '.pdf"');
     var accent = color(d.accent, '#37718d'), hl = color(d.highlight, '#e8742a');
     var hf = FONTS[d.heading_font] ? d.heading_font : 'Oswald', bf = FONTS[d.body_font] ? d.body_font : 'Open Sans';
     var fonts = 'https://fonts.googleapis.com/css2?family=' + FONTS[hf] + '&family=' + FONTS[bf] + '&family=Heebo:wght@400;500;700&display=swap';

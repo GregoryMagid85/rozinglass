@@ -154,6 +154,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .commission p { color: var(--muted); max-width: 56ch; margin: 8px auto 18px; }
 .btn-line { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--teal); color: var(--teal); background: #fff; padding: 11px 22px; font: 600 13px var(--body); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; text-decoration: none; }
 .btn-line:hover { background: var(--teal); color: #fff; }
+/* Education & Experience: the CV as a PDF, in the language of the page */
+.cv-dl { text-align: center; margin: 26px 0 0; }
+.cv-dl[hidden] { display: none; }
+.cv-dl a::before { content: ""; flex: 0 0 15px; height: 15px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10.5l5 5 5-5M5 20h14'/%3E%3C/svg%3E") no-repeat center / contain; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10.5l5 5 5-5M5 20h14'/%3E%3C/svg%3E") no-repeat center / contain; }
 
 /* education & experience: collapsible groups */
 .cv { display: grid; gap: 10px; }

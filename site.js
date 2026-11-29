@@ -564,4 +564,8 @@
   else hero.classList.add('in');
   observe($$('.rv, .rv-stagger'));
   if (!io) { carVisible = true; startAuto(); }
+
+  /* the CV download: hidden if the PDF is not there (it is made on Publish) */
+  var cvA = document.querySelector('.cv-dl a');
+  if (cvA && !PREVIEW && window.fetch && location.protocol !== 'file:') fetch(cvA.href, { method: 'HEAD' }).then(function (r) { if (!r.ok) cvA.parentNode.hidden = true; }).catch(function () {});
 })();

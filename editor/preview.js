@@ -76,6 +76,7 @@
     '[data-rge-hidden]{opacity:.35;position:relative}',
     '[data-rge-hidden]::after{content:"Hidden on the site";position:absolute;top:10px;left:10px;background:#23272c;color:#fff;font:500 12px system-ui,sans-serif;padding:5px 9px;border-radius:3px;z-index:5}',
     EDIT ? '.rge-t{cursor:text}.rge-t:hover{outline:1px dashed rgba(58,131,230,.8);outline-offset:3px}' : '',
+    CTL && !EDIT ? 'li[data-rge-cv]{cursor:pointer}li[data-rge-cv]:hover{outline:1px dashed rgba(58,131,230,.8);outline-offset:3px;background:rgba(58,131,230,.05)}' : '',
     '.rge-on{outline:2px solid #3a83e6!important;outline-offset:3px;background:rgba(58,131,230,.06);cursor:text}'
   ].join('\n');
   d.head.appendChild(css);
@@ -117,6 +118,12 @@
   add.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (cur) R.add(+cur.dataset.rge); });
   /* touch screens: a tap on a section shows its controls */
   d.addEventListener('touchstart', function (e) { var sec = e.target.closest && e.target.closest('[data-rge]'); if (sec) show(sec); }, { passive: true });
+
+  /* Hebrew or Russian preview: a line of Education & Experience opens its translation, to fix it */
+  if (CTL && !EDIT) d.addEventListener('click', function (e) {
+    var li = e.target.closest && e.target.closest('li[data-rge-cv]'); if (!li || !R.cvFix) return;
+    e.preventDefault(); e.stopPropagation(); var cv = li.dataset.rgeCv.split(':'); R.cvFix(cv[0], +cv[1]);
+  }, true);
 
   if (!EDIT) return;
 

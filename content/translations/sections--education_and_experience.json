@@ -54,6 +54,12 @@
       "en": "Scholarships, AIDA awards, New Glass Review 34",
       "he": "מלגות, פרסי AIDA, ‏New Glass Review 34",
       "ru": "Стипендии, награды AIDA, New Glass Review 34"
+    },
+    {
+      "id": "ex_pdf",
+      "en": "Download CV (PDF)",
+      "he": "הורדת קורות חיים (PDF)",
+      "ru": "Скачать резюме (PDF)"
     }
   ]
 }

@@ -503,7 +503,7 @@ function editPage(k,isNew){
     $('#pn',body).oninput=e=>p.title_en=e.target.value;$('#ph',body).oninput=e=>blk.heading_en=e.target.value;$('#pb',body).oninput=e=>blk.body_en=e.target.innerHTML;
   },()=>{C[k]=p;saved()},{after:()=>{if(stack[stack.length-1]===PAGES)draw()}});
 }
-function editBlock(t){({statement:()=>formScreen('Artist statement','artist_statement',null,photoExtra('artist_statement')),gallery:openGallery,shop:openShop,custom:()=>formScreen('Custom pieces','custom_pieces'),experience:timeline,contact:contactScreen})[t]()}
+function editBlock(t){({statement:()=>formScreen('Artist statement','artist_statement',null,photoExtra('artist_statement')),gallery:openGallery,shop:openShop,custom:()=>formScreen('Custom pieces','custom_pieces'),experience:()=>timeline(PV.lang),contact:contactScreen})[t]()}
 function photoExtra(){return{html:d=>`<div class="card"><h3>Photo</h3><div class="in"><div class="media"><div class="pic" id="ph" style="${bg(d.photo)}"></div><button class="btn blue" id="rp">Replace photo</button></div></div></div>`,bind:(b,d)=>$('#rp',b).onclick=()=>pick(p=>{d.photo=p;$('#ph',b).style.backgroundImage=`url('${thumb(p)}')`})}}
 
 /* ---------- Gallery ---------- */
@@ -586,24 +586,103 @@ function openShop(){
   });
 }
 
-/* ---------- Education & experience (timeline) ---------- */
-function timeline(){
-  const d=deep(SEC('education_and_experience'));
-  const lists=[['education','Education','🎓'],['work','Teaching & studio work','🔥'],['exhibitions','Selected exhibitions','🏛'],['awards','Awards and honors','🏅']];
-  let cur='education';
+/* ---------- Education & experience (timeline): English lines, their Hebrew and Russian, and the whole CV as text ---------- */
+const CVF='content/sections/education_and_experience.json',CVTR='content/translations/sections--education_and_experience.json';
+const CVK=['education','work','exhibitions','awards'],CVTK={education:'ex_edu',work:'ex_work',exhibitions:'ex_exh',awards:'ex_aw'};
+const CVLANG={en:'English',he:'עברית',ru:'Русский'},CVNOW={he:'היום',ru:'н. в.'};
+const cvNorm=t=>String(t||'').split(/\s+/).filter(Boolean).join(' ');
+function cvTrGet(tr,text,l){const id=rgCvId(text),it=((tr&&tr.items)||[]).find(x=>x.id===id);return (it&&it[l]||'').trim()}
+function cvTrSet(tr,text,l,v){tr.items=tr.items||[];const id=rgCvId(text);let it=tr.items.find(x=>x.id===id);if(!it){it={id,en:cvNorm(text),he:'',ru:''};tr.items.push(it)}it.en=cvNorm(text);it[l]=String(v||'').trim()}
+function cvYear(y,l){y=String(y==null?'':y);return l==='en'?y:y.replace(/\b(now|present|today)\b/gi,CVNOW[l])}
+/* the name of a list (Education, Teaching…) in a language, as on the site */
+function cvName(k,l,ed,tr){const key=CVTK[k],en=((ed||C[CVF]||{}).texts||{})[key]||'';if(l==='en')return en;const it=(((tr||C[CVTR])||{}).items||[]).find(x=>x.id===key);return (it&&it[l])||en}
+/* the whole CV as plain text: a list name, then one line per entry: year, three spaces, text */
+function cvAsText(ed,tr,l){return CVK.filter(k=>(ed[k]||[]).length).map(k=>cvName(k,l,ed,tr)+'\n'+ed[k].map(r=>cvYear(r.year,l)+'   '+(l==='en'?r.text:(cvTrGet(tr,r.text,l)||r.text))).join('\n')).join('\n\n')}
+/* reads pasted text back into the four lists: lines that start (or end) with a year are entries, a short line without one names the list */
+const CV_HEAD={exhibitions:/exhib|\bshows?\b|תערוכ|выстав/i,awards:/award|honou?r|prize|scholarship|פרס|מלג|הוקר|наград|преми|стипенд/i,education:/educat|\bstud(y|ies)\b|השכלה|לימוד|образован|учеб|учёб/i,work:/teach|\bwork|studio|experience|career|הוראה|עבודה|ניסיון|סטודיו|תעסוק|преподав|работ|опыт|студи/i};
+const CV_Y='(?:19|20)\\d{2}(?:\\s*[-–—]\\s*(?:(?:19|20)\\d{2}|now|present|today|היום|הווה|כיום|н\\.?\\s?в\\.?|наст\\.?\\s*вр(?:\\.|емя)?|по\\s+наст\\S*\\s+вр\\S*|сейчас))?';
+function cvParse(txt,ed,tr){
+  const out={},order=[],names={};let cur=null,last=null;
+  CVK.forEach(k=>names[k]=['en','he','ru'].map(l=>cvNorm(cvName(k,l,ed,tr)).toLowerCase()));
+  const title=['en','he','ru'].map(l=>{const it=((tr&&tr.items)||[]).find(x=>x.id==='ex_title');return cvNorm(l==='en'?(ed.texts||{}).ex_title:it&&it[l]).toLowerCase()}).filter(Boolean);
+  const start=new RegExp('^('+CV_Y+')(?:\\s*[:,.|)\\-–—]\\s*|\\s+)(\\S.*)$','i'),end=new RegExp('^(\\S.*?)[\\s,(]+[-–—]?\\s*('+CV_Y+')\\)?\\.?$','i');
+  const open=k=>{cur=k;if(!out[k]){out[k]=[];order.push(k)}};
+  for(let line of String(txt||'').split(/\r?\n/)){
+    line=line.replace(/[⁦-⁩‎‏]/g,'').replace(/^\s*[•·*▪◦●–-]\s+/,'').replace(/\s+/g,' ').trim();if(!line)continue;
+    let m=start.exec(line),year,text;
+    if(m){year=m[1];text=m[2]}else if((m=end.exec(line))&&m[1].split(' ').length>=3){year=m[2];text=m[1].replace(/[\s,(–—-]+$/,'')}
+    if(year){if(!cur)open(CVK[0]);last={year:year.replace(/\s*[-–—]\s*/,'–'),text:text.trim()};out[cur].push(last);continue}
+    const h=line.replace(/[:：]\s*$/,'').toLowerCase();
+    if(title.includes(h)){last=null;continue}
+    let k=CVK.find(x=>names[x].includes(h));
+    if(!k&&h.length<=45&&!/[,;]/.test(h)){const hits=Object.keys(CV_HEAD).filter(x=>CV_HEAD[x].test(h));if(hits.length>1){last=null;continue}k=hits[0]}
+    if(k){open(k);last=null;continue}
+    if(last)last.text+=' '+line;   /* a long entry that went on to the next line */
+  }
+  return {out,order};
+}
+function cvTextSheet(ed,tr,l,after){
+  sheet(`<h3>The whole CV as text · ${CVLANG[l]}</h3>
+    <p class="hint" style="margin-top:0">Each list starts with its name (${esc(cvName('education',l,ed,tr))}, ${esc(cvName('work',l,ed,tr))}…), then one line per entry that starts with the year. Change it here, or copy it, fix it anywhere (Word, Claude, ChatGPT) and paste it back.${l==='en'?'':' The lines must stay in the same order as the English ones: each line becomes the translation of the English line in the same place.'}</p>
+    <div class="field"><textarea id="cvt" dir="${l==='he'?'rtl':'ltr'}" spellcheck="false" style="min-height:46vh;font:14px/1.6 system-ui,sans-serif;white-space:pre-wrap">${esc(cvAsText(ed,tr,l))}</textarea></div>
+    <div id="cvmsg"></div>
+    <div class="acts"><button class="btn ghost" id="cp" style="margin-right:auto">Copy all</button><button class="btn link" id="c">Cancel</button><button class="btn green" id="ok">Check and use</button></div>`,(s,close)=>{
+    const ta=$('#cvt',s);$('#c',s).onclick=close;
+    $('#cp',s).onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);toast('Copied. Paste it wherever you like to fix it.')}catch(e){ta.select();document.execCommand('copy');toast('Copied.')}};
+    ta.oninput=()=>{$('#cvmsg',s).innerHTML='';$('#ok',s).textContent='Check and use';$('#ok',s).dataset.ready=''};
+    $('#ok',s).onclick=()=>{
+      const {out,order}=cvParse(ta.value,ed,tr),b=$('#ok',s);
+      if(!order.length){$('#cvmsg',s).innerHTML='<p class="hint" style="color:var(--red)">No lines with a year were found. Each entry should start with its year, for example: 2015   Glass Seminar, Oslo, Norway</p>';return}
+      const warn=[];
+      if(l!=='en')order.forEach(k=>{const en=ed[k]||[],n=out[k].length;if(n!==en.length)warn.push(`${esc(cvName(k,'en',ed,tr))}: ${n} lines here, ${en.length} in English. Only the first ${Math.min(n,en.length)} are used.`);
+        out[k].slice(0,en.length).forEach((r,i)=>{const a=String(r.year).replace(/\D/g,'').slice(0,4),y=String(en[i].year).replace(/\D/g,'').slice(0,4);if(a&&y&&a!==y&&warn.length<6)warn.push(`${esc(cvName(k,'en',ed,tr))}, line ${i+1}: year ${esc(r.year)} here but ${esc(en[i].year)} in English. Check the order.`)})});
+      if(!b.dataset.ready){
+        $('#cvmsg',s).innerHTML=`<div class="card" style="margin:0 0 12px"><div class="in"><b>Found:</b> ${order.map(k=>`<bdi>${esc(cvName(k,l,ed,tr))}</bdi>: ${out[k].length} lines`).join(' · ')}
+          ${CVK.filter(k=>!out[k]).length?`<p class="hint" style="margin:6px 0 0">Not in the text, so left as they are: ${CVK.filter(k=>!out[k]).map(k=>esc(cvName(k,l,ed,tr))).join(', ')}.</p>`:''}
+          ${warn.length?`<p class="hint" style="margin:6px 0 0;color:#b26b00">${warn.join('<br>')}</p>`:''}</div></div>`;
+        b.textContent=l==='en'?'Replace the CV with this':'Use as the '+(l==='he'?'Hebrew':'Russian')+' translation';b.dataset.ready='1';return}
+      if(l==='en')order.forEach(k=>{ed[k]=out[k]});
+      else order.forEach(k=>out[k].slice(0,(ed[k]||[]).length).forEach((r,i)=>cvTrSet(tr,ed[k][i].text,l,cvNorm(r.text)===cvNorm(ed[k][i].text)?'':r.text)));   /* a line left in English stays for the automatic translation */
+      close();after(l==='en'?'CV replaced.':'Translation updated.')};
+  });
+}
+/* the translation of one line: English above, the translation to fix below */
+function cvTrSheet(tr,row,l,after){
+  sheet(`<h3>${l==='he'?'Hebrew':'Russian'} translation</h3><p class="hint" style="margin:0 0 6px">English, as on the site:</p>
+    <div style="background:#f3f6fb;border-radius:4px;padding:10px 12px;margin-bottom:14px"><b style="color:var(--accent)">${esc(row.year)}</b>&nbsp; ${esc(row.text)}</div>
+    <div class="field"><label>${l==='he'?'In Hebrew':'In Russian'}</label><textarea id="t" dir="${l==='he'?'rtl':'ltr'}">${esc(cvTrGet(tr,row.text,l))}</textarea></div>
+    <p class="hint">Leave it empty and Publish translates it automatically. What you write here is kept exactly as you wrote it.</p>
+    <div class="acts"><button class="btn link" id="c">Cancel</button><button class="btn green" id="ok">OK</button></div>`,(s,close)=>{
+    $('#c',s).onclick=close;$('#ok',s).onclick=()=>{cvTrSet(tr,row.text,l,$('#t',s).value);close();after()};setTimeout(()=>$('#t',s).focus(),60)});
+}
+function cvTr(){if(!C[CVTR])C[CVTR]={of:'Education and experience',items:[]};return C[CVTR]}
+function timeline(lang0){
+  const d=deep(SEC('education_and_experience')),tr=deep(cvTr());
+  const lists=[['education','Education'],['work','Teaching & studio work'],['exhibitions','Selected exhibitions'],['awards','Awards and honors']];
+  let cur='education',lang=lang0&&CVLANG[lang0]?lang0:'en';
+  const commit=msg=>{C[CVF]=d;C[CVTR]=tr;saved(msg)};
   mgr('Education & Experience',body=>{
-    const draw=()=>{body.innerHTML=`<div class="tabs">${lists.map(([k,l])=>`<button class="${cur===k?'on':''}" data-l="${k}">${l}</button>`).join('')}</div>
-     <div class="tool"><button class="btn blue" id="add">+ Add line</button><span class="sp"></span><small style="color:var(--sheet-mute)">${d[cur].length} lines</small></div>
-     <div class="tl" id="tl">${d[cur].map((r,i)=>`<div class="tlrow" data-k="${i}"><span class="h">${ICON.dots}</span><span class="yr">${esc(r.year)}</span><span class="tx">${esc(r.text)}</span><button class="e" data-i="${i}" aria-label="Edit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg></button></div>`).join('')}</div>`;
+    const draw=()=>{const en=lang==='en';
+     body.innerHTML=`<div class="chips" style="margin-bottom:12px">${Object.keys(CVLANG).map(l=>`<button class="chip ${lang===l?'on':''}" data-lang="${l}">${CVLANG[l]}</button>`).join('')}</div>
+     ${en?'':`<p class="hint" style="margin:0 0 12px">The ${lang==='he'?'Hebrew':'Russian'} of each line. Lines are added, moved and deleted in English. Press a line to fix its translation. Lines marked <i>auto</i> are translated when you Publish.</p>`}
+     <div class="tabs">${lists.map(([k,l])=>`<button class="${cur===k?'on':''}" data-l="${k}">${esc(en?l:cvName(k,lang,d,tr))}</button>`).join('')}</div>
+     <div class="tool">${en?'<button class="btn blue" id="add">+ Add line</button>':''}<button class="btn ghost" id="astext">Edit the whole CV as text</button><span class="sp"></span><small style="color:var(--sheet-mute)">${d[cur].length} lines</small></div>
+     <div class="tl" id="tl">${d[cur].map((r,i)=>{const t=en?r.text:cvTrGet(tr,r.text,lang);return `<div class="tlrow" data-k="${i}">${en?`<span class="h">${ICON.dots}</span>`:''}<span class="yr">${esc(cvYear(r.year,lang))}</span><span class="tx" ${en?'':`dir="${lang==='he'?'rtl':'ltr'}"`}>${t?esc(t):`<span style="color:var(--sheet-mute)">${esc(r.text)}</span> <small class="hint">auto</small>`}</span><button class="e" data-i="${i}" aria-label="Edit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg></button></div>`}).join('')}</div>`;
+     body.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;draw()});
      body.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{cur=b.dataset.l;draw()});
-     const edit=(i)=>{const r=i==null?{year:'',text:''}:d[cur][i];sheet(`<h3>${i==null?'New line':'Edit line'}</h3><div class="field"><label>Year</label><input type="text" id="y" value="${esc(r.year)}"></div><div class="field"><label>Text</label><textarea id="t">${esc(r.text)}</textarea></div><div class="acts">${i==null?'':'<button class="btn link" style="color:var(--red);margin-right:auto" id="del">Delete</button>'}<button class="btn link" id="c">Cancel</button><button class="btn green" id="ok">OK</button></div>`,(s,close)=>{
-       $('#c',s).onclick=close;$('#ok',s).onclick=()=>{r.year=$('#y',s).value;r.text=$('#t',s).value;if(i==null)d[cur].unshift(r);close();draw()};
+     $('#astext',body).onclick=()=>cvTextSheet(d,tr,lang,msg=>{draw();toast(msg+' Press Save to keep it.')});
+     const edit=(i)=>{
+       if(!en)return cvTrSheet(tr,d[cur][i],lang,draw);
+       const r=i==null?{year:'',text:''}:d[cur][i];sheet(`<h3>${i==null?'New line':'Edit line'}</h3><div class="field"><label>Year</label><input type="text" id="y" value="${esc(r.year)}"></div><div class="field"><label>Text</label><textarea id="t">${esc(r.text)}</textarea></div><div class="acts">${i==null?'':'<button class="btn link" style="color:var(--red);margin-right:auto" id="del">Delete</button>'}<button class="btn link" id="c">Cancel</button><button class="btn green" id="ok">OK</button></div>`,(s,close)=>{
+       $('#c',s).onclick=close;$('#ok',s).onclick=()=>{
+         r.year=$('#y',s).value;r.text=$('#t',s).value;if(i==null)d[cur].unshift(r);close();draw()};
        const del=$('#del',s);if(del)del.onclick=()=>{d[cur].splice(i,1);close();draw()};})};
-     $('#add',body).onclick=()=>edit(null);
+     if(en)$('#add',body).onclick=()=>edit(null);
      body.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>edit(+b.dataset.i));
-     sortable($('#tl',body),'.tlrow','.h',o=>{d[cur]=o.map(i=>d[cur][+i]);draw()});
+     if(!en)body.querySelectorAll('.tlrow').forEach(row=>{row.style.cursor='pointer';row.onclick=e=>{if(!e.target.closest('[data-i]'))edit(+row.dataset.k)}});
+     if(en)sortable($('#tl',body),'.tlrow','.h',o=>{d[cur]=o.map(i=>d[cur][+i]);draw()});
     };draw();
-  },()=>{C['content/sections/education_and_experience.json']=d;saved()});
+  },()=>commit());
 }
 
 /* ---------- Contact ---------- */
@@ -898,7 +977,7 @@ function pvTools(){const t=$('#desk .pvtools');if(!t)return;
   const pages=Object.keys(C).filter(k=>/^content\/pages\/[^/]+\.json$/.test(k)).map(k=>[k.split('/').pop().replace('.json',''),C[k].title_en||'Home']).sort((a,b)=>a[0]==='home'?-1:b[0]==='home'?1:0);
   t.innerHTML=`<label>Page <select id="pvpg">${pages.map(([v,n])=>`<option value="${esc(v)}" ${v===PV.slug?'selected':''}>${esc(v==='home'?'Home':n)}</option>`).join('')}</select></label>
    <label>Language <select id="pvl">${[['en','English'],['he','עברית'],['ru','Русский']].map(([v,n])=>`<option value="${v}" ${v===PV.lang?'selected':''}>${n}</option>`).join('')}</select></label>
-   <span class="hint">${PV.lang==='en'?'Click any text on the page to change it. Hover a part for Edit, move, hide and +.':'Texts are changed in English; Hebrew and Russian are translated when you publish (fix them in Settings → Languages).'}</span>`;
+   <span class="hint">${PV.lang==='en'?'Click any text on the page to change it. Hover a part for Edit, move, hide and +.':'Texts are changed in English; Hebrew and Russian are translated when you publish (fix them in Settings → Languages). Lines of Education & Experience: click one to fix its translation.'}</span>`;
   $('#pvpg',t).onchange=e=>RGE.go(e.target.value);$('#pvl',t).onchange=e=>RGE.lang(e.target.value);
 }
 /* try a colour or font in the preview straight away, before Save; closing without saving puts the preview back */
@@ -948,6 +1027,7 @@ window.RGE={
   textOf(k){const f=textOwner(k);if(!f)return '';const v=C[f].texts[k];return v&&typeof v==='object'?(v.en||''):(v||'')},
   rich(x){return window.rgRich?rgRich(x):esc(x)},
   link(o){linkSheet(o)},
+  cvFix(list,n){const row=(C[CVF]&&C[CVF][list]||[])[n];if(!row||PV.lang==='en')return;cvTrSheet(cvTr(),row,PV.lang,()=>saved('Translation fixed.'))},
   setCV(list,n,f,v){const ed=C['content/sections/education_and_experience.json'];if(ed&&ed[list]&&ed[list][n])ed[list][n][f]=v},
   done(changed){pvEditing=false;if(changed)saved('Text changed.');else renderDesk()},
   photo(i,img){const file=C[pvFile()]?pvFile():'content/pages/home.json',blk=(C[file].sections||[])[i];if(!blk)return;pick(p=>{blk.body_en=String(blk.body_en||'').split(img).join(p);saved('Photo replaced.')})}

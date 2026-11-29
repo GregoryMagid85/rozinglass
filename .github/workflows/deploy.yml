@@ -48,6 +48,8 @@ jobs:
             git pull --rebase -q origin main && git push || (sleep 5 && git pull --rebase -q origin main && git push)
           fi
       - run: python build.py
+      - name: The CV as PDF (English, Hebrew, Russian)
+        run: python cvpdf.py || true
       - name: Publish to rozinglass.pages.dev
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -57,7 +59,9 @@ jobs:
             # fast way: upload the finished site straight to Cloudflare (no second build there)
             npx -y wrangler@3.114.0 pages deploy _site --project-name rozinglass --branch live --commit-dirty=true
           else
-            # slower way: Cloudflare builds the "live" branch itself (about a minute more)
+            # slower way: Cloudflare builds the "live" branch itself (about a minute more); the CV PDFs go along with it
+            git config user.name "Rozin Glass publisher"; git config user.email "actions@users.noreply.github.com"
+            if ls cv/*.pdf >/dev/null 2>&1; then git add -f cv && git commit -q -m "CV as PDF" || true; fi
             git push --force origin HEAD:live
           fi
           git push -q --force origin HEAD:published   # remembers what was last published

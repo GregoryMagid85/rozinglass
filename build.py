@@ -21,6 +21,20 @@ for f in glob.glob(R + 'content/translations/*.json'):
 def trl(file, tid, l, en):
     v = (TRX.get((file, tid)) or {}).get(l) if l != 'en' else None
     return (v or en or '').strip()
+# a line of Education & Experience is known by its English words (so a fixed translation follows the line when lines move)
+def cvid(text):
+    h = 0x811c9dc5
+    for b in ' '.join(str(text or '').split()).encode('utf8'): h = ((h ^ b) * 0x01000193) & 0xffffffff
+    return 'cv:%08x' % h
+CV_FILE = 'content/sections/education_and_experience.json'
+CV_NOW = {'he': 'היום', 'ru': 'н. в.'}
+def cv_row(i, l):
+    y, t = str(i.get('year') if i.get('year') is not None else ''), i.get('text') or ''
+    if l != 'en':
+        y = re.sub(r'(?i)\b(now|present|today)\b', CV_NOW[l], y)
+        if l == 'he' and y and not re.search('[\u0590-\u05ff]', y): y = '\u2066' + y + '\u2069'   # keep 2005–2010 in reading order on a right-to-left page
+        t = trl(CV_FILE, cvid(t), l, t)
+    return y, t
 # each section of the site has its own file in content/sections (same order as the admin panel)
 SEC = {os.path.splitext(os.path.basename(f))[0]: json.load(open(f, encoding='utf8')) for f in sorted(glob.glob(R + 'content/sections/*.json'))}
 TEXTS = {k: v.get('texts') or {} for k, v in SEC.items()}
@@ -167,9 +181,13 @@ for p in [hero_img, d.get('hero_video'), d.get('statement_image')]:
             im = ImageOps.exif_transpose(Image.open(R + p.lstrip('/'))).convert('RGB'); im.thumbnail((2000, 2000)); im.save(dst, 'JPEG', quality=82, optimize=True, progressive=True)
         else: shutil.copy(R + p.lstrip('/'), dst)
 # education & experience
-def cvlist(items): return '<ul>' + ''.join('<li><b>%s</b><span>%s</span></li>' % (e(str(i.get('year', ''))), e(i.get('text', ''))) for i in items or []) + '</ul>'
-parts = iter([cvlist(CV.get(k)) for k in ['education', 'work', 'exhibitions', 'awards']])
-tpl = re.sub(r'(<div class="acc-body" dir="ltr">)<ul>.*?</ul>', lambda m: m.group(1) + next(parts), tpl, flags=re.S)
+CV_KEYS = ['education', 'work', 'exhibitions', 'awards']
+def cvlist(items, l): return '<ul>' + ''.join('<li><b>%s</b><span>%s</span></li>' % tuple(e(x) for x in cv_row(i, l)) for i in items or []) + '</ul>'
+def cv_lang(s, l):
+    """the four lists in this language, and the CV download in this language"""
+    parts = iter([cvlist(CV.get(k), l) for k in CV_KEYS])
+    s = re.sub(r'<div class="acc-body" dir="ltr"><ul>.*?</ul>', lambda m: '<div class="acc-body" dir="%s">' % ('rtl' if l == 'he' else 'ltr') + next(parts), s, flags=re.S)
+    return s.replace('href="cv/olga-rozin-cv-en.pdf" download="Olga-Rozin-CV.pdf"', 'href="cv/olga-rozin-cv-%s.pdf" download="Olga-Rozin-CV%s.pdf"' % (l, '' if l == 'en' else '-' + l.upper()), 1)
 # design: colors, fonts, hidden sections
 # the small drawn icons above the headings (Design -> Animations & lines -> Icons)
 def icon_css(mode, speed):
@@ -305,6 +323,7 @@ def page(p, l):
     depth = (0 if l == 'en' else 1) + (1 if slug else 0)
     title = META[l][0] if p is HOME else fl(p, 'title', l) + ' – ' + ('אולגה רוזין' if l == 'he' else 'Ольга Розин' if l == 'ru' else 'Olga Rozin')
     s = re.sub(r'<main id="top">.*?</main>', lambda m: assemble(p, l), s, count=1, flags=re.S)
+    s = cv_lang(s, l)
     if 'data-motion' in s: s = s.replace('</head>', '<link rel="stylesheet" href="%s">\n</head>' % MOTION_CSS, 1)   # the motion library, only when used
     text = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', ''.join(fl(b, 'body', l) for b in p.get('sections') or []))).strip()
     desc = META[l][1] if p is HOME or not text else text[:155]
@@ -361,6 +380,63 @@ for p in PAGES:
                 if Image and m.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')):
                     im = ImageOps.exif_transpose(Image.open(src)); im.thumbnail((1600, 3200)); im.convert('RGB').save(dst, 'JPEG', quality=84) if m.lower().endswith(('.jpg', '.jpeg')) else im.save(dst)
                 else: shutil.copy(src, dst)
+
+# the CV as a printable page per language (cvpdf.py turns it into cv/olga-rozin-cv-<lang>.pdf on Publish)
+import datetime
+_MON = {'en': ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+        'he': ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'],
+        'ru': ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь']}
+_CVW = {'en': ('Updated', 'Website'), 'he': ('עודכן', 'אתר'), 'ru': ('Обновлено', 'Сайт')}
+CV_CSS = """
+@page { size: A4; margin: 15mm 16mm 17mm; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 9.6pt/1.5 BODY; color: #222; }
+header { display: flex; gap: 9mm; align-items: center; padding-bottom: 7mm; margin-bottom: 6mm; border-bottom: 1px solid #e3e3e3; }
+header .t { flex: 1; min-width: 0; }
+header img { width: 44mm; height: 34mm; object-fit: cover; border-radius: 2px; }
+h1 { font: 500 27pt/1.1 HEAD; text-transform: uppercase; letter-spacing: LS; margin: 0; color: #111; }
+.art { font: 400 12.5pt/1.3 HEAD; color: ACCENT; letter-spacing: LS; margin: 3px 0 0; }
+.art::after { content: ""; display: block; width: 34px; height: 2px; background: ACCENT; margin: 9px 0 10px; }
+.ct { color: #555; font-size: 8.8pt; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.ct b { color: #222; font-weight: 600; }
+section { margin: 0 0 5mm; }
+h2 { font: 500 13pt/1.2 HEAD; text-transform: uppercase; letter-spacing: LS; color: #111; margin: 0 0 1px; break-after: avoid; }
+p.s { margin: 0 0 2mm; color: #6b6b6b; font-size: 8.8pt; break-after: avoid; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { display: grid; grid-template-columns: 21mm 1fr; gap: 4mm; padding: 1.6mm 0; border-top: 1px solid #ececec; break-inside: avoid; }
+li b { color: ACCENT; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+footer { margin-top: 7mm; padding-top: 3mm; border-top: 1px solid #e3e3e3; text-align: center; font-size: 7.8pt; color: #999; }
+"""
+def cv_page(l):
+    t = TX[l]; now = datetime.date.today()
+    he = l == 'he'
+    css = (CV_CSS.replace('HEAD', "'Heebo', Arial, sans-serif" if he else "'%s', Arial, sans-serif" % hf)
+                 .replace('BODY', "'Heebo', 'Open Sans', Arial, sans-serif" if he else "'%s', 'Open Sans', Arial, sans-serif" % bf)
+                 .replace('LS', '0' if he else '.03em').replace('ACCENT', color(d.get('accent'), '#37718d')))
+    c = S.get('contact') or {}
+    ig = re.sub(r'^.*instagram\.com/|/+$', '', c.get('instagram') or '')
+    contact = ['%s: <b>www.rozinglass.com</b>' % _CVW[l][1]]
+    if c.get('phone'): contact.append('WhatsApp: <b dir="ltr">%s</b>' % e(c['phone']))
+    if ig: contact.append('Instagram: <b dir="ltr">@%s</b>' % e(ig))
+    photo = (d.get('statement_image') or '').lstrip('/')
+    img = '<img src="../%s" alt="">' % e(photo) if photo and os.path.exists(OUT + photo) else ''
+    secs = ''
+    for k, tk in zip(CV_KEYS, ['ex_edu', 'ex_work', 'ex_exh', 'ex_aw']):
+        rows = CV.get(k) or []
+        if not rows: continue
+        sub = '<p class="s">%s</p>' % rich(t[tk + '_s']) if t.get(tk + '_s') else ''
+        secs += '<section><h2>%s</h2>%s<ul>%s</ul></section>\n' % (rich(t.get(tk, '')), sub, ''.join('<li><b>%s</b><span>%s</span></li>' % tuple(e(x) for x in cv_row(i, l)) for i in rows))
+    name, art = e(plain(t.get('hero_name') or 'Olga Rozin')), e(plain(t.get('hero_title') or 'Art In Glass'))
+    return ('<!doctype html><html lang="%s" dir="%s"><head><meta charset="utf-8"><meta name="robots" content="noindex">' % (l, 'rtl' if he else 'ltr') +
+            '<title>%s – CV</title><link rel="stylesheet" href="%s"><style>%s</style></head><body>\n' % (name, e(fonts), css) +
+            '<header><div class="t"><h1>%s</h1><p class="art">%s</p><div class="ct">%s</div></div>%s</header>\n' % (name, art, ''.join('<span>%s</span>' % x for x in contact), img) +
+            secs + '<footer>%s · www.rozinglass.com · %s %s %d</footer>\n</body></html>\n' % (name, _CVW[l][0], _MON[l][now.month - 1], now.year))
+os.makedirs(OUT + 'cv-print', exist_ok=True)
+for l in LANGS: open(OUT + 'cv-print/%s.html' % l, 'w', encoding='utf8').write(cv_page(l))
+# the PDFs are made on Publish and kept with the published site (see cvpdf.py)
+for f in glob.glob(R + 'cv/olga-rozin-cv-*.pdf'):
+    os.makedirs(OUT + 'cv', exist_ok=True); shutil.copy(f, OUT + 'cv/' + os.path.basename(f))
 
 # the editor (Rozin Glass Editor) lives at /admin; it talks to the small server in functions/api
 os.makedirs(OUT + 'admin', exist_ok=True)

@@ -77,6 +77,21 @@ def english(obj, path=''):
         if k.endswith('_en') and isinstance(v, (str, type(None))): yield path + k[:-3], v or ''
         elif k not in ('texts', 'translations') and isinstance(v, (list, dict)): yield from english(v, path + k + '/')
 
+def cvid(text):
+    """a line of Education & Experience is known by its English words (same as cvid in build.py)"""
+    h = 0x811c9dc5
+    for b in ' '.join(str(text or '').split()).encode('utf8'): h = ((h ^ b) * 0x01000193) & 0xffffffff
+    return 'cv:%08x' % h
+
+def cv_lines(f, data):
+    """the lines of Education & Experience, each translated on its own"""
+    if not f.endswith('sections/education_and_experience.json'): return
+    seen = set()
+    for k in ('education', 'work', 'exhibitions', 'awards'):
+        for row in data.get(k) or []:
+            t = ' '.join(str((row or {}).get('text') or '').split())
+            if t and cvid(t) not in seen: seen.add(cvid(t)); yield cvid(t), t
+
 def label_of(f, data):
     if data.get('title_en'): return data['title_en']
     return os.path.splitext(os.path.basename(f))[0].replace('_', ' ').capitalize()
@@ -146,7 +161,7 @@ def main(dry=False):
         old_tr = json.load(open(R + tp, encoding='utf8')) if os.path.exists(R + tp) else {}
         items = {i.get('id'): i for i in old_tr.get('items') or [] if isinstance(i, dict)}
         rows = []
-        for tid, en in english(data):
+        for tid, en in list(english(data)) + list(cv_lines(f, data)):
             it = items.get(tid) or {}
             cur = {'en': (en or '').strip(), 'he': (it.get('he') or '').strip(), 'ru': (it.get('ru') or '').strip()}
             old = snap.get(f + '|' + tid)
