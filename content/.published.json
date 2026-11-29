@@ -205,9 +205,9 @@
   "ru": "Ольга Розин"
  },
  "content/sections/artist_statement.json|st_title": {
-  "en": "<s>Artist statement</s>",
-  "he": "<s>הצהרת אמן</s>",
-  "ru": "<s>Заявление исполнителя</s>"
+  "en": "Artist statement",
+  "he": "הצהרת אמן",
+  "ru": "Заявление художника"
  },
  "content/sections/cart_and_form.json|cart": {
   "en": "Your Cart",
@@ -725,14 +725,14 @@
   "ru": "Сейчас фотографируется"
  },
  "content/sections/top_banner.json|hero_name": {
-  "en": "Olga Rozin",
-  "he": "אולגה רוזין",
-  "ru": "Ольга Розин"
+  "en": "<u>Olga Rozin</u>",
+  "he": "<u>אולגה רוז'ין</u>",
+  "ru": "<u>Ольга Розин</u>"
  },
  "content/sections/top_banner.json|hero_title": {
-  "en": "<u>Art In Glass</u>",
-  "he": "<u>אמנות בזכוכית</u>",
-  "ru": "<u>Искусство в стекле</u>"
+  "en": "Art In Glass",
+  "he": "אמנות בזכוכית",
+  "ru": "Искусство В Стекле"
  },
  "content/sections/top_banner.json|scroll": {
   "en": "Scroll down",
