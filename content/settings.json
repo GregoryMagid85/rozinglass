@@ -2,7 +2,7 @@
   "design": {
     "accent": "images/media/swatches/palette/glass-teal--37718d.png",
     "highlight": "images/media/swatches/palette/molten-orange--e8742a.png",
-    "heading_font": "Playfair Display",
+    "heading_font": "Josefin Sans",
     "body_font": "Open Sans",
     "anim": {
       "text": "blur",
