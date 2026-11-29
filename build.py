@@ -144,7 +144,7 @@ for g in GALLERY + SHOP:
 c = S['contact']
 data = {'phone': c['phone'], 'whatsapp': re.sub(r'\D', '', c['whatsapp']), 'email': c['email'].split('@'),
         'instagram': c['instagram'], 'facebook': c['facebook'], 'youtube': c['youtube'],
-        'first_count': int(S['gallery'].get('first_count') or 8), 'carousel_seconds': float(S['gallery'].get('carousel_seconds') or 4.2),
+        'first_count': int(S['gallery'].get('first_count') or 8), 'new_badges': S['gallery'].get('new_badges') is not False, 'carousel_seconds': float(S['gallery'].get('carousel_seconds') or 4.2),
         'gallery': gallery, 'products': products, 'video': (SEC.get('chat_assistant', {}).get('video') or '').strip()}
 open(OUT + 'content.js', 'w', encoding='utf8').write('window.RG = ' + json.dumps(data, ensure_ascii=False) + ';\n')
 open(OUT + 'i18n.js', 'w', encoding='utf8').write('window.RG_T = ' + json.dumps(TX, ensure_ascii=False) + ';\nwindow.RG_TITLES = ' + json.dumps(titles, ensure_ascii=False) + ';\nwindow.RG_CV = ' + json.dumps({l: [[list(cv_row(i, l)) for i in CV.get(k) or []] for k in ['education', 'work', 'exhibitions', 'awards']] for l in LANGS}, ensure_ascii=False) + ';\n')

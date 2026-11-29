@@ -191,7 +191,7 @@
   function tile(g, k, late) {
     var i = C.gallery.indexOf(g), n = g.images.length, t = title(g);
     return '<figure class="tile' + (late ? ' late' : '') + '" style="--k:' + k + '" tabindex="0" role="button" aria-label="' + esc(t) + '" data-i="' + i + '"' + (n > 1 ? ' data-multi="' + n + '"' : '') + '>' + photos(g, '', ' loading="lazy" alt="' + esc(t) + '"') +
-      (n > 1 ? '<span class="count">' + esc(tr('photos', { n: n })) + '</span>' : '') + (g.new ? '<span class="new-badge">' + esc(tr('new_badge')) + '</span>' : '') + '<figcaption>' + esc(t) + '</figcaption></figure>';
+      (n > 1 ? '<span class="count">' + esc(tr('photos', { n: n })) + '</span>' : '') + (g.new && C.new_badges !== false ? '<span class="new-badge">' + esc(tr('new_badge')) + '</span>' : '') + '<figcaption>' + esc(t) + '</figcaption></figure>';
   }
   function drawGallery(animateFrom) {
     if (!HAS('gallery')) return;

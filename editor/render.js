@@ -132,7 +132,7 @@
     var c = S.contact;
     var data = { phone: c.phone, whatsapp: String(c.whatsapp || '').replace(/\D/g, ''), email: String(c.email || '').split('@'),
       instagram: c.instagram, facebook: c.facebook, youtube: c.youtube,
-      first_count: parseInt(S.gallery.first_count, 10) || 8, carousel_seconds: parseFloat(S.gallery.carousel_seconds) || 4.2,
+      first_count: parseInt(S.gallery.first_count, 10) || 8, new_badges: S.gallery.new_badges !== false, carousel_seconds: parseFloat(S.gallery.carousel_seconds) || 4.2,
       gallery: gallery, products: products, video: String((SEC.chat_assistant || {}).video || '').trim() };
     if (/^\/?images\/media\//.test(data.video)) media(data.video);
 
