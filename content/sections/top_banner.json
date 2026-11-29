@@ -7,5 +7,6 @@
     "scroll": "Scroll down"
   },
   "video_check": "✓ Real video: 1092×784, 54 seconds (h264).",
-  "video_preview": "images/media/previews/hero-fab5947937.gif"
+  "video_preview": "images/media/previews/hero-fab5947937.gif",
+  "title_line": true
 }
