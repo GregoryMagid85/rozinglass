@@ -230,7 +230,7 @@ def path(l, slug=''): return ('' if l == 'en' else l + '/') + (slug + '/' if slu
 def url(l, slug=''): return SITE + path(l, slug)
 person = {"@context": "https://schema.org", "@type": "Person", "name": "Olga Rozin", "alternateName": ["אולגה רוזין", "Ольга Розин"], "jobTitle": "Glass artist", "url": SITE,
           "image": SITE + "images/olga.jpg", "alumniOf": {"@type": "CollegeOrUniversity", "name": "Bezalel Academy of Arts and Design"},
-          "worksFor": {"@type": "LocalBusiness", "name": "Olga Rozin Glass"}, "sameAs": [c['instagram'], c['facebook']]}
+          "worksFor": {"@type": "LocalBusiness", "name": "Olga Rozin Glass"}, "sameAs": [c['instagram'], c['facebook']] + ([c['youtube']] if re.search(r'youtube\.com/(@|channel/)', c.get('youtube') or '') else [])}
 # Hidden from Google and other search engines until launch day (content/settings.json -> launch.visible_to_search_engines)
 LAUNCHED = bool(json.load(open(R + 'content/settings.json', encoding='utf8')).get('launch', {}).get('visible_to_search_engines'))
 NOINDEX = ('' if LAUNCHED else '<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">\n') + '<script>if(!/(^|\\.)rozinglass\\.com$/.test(location.hostname)){var m=document.createElement("meta");m.name="robots";m.content="noindex";document.head.appendChild(m)}</script>\n'
