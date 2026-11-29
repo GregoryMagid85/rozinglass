@@ -730,9 +730,9 @@
   "ru": "Ольга Розин"
  },
  "content/sections/top_banner.json|hero_title": {
-  "en": "Art In Glass",
-  "he": "אמנות בזכוכית",
-  "ru": "Искусство в стекле"
+  "en": "<u>Art In Glass</u>",
+  "he": "<u>אמנות בזכוכית</u>",
+  "ru": "<u>Искусство в стекле</u>"
  },
  "content/sections/top_banner.json|scroll": {
   "en": "Scroll down",

@@ -3,9 +3,9 @@
   "items": [
     {
       "id": "hero_title",
-      "en": "Art In Glass",
-      "he": "אמנות בזכוכית",
-      "ru": "Искусство в стекле"
+      "en": "<u>Art In Glass</u>",
+      "he": "<u>אמנות בזכוכית</u>",
+      "ru": "<u>Искусство в стекле</u>"
     },
     {
       "id": "hero_name",
