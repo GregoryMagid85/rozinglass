@@ -2,7 +2,7 @@
   "photo": "images/media/hero.jpg",
   "video": "images/media/hero.mp4",
   "texts": {
-    "hero_title": "Art In Glass",
+    "hero_title": "<u>Art In Glass</u>",
     "hero_name": "<u>Olga Rozin</u>",
     "scroll": "Scroll down"
   },
