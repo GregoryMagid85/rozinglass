@@ -58,6 +58,10 @@ jobs:
             git commit -q -m "CV as PDF"
             git pull --rebase -q origin main && git push -q || (sleep 5 && git pull --rebase -q origin main && git push -q)
           fi
+      - name: Check the site before it goes live (stops Publish if something is broken)
+        run: |
+          mkdir -p /tmp/chk && (cd /tmp/chk && npm i -s --no-audit --no-fund playwright-core@1.49.1 >/dev/null)
+          CHROME_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)" NODE_PATH=/tmp/chk/node_modules node tools/check_site.js
       - name: Publish to rozinglass.pages.dev
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
