@@ -417,8 +417,12 @@
       else springBack();
       return;
     }
-    if (e.type === 'pointerup' && count() < 2 && Date.now() - p.t < 380) closeAll();
+    /* a quick tap on the photo (not a hold, not a swipe) closes the window, also for pieces with several photos */
+    if (e.type === 'pointerup' && Date.now() - p.t < 380) { swallowClick = Date.now() + 600; closeAll(); }
   }
+  /* the phone's own click after that tap must not land on the gallery behind and open the photo again */
+  var swallowClick = 0;
+  document.addEventListener('click', function (e) { if (Date.now() < swallowClick) { swallowClick = 0; e.preventDefault(); e.stopPropagation(); } }, true);
   lbFrame.addEventListener('pointerup', endPointer);
   lbFrame.addEventListener('pointercancel', endPointer);
   lbFrame.addEventListener('contextmenu', function (e) { e.preventDefault(); });
