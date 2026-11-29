@@ -11,7 +11,7 @@
   var LIVE = /(^|\.)rozinglass\.com$/.test(location.hostname);
   var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root = document.documentElement;
-  root.classList.add('js');
+  root.classList.add('js'); window.RG_READY = 1;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
   /* ---------- language ---------- */
