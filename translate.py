@@ -15,7 +15,7 @@ import json, glob, os, re, sys, time, html, urllib.parse, urllib.request
 R = os.path.dirname(os.path.abspath(__file__)) + '/'
 LANGS = ['en', 'he', 'ru']
 SNAP = R + 'content/.published.json'
-FILES = sorted(f for f in glob.glob('content/**/*.json', root_dir=R, recursive=True) if os.path.basename(f) not in ('settings.json', 'order.json') and not f.startswith('content/translations/'))
+FILES = sorted(f for f in glob.glob('content/**/*.json', root_dir=R, recursive=True) if os.path.basename(f) not in ('settings.json', 'order.json', 'library.json') and not f.startswith('content/translations/'))
 
 def _get(url):
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 rozinglass-publish'})
@@ -172,6 +172,6 @@ def main(dry=False):
 
 if __name__ == '__main__':
     print('gallery pieces moved to their category:', sort_gallery())
-    FILES[:] = sorted(f for f in glob.glob('content/**/*.json', root_dir=R, recursive=True) if os.path.basename(f) not in ('settings.json', 'order.json') and not f.startswith('content/translations/'))
+    FILES[:] = sorted(f for f in glob.glob('content/**/*.json', root_dir=R, recursive=True) if os.path.basename(f) not in ('settings.json', 'order.json', 'library.json') and not f.startswith('content/translations/'))
     main(dry='--dry' in sys.argv)
     print('order list updated:', sync_order())

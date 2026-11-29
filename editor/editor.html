@@ -211,6 +211,34 @@ input,textarea,select{font:inherit}
 .tri label{font-size:12px;color:var(--sheet-mute)}
 .vid{width:100%;border-radius:6px;background:#000;max-height:220px}
 [dir=rtl] .gcard .mv{left:auto;right:8px} [dir=rtl] .field label{flex-direction:row-reverse}
+/* the real site as the preview */
+.desk-preview.real{padding:0;overflow:hidden;position:relative;display:flex!important;flex-direction:column}
+.pvtools{display:flex;gap:14px;align-items:center;padding:8px 14px;background:#f6f7f9;border-bottom:1px solid #dde1e6;font-size:13px;color:#4a525b;flex-wrap:wrap}
+.pvtools select{color:#1d2333;font:inherit;padding:4px 6px;border:1px solid #c9ced6;border-radius:4px;background:#fff;margin-left:4px}
+.pvtools .hint{margin:0;color:#7a828c}
+.pvbox{position:relative;flex:1;min-height:0;background:#e9ebef}
+.pvbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;opacity:0}
+.pvbox iframe.on{opacity:1}
+.pvbox.phone iframe{width:390px;left:50%;margin-left:-195px;top:18px;height:calc(100% - 36px);border-radius:24px;box-shadow:0 0 0 9px #1b1f23,0 20px 50px rgba(0,0,0,.35)}
+.pvwrap .pvbox{flex:1}
+.lays{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lay{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;color:var(--sheet-ink)}
+.lay:hover{border-color:var(--blue);box-shadow:0 0 0 2px rgba(31,111,235,.15)}
+.lay .lp{display:flex;flex-direction:column;gap:4px;height:58px;justify-content:center;background:#f4f6f9;border-radius:4px;padding:8px;margin-bottom:4px}
+.lay .lp:has(span){flex-direction:row;align-items:center}
+.lay .lp span{display:flex;flex-direction:column;gap:4px;flex:1}
+.lay .lp i{display:block;height:4px;background:#c4cad3;border-radius:2px;width:100%}
+.lay .lp b{display:block;width:40%;height:42px;background:#9fb3c8;border-radius:3px;flex:none}
+.lay small{color:var(--sheet-mute);font-size:12px;line-height:1.35}
+.files{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.fcard{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px}
+.fpic{width:76px;height:60px;border-radius:4px;background:#ddd center/cover;flex:none;display:grid;place-items:center;color:#fff;font-size:20px}
+.fcard .fpic:has(span){background:#1b1f23}
+.fmeta{min-width:0;flex:1}
+.fmeta b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sheet-ink)}
+.fmeta small{color:var(--sheet-mute);font-size:12px}
+.facts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.facts button{font-size:12px;padding:4px 9px;border:1px solid #c9d6ea;border-radius:4px;color:var(--blue);background:#fff}
 /* preview */
 .pvwrap{position:fixed;inset:0;z-index:50;background:#111;display:flex;flex-direction:column}
 .pvbar{display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));background:var(--blue);color:#fff}
@@ -356,7 +384,7 @@ function formScreen(title,sec,keys,extra){
   mgr(title,body=>{
     const ks=keys||Object.keys(d.texts).filter(k=>!['scroll','drag'].includes(k));
     body.innerHTML=(extra?extra.html(d):'')+`<div class="card"><h3>Texts</h3><div class="in">${ks.map(k=>{const v=d.texts[k]||'';const long=v.length>60;return `<div class="field"><label>${esc(LABEL[k]||labelFrom(k))}<small>${v.length}</small></label>${long?`<textarea data-k="${k}">${esc(v)}</textarea>`:`<input type="text" data-k="${k}" value="${esc(v)}">`}</div>`}).join('')}<p class="hint">Write in English. Hebrew and Russian are translated automatically when you publish.</p></div></div>`;
-    body.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{d.texts[i.dataset.k]=i.value;i.previousElementSibling.querySelector('small').textContent=i.value.length});
+    body.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{d.texts[i.dataset.k]=i.value;pvPeek(i.dataset.k,i.value);i.previousElementSibling.querySelector('small').textContent=i.value.length});
     extra&&extra.bind&&extra.bind(body,d);
   },()=>{C['content/sections/'+sec+'.json']=d;saved()});
 }
@@ -368,10 +396,10 @@ function bannerMedia(){
      <div class="card"><h3>Banner photo</h3><div class="in"><div class="media"><div class="pic" style="${bg(d.photo)}"></div><div><button class="btn blue" id="rep">Replace photo</button><p class="hint">Shown while the video loads, and on slow phones.</p></div></div></div></div>
      <div class="card"><h3>Banner video</h3><div class="in"><div class="media"><div class="pic" style="background:#111;display:grid;place-items:center;color:#fff">▶</div><div><b>${esc((d.video||'none').split('/').pop())}</b><p class="hint" style="color:${/^✓/.test(d.video_check||'')?'#2e7d32':'#b45309'}">${esc(d.video_check||'Checked when you publish')}</p><button class="btn ghost" id="repv">Replace video</button></div></div></div></div>`;
      $('#rep',body).onclick=()=>pick(p=>{d.photo=p;draw()});
-     $('#repv',body).onclick=()=>pickVideo((url,check,name)=>{d.video='images/media/'+name;d.video_check=check;d._url=url;draw()});
+     $('#repv',body).onclick=()=>pickVideo((url,check,name)=>{d.video='images/media/'+name;d.video_check=check;d._url=url;BLOB[d.video]=url;draw()});
      if(d._url){const v=document.createElement('video');v.className='vid';v.src=d._url;v.muted=true;v.autoplay=true;v.loop=true;v.playsInline=true;body.querySelectorAll('.card')[1].querySelector('.in').prepend(v)}};
     draw();
-  },()=>{C['content/sections/top_banner.json']=d;saved()});
+  },()=>{delete d._url;C['content/sections/top_banner.json']=d;saved()});
 }
 function logoScreen(){
   const d=deep(SEC('menu_and_footer'));
@@ -581,8 +609,8 @@ function fontsScreen(){
 
 /* ---------- Settings ---------- */
 const SETTINGS={title:'Settings',render(el){
-  el.innerHTML=`<div class="tiles"><button class="tile small" id="a">Contact details</button><button class="tile small" id="b">Menu &amp; footer words</button><button class="tile small" id="c">Cart &amp; form words</button><button class="tile small" id="d">Languages</button><button class="tile small" id="e">${ICON.stats}Visitors</button><button class="tile small" id="g">Earlier versions</button><button class="tile small" id="h">Chat assistant</button><button class="tile small" id="i">Messages</button><button class="tile small" id="f">Old panel (backup)</button></div>`;
-  $('#g').onclick=versions;$('#h').onclick=chatScreen;$('#i').onclick=messages;
+  el.innerHTML=`<div class="tiles"><button class="tile small" id="a">Contact details</button><button class="tile small" id="b">Menu &amp; footer words</button><button class="tile small" id="c">Cart &amp; form words</button><button class="tile small" id="d">Languages</button><button class="tile small" id="e">${ICON.stats}Visitors</button><button class="tile small" id="fl">Files</button><button class="tile small" id="g">Earlier versions</button><button class="tile small" id="h">Chat assistant</button><button class="tile small" id="i">Messages</button><button class="tile small" id="f">Old panel (backup)</button></div>`;
+  $('#g').onclick=versions;$('#h').onclick=chatScreen;$('#i').onclick=messages;$('#fl').onclick=()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.');
   $('#a').onclick=contactScreen;$('#b').onclick=()=>formScreen('Menu & footer','menu_and_footer',null);$('#c').onclick=()=>formScreen('Cart & form','cart_and_form');
   $('#d').onclick=()=>{const s=C['content/settings.json'];sheet(`<h3>Languages</h3><p>You write in English. Hebrew and Russian are translated automatically when you publish. A word you correct by hand stays as you wrote it.</p><div class="sw"><span>Translate automatically</span><button class="toggle ${s.translation.automatic?'on':''}" id="t"></button></div><button class="row" id="fix">${ICON.pen}Check or correct a translation</button>`,(sh,close)=>{$('#t',sh).onclick=e=>{s.translation.automatic=!s.translation.automatic;e.target.classList.toggle('on');saved()};$('#fix',sh).onclick=()=>{close();translations()}})};
   $('#e').onclick=()=>LIVE?open('https://analytics.google.com/','_blank'):visitors();
@@ -631,7 +659,7 @@ function drawTop(){
    <img src="${thumb(SEC('menu_and_footer').logo)}" alt="" style="height:30px;margin-right:6px"><b style="margin-right:14px;color:#fff">Rozin Glass Editor</b>
    <button data-m="pages">${T('Pages')}</button><button data-m="gallery">${T('Gallery')}</button><button data-m="store">${T('Store')}</button>
    <div class="dm"><button>${T('Design')} ▾</button><div class="menu"><button data-m="colors">${T('Colors')}</button><button data-m="fonts">${T('Fonts')}</button><button data-m="logo">${T('Logo & tab icon')}</button></div></div>
-   <div class="dm"><button>${T('Settings')} ▾</button><div class="menu"><button data-m="contact">${T('Contact details')}</button><button data-m="menuwords">Menu &amp; footer words</button><button data-m="cart">Cart &amp; form words</button><button data-m="langs">${T('Languages')}</button><button data-m="versions">${T('Earlier versions')}</button><button data-m="chat">${T('Chat assistant')}</button></div></div>
+   <div class="dm"><button>${T('Settings')} ▾</button><div class="menu"><button data-m="contact">${T('Contact details')}</button><button data-m="menuwords">Menu &amp; footer words</button><button data-m="cart">Cart &amp; form words</button><button data-m="langs">${T('Languages')}</button><button data-m="files">Files (photos &amp; videos)</button><button data-m="versions">${T('Earlier versions')}</button><button data-m="chat">${T('Chat assistant')}</button></div></div>
    <span class="sp"></span>
    <div class="dev"><button class="${DEV==='desktop'?'on':''}" data-dev="desktop">🖥 Computer</button><button class="${DEV==='phone'?'on':''}" data-dev="phone">📱 Phone</button></div>
    <span class="sp"></span>${LIVE?'':'<span class="demo">Demo · nothing is saved</span>'}
@@ -640,13 +668,13 @@ function drawTop(){
    <button class="pub" onclick="$('#bPub').click()">📣 ${T('Publish')}<span class="badge ${pending?'':'hide'}" id="dPubN">${pending}</span></button>`;
   d.querySelectorAll('.dm>button').forEach(b=>b.onclick=e=>{e.stopPropagation();const o=b.parentNode.classList.contains('open');d.querySelectorAll('.dm').forEach(x=>x.classList.remove('open'));if(!o)b.parentNode.classList.add('open')});
   d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{d.querySelectorAll('.dm').forEach(x=>x.classList.remove('open'));document.querySelectorAll('.mgr').forEach(m=>m.remove());
-    ({pages:()=>{stack.length=1;go(PAGES)},gallery:openGallery,store:openShop,colors:colorsScreen,fonts:fontsScreen,logo:logoScreen,contact:contactScreen,menuwords:()=>formScreen('Menu & footer','menu_and_footer',null),cart:()=>formScreen('Cart & form','cart_and_form'),langs:translations,versions,chat:chatScreen})[b.dataset.m]()});
+    ({pages:()=>{stack.length=1;go(PAGES)},gallery:openGallery,store:openShop,colors:colorsScreen,fonts:fontsScreen,logo:logoScreen,contact:contactScreen,menuwords:()=>formScreen('Menu & footer','menu_and_footer',null),cart:()=>formScreen('Cart & form','cart_and_form'),langs:translations,versions,chat:chatScreen,files:()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.')})[b.dataset.m]()});
   d.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{DEV=b.dataset.dev;drawTop();renderDesk()});
 }
 document.addEventListener('click',()=>document.querySelectorAll('.dtop .dm').forEach(x=>x.classList.remove('open')));
 
-/* ---------- live preview on a computer: edit, move or hide a part right on the page ---------- */
-function renderDesk(){
+/* ---------- demo preview (drawn) ---------- */
+function renderDeskMock(){
   const d=$('#desk');if(getComputedStyle(d).display==='none')return;
   d.innerHTML=siteHTML(true);
   const site=d.querySelector('.site');if(DEV==='desktop')site.classList.add('wide');
@@ -752,9 +780,11 @@ function manyPhotos(redraw){
 
 /* ---------- Banner video: choose a file, see it play, and check it is a real video ---------- */
 function pickVideo(cb){const f=document.createElement('input');f.type='file';f.accept='video/mp4,video/*';
-  f.onchange=()=>{const file=f.files[0];if(!file)return;if(LIVE){if(file.size>90*1048576){toast('This video is too big (over 90 MB). Please choose a shorter one.');return}const fr=new FileReader();fr.onload=()=>{UP['images/media/'+slug(file.name.replace(/\.\w+$/,''))+'.mp4']=fr.result.split(',')[1]};fr.readAsDataURL(file)}const url=URL.createObjectURL(file);const v=document.createElement('video');v.preload='metadata';v.muted=true;
-    v.onloadedmetadata=()=>{const ok=v.videoWidth>0&&v.duration>0.5;cb(url,ok?`✓ Real video: ${v.videoWidth}×${v.videoHeight}, ${Math.round(v.duration)} seconds, ${(file.size/1048576).toFixed(1)} MB${file.size>40*1048576?' (large: it is made smaller when you publish)':''}.`:'⚠ This file does not look like a video. The banner will show the photo instead.',slug(file.name.replace(/\.\w+$/,''))+'.mp4')};
-    v.onerror=()=>cb(url,'⚠ This file could not be played. Try an .mp4 video.',slug(file.name.replace(/\.\w+$/,''))+'.mp4');v.src=url};f.click()}
+  f.onchange=()=>{const file=f.files[0];if(!file)return;const name=slug(file.name.replace(/\.\w+$/,''))+'.mp4',p='images/media/'+name;let meta=null,read=!LIVE;const fire=()=>{if(meta&&read)cb(...meta)};
+    if(LIVE){if(file.size>90*1048576){toast('This video is too big (over 90 MB). Please choose a shorter one.');return}toast('Reading the video…');const fr=new FileReader();fr.onload=()=>{UP[p]=fr.result.split(',')[1];read=true;fire()};fr.readAsDataURL(file)}
+    const url=URL.createObjectURL(file);BLOB[p]=url;const v=document.createElement('video');v.preload='metadata';v.muted=true;
+    v.onloadedmetadata=()=>{const ok=v.videoWidth>0&&v.duration>0.5;meta=[url,ok?`✓ Real video: ${v.videoWidth}×${v.videoHeight}, ${Math.round(v.duration)} seconds, ${(file.size/1048576).toFixed(1)} MB${file.size>40*1048576?' (large: it is made smaller when you publish)':''}.`:'⚠ This file does not look like a video. The banner will show the photo instead.',name];fire()};
+    v.onerror=()=>{meta=[url,'⚠ This file could not be played. Try an .mp4 video.',name];fire()};v.src=url};f.click()}
 
 /* ---------- the real editor: load from and save to the site's storage ---------- */
 let SERVER={},UP={},HEAD=null,SAVING=Promise.resolve();
@@ -795,6 +825,111 @@ function liveVersions(){mgr(T('Earlier versions'),async body=>{body.innerHTML='<
   body.innerHTML=`<div class="card"><h3>Every save is kept</h3><div class="in"><p class="hint" style="margin-top:0">Press <b>Bring back</b> to return all texts, pieces and pages to how they were right after that change. It becomes a new save, so you can undo it the same way. Then press Publish.</p>
   ${list.map((v,i)=>{const d=new Date(v.when);return `<div class="ver"><span class="when">${d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}<br>${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span><span class="what">${esc(v.what)}${v.by?`<br><small style="color:var(--sheet-mute)">${esc(v.by)}</small>`:''}</span>${i?`<button class="btn ghost" data-v="${v.sha}">Bring back</button>`:'<small style="color:var(--sheet-mute)">now</small>'}</div>`}).join('')}</div></div>`;
   body.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>confirmSheet('Bring back this version?','All texts, pieces and pages go back to how they were after this change. Press Publish afterwards to put it live.','Bring back',async()=>{await SAVING;try{await api('/restore',{sha:b.dataset.v});await load();toast('Brought back. Press Publish to put it live.');refresh()}catch(e){alertSheet('Could not bring it back',e.message)}}))})}
+/* ---------- the real website as the preview (built in the browser from the same layout as Publish) ---------- */
+const PV={slug:'home',lang:'en',hash:''},BLOB={};let pvTimer=0,pvEditing=false;
+function pvSrc(p){if(BLOB[p])return BLOB[p];if(UP[p]&&!/\.mp4$/i.test(p))return 'data:image/jpeg;base64,'+UP[p];if(TH[p]&&!LIVE)return TH[p];return 'https://raw.githubusercontent.com/GregoryMagid85/rozinglass/'+(HEAD||'main')+'/'+p.split('/').map(encodeURIComponent).join('/')}
+function pvFile(){return 'content/pages/'+(PV.slug||'home')+'.json'}
+function pvPage(){return C[pvFile()]||C['content/pages/home.json']}
+function pvFrame(){const f=document.querySelector('.pvbox iframe.on');return f&&f.contentWindow}
+function pvHTML(ctl){return rgRender(C,{lang:PV.lang,slug:PV.slug==='home'?'':PV.slug,tpl:RGE_TPL.tpl,chat:RGE_TPL.chat,origin:location.origin,src:pvSrc,ctl,tail:`<script>window.RGE_CTL=${ctl?1:0};window.RGE_EDIT=${ctl&&PV.lang==='en'?1:0};<\/script><script src="/admin/preview.js"><\/script>`})}
+function pvMount(box,ctl){
+  if(!C['content/settings.json'])return;
+  let html;try{html=pvHTML(ctl)}catch(e){console.error(e);return}
+  const old=box.querySelector('iframe.on');if(old&&box._last===html&&!PV.hash)return;box._last=html;
+  box.querySelectorAll('iframe:not(.on)').forEach(x=>x.remove());
+  let y=0;try{y=old&&!PV.hash?old.contentWindow.scrollY:0}catch(e){}
+  const f=document.createElement('iframe');f.title='Your site';f.dataset.quiet=old?'1':'';f.dataset.y=y;f.dataset.hash=PV.hash||'';PV.hash='';
+  f.onload=()=>{requestAnimationFrame(()=>{f.classList.add('on');box.querySelectorAll('iframe').forEach(x=>{if(x!==f)x.remove()})})};
+  f.srcdoc=html;box.append(f);
+}
+function renderDesk(){
+  if(!LIVE||!window.rgRender||!window.RGE_TPL)return renderDeskMock();
+  const d=$('#desk');if(getComputedStyle(d).display==='none')return;
+  d.classList.add('real');let box=d.querySelector('.pvbox');
+  if(!box){d.innerHTML='<div class="pvtools"></div><div class="pvbox"></div>';box=d.querySelector('.pvbox')}
+  box.classList.toggle('phone',DEV==='phone');pvTools();
+  if(pvEditing)return;clearTimeout(pvTimer);pvTimer=setTimeout(()=>pvMount(box,true),40);
+}
+function pvTools(){const t=$('#desk .pvtools');if(!t)return;
+  const pages=Object.keys(C).filter(k=>/^content\/pages\/[^/]+\.json$/.test(k)).map(k=>[k.split('/').pop().replace('.json',''),C[k].title_en||'Home']).sort((a,b)=>a[0]==='home'?-1:b[0]==='home'?1:0);
+  t.innerHTML=`<label>Page <select id="pvpg">${pages.map(([v,n])=>`<option value="${esc(v)}" ${v===PV.slug?'selected':''}>${esc(v==='home'?'Home':n)}</option>`).join('')}</select></label>
+   <label>Language <select id="pvl">${[['en','English'],['he','עברית'],['ru','Русский']].map(([v,n])=>`<option value="${v}" ${v===PV.lang?'selected':''}>${n}</option>`).join('')}</select></label>
+   <span class="hint">${PV.lang==='en'?'Click any text on the page to change it. Hover a part for Edit, move, hide and +.':'Texts are changed in English; Hebrew and Russian are translated when you publish (fix them in Settings → Languages).'}</span>`;
+  $('#pvpg',t).onchange=e=>RGE.go(e.target.value);$('#pvl',t).onchange=e=>RGE.lang(e.target.value);
+}
+function pvPeek(k,v){const w=pvFrame();if(!w||PV.lang!=='en')return;try{w.document.querySelectorAll('[data-t="'+k+'"]').forEach(el=>{el.textContent=v})}catch(e){}}
+function textOwner(k){let f=null;Object.keys(C).sort().forEach(x=>{if(/^content\/sections\/[^/]+\.json$/.test(x)&&C[x].texts&&k in C[x].texts)f=x});return f}
+function editTextBlock(file,i){const p=deep(C[file]),blk=p.sections[i];
+  mgr('Text section',body=>{
+    body.innerHTML=`<div class="card"><h3>Text</h3><div class="in"><div class="field"><label>Heading <small>optional</small></label><input type="text" id="th" value="${esc(blk.heading_en||'')}"></div>
+     <div class="field"><label>Text</label><div class="rte"><div class="bar"><button data-c="bold"><b>B</b></button><button data-c="italic"><i>I</i></button><button data-c="insertUnorderedList">• List</button><button data-c="createLink">Link</button></div><div class="ed" contenteditable="true" id="tb">${blk.body_en||''}</div></div></div>
+     <p class="hint">Tip: you can also click the text right on the page and type.</p></div></div>`;
+    body.querySelectorAll('[data-c]').forEach(b=>b.onmousedown=e=>{e.preventDefault();const c=b.dataset.c;if(c==='createLink'){if(window.getSelection().toString())document.execCommand(c,false,'https://')}else document.execCommand(c)});
+    $('#th',body).oninput=e=>blk.heading_en=e.target.value;$('#tb',body).oninput=e=>blk.body_en=e.target.innerHTML;
+  },()=>{C[file]=p;saved()});
+}
+const LAYOUTS=[
+  {k:'text',n:'Text',d:'A heading and a few paragraphs.',pic:'<i style="height:6px;width:60%"></i><i></i><i></i><i style="width:70%"></i>',make:()=>({heading_en:'New section',body_en:'<p>Write here…</p>'})},
+  {k:'photo',n:'Text with a photo',d:'A photo beside the text (under it on phones).',photo:1,pic:'<b></b><span><i style="height:6px;width:60%"></i><i></i><i style="width:70%"></i></span>',make:p=>({heading_en:'New section',body_en:`<div class="rge-split"><img src="${p}" alt=""><div><p>Write here…</p></div></div>`})},
+  {k:'big',n:'Large photo',d:'One photo across the section, with a line under it.',photo:1,pic:'<b style="width:100%;height:38px"></b><i style="width:50%;margin:auto"></i>',make:p=>({heading_en:'',body_en:`<figure class="rge-wide"><img src="${p}" alt=""><figcaption>Write a caption…</figcaption></figure>`})},
+  {k:'quote',n:'Quote',d:'Words from a client or from Olga, in large letters.',pic:'<i style="height:9px;width:80%;margin:auto"></i><i style="width:40%;margin:auto"></i>',make:()=>({heading_en:'',body_en:'<blockquote class="rge-quote"><p>“Write the words here…”</p><cite>— Name</cite></blockquote>'})},
+  {k:'button',n:'Text and a button',d:'A short invitation with a button that opens the chat.',pic:'<i style="width:70%;margin:auto"></i><b style="width:34%;height:12px;margin:auto"></b>',make:()=>({heading_en:'',body_en:'<div class="rge-cta"><p>Have an idea for a piece?</p><p><a class="btn" href="#contact">Talk to Olga</a></p></div>'})}];
+window.RGE={
+  go(slug,lang,hash){PV.slug=C['content/pages/'+(slug||'home')+'.json']?(slug||'home'):'home';if(lang)PV.lang=lang;PV.hash=hash||'';const b=$('#desk .pvbox')||$('.pvwrap .pvbox');if(b){b._last='';renderDesk();if(b.closest('.pvwrap'))pvMount(b,false)}},
+  lang(l){PV.lang=l;renderDesk();const b=$('.pvwrap .pvbox');if(b)pvMount(b,false)},
+  info(){const p=pvPage();return {types:(p.sections||[]).map(b=>b.type),edit:PV.lang==='en',slug:C[pvFile()]?PV.slug:'home',lang:PV.lang}},
+  act(a,i){const file=C[pvFile()]?pvFile():'content/pages/home.json',p=C[file],s=p.sections,blk=s[i];if(!blk)return;
+    if(a==='edit'){if(blk.type==='text')return editTextBlock(file,i);if(blk.type==='banner'){stack.length=1;return go(HOMEPAGE)}return editBlock(blk.type)}
+    if(a==='up'||a==='down'){const j=i+(a==='up'?-1:1);if(j<0||j>=s.length||s[j].type==='banner'||blk.type==='banner')return;[s[i],s[j]]=[s[j],s[i]];saved('Moved.');if(stack[stack.length-1]===PAGES)draw();return}
+    if(a==='hide'){blk.hidden=!blk.hidden;saved(blk.hidden?'Hidden from the site.':'Shown on the site.');if(stack[stack.length-1]===PAGES)draw();return}
+    if(a==='del')confirmSheet('Remove this section?','It disappears from the page. You can bring it back with Undo or Earlier versions.','Remove',()=>{s.splice(i,1);saved('Section removed.');if(stack[stack.length-1]===PAGES)draw()})},
+  add(after){const file=C[pvFile()]?pvFile():'content/pages/home.json',p=C[file];p.sections=p.sections||[];
+    const have=new Set(p.sections.map(b=>b.type)),built=Object.keys(BLOCKNAME).filter(t=>t!=='banner'&&!have.has(t));
+    sheet(`<h3>Add a section</h3><div class="lays">${LAYOUTS.map(L=>`<button class="lay" data-l="${L.k}"><span class="lp">${L.pic}</span><b>${L.n}</b><small>${L.d}</small></button>`).join('')}</div>
+      ${built.length?`<p class="hint" style="margin:14px 0 6px">Parts of the site that are not on this page:</p>${built.map(t=>`<button class="row" data-b="${t}">${esc(BLOCKNAME[t])}</button>`).join('')}`:''}`,(sh,close)=>{
+      const put=(blk)=>{p.sections.splice(after+1,0,blk);saved('Section added.');close();if(stack[stack.length-1]===PAGES)draw();return after+1};
+      sh.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const L=LAYOUTS.find(x=>x.k===b.dataset.l);if(L.photo){close();pick(ph=>{p.sections.splice(after+1,0,Object.assign({type:'text'},L.make(ph)));saved('Section added. Click its text to write.');if(stack[stack.length-1]===PAGES)draw()})}else put(Object.assign({type:'text'},L.make()))});
+      sh.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>put({type:b.dataset.b}));
+    })},
+  setText(k,v){const f=textOwner(k);if(!f)return;const t=C[f].texts;if(t[k]&&typeof t[k]==='object')t[k].en=v;else t[k]=v;
+    document.querySelectorAll('.mgr [data-k="'+k+'"]').forEach(i=>{if(i.value!==v){i.value=v;i.dispatchEvent(new Event('input'))}})},
+  setField(i,f,v){const file=C[pvFile()]?pvFile():'content/pages/home.json',blk=(C[file].sections||[])[i];if(blk)blk[f+'_en']=v},
+  start(){pvEditing=true},
+  done(changed){pvEditing=false;if(changed)saved('Text changed.');else renderDesk()},
+  photo(i,img){const file=C[pvFile()]?pvFile():'content/pages/home.json',blk=(C[file].sections||[])[i];if(!blk)return;pick(p=>{blk.body_en=String(blk.body_en||'').split(img).join(p);saved('Photo replaced.')})}
+};
+$('#bPrev').onclick=()=>{
+  if(!LIVE||!window.rgRender||!window.RGE_TPL){const w=document.createElement('div');w.className='pvwrap';w.innerHTML=`<div class="pvbar"><b>Preview · your changes, before publishing</b><button style="color:#fff" aria-label="Close">${ICON.x}</button></div><div class="pvscroll">${siteHTML()}</div>`;document.body.append(w);$('button',w).onclick=()=>w.remove();return}
+  const w=document.createElement('div');w.className='pvwrap';w.innerHTML=`<div class="pvbar"><b>Your site, with your saved changes</b><button style="color:#fff" aria-label="Close">${ICON.x}</button></div><div class="pvbox"></div>`;
+  document.body.append(w);$('button',w).onclick=()=>w.remove();pvMount($('.pvbox',w),false);
+};
+
+/* ---------- Files: everything stored for the site (photos, videos), where each is used ---------- */
+function usedIn(p){const out=[];for(const k of Object.keys(C)){if(k.startsWith('content/translations/')||k==='content/order.json'||k==='content/library.json')continue;if(JSON.stringify(C[k]).includes(p)){const v=C[k];
+  out.push(k.startsWith('content/gallery/')?'Gallery · '+(v.title_en||''):k.startsWith('content/shop/')?'Store · '+(v.title_en||''):k.startsWith('content/pages/')?'Page · '+(v.title_en||'Home'):k==='content/sections/top_banner.json'?(/\.mp4$/i.test(p)?'Top banner video':'Top banner photo'):k==='content/sections/menu_and_footer.json'?'Logo / tab icon':k==='content/sections/artist_statement.json'?'Artist statement photo':k==='content/settings.json'?'Design':k.split('/').pop().replace('.json','').replace(/_/g,' '))}}return out}
+function replaceEverywhere(a,b){const Q='\\"';for(const k of Object.keys(C)){const s=JSON.stringify(C[k]);if(s.includes(a)){C[k]=JSON.parse(s.split('"'+a+'"').join('"'+b+'"').split('"/'+a+'"').join('"'+b+'"').split(Q+a+Q).join(Q+b+Q).split(Q+'/'+a+Q).join(Q+b+Q))}}}
+function filesScreen(){mgr('Files',async body=>{
+  body.innerHTML='<p class="hint">Loading…</p>';let list=[];try{list=await api('/files')}catch(e){body.innerHTML='<p>'+esc(e.message)+'</p>';return}
+  const kind=p=>/\.(mp4|mov|webm)$/i.test(p)?'video':/\.(jpe?g|png|webp|gif)$/i.test(p)?'photo':'other';
+  let filter='all';
+  const paint=()=>{const rows=list.filter(f=>!/\/previews\/|\/swatches\//.test(f.path)&&(filter==='all'||kind(f.path)===filter||(filter==='unused'&&!usedIn(f.path).length)));
+    body.innerHTML=`<div class="tabs">${[['all','All'],['photo','Photos'],['video','Videos'],['unused','Not used']].map(([k,n])=>`<button class="${filter===k?'on':''}" data-f="${k}">${n}</button>`).join('')}</div>
+     <div class="center" style="margin:10px 0 14px"><button class="btn blue" id="up">+ Upload photo</button> <button class="btn ghost" id="upv">+ Upload video</button></div>
+     <p class="hint">${rows.length} files. Everything here is stored with the site. <b>Replace</b> swaps a file everywhere it is used.</p>
+     <div class="files">${rows.map(f=>{const u=usedIn(f.path),k=kind(f.path);return `<div class="fcard"><div class="fpic" ${k==='photo'?`style="${bg(f.path)}"`:''}>${k==='video'?'<span>▶</span>':''}</div><div class="fmeta"><b title="${esc(f.path)}">${esc(f.path.split('/').pop())}</b><small>${(f.size/1048576).toFixed(f.size>1048576?1:2)} MB · ${u.length?esc(u.slice(0,2).join(', '))+(u.length>2?' +'+(u.length-2):''):'<i>not used</i>'}</small>
+       <div class="facts">${k==='video'?`<button data-play="${esc(f.path)}">Play</button><button data-hero="${esc(f.path)}">Use as banner video</button>`:''}${k==='photo'?`<button data-open="${esc(f.path)}">View</button>`:''}${k!=='other'?`<button data-rep="${esc(f.path)}">Replace</button>`:''}</div></div></div>`}).join('')}</div>`;
+    body.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;paint()});
+    $('#up',body).onclick=()=>pick(p=>{const lib=C['content/library.json']=C['content/library.json']||{files:[]};lib.files.push(p);list.unshift({path:p,size:(UP[p]||'').length*.75});saved('Photo uploaded.');paint()});
+    $('#upv',body).onclick=()=>pickVideo((url,check,name)=>{const p='images/media/'+name;BLOB[p]=url;const lib=C['content/library.json']=C['content/library.json']||{files:[]};if(!lib.files.includes(p))lib.files.push(p);list.unshift({path:p,size:(UP[p]||'').length*.75});saved('Video uploaded.');paint()});
+    body.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>open(pvSrc(b.dataset.open),'_blank'));
+    body.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>sheet(`<h3>${esc(b.dataset.play.split('/').pop())}</h3><video class="vid" style="max-height:60vh" src="${esc(pvSrc(b.dataset.play))}" controls autoplay muted playsinline></video>`));
+    body.querySelectorAll('[data-hero]').forEach(b=>b.onclick=()=>{const tb=C['content/sections/top_banner.json'];tb.video=b.dataset.hero;tb.video_check='✓ Chosen from Files';saved('Banner video changed.');paint()});
+    body.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{const a=b.dataset.rep;
+      const done=(p)=>{replaceEverywhere(a,p);saved('Replaced everywhere it was used.');list.unshift({path:p,size:(UP[p]||'').length*.75});paint()};
+      if(kind(a)==='video')pickVideo((url,check,name)=>{const p='images/media/'+name;BLOB[p]=url;if(/^⚠/.test(check))return alertSheet('Not a video',check);done(p)});else pick(done)});
+  };paint();
+})}
+
 async function load(){
   const r=await api('/content');HEAD=r.head;D.palette=r.palette;
   Object.keys(C).forEach(k=>delete C[k]);for(const k in r.content){if(k.endsWith('.published.json'))continue;C[k]=r.content[k]}

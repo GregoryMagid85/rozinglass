@@ -1,0 +1,221 @@
+/* Rozin Glass Editor: builds the real website page in the browser, exactly like build.py does on Publish,
+   so the editor can show the actual site (same layout, styles, scripts, video) with unsaved and unpublished changes.
+   Keep in step with build.py.  Used as: rgRender(C, {lang, slug, tpl, chat, origin, src(path), ctl}) -> full HTML. */
+(function () {
+  'use strict';
+  var LANGS = ['en', 'he', 'ru'];
+  function e(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#x27;' }[c]; }); }
+  function rep(s, a, b) { return s.split(a).join(b); }
+  function base(p) { return p.split('/').pop().replace(/\.[^.]*$/, ''); }
+  function cmp(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
+  function clone(x) { return JSON.parse(JSON.stringify(x == null ? null : x)); }
+  function strip(p) { return String(p || '').replace(/^\/+/, ''); }
+  function photoKey(p) {
+    if (!p) return '';
+    var rel = strip(p).replace(/\.[^./]*$/, '').replace(/^images\/(media\/)?/, '');
+    return rel.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+  /* colorsys.rgb_to_hls / hls_to_rgb */
+  function rgb2hls(r, g, b) {
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), sum = mx + mn, rg = mx - mn, l = sum / 2, s, h;
+    if (mn === mx) return [0, l, 0];
+    s = l <= 0.5 ? rg / sum : rg / (2 - mx - mn);
+    var rc = (mx - r) / rg, gc = (mx - g) / rg, bc = (mx - b) / rg;
+    h = r === mx ? bc - gc : g === mx ? 2 + rc - bc : 4 + gc - rc;
+    h = ((h / 6) % 1 + 1) % 1;
+    return [h, l, s];
+  }
+  function hv(m1, m2, h) { h = (h % 1 + 1) % 1; if (h < 1 / 6) return m1 + (m2 - m1) * h * 6; if (h < 0.5) return m2; if (h < 2 / 3) return m1 + (m2 - m1) * (2 / 3 - h) * 6; return m1; }
+  function hls2rgb(h, l, s) { if (s === 0) return [l, l, l]; var m2 = l <= 0.5 ? l * (1 + s) : l + s - l * s, m1 = 2 * l - m2; return [hv(m1, m2, h + 1 / 3), hv(m1, m2, h), hv(m1, m2, h - 1 / 3)]; }
+  function darker(hx, f) {
+    hx = hx.replace(/^#/, ''); var c = [0, 2, 4].map(function (i) { return parseInt(hx.substr(i, 2), 16) / 255; });
+    var hls = rgb2hls(c[0], c[1], c[2]); c = hls2rgb(hls[0], hls[1] * (f || 0.8), hls[2]);
+    return '#' + c.map(function (v) { return ('0' + Math.trunc(v * 255).toString(16)).slice(-2); }).join('');
+  }
+  function color(v, dflt) { var m = /#?([0-9a-fA-F]{6})(?:\.png)?$/.exec(v || ''); return m ? '#' + m[1].toLowerCase() : dflt; }
+  var FONTS = { 'Oswald': 'Oswald:wght@400;500;600', 'Playfair Display': 'Playfair+Display:wght@400;600', 'Cormorant Garamond': 'Cormorant+Garamond:wght@400;600',
+    'Montserrat': 'Montserrat:wght@400;500;600', 'Raleway': 'Raleway:wght@400;500;600', 'Josefin Sans': 'Josefin+Sans:wght@400;600',
+    'Open Sans': 'Open+Sans:wght@400;600;700', 'Lato': 'Lato:wght@400;700', 'Nunito Sans': 'Nunito+Sans:wght@400;600;700', 'Lora': 'Lora:wght@400;600', 'Source Sans 3': 'Source+Sans+3:wght@400;600;700' };
+  var META = { en: 'Olga Rozin – Art In Glass | Hand-blown glass, Ramat Gan', he: 'אולגה רוזין – אמנות בזכוכית | זכוכית מנופחת בעבודת יד, רמת גן', ru: 'Ольга Розин – Искусство в стекле | Выдувное стекло ручной работы, Рамат-Ган' };
+  var BLOCK_IDS = { banner: 'hero', statement: 'statement', gallery: 'gallery', shop: 'shop', custom: 'custom', experience: 'experience', contact: 'contact' };
+
+  window.rgRender = function (C, o) {
+    var l = LANGS.indexOf(o.lang) >= 0 ? o.lang : 'en';
+    var files = Object.keys(C).sort(cmp);
+    var S = clone(C['content/settings.json'] || {}); S.design = S.design || {};
+    var TRX = {};
+    files.forEach(function (f) {
+      if (f.indexOf('content/translations/') !== 0 || !/\.json$/.test(f)) return;
+      var src = 'content/' + base(f).replace(/--/g, '/') + '.json';
+      ((C[f] || {}).items || []).forEach(function (it) { TRX[src + '\u0000' + it.id] = it; });
+    });
+    function trl(file, tid, lang, en) { var v = lang !== 'en' ? (TRX[file + '\u0000' + tid] || {})[lang] : null; return String(v || en || '').trim(); }
+    var SEC = {};
+    files.forEach(function (f) { if (/^content\/sections\/[^/]+\.json$/.test(f)) SEC[base(f)] = C[f] || {}; });
+    var ed = SEC.education_and_experience || {}, CV = {};
+    ['education', 'work', 'exhibitions', 'awards'].forEach(function (k) { CV[k] = ed[k] || []; });
+    S.contact = (SEC.contact || {}).details || {};
+    var tb = SEC.top_banner || {};
+    S.design.hero_image = tb.photo; S.design.hero_video = String(tb.video_check || '').indexOf('⚠') === 0 ? null : tb.video;
+    S.design.statement_image = (SEC.artist_statement || {}).photo;
+    S.gallery = { first_count: (SEC.gallery || {}).first_count, carousel_seconds: (SEC.gallery || {}).carousel_seconds };
+    function num(v) { return typeof v === 'number' ? v : 999; }
+    function coll(folder) {
+      var items = [];
+      files.forEach(function (f) {
+        if (f.indexOf('content/' + folder + '/') !== 0 || !/\.json$/.test(f)) return;
+        var d = clone(C[f]) || {}; d._slug = base(f); d._file = f;
+        (d.sections || []).forEach(function (b, i) { if (b && typeof b === 'object') { b._file = f; b._prefix = 'sections/' + i + '/'; b._i = i; } });
+        var parts = f.split('/'), sub = parts[parts.length - 2];
+        if (folder === 'gallery' && !d.category && (sub === 'blown' || sub === 'sculpted')) d.category = sub;
+        if (!d.hidden) items.push(d);
+      });
+      return items.sort(function (a, b) { return num(a.order) - num(b.order) || cmp(a._slug, b._slug); });
+    }
+    function fl(d, name, lang) { var en = d[name + '_en'] || ''; return d._file ? trl(d._file, (d._prefix || '') + name, lang, en) : String(en).trim(); }
+    var ORDER = C['content/order.json'] || {};
+    function arrange(items, folder) {
+      var pos = {};
+      (ORDER[folder] || []).forEach(function (p, i) {
+        p = (p && typeof p === 'object' ? (p.piece || '') : (p || '')); p = String(p).replace(/^\//, '');
+        var a = p.trim().toLowerCase(), b = base(p);
+        if (!(a in pos)) pos[a] = i; if (!(b in pos)) pos[b] = i;
+      });
+      function k1(d) { var t = fl(d, 'title', 'en').toLowerCase(); return t in pos ? pos[t] : (d._slug in pos ? pos[d._slug] : 10000); }
+      return items.slice().sort(function (a, b) { return k1(a) - k1(b) || num(a.order) - num(b.order); });
+    }
+    var GALLERY = arrange(coll('gallery'), 'gallery'), SHOP = arrange(coll('shop'), 'shop'), PAGES = arrange(coll('pages'), 'pages');
+    var TX = { en: {}, he: {}, ru: {} };
+    Object.keys(SEC).forEach(function (name) {
+      var t = SEC[name].texts || {};
+      Object.keys(t).forEach(function (k) {
+        var en = t[k] && typeof t[k] === 'object' ? (t[k].en || '') : (t[k] || '');
+        TX.en[k] = en; TX.he[k] = trl('content/sections/' + name + '.json', k, 'he', en); TX.ru[k] = trl('content/sections/' + name + '.json', k, 'ru', en);
+      });
+    });
+
+    /* photos: the site uses images/<key>.jpg and images/<key>-sm.jpg; unpublished ones fall back to the original */
+    var FB = {};
+    function photo(p) { if (!p) return ''; var k = photoKey(p), u = o.src(strip(p)); FB['images/' + k + '.jpg'] = u; FB['images/' + k + '-sm.jpg'] = u; return k; }
+    function media(p) { p = strip(p); if (p) FB[p] = o.src(p); return p; }
+
+    var gallery = GALLERY.map(function (g) { return { title: fl(g, 'title', 'en'), cat: g.category || 'blown', images: (g.images || []).filter(Boolean).map(photo), featured: !!g.featured, 'new': !!g['new'] }; }).filter(function (g) { return g.images.length; });
+    var products = SHOP.map(function (p) {
+      var imgs = (p.images || []).filter(Boolean).map(photo), price = p.price;
+      return { id: p._slug, title: fl(p, 'title', 'en'), price: typeof price === 'number' && price > 0 ? price : null, image: imgs[0] || '', paypal: String(p.paypal || '').trim(),
+        status: p.status || 'soon', desc: fl(p, 'description', 'en') ? LANGS.map(function (x) { return fl(p, 'description', x); }) : null };
+    });
+    var titles = {};
+    GALLERY.concat(SHOP).forEach(function (g) { var t = fl(g, 'title', 'en'); if (t) titles[t] = [fl(g, 'title', 'he'), fl(g, 'title', 'ru')]; });
+    var c = S.contact;
+    var data = { phone: c.phone, whatsapp: String(c.whatsapp || '').replace(/\D/g, ''), email: String(c.email || '').split('@'),
+      instagram: c.instagram, facebook: c.facebook, youtube: c.youtube,
+      first_count: parseInt(S.gallery.first_count, 10) || 8, carousel_seconds: parseFloat(S.gallery.carousel_seconds) || 4.2,
+      gallery: gallery, products: products };
+
+    /* ---------- layout ---------- */
+    var tpl = rep(o.tpl, '{{CHAT_MARKUP}}', o.chat);
+    tpl = rep(tpl, 'tel:+972546437772', 'tel:+' + data.whatsapp); tpl = rep(tpl, '+972-54-643-7772', e(c.phone));
+    tpl = rep(tpl, 'https://www.instagram.com/olga_rozin/', e(c.instagram)); tpl = rep(tpl, 'https://www.facebook.com/olga.rozin.5', e(c.facebook)); tpl = rep(tpl, 'https://youtu.be/Et8KFwQmsZY', e(c.youtube));
+    tpl = rep(tpl, 'https://wa.me/972546437772', 'https://wa.me/' + data.whatsapp);
+    var d = S.design, heroImg = media(d.hero_image || 'images/hero.jpg');
+    tpl = rep(tpl, 'images/hero.jpg', e(heroImg));
+    if (d.hero_video) tpl = rep(tpl, 'images/hero.mp4', e(media(d.hero_video)));
+    else tpl = tpl.replace(/<video [^>]*>[\s\S]*?<\/video>/, '');
+    if (d.statement_image) tpl = rep(tpl, 'images/olga-at-work.jpg', e(media(d.statement_image)));
+    var logo = strip((SEC.menu_and_footer || {}).logo);
+    if (logo) FB['images/logo.png'] = o.src(logo);
+    function cvlist(items) { return '<ul>' + (items || []).map(function (i) { return '<li><b>' + e(i.year == null ? '' : String(i.year)) + '</b><span>' + e(i.text || '') + '</span></li>'; }).join('') + '</ul>'; }
+    var cvk = ['education', 'work', 'exhibitions', 'awards'], ci = 0;
+    tpl = tpl.replace(/(<div class="acc-body" dir="ltr">)<ul>[\s\S]*?<\/ul>/g, function (m, a) { return a + cvlist(CV[cvk[ci++]]); });
+    var accent = color(d.accent, '#37718d'), hl = color(d.highlight, '#e8742a');
+    var hf = FONTS[d.heading_font] ? d.heading_font : 'Oswald', bf = FONTS[d.body_font] ? d.body_font : 'Open Sans';
+    var fonts = 'https://fonts.googleapis.com/css2?family=' + FONTS[hf] + '&family=' + FONTS[bf] + '&family=Heebo:wght@400;500;700&display=swap';
+    tpl = tpl.replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]*">/, function () { return '<link rel="stylesheet" href="' + fonts + '">'; });
+    var style = ':root{--teal:' + accent + ';--teal-dark:' + darker(accent) + ';--hl:' + hl + ';--head:"' + hf + '","Arial Narrow",Arial,sans-serif;--body:"' + bf + '",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}';
+    tpl = tpl.replace('<link rel="stylesheet" href="chat.css">', function () { return '<link rel="stylesheet" href="chat.css">\n<style id="rg-design">' + style + '</style>'; });
+
+    /* ---------- pages are built from blocks ---------- */
+    var mainHtml = (/<main id="top">([\s\S]*?)<\/main>/.exec(tpl) || ['', ''])[1], BLOCKS = {};
+    mainHtml.replace(/\n  <section (?:class="hero"|id="(\w+)")[^>]*>[\s\S]*?\n  <\/section>/g, function (m, id) { BLOCKS[id || 'hero'] = m; return m; });
+    var STUBS = { hero: '<div class="hero"><div class="t"></div></div>',
+      gallery: '<div id="grid"></div><div><button id="grid-more"></button></div><div id="viewport"><div id="track"></div></div><div id="dots"></div><button id="car-prev"></button><button id="car-next"></button>',
+      shop: '<div id="products"></div>' };
+    var HOME = PAGES.filter(function (p) { return p._slug === 'home'; })[0] || null;
+    var LIVE = PAGES.filter(function (p) { return p.published !== false && ((p.sections || []).length || p._slug === 'home'); });
+    if (!HOME) { HOME = { _slug: 'home', title_en: 'Home', sections: Object.keys(BLOCK_IDS).map(function (t) { return { type: t }; }) }; LIVE.unshift(HOME); }
+    function slugOf(p) { return p === HOME ? '' : p._slug; }
+    var WHERE = {};
+    LIVE.forEach(function (p) { (p.sections || []).forEach(function (b) { if (!(b.type in WHERE)) WHERE[b.type] = slugOf(p); }); });
+    function path(lang, slug) { return (lang === 'en' ? '' : lang + '/') + (slug ? slug + '/' : ''); }
+
+    function assemble(p, lang) {
+      var parts = [], used = {};
+      (p.sections || []).forEach(function (blk, i) {
+        var t = blk.type, h = null;
+        if (blk.hidden && !o.ctl) return;
+        if (t === 'text') {
+          var body = fl(blk, 'body', lang).replace(/(src|href)="\//g, '$1="'), hd = fl(blk, 'heading', lang);
+          (body.match(/images\/media\/[^"'\s)]+/g) || []).forEach(media);
+          h = '\n  <section class="sec sec-text"><div class="wrap">' + (hd ? '<div class="title rv"><h2 class="kin">' + e(hd) + '</h2></div>' : '') + '<div class="prose rv">' + body + '</div></div></section>';
+        } else if (BLOCK_IDS[t] && BLOCKS[BLOCK_IDS[t]] && !used[BLOCK_IDS[t]]) { used[BLOCK_IDS[t]] = 1; h = BLOCKS[BLOCK_IDS[t]]; }
+        if (h != null) parts.push({ h: h, i: i, t: t, hidden: !!blk.hidden });
+      });
+      if (p !== HOME && ((p.sections || [{}])[0] || {}).type !== 'banner')
+        parts.unshift({ h: '\n  <section class="sec page-head"><div class="wrap"><div class="title rv"><h2 class="kin">' + e(fl(p, 'title', lang)) + '</h2></div></div></section>', i: -1 });
+      var n = 0;
+      var out = parts.map(function (x) {
+        var s = x.h;
+        if (!(s.indexOf('\n  <section class="hero"') === 0 || s.indexOf('page-head') >= 0) && s.indexOf('sec-custom') < 0 && !x.hidden) {
+          s = s.replace(/class="sec(?: alt)?/, 'class="' + (n % 2 ? 'sec alt' : 'sec')); n++;
+        }
+        if (o.ctl && x.i >= 0) s = s.replace('<section', '<section data-rge="' + x.i + '" data-rge-type="' + x.t + '"' + (x.hidden ? ' data-rge-hidden' : ''));
+        return s;
+      });
+      var stubs = Object.keys(STUBS).filter(function (k) { return !used[k]; }).map(function (k) { return STUBS[k]; }).join('');
+      return '<main id="top"' + (p === HOME ? '' : ' class="subpage"') + '>' + out.join('') + '\n' + (stubs ? '<div hidden id="rg-stubs">' + stubs + '</div>' : '') + '</main>';
+    }
+
+    var p = o.slug && o.slug !== 'home' ? PAGES.filter(function (q) { return q._slug === o.slug; })[0] || HOME : HOME;
+    var slug = slugOf(p), dt = TX[l], s = tpl;
+    var title = p === HOME ? META[l] : fl(p, 'title', l) + ' – ' + (l === 'he' ? 'אולגה רוזין' : l === 'ru' ? 'Ольга Розин' : 'Olga Rozin');
+    s = s.replace(/<main id="top">[\s\S]*?<\/main>/, function () { return assemble(p, l); });
+    s = s.replace('<html lang="en" translate="no">', '<html lang="' + l + '" dir="' + (l === 'he' ? 'rtl' : 'ltr') + '" translate="no">');
+    s = s.replace(/<title>[\s\S]*?<meta property="og:url"[^>]*>\n/, function () { return '<title>' + e(title) + '</title>\n'; });
+    s = s.replace(/<(\w+)([^>]*?) data-t="(\w+)"([^>]*)>([^<]*)<\/\1>/g, function (m, a, b, k, c2, txt) { return '<' + a + b + ' data-t="' + k + '"' + c2 + '>' + e(k in dt ? dt[k] : txt) + '</' + a + '>'; });
+    s = s.replace(/data-t-aria="(\w+)"([^>]*?)aria-label="[^"]*"/g, function (m, k, b) { return 'data-t-aria="' + k + '"' + b + 'aria-label="' + e(dt[k] || '') + '"'; });
+    s = s.replace(/data-t-alt="(\w+)"([^>]*?)alt="[^"]*"/g, function (m, k, b) { return 'data-t-alt="' + k + '"' + b + 'alt="' + e(dt[k] || '') + '"'; });
+    s = s.replace(/<a href="(#)(statement|gallery|shop|experience|contact)"([^>]*)>(.*?)<\/a>/g, function (m, h, sec, attrs, inner) {
+      if (!(sec in WHERE)) return '';
+      var target = WHERE[sec], href = target === slug ? '#' + sec : (path(l, target) || './') + '#' + sec;
+      return '<a href="' + href + '"' + attrs + '>' + inner + '</a>';
+    });
+    s = rep(s, '<li></li>', '');
+    if (slug) s = rep(s, 'href="#top"', 'href="' + (path(l) || './') + '"');
+    if (!('shop' in WHERE)) s = s.replace(/\s*<button class="ib" type="button" id="open-cart"[\s\S]*?<\/button>/, '');
+    var links = LIVE.filter(function (q) { return q.show_in_menu && q !== HOME; }).map(function (q) { return '<a href="' + path(l, slugOf(q)) + '">' + e(fl(q, 'title', l)) + '</a>'; }).join('');
+    if (links) {
+      s = s.replace('</nav>\n    <div class="right">', function () { return links + '</nav>\n    <div class="right">'; });
+      s = s.replace(/(<ul class="menu-list">[\s\S]*?)(\n    <\/ul>)/, function (m, a, b) { return a + (links.match(/<a [^>]*>.*?<\/a>/g) || []).map(function (x) { return '<li>' + x + '</li>'; }).join('') + b; });
+      s = s.replace(/(<footer>\s*<nav aria-label="Footer">[\s\S]*?)(<\/nav>)/, function (m, a, b) { return a + links + b; });
+    }
+
+    /* ---------- preview only: no analytics, data inline, photos that aren't published yet still show ---------- */
+    s = s.replace(/<script async src="https:\/\/www\.googletagmanager\.com[^>]*><\/script>\n?/, '').replace(/<script>window\.dataLayer[\s\S]*?<\/script>\n?/, '');
+    var esc = function (x) { return JSON.stringify(x).replace(/</g, '\\u003c'); };
+    var boot = '<base href="' + o.origin + '/">\n<script>window.RG_PREVIEW=1;window.RG_PREVIEW_LANG=' + esc(l) + ';window.RGE_FB=' + esc(FB) + ';' +
+      '(function(){function fb(u){try{var p=new URL(u,document.baseURI).pathname.replace(/^\\/+/,"");return RGE_FB[decodeURIComponent(p)]||RGE_FB[p]}catch(e){}}' +
+      'document.addEventListener("error",function(ev){var t=ev.target,f;if(!t||!t.tagName)return;' +
+      'if(t.tagName==="IMG"&&!t.dataset.rgeFb&&(f=fb(t.currentSrc||t.src))){t.dataset.rgeFb=1;t.dataset.rgeOrig=t.getAttribute("src");t.src=f}' +
+      'else if(t.tagName==="SOURCE"&&(f=fb(t.src))){var v=t.parentNode;t.remove();if(v&&!v.dataset.rgeFb){v.dataset.rgeFb=1;v.src=f;v.load()}}},true);' +
+      'window.rgeFixBg=function(el){var m=/url\\(["\']?([^"\')]+)/.exec(el.style.backgroundImage||"");if(!m)return;var f=fb(m[1]);if(!f)return;var i=new Image();i.onerror=function(){el.style.backgroundImage="url(\'"+f+"\')"};i.src=m[1]};' +
+      '})();<\/script>\n';
+    s = s.replace(/<head>/, function () { return '<head>\n' + boot; });
+    if (FB['images/logo.png']) s = s.replace(/src="images\/logo\.png"/g, function () { return 'src="' + e(FB['images/logo.png']) + '"'; });
+    s = s.replace(/<script src="content\.js"><\/script>\n?<script src="i18n\.js"><\/script>/, function () {
+      return '<script>window.RG=' + esc(data) + ';window.RG_T=' + esc(TX) + ';window.RG_TITLES=' + esc(titles) + ';<\/script>';
+    });
+    if (o.tail) s = s.replace('</body>', function () { return o.tail + '\n</body>'; });
+    return s;
+  };
+})();

@@ -296,6 +296,10 @@ for p in PAGES:
 # the editor (Rozin Glass Editor) lives at /admin; it talks to the small server in functions/api
 os.makedirs(OUT + 'admin', exist_ok=True)
 _ed = open(R + 'editor/editor.html', encoding='utf8').read().replace('__DATA__', json.dumps({'live': True}))
+# the editor shows the real site: it builds pages in the browser from the same layout (editor/render.js)
+for f in ('render.js', 'preview.js'): shutil.copy(R + 'editor/' + f, OUT + 'admin/' + f)
+_tpl = json.dumps({'tpl': open(R + 'index.template.html', encoding='utf8').read(), 'chat': open(R + 'chat-markup.html', encoding='utf8').read()}, ensure_ascii=False).replace('</', '<\\/')
+_ed = '<script>window.RGE_TPL=%s;</script><script src="/admin/render.js"></script>' % _tpl + _ed
 open(OUT + 'admin/index.html', 'w', encoding='utf8').write('<!doctype html><html lang="en" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><link rel="icon" href="/favicon.ico"><title>Rozin Glass Editor</title></head><body>' + _ed + '</body></html>')
 
 # sitemap with language versions and every gallery photo

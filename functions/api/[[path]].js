@@ -57,6 +57,22 @@ const [OWNER, NAME] = REPO.split('/');
 const LEVEL = inner => `entries { name type object { ... on Blob { text } ${inner ? '... on Tree { ' + inner + ' }' : ''} } }`;
 const TREE = LEVEL(LEVEL(LEVEL(LEVEL(''))));   // content/ is at most 4 folders deep
 
+// every photo and video uploaded for the site (one request): images/media/, with sizes
+async function listFiles(Q) {
+  const L2 = inner => `entries { name type object { ... on Blob { byteSize } ${inner ? '... on Tree { ' + inner + ' }' : ''} } }`;
+  const d = await Q(`query($o:String!,$n:String!){ repository(owner:$o,name:$n){
+      images: object(expression:"${BRANCH}:images"){ ... on Tree { ${L2(L2(L2(''))) } } } } }`, { o: OWNER, n: NAME });
+  const out = [];
+  (function walk(tree, dir) {
+    for (const e of (tree && tree.entries) || []) {
+      const path = dir + '/' + e.name;
+      if (e.type === 'tree') walk(e.object, path);
+      else if (e.type === 'blob' && /\.(jpe?g|png|webp|gif|mp4|mov|webm|svg)$/i.test(e.name)) out.push({ path, size: (e.object && e.object.byteSize) || 0 });
+    }
+  })(d.repository.images, 'images');
+  return out.filter(f => f.path.startsWith('images/media/') && !/^images\/media\/(previews|swatches)\//.test(f.path)).sort((a, b) => (a.path.startsWith('images/media/') ? 0 : 1) - (b.path.startsWith('images/media/') ? 0 : 1) || a.path.localeCompare(b.path));
+}
+
 async function readContent(Q) {
   const d = await Q(`query($o:String!,$n:String!){ repository(owner:$o,name:$n){
       ref(qualifiedName:"refs/heads/${BRANCH}"){ target{ oid } }
@@ -157,6 +173,7 @@ export async function onRequest({ request, env, params }) {
 
     if (path === '/me') return json({ email: mail, name: nameOf(env, mail) });
     if (path === '/content' && method === 'GET') return json(await readContent(Q));
+    if (path === '/files' && method === 'GET') return json(await listFiles(Q));
     if (path === '/save' && method === 'POST') return json(await save(G, Q, env, await request.json(), mail));
     if (path === '/restore' && method === 'POST') return json(await restore(G, env, (await request.json()).sha, mail));
     if (path === '/history') return json(await history(G));

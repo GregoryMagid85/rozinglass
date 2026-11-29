@@ -324,7 +324,7 @@ function fillExit() {
    and when someone closes the cart without ordering. Never on a timer; at most every 45 seconds, 4 times a visit. */
 let exitCount = Number(sstore('rg-exit-count') || 0), lastExit = 0, viaBack = false;
 function showExit(back, kind) {
-  if (isBot || panel.classList.contains('open') || ex.classList.contains('open')) return false;
+  if (window.RG_PREVIEW || isBot || panel.classList.contains('open') || ex.classList.contains('open')) return false;
   if ((kind !== 'cart' && Date.now() - lastExit < 45000) || exitCount >= 4) return false;
   exitCount++; sstore('rg-exit-count', String(exitCount)); lastExit = Date.now(); viaBack = !!back; exitKind = kind || 'leave';
   fillExit(); ex.classList.add('open'); return true;
@@ -358,7 +358,7 @@ ex.addEventListener('click', (e) => { if (e.target === ex) hideExit(); });
 document.addEventListener('mouseout', (e) => { if (!e.relatedTarget && e.clientY <= 0 && e.movementY < 0 && activeSec >= 15) showExit(false); });
 /* phones and desktop: the Back button */
 let trapArmed = false;
-function armTrap() { if (trapArmed) return; trapArmed = true; try { window.history.pushState({ rgTrap: 1 }, '', location.href); } catch (e) {} }
+function armTrap() { if (trapArmed || window.RG_PREVIEW) return; trapArmed = true; try { window.history.pushState({ rgTrap: 1 }, '', location.href); } catch (e) {} }
 function rearm() { armTrap(); }
 ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, armTrap, { passive: true }));
 window.addEventListener('popstate', () => {

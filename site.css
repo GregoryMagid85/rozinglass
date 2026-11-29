@@ -353,3 +353,18 @@ body.ov-open .site-switch, html.chat-lock .site-switch { display: none; }
 [dir="rtl"] .tile .new-badge { left: auto; right: 10px; }
 .filters .f-new { border-color: var(--hl, #e8742a); color: var(--hl, #e8742a); }
 .filters .f-new[aria-pressed="true"] { background: var(--hl, #e8742a); color: #fff; }
+/* section layouts added with + in the editor */
+.prose .rge-split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 4vw, 44px); align-items: center; }
+.prose:has(.rge-split), .prose:has(.rge-wide) { max-width: 1100px; }
+.prose .rge-split img { width: 100%; margin: 0; }
+.prose .rge-wide { margin: 0; text-align: center; }
+.prose .rge-wide img { width: 100%; margin: 0 0 12px; }
+.prose .rge-wide figcaption { color: var(--muted); font-size: 14px; }
+.prose .rge-quote { margin: 0 auto; text-align: center; border: 0; padding: 0; }
+.prose .rge-quote p { font-family: var(--head); font-size: clamp(22px, 3.2vw, 34px); line-height: 1.3; color: #111; margin: 0 0 12px; }
+.prose .rge-quote cite { font-style: normal; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
+.prose .rge-cta { text-align: center; }
+.prose .rge-cta p:first-child { font-size: 19px; }
+.prose .rge-cta .btn { display: inline-block; background: var(--teal); color: #fff; padding: 13px 26px; font: 600 14px var(--body); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; border-radius: 2px; }
+.prose .rge-cta .btn:hover { background: var(--teal-dark); }
+@media (max-width: 700px) { .prose .rge-split { grid-template-columns: 1fr; } }

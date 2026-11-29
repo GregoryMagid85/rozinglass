@@ -31,7 +31,8 @@
   var BOT = navigator.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|preview/i.test(navigator.userAgent || '');
   var saved = ls('rg-lang');
   /* English is always the default; another language only when the visitor chose it */
-  var L = PAGES ? (TX[root.lang] ? root.lang : 'en') : (TX[saved] ? saved : 'en');
+  var PREVIEW = !!window.RG_PREVIEW;
+  var L = PREVIEW ? (TX[window.RG_PREVIEW_LANG] ? window.RG_PREVIEW_LANG : 'en') : PAGES ? (TX[root.lang] ? root.lang : 'en') : (TX[saved] ? saved : 'en');
   /* the language a visitor chose is remembered: open the page in that language */
   if (PAGES && !BOT && TX[saved] && saved !== L) { location.replace(langURL(saved) + location.hash); return; }
   window.RG_LANG = L;
@@ -62,6 +63,7 @@
   }
   window.rgSiteLang = function (l) {
     if (!TX[l]) return;
+    if (PREVIEW && window.parent && window.parent.RGE) { window.parent.RGE.lang(l); return; }
     /* the main page switches in place, instantly, with the chat staying open;
        other pages (own texts) open in the chosen language */
     if (PAGES && SLUG) { ls('rg-lang', l); if (l !== L) { if (window.rgCarryChat) window.rgCarryChat(); location.href = langURL(l); } return; }
@@ -131,6 +133,7 @@
 
   /* ---------- every message also lands in the editor's Messages (only where the editor's server runs) ---------- */
   window.rgInbox = function (kind, name, contact, text) {
+    if (PREVIEW) return;
     if (!/(^|\.)rozinglass\.(com|pages\.dev)$/.test(location.hostname)) return;
     try { fetch('/api/message', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: kind, name: name || '', contact: contact || '', text: text, page: location.pathname }) }).catch(function () {}); } catch (e) {}
   };
@@ -509,7 +512,7 @@
   $('#year').textContent = new Date().getFullYear();
 
   /* ---------- test address only: a quick switch to the current SITE123 site ---------- */
-  if (/github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)) {
+  if (!PREVIEW && /github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)) {
     var sw = document.createElement('a');
     sw.className = 'site-switch'; sw.href = 'https://www.rozinglass.com/'; sw.target = '_blank'; sw.rel = 'noopener';
     sw.innerHTML = '<b>NEW</b><span>⇄ Open current site</span>';
