@@ -319,7 +319,7 @@
   function lbOpen(i, k) { li = i; lk = k || 0; lastFocus = document.activeElement; lb.hidden = false; lock(true); lbDraw(0); introZoom(); $('#lb .x').focus({ preventScroll: true }); }
   function lbStep(d, from) { var n = count(); if (n < 2) return; lk = (lk + d + n) % n; lbDraw(d, from); }
   [grid, track].forEach(function (host) {
-    host.addEventListener('click', function (e) { var t = e.target.closest('[data-i]'); if (t) { stopAuto(); t.classList.add('stopped'); lbOpen(+t.dataset.i, t._k || 0); startLbAuto(); } });
+    host.addEventListener('click', function (e) { var t = e.target.closest('[data-i]'); if (t) { stopAuto(); t._due = Date.now() + 4000; lbOpen(+t.dataset.i, t._k || 0); startLbAuto(); } });
     host.addEventListener('keydown', function (e) { var t = e.target.closest('[data-i]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); lbOpen(+t.dataset.i); } });
     /* start loading the big photo as soon as a finger or mouse touches a piece */
     ['pointerdown', 'mouseover'].forEach(function (ev) { host.addEventListener(ev, function (e) { var t = e.target.closest('[data-i]'); if (t) preload(C.gallery[+t.dataset.i].images[0]); }, { passive: true }); });
@@ -334,7 +334,7 @@
      drag sideways = the photo follows the finger, then glides to the next one
      hold still for a moment = zoom in where the finger is, move to look around, let go to zoom out
      quick tap on a single photo = close */
-  /* pieces with several photos show them one after another, on their own, until pressed */
+  /* pieces with several photos show them one after another, on their own, always (also after the visitor has opened them) */
   function showPhoto(el, k) {
     el._k = k;
     Array.prototype.forEach.call(el.querySelectorAll('.ph'), function (im, j) { im.classList.toggle('on', j === k && j > 0); });
@@ -342,7 +342,7 @@
   if (!REDUCED) setInterval(function () {
     if (document.hidden || !lb.hidden) return;
     var now = Date.now(), vh = window.innerHeight;
-    $$('[data-multi]:not(.stopped)').forEach(function (el) {
+    $$('[data-multi]').forEach(function (el) {
       if (!el._due) { el._due = now + 1500 + Math.random() * 2500; return; }
       if (now < el._due) return;
       var r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh || !r.width) return;
