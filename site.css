@@ -415,3 +415,9 @@ html[dir="rtl"] .lb-zoom::before { left: auto; right: 9px; }
   .js .kin.ka-none .ch { opacity: 1; filter: none; transform: none; transition: none; }
   .js .in .kin[class*="ka-"] .ch, .js .kin[class*="ka-"].in .ch { opacity: 1; filter: none; transform: none; }
 }
+/* a drawn line under the banner title (Homepage → Text → Line under the title): part of the design, so it stays whole while the letters animate */
+.hero[data-tline] h1 { width: fit-content; margin: 0 auto; padding-bottom: 6px; border-bottom: 3px solid #fff; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero[data-tline] h1 { border-bottom-color: transparent; transition: border-color .9s ease .9s; }
+  .js .hero[data-tline].in h1 { border-bottom-color: #fff; }
+}

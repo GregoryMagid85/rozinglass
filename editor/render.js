@@ -139,6 +139,7 @@
     else tpl = tpl.replace(/<video [^>]*>[\s\S]*?<\/video>/, '');
     if (d.statement_image) tpl = rep(tpl, 'images/olga-at-work.jpg', e(media(d.statement_image)));
     if (tb.name_line === false) tpl = tpl.replace('<section class="hero"', '<section class="hero" data-noline');
+    if (tb.title_line === true) tpl = tpl.replace('<section class="hero"', '<section class="hero" data-tline');
     var KA = ['blur', 'type', 'drop', 'wave', 'zoom', 'fade', 'none'];
     tpl = tpl.replace('<h1 class="kin"', '<h1 class="kin' + (KA.indexOf(tb.title_anim) >= 0 ? ' ka-' + tb.title_anim : '') + '"');
     tpl = tpl.replace('<div class="sub" data-t="hero_name">', '<div class="sub kin' + (KA.indexOf(tb.name_anim) >= 0 ? ' ka-' + tb.name_anim : '') + '" style="--ko:' + ({ together: '.1', after: '1.3' }[tb.name_delay] || '.7') + 's" data-t="hero_name">');

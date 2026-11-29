@@ -154,6 +154,7 @@ if d.get('hero_video'): tpl = tpl.replace('images/hero.mp4', e(d['hero_video'].l
 else: tpl = re.sub(r'<video [^>]*>.*?</video>', '', tpl, count=1, flags=re.S)
 if d.get('statement_image'): tpl = tpl.replace('images/olga-at-work.jpg', e(d['statement_image'].lstrip('/')))
 if _tb.get('name_line') is False: tpl = tpl.replace('<section class="hero"', '<section class="hero" data-noline', 1)   # no line under the name
+if _tb.get('title_line') is True: tpl = tpl.replace('<section class="hero"', '<section class="hero" data-tline', 1)   # a drawn line under the title
 # how the banner title and the name arrive (letter animations), and how long after the title the name starts
 _KA = ('blur', 'type', 'drop', 'wave', 'zoom', 'fade', 'none')
 _ta, _na = _tb.get('title_anim'), _tb.get('name_anim')
