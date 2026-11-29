@@ -76,9 +76,15 @@ async function listFiles(Q) {
 // how much of the ElevenLabs plan (the chat's voice) is used this month; needs ELEVENLABS_API_KEY (a read-only key) in the site settings
 async function voiceUsage(env) {
   if (!env.ELEVENLABS_API_KEY) return { connected: false };
-  const r = await fetch('https://api.elevenlabs.io/v1/user/subscription', { headers: { 'xi-api-key': env.ELEVENLABS_API_KEY } });
-  if (!r.ok) return { connected: false, error: 'ElevenLabs answered ' + r.status };
-  const s = await r.json();
+  const key = String(env.ELEVENLABS_API_KEY).trim(), h = { headers: { 'xi-api-key': key } };
+  let r = await fetch('https://api.elevenlabs.io/v1/user/subscription', h), s = null, why = '';
+  if (r.ok) s = await r.json();
+  else {   // some keys may read the account but not this endpoint: the account answer has the same numbers
+    why = await r.text().catch(() => '');
+    const u = await fetch('https://api.elevenlabs.io/v1/user', h);
+    if (u.ok) s = ((await u.json()) || {}).subscription || null; else why = await u.text().catch(() => why);
+  }
+  if (!s) { let d = why; try { const j = JSON.parse(why); d = (j.detail && (j.detail.message || j.detail.status)) || why; } catch (e) {} return { connected: false, error: 'ElevenLabs answered ' + r.status + (d ? ': ' + String(d).slice(0, 200) : '') }; }
   return { connected: true, used: s.character_count || 0, limit: s.character_limit || 0, reset: s.next_character_count_reset_unix ? s.next_character_count_reset_unix * 1000 : null, tier: s.tier || '', status: s.status || '' };
 }
 
