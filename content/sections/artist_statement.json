@@ -1,7 +1,7 @@
 {
   "photo": "images/media/olga-at-work.jpg",
   "texts": {
-    "st_title": "Artist statement",
+    "st_title": "<s>Artist statement</s>",
     "st_p1a": "Any given moment",
     "st_link": "I work with glass",
     "st_p1b": "is an opportunity for me to celebrate the qualities of this amazing material. Surreal material!",
