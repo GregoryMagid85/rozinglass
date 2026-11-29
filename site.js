@@ -520,14 +520,6 @@
   tt.addEventListener('click', function () { goTo('top'); });
   $('#year').textContent = new Date().getFullYear();
 
-  /* ---------- test address only: a quick switch to the current SITE123 site ---------- */
-  if (!PREVIEW && /github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)) {
-    var sw = document.createElement('a');
-    sw.className = 'site-switch'; sw.href = 'https://www.rozinglass.com/'; sw.target = '_blank'; sw.rel = 'noopener';
-    sw.innerHTML = '<b>NEW</b><span>⇄ Open current site</span>';
-    document.body.appendChild(sw);
-  }
-
   /* ---------- motions from the Animate.css library, chosen in the editor (Animate → Motion library) ---------- */
   function motion(sec) {
     var name = sec.dataset.motion, sp = sec.dataset.motionSpeed;
