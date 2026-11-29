@@ -45,7 +45,7 @@ S['contact'] = SEC.get('contact', {}).get('details') or {}
 _tb = SEC.get('top_banner', {})
 S['design'].update(hero_image=_tb.get('photo'), hero_video=None if str(_tb.get('video_check', '')).startswith('⚠') else _tb.get('video'), statement_image=SEC.get('artist_statement', {}).get('photo'))
 S['sections'] = {'statement': show('artist_statement'), 'gallery': show('gallery'), 'shop': show('shop'), 'custom': show('custom_pieces'), 'experience': show('education_and_experience'), 'contact': show('contact')}
-S['gallery'] = {'first_count': SEC.get('gallery', {}).get('first_count'), 'carousel_seconds': SEC.get('gallery', {}).get('carousel_seconds')}
+S['gallery'] = {'first_count': SEC.get('gallery', {}).get('first_count'), 'carousel_seconds': SEC.get('gallery', {}).get('carousel_seconds'), 'new_badges': SEC.get('gallery', {}).get('new_badges')}
 def coll(folder):
     items = []
     for f in sorted(glob.glob(R + 'content/%s/**/*.json' % folder, recursive=True)):

@@ -80,7 +80,7 @@
     var tb = SEC.top_banner || {};
     S.design.hero_image = tb.photo; S.design.hero_video = String(tb.video_check || '').indexOf('⚠') === 0 ? null : tb.video;
     S.design.statement_image = (SEC.artist_statement || {}).photo;
-    S.gallery = { first_count: (SEC.gallery || {}).first_count, carousel_seconds: (SEC.gallery || {}).carousel_seconds };
+    S.gallery = { first_count: (SEC.gallery || {}).first_count, carousel_seconds: (SEC.gallery || {}).carousel_seconds, new_badges: (SEC.gallery || {}).new_badges };
     function num(v) { return typeof v === 'number' ? v : 999; }
     function coll(folder) {
       var items = [];
