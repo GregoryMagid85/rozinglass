@@ -3,11 +3,13 @@
 build.py writes the CV as a printable page per language (_site/cv-print/<lang>.html,
 from the same Education & Experience lines and translations as the site).
 This prints each one to a PDF:  _site/cv/olga-rozin-cv-<lang>.pdf
-and keeps a copy in cv/ so a build on Cloudflare can include it too.
+and keeps a copy in cv/ (saved with the site's content), with a fingerprint of what went into it.
+When nothing in the CV changed since the last Publish, the saved PDF is used again and Chrome is not started,
+so an ordinary Publish takes no longer than before.
 Uses Chrome (always on GitHub's machines), or Playwright when it is installed.
 If neither works, the site simply hides the download button.
 """
-import os, glob, shutil, subprocess, sys
+import os, glob, shutil, subprocess, sys, re, hashlib
 
 R = os.path.dirname(os.path.abspath(__file__)) + '/'
 OUT = R + '_site/'
@@ -36,20 +38,37 @@ def with_chrome(jobs):
         if not os.path.exists(dst) or os.path.getsize(dst) < 2000: raise RuntimeError('Chrome made no PDF for ' + src)
 
 
+def fingerprint(html):
+    """what a PDF is made of: the CV page (without the "Updated" date in its footer) and the photo in it"""
+    src = open(html, encoding='utf8').read()
+    h = hashlib.sha1(re.sub(r'<footer>.*?</footer>', '', src, flags=re.S).encode('utf8'))
+    for img in re.findall(r'<img src="\.\./([^"]+)"', src):
+        if os.path.exists(OUT + img): h.update(open(OUT + img, 'rb').read())
+    return h.hexdigest()
+
+
 def main():
-    os.makedirs(OUT + 'cv', exist_ok=True)
-    jobs = [(OUT + 'cv-print/%s.html' % l, OUT + 'cv/olga-rozin-cv-%s.pdf' % l) for l in LANGS if os.path.exists(OUT + 'cv-print/%s.html' % l)]
-    for f in glob.glob(OUT + 'cv/*.pdf'): os.remove(f)
-    done = False
-    for how in (with_chrome, with_playwright) if '--playwright' not in sys.argv else (with_playwright,):
-        try:
-            how(jobs); done = True; print('CV PDFs made with', how.__name__.replace('with_', '')); break
-        except Exception as err:
-            print('  could not make the CV PDFs with', how.__name__.replace('with_', '') + ':', err)
-    shutil.rmtree(R + 'cv', ignore_errors=True)
-    if done:
-        os.makedirs(R + 'cv', exist_ok=True)
-        for _, dst in jobs: shutil.copy(dst, R + 'cv/' + os.path.basename(dst))
+    os.makedirs(OUT + 'cv', exist_ok=True); os.makedirs(R + 'cv', exist_ok=True)
+    jobs, keys = [], {}
+    for l in LANGS:
+        html, pdf = OUT + 'cv-print/%s.html' % l, 'olga-rozin-cv-%s.pdf' % l
+        if not os.path.exists(html): continue
+        keys[l] = fingerprint(html)
+        kf = R + 'cv/' + pdf.replace('.pdf', '.key')
+        if os.path.exists(R + 'cv/' + pdf) and os.path.exists(kf) and open(kf).read().strip() == keys[l]:
+            shutil.copy(R + 'cv/' + pdf, OUT + 'cv/' + pdf); print('CV PDF unchanged, using the saved one:', l)
+        else: jobs.append((l, html, OUT + 'cv/' + pdf))
+    if jobs:
+        done = False
+        for how in (with_chrome, with_playwright) if '--playwright' not in sys.argv else (with_playwright,):
+            try:
+                how([(a, b) for _, a, b in jobs]); done = True; print('CV PDFs made with', how.__name__.replace('with_', '') + ':', ', '.join(l for l, _, _ in jobs)); break
+            except Exception as err:
+                print('  could not make the CV PDFs with', how.__name__.replace('with_', '') + ':', err)
+        for l, _, dst in jobs:
+            if done and os.path.exists(dst):
+                shutil.copy(dst, R + 'cv/' + os.path.basename(dst))
+                open(R + 'cv/' + os.path.basename(dst).replace('.pdf', '.key'), 'w').write(keys[l] + '\n')
     shutil.rmtree(OUT + 'cv-print', ignore_errors=True)   # only the PDFs go online
 
 
