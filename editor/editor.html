@@ -397,6 +397,19 @@ function formScreen(title,sec,keys,extra){
     extra&&extra.bind&&extra.bind(body,d);
   },()=>{C['content/sections/'+sec+'.json']=d;saved()});
 }
+/* ---------- ElevenLabs voice credits: how much is left this month, with a reminder when it runs low ---------- */
+let VU=null;
+function voiceUsage(){return VU?Promise.resolve(VU):api('/voice-usage').then(u=>VU=u).catch(e=>({connected:false,error:e.message}))}
+function voiceCard(u){
+  if(!u||!u.connected)return `<p class="hint" style="margin:0 0 8px">Not connected yet${u&&u.error?' ('+esc(u.error)+')':''}. To see the credits here, Gregory adds a read-only ElevenLabs key to the site's settings (Cloudflare → rozinglass → Settings → Variables and secrets → <b>ELEVENLABS_API_KEY</b>).</p><a class="btn ghost" href="https://elevenlabs.io/app/subscription" target="_blank" rel="noopener">Open ElevenLabs</a>`;
+  const pct=u.limit?Math.min(100,Math.round(u.used/u.limit*100)):0,left=Math.max(0,u.limit-u.used),col=pct>=90?'var(--red)':pct>=75?'var(--orange)':'var(--green)';
+  const reset=u.reset?new Date(u.reset).toLocaleDateString('en-GB',{day:'numeric',month:'long'}):'';const days=u.reset?Math.max(0,Math.ceil((u.reset-Date.now())/864e5)):null;
+  return `<div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px"><b>${pct}% used</b><span>${left.toLocaleString('en-GB')} credits left of ${u.limit.toLocaleString('en-GB')}</span></div>
+   <div style="height:10px;border-radius:5px;background:#e4e8ee;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:${col}"></i></div>
+   <p class="hint" style="margin:8px 0">${reset?`The credits renew on <b>${reset}</b> (in ${days} day${days===1?'':'s'}).`:''} Plan: ${esc(u.tier||'')}. ${pct>=75?'<b style="color:'+col+'">Running low: consider a top-up or a bigger plan before the renewal.</b>':''}</p>
+   <a class="btn ghost" href="https://elevenlabs.io/app/subscription" target="_blank" rel="noopener">Open ElevenLabs</a>`}
+function voiceReminder(){voiceUsage().then(u=>{if(!u||!u.connected||!u.limit)return;const pct=u.used/u.limit*100;if(pct<75)return;let seen='';try{seen=localStorage.getItem('rge-vu')}catch(e){}const key=Math.floor(pct/5)+'|'+u.reset;if(seen===key)return;try{localStorage.setItem('rge-vu',key)}catch(e){}
+  sheet(`<h3>The chat's voice credits are running low</h3>${voiceCard(u)}<div class="acts"><button class="btn green" data-c>OK</button></div>`,(s,c)=>$('[data-c]',s).onclick=c)})}
 function nameLine(){return {html:d=>`<div class="card"><h3>Look</h3><div class="in"><div class="sw"><span>Line under the name (Title 2)</span><button class="toggle ${d.name_line===false?'':'on'}" id="nl"></button></div></div></div>`,bind:(body,d)=>{$('#nl',body).onclick=e=>{d.name_line=d.name_line===false;e.target.classList.toggle('on',d.name_line!==false);if(d.name_line)delete d.name_line;const w=pvFrame();if(w){const sb=w.document.querySelector('.hero .sub');if(sb)sb.style.borderBottom=e.target.classList.contains('on')?'':'0'}}}}}
 function labelFrom(k){return k.replace(/^[a-z]{2}_/,'').replace(/_/g,' ').replace(/^./,c=>c.toUpperCase())}
 function bannerMedia(){
@@ -745,9 +758,11 @@ function chatScreen(){const s=C['content/settings.json'];s.chat=s.chat||{auto_up
   mgr(T('Chat assistant'),body=>{const draw=()=>{body.innerHTML=`<div class="card"><h3>Keep the chat up to date</h3><div class="in"><p class="hint" style="margin-top:0">The chat on the site answers in Olga's voice. When this is on, every Publish also teaches it what changed: new pieces, prices, texts, contact details.</p>
    <div class="sw"><span>Update the chat when I publish</span><button class="toggle ${s.chat.auto_update?'on':''}" id="t"></button></div>
    <div class="sw"><span>Last update</span><small style="color:var(--sheet-mute)">with the last Publish</small></div></div></div>
+   <div class="card"><h3>Voice credits (ElevenLabs)</h3><div class="in" id="vu"><p class="hint" style="margin:0">Checking…</p></div></div>
    <div class="card"><h3>Words in the chat</h3><div class="in"><p class="hint" style="margin-top:0">The greeting, the question buttons, the "Before you go" window and the other texts visitors see in the chat. Write in English; Hebrew and Russian are translated when you publish.</p><button class="btn blue" id="cw">Change the words</button></div></div>
    <div class="card"><h3>Video in the chat</h3><div class="in"><p class="hint" style="margin-top:0">The video visitors see when they press "Watch Olga at work" or a link that shows a video. Now: <b>${esc((C['content/sections/chat_assistant.json']||{}).video||'Olga at work (YouTube)')}</b></p><button class="btn blue" id="cv">Change the video</button></div></div>`;
    $('#cw',body).onclick=()=>formScreen('Words in the chat','chat_assistant');
+   if(LIVE)voiceUsage().then(u=>{const el=$('#vu',body);if(el)el.innerHTML=voiceCard(u)});else $('#vu',body).innerHTML=voiceCard({connected:true,used:61200,limit:100000,reset:Date.now()+9*864e5,tier:'creator'});
    $('#cv',body).onclick=()=>{const ca=C['content/sections/chat_assistant.json'];sheet(`<h3>Video in the chat</h3>${videoField(ca.video||'')}<div class="acts"><button class="btn link" data-c>Cancel</button><button class="btn green" data-y>Save</button></div>`,(s,close)=>{let v=ca.video||'';const x=$('#lx',s);x.oninput=()=>v=x.value;bindVideoField(s,n=>v=n);$('[data-c]',s).onclick=close;$('[data-y]',s).onclick=()=>{v=x.value.trim();if(v)ca.video=v;else delete ca.video;close();saved('Chat video changed.')}})};
    $('#t',body).onclick=()=>{s.chat.auto_update=!s.chat.auto_update;saved();draw()}};draw()})}
 
@@ -1072,7 +1087,7 @@ async function boot(){
   if(!LIVE){go(HOME);renderDesk();drawTop();updPub();return}
   $('#stage').innerHTML='<p style="color:var(--ink-2);padding:30px 0;text-align:center">Opening the editor…</p>';
   try{await load()}catch(e){$('#stage').innerHTML=`<div style="padding:30px 0;text-align:center"><p style="font-size:17px">The editor could not open.</p><p style="color:var(--ink-2)">${esc(e.message)}</p><button class="btn green" onclick="location.reload()">Try again</button><p style="color:var(--ink-2);margin-top:26px;font-size:14px">Until the new editor is switched on, use the current panel:</p><a class="btn blue" href="https://app.pagescms.org/gregorymagid85/rozinglass/main">Open the current panel</a></div>`;return}
-  go(HOME);renderDesk();drawTop();updPub();refreshStatus();
+  go(HOME);renderDesk();drawTop();updPub();refreshStatus();setTimeout(voiceReminder,4000);
   api('/messages').then(m=>{MSGS=m.map(x=>({...x,when:new Date(x.when).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),phone:/\d{6}/.test(x.contact),email:/@/.test(x.contact)}));messages.loaded=1;drawTop();if(stack.length===1)draw()}).catch(()=>{});
   window.addEventListener('beforeunload',e=>{if(Object.keys(UP).length){e.preventDefault();e.returnValue=''}});
 }
