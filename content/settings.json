@@ -3,7 +3,10 @@
     "accent": "images/media/swatches/palette/smoke-grey--5b6670.png",
     "highlight": "images/media/swatches/palette/molten-orange--e8742a.png",
     "heading_font": "Oswald",
-    "body_font": "Open Sans"
+    "body_font": "Open Sans",
+    "anim": {
+      "text": "type"
+    }
   },
   "translation": {
     "automatic": true
