@@ -834,14 +834,16 @@ function uniq(p){if(!LIVE)return p;let q=p,i=2;const used=JSON.stringify(SERVER)
 function full(img){const c=document.createElement('canvas');const s=Math.min(1,2400/Math.max(img.width,img.height));c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.88).split(',')[1]}
 function setSt(s){const e=document.querySelector('.dtop .st');if(e)e.textContent=s}
 function sync(msg){SAVING=SAVING.then(async()=>{
-  const files={};for(const k of Object.keys(C)){if(k.endsWith('.published.json'))continue;const s=JSON.stringify(C[k]);if(SERVER[k]!==s)files[k]=C[k]}
+  const files={},sent={};for(const k of Object.keys(C)){if(k.endsWith('.published.json'))continue;const s=JSON.stringify(C[k]);if(SERVER[k]!==s){files[k]=JSON.parse(s);sent[k]=s}}
   for(const k of Object.keys(SERVER))if(!(k in C))files[k]=null;
   const all=JSON.stringify(C),ups={};for(const p of Object.keys(UP))if(all.includes(p))ups[p]=UP[p];
   const rm=REMOVE.splice(0);
   if(!Object.keys(files).length&&!Object.keys(ups).length&&!rm.length)return;
   setSt('Saving…');
   const r=await api('/save',{files,uploads:ups,remove:rm,message:rm.length&&!Object.keys(files).length?'Deleted '+rm.map(x=>x.split('/').pop()).join(', '):describe(files,msg),base:HEAD});
-  HEAD=r.head;for(const k in files){if(files[k]===null)delete SERVER[k];else SERVER[k]=JSON.stringify(files[k])}for(const p in ups)delete UP[p];
+  HEAD=r.head;for(const k in files){if(files[k]===null)delete SERVER[k];else SERVER[k]=sent[k]}for(const p in ups)delete UP[p];
+  /* a change made while this was being stored is stored right after it */
+  if(Object.keys(C).some(k=>!k.endsWith('.published.json')&&SERVER[k]!==JSON.stringify(C[k])))sync();
   await refreshStatus();
 }).catch(e=>{alertSheet('Could not save','Your change is still on this screen, but it was not stored: '+e.message+'. Check the internet connection and press Save again.')})}
 function describe(files,msg){const names=Object.keys(files).map(k=>{const v=C[k];return v&&v.title_en?'"'+v.title_en+'"':k.split('/').slice(-2).join(' ').replace('.json','').replace(/_/g,' ')});return (msg&&!/^Saved\./.test(msg)?msg.replace(/\.$/,'')+': ':'Changed ')+names.slice(0,4).join(', ')+(names.length>4?' and more':'')}
