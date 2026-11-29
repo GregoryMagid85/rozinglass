@@ -400,3 +400,7 @@ html[dir="rtl"] .lb-zoom::before { left: auto; right: 9px; }
 /* motions from the Animate.css library: wait hidden until the section is reached */
 .js .mo-wait { opacity: 0 !important; animation: none !important; }
 .js [data-motion] .rv, .js [data-motion] .rv-stagger > * { transition: none; transform: none; clip-path: none; filter: none; opacity: 1; }
+/* letters of animated headings are separate boxes, so an underline or strikethrough is drawn on each letter */
+.kin u .ch, .kin u, .kin s u .ch { text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .14em; }
+.kin s .ch, .kin s { text-decoration: line-through; text-decoration-thickness: .07em; }
+.kin u s .ch, .kin s u .ch { text-decoration: underline line-through; }

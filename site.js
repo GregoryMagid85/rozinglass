@@ -52,10 +52,14 @@
       else if (c.nodeType === 1) walk(c, /^(B|I|U|S)$/.test(c.tagName) ? tags.concat(c.tagName.toLowerCase()) : tags);
     }); })(el, []);
     el.setAttribute('aria-label', text);
-    var words = [[]]; chars.forEach(function (x) { if (x[0] === ' ') words.push([]); else words[words.length - 1].push(x); });
-    el.innerHTML = words.map(function (w) {
-      return '<span class="w" aria-hidden="true">' + w.map(function (x) { var h = '<span class="ch" style="--i:' + (i++) + '">' + esc(x[0]) + '</span>'; x[1].forEach(function (t) { h = '<' + t + '>' + h + '</' + t + '>'; }); return h; }).join('') + '</span>';
-    }).join(' ');
+    var words = [[]], gaps = [];
+    chars.forEach(function (x) { if (x[0] === ' ') { words.push([]); gaps.push(x[1]); } else words[words.length - 1].push(x); });
+    var wrap = function (h, tags) { tags.forEach(function (t) { h = '<' + t + '>' + h + '</' + t + '>'; }); return h; };
+    el.innerHTML = words.map(function (w, k) {
+      /* an underline or strikethrough also runs under the space before the next word */
+      return '<span class="w" aria-hidden="true">' + w.map(function (x) { return wrap('<span class="ch" style="--i:' + (i++) + '">' + esc(x[0]) + '</span>', x[1]); }).join('') + '</span>' +
+        (k < gaps.length ? wrap(' ', gaps[k].filter(function (t) { return t === 'u' || t === 's'; })) : '');
+    }).join('');
   }
 
   function applyLang(l, user) {
