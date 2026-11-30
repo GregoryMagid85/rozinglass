@@ -210,9 +210,17 @@ def main():
     except Exception: edits = {}
     os.makedirs(R + OUT, exist_ok=True)
     want = {eid: target(eid, ed) for eid, ed in edits.items() if ed.get('clips')}
-    keep = set(want.values()) | {t[:-4] + '.m4a' for t in want.values()}
+    # the version from the publish before stays one more publish: a visitor whose page was loaded just before
+    # Publish (or a page kept in the browser's cache) still asks for it, and it must not be missing
+    LAST = R + OUT + 'last.json'
+    try: last = json.load(open(LAST, encoding='utf8'))
+    except Exception: last = {}
+    prev = {v for v in last.values() if isinstance(v, str) and v not in want.values()}
+    keep = set(want.values()) | prev
+    keep |= {t[:-4] + '.m4a' for t in keep} | {OUT + 'last.json'}
     for p in glob.glob(R + OUT + '*'):
         if p[len(R):] not in keep: os.remove(p); print('removed', p[len(R):])
+    if last != want: json.dump(want, open(LAST, 'w', encoding='utf8'), indent=1, sort_keys=True)
     for eid, t in want.items():
         if os.path.exists(R + t): print('edit', eid, 'already made'); continue
         print('edit', eid, '…'); render(eid, edits[eid], t)

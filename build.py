@@ -483,6 +483,10 @@ for v in [data['video']] + [i['s'] for k in ('hero', 'chat') for i in data['vide
     v = v.lstrip('/')
     if v.startswith(('images/media/', 'media/')) and os.path.exists(R + v) and not os.path.exists(OUT + v):
         os.makedirs(os.path.dirname(OUT + v), exist_ok=True); shutil.copy(R + v, OUT + v)
+# every made edit goes live, also the version from the Publish before (a page loaded just before Publish still asks for it)
+for v in glob.glob(R + 'media/edits/*.mp4'):
+    v = v[len(R):]
+    if not os.path.exists(OUT + v): os.makedirs(os.path.dirname(OUT + v), exist_ok=True); shutil.copy(R + v, OUT + v)
 # photos placed inside page texts: copy them, made smaller
 for p in PAGES:
     for l in LANGS:
