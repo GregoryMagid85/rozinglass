@@ -181,6 +181,7 @@ input,textarea,select{font:inherit}
 .dtop .elb{color:#fff;background:rgba(255,255,255,.1);border-radius:4px;padding:8px 10px;margin-right:8px;font-weight:600}.dtop .elb:hover{background:rgba(255,255,255,.2)}
 .elg{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.elg .row{padding:11px 4px}
 .ccode{width:100%;min-height:160px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:#0f1419;color:#e6edf3;box-sizing:border-box;tab-size:2;white-space:pre}
+html.lk-anim,html.lk-anim *{transition:background-color .5s ease,color .5s ease,border-color .5s ease!important}
 .dtop .pub{background:var(--green);color:#fff;padding:9px 18px;border-radius:4px;font-weight:600;display:flex;align-items:center;gap:6px}
 .burger{width:38px;height:38px;border-radius:6px;display:grid;place-items:center;color:#fff;background:var(--blue);position:relative}
 .burger .dotn{position:absolute;right:-5px;top:-5px;background:var(--red);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center}
@@ -809,8 +810,8 @@ function contactScreen(){
 const FONTS_H=['Oswald','Playfair Display','Cormorant Garamond','Montserrat','Raleway','Josefin Sans'];
 const FONTS_B=['Open Sans','Lato','Nunito Sans','Source Sans 3','Lora'];
 const DESIGN={title:'Design',render(el){
-  el.innerHTML=`<div class="tiles"><button class="tile small" id="c">Colors</button><button class="tile small" id="f">Fonts</button><button class="tile small" id="l">Logo &amp; tab icon</button><button class="tile small" id="m">Animations &amp; lines</button></div>`;
-  $('#c').onclick=colorsScreen;$('#f').onclick=fontsScreen;$('#l').onclick=logoScreen;$('#m').onclick=()=>LIVE?motionScreen():toast('Animations for the whole site.');
+  el.innerHTML=`<div class="tiles"><button class="tile small" id="c">Colors</button><button class="tile small" id="f">Fonts</button><button class="tile small" id="l">Logo &amp; tab icon</button><button class="tile small" id="th">Light &amp; dark mode</button><button class="tile small" id="m">Animations &amp; lines</button></div>`;
+  $('#c').onclick=colorsScreen;$('#th').onclick=themeScreen;$('#f').onclick=fontsScreen;$('#l').onclick=logoScreen;$('#m').onclick=()=>LIVE?motionScreen():toast('Animations for the whole site.');
 }};
 function colorsScreen(){
   const s=deep(C['content/settings.json']);
@@ -900,18 +901,19 @@ function drawTop(){
   d.innerHTML=`<button class="burger" onclick="openMenu()" aria-label="Menu" style="margin-right:8px">${ICON.menu.replace('<svg','<svg width="20" height="20" fill="none" stroke="#fff" stroke-width="2"')}${unread()?`<span class="dotn">${unread()}</span>`:''}</button>
    <img src="${thumb(SEC('menu_and_footer').logo)}" alt="" style="height:30px;margin-right:6px"><b style="margin-right:14px;color:#fff">Rozin Glass Editor</b>
    <button data-m="pages">${T('Pages')}</button><button data-m="gallery">${T('Gallery')}</button><button data-m="store">${T('Store')}</button><button data-m="files">Files</button>
-   <div class="dm"><button>${T('Design')} ▾</button><div class="menu"><button data-m="colors">${T('Colors')}</button><button data-m="fonts">${T('Fonts')}</button><button data-m="logo">${T('Logo & tab icon')}</button><button data-m="motion">Animations &amp; lines</button></div></div>
+   <div class="dm"><button>${T('Design')} ▾</button><div class="menu"><button data-m="colors">${T('Colors')}</button><button data-m="fonts">${T('Fonts')}</button><button data-m="logo">${T('Logo & tab icon')}</button><button data-m="motion">Animations &amp; lines</button><button data-m="theme">Light &amp; dark mode</button></div></div>
    <div class="dm"><button>${T('Settings')} ▾</button><div class="menu"><button data-m="contact">${T('Contact details')}</button><button data-m="menuwords">Menu &amp; footer words</button><button data-m="cart">Cart &amp; form words</button><button data-m="langs">${T('Languages')}</button><button data-m="files">Files (photos &amp; videos)</button><button data-m="videos">Videos (lists, holidays, editing)</button><button data-m="problems">Problems &amp; chats</button><button data-m="reviews">Kind words (reviews)</button><button data-m="a11y">Accessibility</button><button data-m="code">Custom code &amp; code review</button><button data-m="versions">${T('Earlier versions')}</button><button data-m="chat">${T('Chat assistant')}</button></div></div>
    <span class="sp"></span>
    <div class="dev"><button class="${DEV==='desktop'?'on':''}" data-dev="desktop">🖥 Computer</button><button class="${DEV==='phone'?'on':''}" data-dev="phone">📱 Phone</button></div>
    <span class="sp"></span>${LIVE?'':'<span class="demo">Demo · nothing is saved</span>'}
    <div class="ur"><button ${canU?'':'disabled'} onclick="undo()" title="Undo">↶</button><button ${canR?'':'disabled'} onclick="redo()" title="Redo">↷</button></div>
    <span class="st">${pending?'Saved, not live yet':'All live'}</span>
+   <button class="elb lkb" onclick="lookCycle()" title="Look of the editor: ${({dark:'Dark',light:'Light',night:'Night'})[LOOK()]} (click to change)">${LKI[LOOK()]} ${({dark:'Dark',light:'Light',night:'Night'})[LOOK()]}</button>
    <button class="elb notranslate" onclick="editorLangSheet()" title="Editor language">🌐 ${LANG.split('-')[0].toUpperCase()}</button>
    <button class="pub" onclick="$('#bPub').click()">📣 ${T('Publish')}<span class="badge ${pending?'':'hide'}" id="dPubN">${pending}</span></button>`;
   d.querySelectorAll('.dm>button').forEach(b=>b.onclick=e=>{e.stopPropagation();const o=b.parentNode.classList.contains('open');d.querySelectorAll('.dm').forEach(x=>x.classList.remove('open'));if(!o)b.parentNode.classList.add('open')});
   d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{d.querySelectorAll('.dm').forEach(x=>x.classList.remove('open'));document.querySelectorAll('.mgr').forEach(m=>m.remove());
-    ({pages:()=>{stack.length=1;go(PAGES)},gallery:openGallery,store:openShop,colors:colorsScreen,fonts:fontsScreen,logo:logoScreen,contact:contactScreen,menuwords:()=>formScreen('Menu & footer','menu_and_footer',null),cart:()=>formScreen('Cart & form','cart_and_form'),langs:translations,versions,chat:chatScreen,videos:()=>videosScreen(),problems:()=>problemsScreen(),code:customCodeScreen,reviews:reviewsScreen,a11y:a11yScreen,motion:()=>LIVE?motionScreen():toast('Animations for the whole site.'),files:()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.')})[b.dataset.m]()});
+    ({pages:()=>{stack.length=1;go(PAGES)},gallery:openGallery,store:openShop,colors:colorsScreen,fonts:fontsScreen,logo:logoScreen,contact:contactScreen,menuwords:()=>formScreen('Menu & footer','menu_and_footer',null),cart:()=>formScreen('Cart & form','cart_and_form'),langs:translations,versions,chat:chatScreen,videos:()=>videosScreen(),problems:()=>problemsScreen(),code:customCodeScreen,theme:themeScreen,reviews:reviewsScreen,a11y:a11yScreen,motion:()=>LIVE?motionScreen():toast('Animations for the whole site.'),files:()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.')})[b.dataset.m]()});
   d.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{DEV=b.dataset.dev;drawTop();renderDesk()});
 }
 document.addEventListener('click',()=>document.querySelectorAll('.dtop .dm').forEach(x=>x.classList.remove('open')));
@@ -929,6 +931,8 @@ function renderDeskMock(){
 }
 
 /* ---------- ☰ menu ---------- */
+const LKI={dark:'<svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-3px"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>',light:'<svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-3px"><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',night:'<svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-3px"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor"/></svg>'};
+function lookCycle(){const o=['dark','light','night'],n=o[(o.indexOf(LOOK())+1)%3];document.documentElement.classList.add('lk-anim');setLook(n);drawTop();setTimeout(()=>document.documentElement.classList.remove('lk-anim'),700);toast('Editor look: '+({dark:'Dark',light:'Light',night:'Night'})[n]+'. Only for you; the website does not change.')}
 function LOOK(){try{return localStorage.getItem('rge-look')||'dark'}catch(e){return 'dark'}}
 function setLook(v){try{localStorage.setItem('rge-look',v)}catch(e){}document.documentElement.dataset.look=v}
 setLook(LOOK());
@@ -967,6 +971,18 @@ function messages(){if(LIVE&&!messages.loaded){messages.loaded=1;api('/messages?
 }
 function draw0(){draw()}
 
+/* ---------- Light & dark mode of the website (for visitors) ---------- */
+function themeScreen(){const K='content/settings.json',d=deep((C[K]||{}).theme||{}),on=()=>d.toggle!==false,def=()=>['light','dark','auto'].includes(d.default)?d.default:'light';
+  const paint=m=>document.querySelectorAll('.pvbox iframe').forEach(f=>{try{const h=f.contentDocument.documentElement;if(m==='auto')m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';h.classList.add('theme-anim');h.setAttribute('data-theme',m);setTimeout(()=>h.classList.remove('theme-anim'),700);const b=f.contentDocument.getElementById('theme-btn');if(b)b.style.display=on()?'':'none'}catch(e){}});
+  mgr('Light & dark mode',body=>{const draw=()=>{body.innerHTML=`<div class="card"><h3>For your visitors</h3><div class="in"><p class="hint" style="margin-top:0">A small sun / moon button next to the cart lets each visitor switch the site to dark or light. The site changes smoothly, and the choice is remembered on their device. Photos and videos stay as they are.</p>
+      <div class="sw"><span>Show the light / dark button</span><button class="toggle ${on()?'on':''}" id="tt"></button></div>
+      <div class="field"><label>How the site opens${on()?' <small>until the visitor chooses</small>':''}</label><div class="chips">${[['light','Light'],['dark','Dark'],['auto','Like the visitor\'s phone or computer']].map(([v,n])=>`<button class="btn ${def()===v?'blue':'ghost'}" data-df="${v}">${n}</button>`).join(' ')}</div></div>
+      <div class="acts" style="justify-content:flex-start;gap:8px"><button class="btn ghost" data-try="light">See it light</button><button class="btn ghost" data-try="dark">See it dark</button></div></div></div>
+     <div class="card"><h3>The editor itself</h3><div class="in"><p class="hint" style="margin:0">The editor has its own look, only for you: the <b>Dark / Light / Night</b> button in the top bar, next to 🌐 (on the phone: ☰ → Look).</p></div></div>`;
+    $('#tt',body).onclick=()=>{if(d.toggle===false)delete d.toggle;else d.toggle=false;draw();paint(def())};
+    body.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{if(b.dataset.df==='light')delete d.default;else d.default=b.dataset.df;draw();paint(def())});
+    body.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>paint(b.dataset.try))};draw();pvRevertOnClose()},
+  ()=>{const st=C[K]=C[K]||{};if(Object.keys(d).length)st.theme=d;else delete st.theme;saved('Light & dark saved. Press Publish to put it live.')})}
 /* ---------- Custom code: your own code on the site, without changing anything else (like Shopify's custom code / Liquid snippets)
    Each piece: on or off, at the end of <head> or <body>, every page or only the home page. Switch it off and the site is as before.
    Plus the site's own code, open for review by anyone or any AI (it is a public GitHub repository). ---------- */

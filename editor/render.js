@@ -331,6 +331,15 @@
       s = s.replace(/(<footer>\s*<nav aria-label="Footer">[\s\S]*?)(<\/nav>)/, function (m, a, b) { return a + links + b; });
     }
 
+    /* light or dark (as build.py): the visitor's choice, else the default from Design > Light & dark */
+    (function () {
+      var th = S.theme || {}, d = ['light', 'dark', 'auto'].indexOf(th.default) >= 0 ? th.default : 'light', on = th.toggle !== false;
+      if (!on) s = s.replace(/\s*<button class="ib theme-btn"[\s\S]*?<\/button>/, '');
+      var js = '<script>window.RG_THEME={t:' + (on ? 1 : 0) + ',d:"' + d + '"};(function(){var m="' + d + '";try{var t=' + (on && !o.ctl ? 'localStorage.getItem("rg-theme")' : 'null') + ';if(t==="light"||t==="dark")m=t}catch(e){}' +
+        'if(m==="auto")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",m)})();<\/script>';
+      s = s.replace('<head>', function () { return '<head>\n' + js; });
+    })();
+
     /* your own code (Settings > Custom code), as build.py adds it; in the editor's preview only the pieces marked "run in the preview" */
     ((SEC.custom_code || {}).snippets || []).forEach(function (c) {
       var code = String(c.code || '').trim();

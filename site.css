@@ -1,8 +1,9 @@
 /* the site is designed light: stop phone browsers (Xiaomi, Samsung, Chrome "auto dark") from darkening it */
 :root { color-scheme: only light; }
 html, body { background-color: #fff; }
-/* Samsung Internet and Xiaomi's browser darken a site unless it says how it looks in dark mode: it looks the same */
-@media (prefers-color-scheme: dark) { :root { color-scheme: only light; } html, body { background-color: #fff !important; color: #2b2b2b; } }
+/* Samsung Internet and Xiaomi's browser darken a site unless it says how it looks in dark mode: it looks the same
+   (unless the visitor chose the site's own dark mode, below) */
+@media (prefers-color-scheme: dark) { :root:not([data-theme=dark]) { color-scheme: only light; } html:not([data-theme=dark]), html:not([data-theme=dark]) body { background-color: #fff !important; color: #2b2b2b; } }
 /* Layout: SITE123 "Art In Glass" look. Black bar header with centred logo, full-bleed blurred video hero,
    white single-column sections with centred condensed titles and a short teal rule. */
 :root {
@@ -507,3 +508,29 @@ html.a11y-spacing p, html.a11y-spacing li, html.a11y-spacing blockquote { line-h
 html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 html.a11y-cursor, html.a11y-cursor * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l15 11-7 1 4 8-3 1-4-8-5 5z' fill='%23000' stroke='%23fff' stroke-width='1.2'/%3E%3C/svg%3E") 4 2, auto !important; }
 @media print { .a11y { display: none; } }
+
+/* ---------- dark mode: the visitor's choice (the sun / moon button next to the cart) ---------- */
+html[data-theme=dark] { color-scheme: dark; --ink: #e4e4e4; --muted: #a9a9a9; --line: #353535; --soft: #181818; --teal: #7fbad6; --teal-dark: #a3cfe3; background-color: #0f0f0f; }
+html[data-theme=dark] body { background: #0f0f0f; color: var(--ink); }
+html[data-theme=dark] .title h2, html[data-theme=dark] .acc .h b, html[data-theme=dark] .prose h2, html[data-theme=dark] .prose h3, html[data-theme=dark] .prose .rge-quote p { color: #f2f2f2; }
+html[data-theme=dark] .tile, html[data-theme=dark] .acc, html[data-theme=dark] .rv-card, html[data-theme=dark] .sec.alt .rv-card, html[data-theme=dark] .cart { background: #1a1a1a; }
+html[data-theme=dark] .rv-card { border-color: #333; }
+html[data-theme=dark] .filters button, html[data-theme=dark] .product .add, html[data-theme=dark] .btn-line { background: transparent; }
+html[data-theme=dark] .rv-shot { background: #222; }
+html[data-theme=dark] .form input, html[data-theme=dark] .form textarea { background: #1d1d1d; color: #eee; }
+html[data-theme=dark] img:not(.hero-wm):not([src$=".svg"]) { filter: brightness(.92); }
+/* the switch to the other mode is smooth (and instant for visitors who asked for less motion) */
+html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transition: background-color .6s ease, color .6s ease, border-color .6s ease, fill .6s ease, filter .6s ease !important; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .6s; animation-timing-function: ease; }
+@media (prefers-reduced-motion: reduce) { html.theme-anim, html.theme-anim * { transition: none !important; } ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
+/* the button: a sun that turns into a moon */
+.theme-btn svg { overflow: visible; transition: transform .6s ease; }
+.theme-btn .tm-o { fill: currentColor; transition: r .6s ease; }
+.theme-btn .tm-c { transition: cx .6s ease, cy .6s ease; }
+.theme-btn .tm-r { transition: opacity .4s ease, transform .6s ease; transform-origin: 12px 12px; }
+html[data-theme=dark] .theme-btn svg { transform: rotate(-20deg); }
+html[data-theme=dark] .theme-btn .tm-o { r: 8.5px; }
+html[data-theme=dark] .theme-btn .tm-c { cx: 17.5px; cy: 9px; }
+html[data-theme=dark] .theme-btn .tm-r { opacity: 0; transform: scale(.5) rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { .theme-btn svg, .theme-btn * { transition: none !important; } }
+@media (max-width: 420px) { .bar .right .ib { width: 36px; } }

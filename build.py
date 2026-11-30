@@ -421,6 +421,19 @@ def assemble(p, l):
     stubs = ''.join(v for k, v in STUBS.items() if k not in used)
     return '<main id="top"%s>%s\n%s</main>' % ('' if p is HOME else ' class="subpage"', ''.join(out), '<div hidden id="rg-stubs">%s</div>' % stubs if stubs else '')
 
+def theme(s):
+    """light or dark: the visitor's own choice (the sun/moon button next to the cart), else the default chosen in the editor
+    (Design > Light & dark). The choice is set before the page shows, so it never flashes the wrong colours."""
+    th = S.get('theme') or {}
+    d = th.get('default') if th.get('default') in ('light', 'dark', 'auto') else 'light'
+    on = th.get('toggle') is not False
+    if not on: s = re.sub(r'\s*<button class="ib theme-btn".*?</button>', '', s, count=1, flags=re.S)
+    js = ('<script>window.RG_THEME={t:%d,d:"%s"};(function(){var m="%s";try{var t=%s;if(t==="light"||t==="dark")m=t}catch(e){}'
+          'if(m==="auto")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",m)})();</script>') % (
+          1 if on else 0, d, d, 'localStorage.getItem("rg-theme")' if on else 'null')
+    return s.replace('<head>', '<head>\n' + js, 1)
+
+
 def custom_code(s, home):
     """your own code (editor > Settings > Custom code): added to every page, or only the home page, at the end of <head>
     or of <body>. Each piece can be switched off; nothing else on the site changes, so removing it puts the site back as it was."""
@@ -484,6 +497,7 @@ def page(p, l):
         s = s.replace('</nav>\n    <div class="right">', links + '</nav>\n    <div class="right">', 1)
         s = re.sub(r'(<ul class="menu-list">.*?)(\n    </ul>)', lambda m: m.group(1) + ''.join('<li>%s</li>' % a for a in re.findall(r'<a [^>]*>.*?</a>', links)) + m.group(2), s, count=1, flags=re.S)
         s = re.sub(r'(<footer>\s*<nav aria-label="Footer">.*?)(</nav>)', lambda m: m.group(1) + links + m.group(2), s, count=1, flags=re.S)
+    s = theme(s)
     s = custom_code(s, p is HOME)
     out = OUT + path(l, slug) + 'index.html'
     os.makedirs(os.path.dirname(out), exist_ok=True)

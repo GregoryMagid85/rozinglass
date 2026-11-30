@@ -612,6 +612,25 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
   }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }) : null;
   function observe(els) { els.forEach(function (el) { if (io) io.observe(el); else el.classList.add('in'); }); }
 
+  /* light / dark: the button next to the cart. The site changes smoothly; the choice is kept on this device */
+  (function () {
+    var tb = document.getElementById('theme-btn'), H = document.documentElement, cfg = window.RG_THEME || { t: 1, d: 'light' };
+    var cur = function () { return H.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; };
+    var show = function () { if (tb) tb.setAttribute('aria-pressed', cur() === 'dark' ? 'true' : 'false'); };
+    var set = function (m, anim) {
+      var go = function () { H.setAttribute('data-theme', m); show(); };
+      var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!anim || still) return go();
+      if (document.startViewTransition) { document.startViewTransition(go); return; }
+      H.classList.add('theme-anim'); go(); clearTimeout(set.t); set.t = setTimeout(function () { H.classList.remove('theme-anim'); }, 700);
+    };
+    show();
+    if (tb) tb.addEventListener('click', function () { var m = cur() === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('rg-theme', m); } catch (e) {} set(m, true); });
+    /* "follow the device": when the phone or computer switches, the site follows (unless the visitor chose) */
+    if (cfg.d === 'auto' && window.matchMedia) { var mq = matchMedia('(prefers-color-scheme: dark)'), own = null; try { own = cfg.t ? localStorage.getItem('rg-theme') : null; } catch (e) {}
+      if (!own && mq.addEventListener) mq.addEventListener('change', function (e) { set(e.matches ? 'dark' : 'light', true); }); }
+  })();
+
   /* hero video: fade in once it really plays, pause while it is off screen, never show a half-loaded or frozen frame */
   var hv = $('.hero video');
   /* a list of banner videos (editor > Videos): today's holiday video, the chosen one or a random one;
