@@ -15,5 +15,8 @@
   },
   "launch": {
     "visible_to_search_engines": true
+  },
+  "chat": {
+    "auto_update": true
   }
 }
