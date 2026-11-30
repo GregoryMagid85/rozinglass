@@ -53,7 +53,8 @@ def vres(src):
 _tb['video'] = vres(_tb.get('video'))
 def vlist(k):
     L = (VIDS.get('lists') or {}).get(k) or {}
-    items = [dict({'n': str(i.get('name') or '').strip() or 'Video %d' % (n + 1), 's': vres(i.get('src'))}, **({'o': 1} if i.get('off') else {})) for n, i in enumerate(L.get('items') or []) if str(i.get('src') or '').strip()]
+    _fy = {'top': '0%', 'upper': '25%', 'lower': '75%', 'bottom': '100%'}
+    items = [dict({'n': str(i.get('name') or '').strip() or 'Video %d' % (n + 1), 's': vres(i.get('src'))}, **({'o': 1} if i.get('off') else {}), **({'y': _fy[i['focus']]} if i.get('focus') in _fy else {}), **({'z': round(min(2.0, float(i['zoom'])), 2)} if isinstance(i.get('zoom'), (int, float)) and i['zoom'] > 1 else {})) for n, i in enumerate(L.get('items') or []) if str(i.get('src') or '').strip()]
     rules = [dict({'o': r.get('occasion') or '', 'f': str(r.get('from') or '')[:10], 't': str(r.get('to') or '')[:10], 'i': str(r.get('item') or '')}, **({'b': int(r['before'])} if str(r.get('before', '')).strip().isdigit() else {})) for r in (L.get('rules') or []) if r.get('item')]
     # m: main (list off) | random | order | fixed;  mo: the main video is left out of the shuffle;  pl: one after another;  snd: with sound (chat)
     return {'m': L.get('mode') if L.get('mode') in ('random', 'order', 'fixed') else 'main', 'x': str(L.get('fixed') or ''), 'items': items, 'rules': rules,
@@ -216,6 +217,11 @@ if d.get('statement_image'): tpl = tpl.replace('images/olga-at-work.jpg', e(d['s
 # the statement picture can also be a video (an upload, a link or an edited video): it plays silently, in a loop
 if re.search(r'\.(mp4|webm|mov|m4v)(\?|$)', str(d.get('statement_image') or ''), re.I):
     tpl = re.sub(r'<img src="([^"]*)" data-t-alt="st_img" alt="([^"]*)" loading="lazy">', lambda m: '<video src="%s" data-t-alt="st_img" alt="%s" role="img" aria-label="%s" autoplay muted loop playsinline preload="metadata"></video>' % (m.group(1), m.group(2), m.group(2)), tpl, count=1)
+# a list of banner videos is on: the page does not start loading (or showing the picture of) the main video;
+# the site picks the video first, then shows that video's own picture and plays it
+if data['videos']['hero']['m'] != 'main' and d.get('hero_video'):
+    tpl = re.sub(r'<video ([^>]*?)poster="[^"]*"([^>]*)><source src="([^"]*)" type="video/mp4"></video>', r'<video \1\2 data-main="\3"></video>', tpl, count=1)
+    tpl = tpl.replace('<section class="hero" style="background-image:url(%s)' % e(hero_img), '<section class="hero" data-pick style="', 1)
 # banner blur (0 = sharp, 1 = fully blurred), applied by the browser so the video itself can stay sharp
 try: _hb = max(0.0, min(1.0, float(_tb.get('blur') or 0)))
 except (TypeError, ValueError): _hb = 0.0

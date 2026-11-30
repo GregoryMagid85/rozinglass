@@ -83,7 +83,8 @@
     function vres(src) { src = String(src || '').trim(); var m = /^edit:([\w-]+)$/.exec(src); if (!m) return src; var ed = EDITS[m[1]]; return ed && ed.clips && ed.clips[0] ? String(ed.clips[0].src || '').trim() : ''; }
     function vlist(k) {
       var L = (VIDS.lists || {})[k] || {};
-      var items = (L.items || []).filter(function (i) { return String(i.src || '').trim(); }).map(function (i, n) { var x = { n: String(i.name || '').trim() || 'Video ' + (n + 1), s: vres(i.src) }; if (i.off) x.o = 1; return x; });
+      var FY = { top: '0%', upper: '25%', lower: '75%', bottom: '100%' };
+      var items = (L.items || []).filter(function (i) { return String(i.src || '').trim(); }).map(function (i, n) { var x = { n: String(i.name || '').trim() || 'Video ' + (n + 1), s: vres(i.src) }; if (i.off) x.o = 1; if (FY[i.focus]) x.y = FY[i.focus]; if (typeof i.zoom === 'number' && i.zoom > 1) x.z = Math.round(Math.min(2, i.zoom) * 100) / 100; return x; });
       var rules = (L.rules || []).filter(function (r) { return r.item; }).map(function (r) { var x = { o: r.occasion || '', f: String(r.from || '').slice(0, 10), t: String(r.to || '').slice(0, 10), i: String(r.item || '') }; if (/^\d+$/.test(String(r.before == null ? '' : r.before).trim())) x.b = parseInt(r.before, 10); return x; });
       return { m: ['random', 'order', 'fixed'].indexOf(L.mode) >= 0 ? L.mode : 'main', x: String(L.fixed || ''), items: items, rules: rules,
         mo: L.main_off ? 1 : 0, pl: L.playlist ? 1 : 0, snd: L.sound === false ? 0 : 1 };
@@ -174,6 +175,11 @@
     if (d.statement_image) tpl = rep(tpl, 'images/olga-at-work.jpg', e(media(d.statement_image)));
     /* the statement picture can also be a video: it plays silently, in a loop */
     if (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(String(d.statement_image || ''))) tpl = tpl.replace(/<img src="([^"]*)" data-t-alt="st_img" alt="([^"]*)" loading="lazy">/, function (m, a, b) { return '<video src="' + a + '" data-t-alt="st_img" alt="' + b + '" role="img" aria-label="' + b + '" autoplay muted loop playsinline preload="metadata"></video>'; });
+    /* a list of banner videos is on: the site picks the video first (no first frame of the main video) */
+    if (data.videos.hero.m !== 'main' && d.hero_video) {
+      tpl = tpl.replace(/<video ([^>]*?)poster="[^"]*"([^>]*)><source src="([^"]*)" type="video\/mp4"><\/video>/, function (m, a, b, c) { return '<video ' + a + b + ' data-main="' + c + '"></video>'; });
+      tpl = tpl.replace('<section class="hero" style="background-image:url(' + e(heroImg) + ')', function () { return '<section class="hero" data-pick style="'; });
+    }
     /* banner blur (0 sharp ... 1 fully blurred), done by the browser */
     var hy = { top: '0%', upper: '25%', lower: '75%', bottom: '100%' }[tb.focus];
     if (hy) tpl = tpl.replace('<section class="hero" style="', function () { return '<section class="hero" style="--hy:' + hy + ';'; });

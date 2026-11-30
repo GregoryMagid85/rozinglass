@@ -616,19 +616,23 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
   var hv = $('.hero video');
   /* a list of banner videos (editor > Videos): today's holiday video, the chosen one or a random one;
      a video that does not load is skipped for the next, and last of all the main banner video */
-  var hmain = hv ? (hv.querySelector('source') || hv).getAttribute('src') : '';
+  var hmain = hv ? (hv.dataset.main || (hv.querySelector('source') || hv).getAttribute('src')) : '';
+  var heroSec = hv && hv.closest('.hero'), hy0 = heroSec ? heroSec.style.getPropertyValue('--hy') : '', hz0 = heroSec ? heroSec.style.getPropertyValue('--hz') : '';
+  /* each banner video can keep its own part in view (top, middle, bottom...) */
+  function heroFocus(src) { var it = (((window.RG.videos || {}).hero || {}).items || []).filter(function (i) { return i.s === src; })[0]; if (heroSec) { if (it && it.y) heroSec.style.setProperty('--hy', it.y); else if (hy0) heroSec.style.setProperty('--hy', hy0); else heroSec.style.removeProperty('--hy');
+    if (it && it.z) heroSec.style.setProperty('--hz', it.z); else if (hz0) heroSec.style.setProperty('--hz', hz0); else heroSec.style.removeProperty('--hz'); } }
   var hl = hv && window.rgPickVideo ? window.rgPickVideo('hero', true, hmain) : null;
   if (hl && hl.length) {
-    var main = (hv.querySelector('source') || hv).getAttribute('src');
+    var main = hmain;
     if (main && hl.indexOf(main) < 0) hl.push(main);
     /* one after another (editor > Videos): when a video ends the next one plays, round and round */
     var HL = (window.RG.videos || {}).hero || {};
     if (HL.pl && hl.length > 1) { hv.loop = false; hv.removeAttribute('loop'); hv.addEventListener('ended', function () { if (hi >= hl.length) hi = 0; tryV(); }); }
-    var hi = 0, tryV = function () { if (hi >= hl.length) return; var ps = (window.RG.posters || {})[String(hl[hi]).replace(/^\//, '')]; if (ps) hv.poster = ps; hv.src = hl[hi++]; try { hv.load(); var p = hv.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} };
+    var hi = 0, tryV = function () { if (hi >= hl.length) return; var ps = (window.RG.posters || {})[String(hl[hi]).replace(/^\//, '')]; if (ps) { hv.poster = ps; if (heroSec && heroSec.hasAttribute('data-pick')) heroSec.style.backgroundImage = 'url(' + ps + ')'; } heroFocus(hl[hi]); hv.src = hl[hi++]; try { hv.load(); var p = hv.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} };
     $$('source', hv).forEach(function (x) { x.remove(); });
     hv.addEventListener('error', function () { hv.classList.remove('on'); window.rgProblem('video', 'Banner video did not play: ' + (hl[hi - 1] || '') + (hi < hl.length ? ' (the next one was shown)' : '')); tryV(); });
     tryV();
-  }
+  } else if (hv && hv.dataset.main && !hv.getAttribute('src')) { hv.src = hv.dataset.main; }   // nothing to pick: the main video
   if (hv) {
     var showV = function () { hv.classList.add('on'); };
     hv.addEventListener('playing', showV);
