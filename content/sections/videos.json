@@ -1,5 +1,34 @@
 {
-  "edits": {},
+  "edits": {
+    "edited-video": {
+      "name": "Edited video",
+      "clips": [
+        {
+          "src": "images/media/18144409156591210.mp4",
+          "in": 0,
+          "out": 23.9
+        }
+      ],
+      "overlays": [
+        {
+          "src": "images/media/logo.png",
+          "x": 91,
+          "y": 88,
+          "size": 11,
+          "t0": 0,
+          "t1": 23.9,
+          "anim": "none",
+          "dur": 0.8
+        }
+      ],
+      "size": "16:9",
+      "fit": "cover",
+      "sound": "keep",
+      "vol": 1,
+      "xfade": 0,
+      "fade_in": 0
+    }
+  },
   "lists": {
     "hero": {
       "mode": "random",
@@ -29,6 +58,10 @@
         {
           "occasion": "hanukkah",
           "item": "17934822236999965"
+        },
+        {
+          "occasion": "christmas",
+          "item": "18125330809793277"
         }
       ]
     },
