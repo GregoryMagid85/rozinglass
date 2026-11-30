@@ -271,7 +271,7 @@ input,textarea,select{font:inherit}
 .site ::selection{background:transparent;color:var(--hl)}
 .vchips{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.vnums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.vnums div{background:var(--sheet-bg,#fff);border:1px solid rgba(0,0,0,.08);border-radius:8px;padding:12px}.vnums b{display:block;font-size:24px;line-height:1.1}.vnums small{color:var(--sheet-mute,#667)}.vbar{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto auto;gap:8px;align-items:center;margin:6px 0;font-size:14px}.vbar .vl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vbar .vt{height:10px;background:rgba(0,0,0,.06);border-radius:5px;overflow:hidden}.vbar .vt i{display:block;height:100%;background:#3a83e6;border-radius:5px}.vbar small{color:var(--sheet-mute,#667);min-width:34px;text-align:right}.vday{display:flex;align-items:flex-end;gap:2px;height:90px}.vday span{flex:1;height:100%;display:flex;align-items:flex-end}.vday i{display:block;width:100%;min-height:2px;background:#3a83e6;border-radius:2px 2px 0 0}.vdl{display:flex;justify-content:space-between;color:var(--sheet-mute,#667);margin-top:4px}.vheat{border-radius:6px;padding:10px 12px;margin:6px 0;color:#1d2333}.vheat b{display:block}.vheat span{font-size:13px}
 .rvst{display:inline-flex;gap:2px}.rvst button{border:0;background:none;font-size:20px;line-height:1;color:#d5d9e0;cursor:pointer;padding:2px}.rvst button.on{color:#f0a03c}.rvc{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:4px;padding:10px;margin-bottom:10px;position:relative}.rvc.off{opacity:.6}.rvc .mv{cursor:grab;color:#8a909c;flex:none}.rvc .ph{width:64px;height:64px;flex:none;background-size:cover;background-position:center;border-radius:3px}.rvc .tx{flex:1;min-width:0}.rvc .q,.rvp .q{margin:0;font-size:14.5px;line-height:1.45}.rvc .ic{display:flex;flex-direction:column;gap:2px}.rvc .ic button{width:30px;height:30px;display:grid;place-items:center;border-radius:6px;color:#8a909c;border:0;background:none;cursor:pointer}.rvc .ic button.on{color:#f0a03c}.rvp{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.rvp img{width:64px;height:64px;object-fit:cover;flex:none;border-radius:3px}
-.vtips{background:#fff8ef;border:1px solid #f3d7b5;border-radius:8px;padding:12px 14px 6px;margin-bottom:14px}.vtips h4{margin:0 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#b45309}.vtip{margin-bottom:10px}.vtip b{display:block;font-size:15px}.vtip span{font-size:13.5px;color:var(--sheet-mute,#667)}
+.vtips{background:#fff8ef;border:1px solid #f3d7b5;border-radius:8px;padding:12px 14px 6px;margin-bottom:14px}.vtips h4{margin:0 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#b45309}.vtip{margin-bottom:10px}.vtip b{display:block;font-size:15px}.vtip span{font-size:13.5px;color:var(--sheet-mute,#667)}.vact{margin-top:6px;padding:6px 12px;font-size:13.5px}
 </style>
 
 <div class="app" id="app">
@@ -960,10 +960,10 @@ function tips(V,PREV,hs,H,src,ext,pcs,lang,dev,chat,avg){
   if(src.length&&ext.length>=10){const [k,n]=src[0],sh=pct(n,ext.length);if(sh>=35&&k!=='direct')out.push([2,`${SRC[k]||k} brings ${sh}% of visitors`,'Your strongest channel right now: post there first, and keep the link to the site visible.']);
     const pv={};PREV.filter(v=>v.s!=='inside').forEach(v=>pv[v.s]=(pv[v.s]||0)+1);const rise=src.find(([k,n])=>k!=='direct'&&n>=5&&n>=2*(pv[k]||0)+3);if(rise&&rise[0]!==k)out.push([3,`${SRC[rise[0]]||rise[0]} is growing fast`,`${rise[1]} visits now, ${pv[rise[0]]||0} before. Worth more posts there.`])}
   // 3. the shop and the contact: are people getting there?
-  if(H.length>=10){const reach=k=>hs[k]?pct(hs[k].seen,H.length):null;const sh=reach('shop');if(sh!==null&&sh<45)out.push([1,`Only ${sh}% reach the shop`,'Most people leave before Order. Move it higher on the page (Pages → drag), or add a button to it in the banner text.']);
+  if(H.length>=10){const reach=k=>hs[k]?pct(hs[k].seen,H.length):null;const sh=reach('shop');if(sh!==null&&sh<45){const hp=C['content/pages/home.json'],ty=(hp&&hp.sections||[]).map(x=>x.type),si=ty.indexOf('shop'),ai=ty.indexOf('statement');out.push([1,`Only ${sh}% reach the shop`,'Most people leave before Order. Moving it right after the Artist statement puts it in front of more people.',si>ai+1&&ai>=0?{label:'Move the shop up',ask:'Move “Order (shop)” to right after the Artist statement on the home page?',run:()=>{const L=hp.sections,[x]=L.splice(L.findIndex(b=>b.type==='shop'),1);L.splice(L.findIndex(b=>b.type==='statement')+1,0,x);saved('The shop moved up. Press Publish to put it live.')}}:null])}
     const ct=reach('contact');if(ct!==null&&ct<25&&!(sh!==null&&sh<45))out.push([5,`Only ${ct}% reach Contact`,'The WhatsApp icon at the top already helps; the chat button too.'])}
   // 4. the piece people look at most
-  if(pcs.length&&pcs[0][1]>=5)out.push([2,`“${pcs[0][0]}” is opened most`,'Opened '+pcs[0][1]+' times. Show it first in the gallery, offer it (or a similar piece) in the shop, or make a Short about it.']);
+  if(pcs.length&&pcs[0][1]>=5){const nm=pcs[0][0],o=C['content/order.json'],first=o&&o.gallery&&o.gallery[0]&&o.gallery[0].piece===nm,gk=Object.keys(C).find(k=>k.startsWith('content/gallery/')&&C[k]&&C[k].title_en===nm);out.push([2,`“${nm}” is opened most`,'Opened '+pcs[0][1]+' times. Show it first in the gallery and in the top carousel; also worth offering it (or a similar piece) in the shop, or a Short about it.',gk&&o&&o.gallery&&!(first&&C[gk].featured)?{label:'Show it first',ask:'Put “'+nm+'” first in the gallery and in the top carousel?',run:()=>{const i=o.gallery.findIndex(r=>r.piece===nm);if(i>0)o.gallery.unshift(o.gallery.splice(i,1)[0]);C[gk].featured=true;saved('“'+nm+'” is now first. Press Publish to put it live.')}}:null])}
   // 5. short visits
   if(avg<25)out.push([2,'Visits are short','Under half a minute on average. The first screen counts most: a clear title and a sharp banner video help people stay.']);
   // 6. chat
@@ -972,7 +972,8 @@ function tips(V,PREV,hs,H,src,ext,pcs,lang,dev,chat,avg){
   const ph=pct(V.filter(v=>v.m).length,N);if(ph>=75)out.push([5,`${ph}% are on phones`,'After each change, look at it with Phone at the top of the editor.']);
   const he=pct(V.filter(v=>v.l==='he').length,N),ru=pct(V.filter(v=>v.l==='ru').length,N);if(he>=40)out.push([5,`${he}% read in Hebrew`,'Worth checking the Hebrew texts once (Settings → Languages).']);else if(ru>=25)out.push([5,`${ru}% read in Russian`,'Worth checking the Russian texts once (Settings → Languages).']);
   if(!out.length)out.push([9,'All steady','Nothing unusual in this period.']);
-  return `<div class="vtips"><h4>What stands out</h4>${out.sort((a,b)=>a[0]-b[0]).slice(0,3).map(([,t,d])=>`<div class="vtip"><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('')}</div>`;
+  const top=out.sort((a,b)=>a[0]-b[0]).slice(0,3);tips.acts=top.map(x=>x[3]||null);
+  return `<div class="vtips"><h4>What stands out</h4>${top.map(([,t,d,act],i)=>`<div class="vtip"><b>${esc(t)}</b><span>${esc(d)}</span>${act?`<button class="btn ghost vact" data-tip="${i}">${esc(act.label)}</button>`:''}</div>`).join('')}<p class="hint" style="margin:2px 0 6px">Nothing changes until you press a button and confirm. Undo works as usual.</p></div>`;
 }
 function visitors(){
   const NAMES={banner:'Top banner',statement:'Artist statement',gallery:'Gallery',shop:'Order (shop)',custom:'Custom pieces',reviews:'Kind words',experience:'Education & Experience',contact:'Contact',part:'Other parts'};
@@ -1014,7 +1015,7 @@ function visitors(){
       <div class="card"><h3>Language · phone or computer · country</h3><div class="in">${small(lang)}<div style="height:10px"></div>${small(dev)}<div style="height:10px"></div>${small(cty)}${pages.length>1?'<div style="height:10px"></div>'+small(pages):''}</div></div>
       <div class="card"><h3>Good to know</h3><div class="in"><p class="hint" style="margin-top:0">${LIVE?'':'<b>Example numbers.</b> '}No cookies and nothing personal are kept, and visits are kept for 4 months. To leave out your own visits, open <b>www.rozinglass.com/?notrack=1</b> once on each of your phones and computers. For deeper reports: <a href="https://analytics.google.com/" target="_blank" rel="noopener">Google Analytics</a>.</p></div></div>`;
       bind()}
-    function bind(){body.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{days=+b.dataset.d;load()})}
+    function bind(){body.querySelectorAll('[data-tip]').forEach(b=>b.onclick=()=>{const a=(tips.acts||[])[+b.dataset.tip];if(a)confirmSheet(a.label,a.ask,'Yes, do it',()=>{a.run();draw()})});body.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{days=+b.dataset.d;load()})}
     load();
   })}
 
@@ -1117,10 +1118,23 @@ async function refreshStatus(){try{const s=await api('/status');pending=Math.max
 /* the real website, in the language shown in the preview */
 function siteUrl(){return 'https://www.rozinglass.com/'+(PV.lang&&PV.lang!=='en'?PV.lang+'/':'')}
 function siteLink(){return `<p style="margin:14px 0 0"><a href="${siteUrl()}" target="_blank" rel="noopener" style="color:inherit;font-weight:600">Open the site ↗</a></p>`}
+/* what makes this Publish longer than usual (compared with what is live now) */
+async function publishExtras(){
+  const raw=f=>fetch('https://raw.githubusercontent.com/GregoryMagid85/rozinglass/published/'+f,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  const [tb,cv,ca]=await Promise.all([raw('content/sections/top_banner.json'),raw('content/sections/education_and_experience.json'),raw('content/sections/chat_assistant.json')]);
+  const now=C['content/sections/top_banner.json']||{},x=[];
+  if(tb){const vidCh=(now.video||'')!==(tb.video||'');
+    if(now.blur_bake&&(+now.blur||0)>0&&!/^https?:/i.test(now.video||'')&&(vidCh||(+now.blur||0)!==(+tb.blur||0)||!tb.blur_bake))x.push(['making the blurred copy of the banner video',2]);
+    else if(vidCh)x.push(['checking the new banner video',0.5]);}
+  const cvNow=C['content/sections/education_and_experience.json'];if(cv&&cvNow&&JSON.stringify(cv.items||cv)!==JSON.stringify(cvNow.items||cvNow))x.push(['making the CV PDFs again',0.5]);
+  const caNow=C['content/sections/chat_assistant.json']||{};if(ca&&(ca.video||'')!==(caNow.video||''))x.push(['the new chat video',0.3]);
+  return x;
+}
 async function livePublish(){
   await SAVING;
   if(!pending)return alertSheet('Nothing new to publish','Everything you saved is already live.');
-  sheet(`<h3>Publish ${pending} change${pending>1?'s':''}?</h3><p>Your saved changes go live on the site in about a minute. Hebrew and Russian are translated on the way.</p><div class="acts"><button class="btn link" data-c>Not yet</button><button class="btn green" data-y>Publish</button></div>`,(s,close)=>{
+  sheet(`<h3>Publish ${pending} change${pending>1?'s':''}?</h3><p>Your saved changes go live on the site in about a minute. Hebrew and Russian are translated on the way.</p><p class="hint" id="pubt" style="margin-top:-4px"></p><div class="acts"><button class="btn link" data-c>Not yet</button><button class="btn green" data-y>Publish</button></div>`,(s,close)=>{
+    publishExtras().then(x=>{const el=$('#pubt',s);if(el&&x.length){const m=1+x.reduce((a,b)=>a+b[1],0);el.innerHTML='<b>This time it takes about '+(m<2?'1–2 minutes':Math.round(m)+' minutes')+'</b>, because of: '+x.map(y=>esc(y[0])).join(', ')+'. You can keep working meanwhile.'}}).catch(()=>{});
     $('[data-c]',s).onclick=close;
     $('[data-y]',s).onclick=async()=>{s.innerHTML=`<div class="grab"></div><h3>Publishing…</h3><div class="prog"><i></i></div><p id="ps">Starting</p><p class="hint">You can keep working; this window can be closed.</p>${siteLink()}`;
       const t0=Date.now(),bar=$('.prog i',s);
