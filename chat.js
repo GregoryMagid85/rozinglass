@@ -186,11 +186,13 @@ function showVideo(which) {
   add('me', t.vid);
   const w = document.createElement('div'); w.className = 'rg-vid';
   /* no video named: the list from the editor (holiday / chosen / random), then the main chat video */
-  const list = (typeof which === 'string' && which.trim()) ? [which] : ((window.rgPickVideo && window.rgPickVideo('chat')) || []).concat([(window.RG && window.RG.video) || '']);
+  const CL = (window.RG && window.RG.videos && window.RG.videos.chat) || {};
+  const list = (typeof which === 'string' && which.trim()) ? [which] : ((window.rgPickVideo && window.rgPickVideo('chat', false, (window.RG && window.RG.video) || '')) || [(window.RG && window.RG.video) || '']);
+  if (!(window.RG && window.RG.video) && list[list.length - 1] !== '') list.push('');   // last of all, the usual chat video
   const src = vidOf(list[0]);
   if (src.file) {
     const v = document.createElement('video'); v.src = src.file;
-    let k = 0; v.onerror = () => { if (window.rgProblem) window.rgProblem('video', 'Chat video did not play: ' + (list[k] || '')); while (++k < list.length) { const n = vidOf(list[k]); if (n.file) { v.src = n.file; return; } } }; v.controls = true; v.autoplay = true; v.playsInline = true; v.style.cssText = 'width:100%;display:block;background:#000;border-radius:8px';
+    let k = 0; v.onerror = () => { if (window.rgProblem) window.rgProblem('video', 'Chat video did not play: ' + (list[k] || '')); while (++k < list.length) { const n = vidOf(list[k]); if (n.file) { v.src = n.file; return; } } }; v.controls = true; v.autoplay = true; v.playsInline = true; if (CL.m && CL.m !== 'main' && CL.snd === 0) v.muted = true; v.style.cssText = 'width:100%;display:block;background:#000;border-radius:8px';
     w.appendChild(v);
   } else {
     const f = document.createElement('iframe'); f.src = src.yt + '&autoplay=1'; f.dataset.s = src.yt; f.title = 'Olga Rozin glass';

@@ -83,9 +83,10 @@
     function vres(src) { src = String(src || '').trim(); var m = /^edit:([\w-]+)$/.exec(src); if (!m) return src; var ed = EDITS[m[1]]; return ed && ed.clips && ed.clips[0] ? String(ed.clips[0].src || '').trim() : ''; }
     function vlist(k) {
       var L = (VIDS.lists || {})[k] || {};
-      var items = (L.items || []).filter(function (i) { return String(i.src || '').trim(); }).map(function (i, n) { return { n: String(i.name || '').trim() || 'Video ' + (n + 1), s: vres(i.src) }; });
+      var items = (L.items || []).filter(function (i) { return String(i.src || '').trim(); }).map(function (i, n) { var x = { n: String(i.name || '').trim() || 'Video ' + (n + 1), s: vres(i.src) }; if (i.off) x.o = 1; return x; });
       var rules = (L.rules || []).filter(function (r) { return r.item; }).map(function (r) { return { o: r.occasion || '', f: String(r.from || '').slice(0, 10), t: String(r.to || '').slice(0, 10), i: String(r.item || '') }; });
-      return { m: L.mode === 'random' || L.mode === 'fixed' ? L.mode : 'main', x: String(L.fixed || ''), items: items, rules: rules };
+      return { m: ['random', 'order', 'fixed'].indexOf(L.mode) >= 0 ? L.mode : 'main', x: String(L.fixed || ''), items: items, rules: rules,
+        mo: L.main_off ? 1 : 0, pl: L.playlist ? 1 : 0, snd: L.sound === false ? 0 : 1 };
     }
     tb = JSON.parse(JSON.stringify(tb)); tb.video = vres(tb.video);
     S.design.hero_image = tb.photo; S.design.hero_video = String(tb.video_check || '').indexOf('⚠') === 0 ? null : tb.video;

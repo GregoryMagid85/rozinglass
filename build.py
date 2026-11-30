@@ -53,9 +53,11 @@ def vres(src):
 _tb['video'] = vres(_tb.get('video'))
 def vlist(k):
     L = (VIDS.get('lists') or {}).get(k) or {}
-    items = [{'n': str(i.get('name') or '').strip() or 'Video %d' % (n + 1), 's': vres(i.get('src'))} for n, i in enumerate(L.get('items') or []) if str(i.get('src') or '').strip()]
+    items = [dict({'n': str(i.get('name') or '').strip() or 'Video %d' % (n + 1), 's': vres(i.get('src'))}, **({'o': 1} if i.get('off') else {})) for n, i in enumerate(L.get('items') or []) if str(i.get('src') or '').strip()]
     rules = [{'o': r.get('occasion') or '', 'f': str(r.get('from') or '')[:10], 't': str(r.get('to') or '')[:10], 'i': str(r.get('item') or '')} for r in (L.get('rules') or []) if r.get('item')]
-    return {'m': L.get('mode') if L.get('mode') in ('random', 'fixed') else 'main', 'x': str(L.get('fixed') or ''), 'items': items, 'rules': rules}
+    # m: main (list off) | random | order | fixed;  mo: the main video is left out of the shuffle;  pl: one after another;  snd: with sound (chat)
+    return {'m': L.get('mode') if L.get('mode') in ('random', 'order', 'fixed') else 'main', 'x': str(L.get('fixed') or ''), 'items': items, 'rules': rules,
+            'mo': 1 if L.get('main_off') else 0, 'pl': 1 if L.get('playlist') else 0, 'snd': 0 if L.get('sound') is False else 1}
 S['design'].update(hero_image=_tb.get('photo'), hero_video=None if str(_tb.get('video_check', '')).startswith('⚠') else _tb.get('video'), statement_image=vres(SEC.get('artist_statement', {}).get('photo')) or None)
 S['sections'] = {'statement': show('artist_statement'), 'gallery': show('gallery'), 'shop': show('shop'), 'custom': show('custom_pieces'), 'experience': show('education_and_experience'), 'contact': show('contact')}
 S['gallery'] = {'first_count': SEC.get('gallery', {}).get('first_count'), 'carousel_seconds': SEC.get('gallery', {}).get('carousel_seconds'), 'new_badges': SEC.get('gallery', {}).get('new_badges')}

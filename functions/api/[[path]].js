@@ -303,6 +303,15 @@ async function syncChatMessages(env) {
   }
   return added;
 }
+/* free music for the video editor: Openverse (Creative Commons and public-domain audio), searched from here so the
+   browser is not blocked; returns playable links. nc=1: only music that needs no credit (CC0 / public domain). */
+async function music(q, nc) {
+  const u = 'https://api.openverse.org/v1/audio/?page_size=20&q=' + encodeURIComponent(String(q || 'piano').slice(0, 80)) + '&license=' + (nc ? 'cc0,pdm' : 'cc0,pdm,by') + '&mature=false';
+  const r = await fetch(u, { headers: { 'user-agent': 'rozinglass.com editor (music for videos)', accept: 'application/json' } });
+  if (!r.ok) return { items: [], error: 'The music library answered ' + r.status + '. Try again in a minute.' };
+  const j = await r.json();
+  return { items: (j.results || []).filter(x => x.url && !/\.(mid|midi)$/i.test(x.url)).map(x => ({ title: x.title || 'Untitled', creator: x.creator || '', license: x.license || '', url: x.url, page: x.foreign_landing_url || '', dur: x.duration ? x.duration / 1000 : 0, attribution: x.attribution || '' })) };
+}
 async function listMessages(env) {
   if (!env.MSGS) return [];
   const l = await env.MSGS.list({ prefix: 'm:', limit: 200 });
@@ -388,6 +397,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === '/status') return json(await status(G));
     if (path === '/publish' && method === 'POST') { await G('/actions/workflows/deploy.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: BRANCH }) }); return json({ ok: true }); }
     if (path === '/messages' && method === 'GET') { if (new URL(request.url).searchParams.get('sync')) { try { await syncChatMessages(env); } catch (e) { await report(env, 'chat', 'Could not read the chat history from ElevenLabs: ' + e.message); } } return json(await listMessages(env)); }
+    if (path === '/music' && method === 'GET') { const sp = new URL(request.url).searchParams; return json(await music(sp.get('q'), sp.get('nc'))); }
     if (path === '/problems' && method === 'GET') return json(await listProblems(env));
     if (path === '/problems/clear' && method === 'POST') { const { ids } = await request.json().catch(() => ({})); if (env.MSGS) await Promise.all((ids || []).filter(i => /^p:[\w:-]+$/.test(i)).map(i => env.MSGS.delete(i))); return json({ ok: true }); }
     if (path === '/chats' && method === 'GET') return json(await chats(env, new URL(request.url).searchParams.get('id')));

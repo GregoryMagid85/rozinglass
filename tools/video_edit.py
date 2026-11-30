@@ -20,7 +20,7 @@ x/y = the overlay's centre in % of the picture, size = its width in % of the pic
 
 Run by hand:  python tools/video_edit.py
 """
-import glob, hashlib, json, os, subprocess, sys
+import glob, hashlib, json, os, re, subprocess, sys
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 OUT = 'media/edits/'
@@ -79,6 +79,26 @@ def probe(path):
 def src_path(s):
     s = str(s or '').strip()
     return s if s.startswith('http') else R + s.lstrip('/')
+
+
+MUSIC = 'media/music/'
+
+
+def local_music(src):
+    """music chosen by a link (free music library) is downloaded into the site once, then used from there"""
+    if not str(src).startswith('http'): return src
+    import urllib.request
+    ext = (re.search(r'\.(mp3|m4a|ogg|wav|flac|aac)(\?|$)', src, re.I) or [None, 'mp3'])[1].lower()
+    p = MUSIC + hashlib.md5(src.encode()).hexdigest()[:12] + '.' + ext
+    if not os.path.exists(R + p):
+        os.makedirs(R + MUSIC, exist_ok=True)
+        try:
+            req = urllib.request.Request(src, headers={'User-Agent': 'rozinglass.com publisher'})
+            with urllib.request.urlopen(req, timeout=60) as r, open(R + p, 'wb') as f: f.write(r.read())
+            print('  music stored in the site:', p)
+        except Exception as e:
+            print('  music could not be downloaded, using the link:', e); return src
+    return p
 
 
 def render(eid, ed, out):
@@ -144,12 +164,15 @@ def render(eid, ed, out):
             chain += ',scale=%d:-1' % ow
         if anim in ('fade', 'scale'):
             chain += ',fade=t=in:st=%.3f:d=%.3f:alpha=1,fade=t=out:st=%.3f:d=%.3f:alpha=1' % (t0, min(dur, (t1 - t0) / 2), max(t0, t1 - min(dur, (t1 - t0) / 2)), min(dur, (t1 - t0) / 2))
+        opv = num(o.get('op'), 1, 0, 1)
+        if opv < 0.999: chain += ',colorchannelmixer=aa=%.3f' % opv
         f.append('[%d:v]%s[o%d]' % (k, chain, j))
         x = num(o.get('x'), 50, 0, 100) / 100; y = num(o.get('y'), 50, 0, 100) / 100
         f.append("%s[o%d]overlay=x='%.4f*W-w/2':y='%.4f*H-h/2':enable='between(t,%.3f,%.3f)':eval=frame[vo%d]" % (v, j, x, y, t0, t1, j))
         v = '[vo%d]' % j; k += 1
     # sound: the clips' own sound and/or music, with fades
-    m = ed.get('music') or {}
+    m = dict(ed.get('music') or {})
+    if m.get('src'): m['src'] = local_music(m['src'])
     afs = []
     if keep:
         f.append('%svolume=%.2f[ak]' % (a, num(ed.get('vol'), 1, 0, 2))); afs.append('[ak]')

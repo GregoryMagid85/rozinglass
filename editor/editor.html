@@ -298,6 +298,10 @@ html[data-look=night] .pvbar,html[data-look=night] .pvtop{background:#1d2126!imp
 .vnews .go{color:#fff;text-align:left;padding:4px 6px}.vnews .x{color:#aab;padding:4px;display:grid;place-items:center}.vnews .x svg{width:16px;height:16px}
 @media(min-width:900px){.vnews{bottom:18px;left:18px}}
 body:has(.mgr) .vnews,body:has(.veil) .vnews{display:none}
+.vrow.voff>.vthumb{opacity:.4;filter:grayscale(1)}.vrow .vbtns{display:flex}.vrow.vmain{background:rgba(47,125,225,.06);border-radius:8px;padding:10px 8px}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;max-height:60vh;overflow:auto}.vg{display:flex;flex-direction:column;gap:6px;padding:6px;border:1.5px solid var(--line);border-radius:10px;background:none;cursor:pointer;color:inherit;text-align:center}.vg.on{border-color:#2f7de1;box-shadow:0 0 0 2px rgba(47,125,225,.25)}.vgt{width:100%;aspect-ratio:16/9;object-fit:cover;background:#222;border-radius:6px}.vg small{font-size:12px}
+.vchip{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#1b1f23;cursor:pointer;max-width:100%}.vchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vct{width:56px;height:32px;object-fit:cover;border-radius:4px;background:#222;flex:none}
+
 .vicons{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .vic{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border:1.5px solid var(--line);border-radius:10px;background:none;cursor:pointer;color:inherit}.vic.on{border-color:#2f7de1;box-shadow:0 0 0 2px rgba(47,125,225,.25)}
 .vic small{font-size:12px;text-align:center;line-height:1.25}
@@ -965,10 +969,31 @@ function pickAudio(cb){const f=document.createElement('input');f.type='file';f.a
 function pickOverlay(cb){const f=document.createElement('input');f.type='file';f.accept='image/*';
   f.onchange=()=>{const file=f.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,1600/Math.max(img.width,img.height));c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
     const png=!/jpe?g$/i.test(file.type),p=uniq('images/media/'+slug(file.name.replace(/\.\w+$/,''))+(png?'.png':'.jpg')),data=png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.9);BLOB[p]=data;TH[p]=data;if(LIVE)UP[p]=data.split(',')[1];cb(p)};img.src=r.result};r.readAsDataURL(file)};f.click()}
-function freeMusic(){const G=[['Calm studio work','ambient piano','Soft piano or ambient pads: lets the sound of the glass and the fire come through.'],['Hands and craft','acoustic guitar folk','Warm acoustic guitar, for process videos and the finished piece in daylight.'],['Fire and reveal','cinematic build','A slow cinematic build for the furnace, the gather and the reveal.'],['Holidays','jewish klezmer','Light Jewish or klezmer music for Hanukkah, Pesach and Rosh Hashanah videos.'],['Short reels','lofi chill','Chill lo-fi beats for short Instagram and YouTube reels.']];
-  sheet(`<h3>Free music to use</h3><p>Music you may use on the site and on YouTube without paying. Listen, download the track, then press <b>Upload music</b>. My suggestions for Olga's videos:</p>
-   ${G.map(([t,q,d])=>`<div class="card" style="margin:8px 0"><div class="in"><b>${t}</b><p class="hint" style="margin:4px 0 8px">${d}</p><a class="btn ghost" target="_blank" rel="noopener" href="https://pixabay.com/music/search/${encodeURIComponent(q)}/">Listen on Pixabay</a> <a class="btn link" target="_blank" rel="noopener" href="https://freemusicarchive.org/search?quicksearch=${encodeURIComponent(q)}">Free Music Archive</a></div></div>`).join('')}
-   <p class="hint">Pixabay music needs no credit. On Free Music Archive check each track's licence: "CC BY" means writing the artist's name under the video; avoid "NC" (no commercial use) for the shop. YouTube Studio's own Audio Library is also free for YouTube.</p><div class="acts"><button class="btn green" data-c>Done</button></div>`,(s,close)=>{$('[data-c]',s).onclick=close})}
+/* free music: search Openverse (Creative Commons and public-domain music), listen, and "Use this": the track is added to the
+   video right away; at Publish it is downloaded into the site (media/music) and mixed into the finished video. */
+const MUSIC_G=[['Calm studio','ambient piano','Soft piano or ambient: the sound of the glass and the fire comes through.'],['Hands & craft','acoustic guitar','Warm acoustic guitar for process videos.'],['Fire & reveal','cinematic','A slow build for the furnace and the reveal.'],['Holidays','klezmer','Light Jewish and klezmer music for Hanukkah, Pesach, Rosh Hashanah.'],['Short reels','lofi','Chill lo-fi beats for short reels.'],['Classical','classical piano','Public-domain classical pieces.']];
+const LIC={cc0:'Free, no credit needed',pdm:'Public domain, no credit needed',by:'Free, write the artist\'s name (credit)','by-sa':'Free, credit + same licence'};
+function freeMusic(onPick){let au=null;
+  sheet(`<h3>Free music</h3><p class="hint" style="margin-top:0">Music you may use on the site and on YouTube for free. Listen with ▶, then press <b>Use this</b>: it is added to the video and stored in the site when you publish.</p>
+   <div class="chips" id="mg">${MUSIC_G.map(([t,q],i)=>`<button class="btn ${i?'ghost':'blue'}" data-q="${esc(q)}" title="${esc(MUSIC_G[i][2])}">${t}</button>`).join(' ')}</div>
+   <div style="display:flex;gap:8px;margin:10px 0"><input type="text" id="mq" placeholder="Or search: e.g. calm guitar" style="flex:1"><button class="btn blue" id="ms">Search</button></div>
+   <label class="sw" style="margin:0 0 8px"><span>Only music that needs no credit</span><button class="toggle on" id="mnc"></button></label>
+   <div id="mres"><p class="hint">Loading…</p></div><div class="acts"><button class="btn link" data-c>Close</button></div>`,(s,close)=>{
+    const stop=()=>{if(au){au.pause();au=null}s.querySelectorAll('[data-pl]').forEach(b=>b.textContent='▶')};
+    $('[data-c]',s).onclick=()=>{stop();close()};s.parentNode.addEventListener('click',e=>{if(e.target===s.parentNode)stop()});
+    let noCredit=true,lastQ=MUSIC_G[0][1];
+    const run=q=>{lastQ=q;const box=$('#mres',s);box.innerHTML='<p class="hint">Searching…</p>';
+      (LIVE?api('/music?q='+encodeURIComponent(q)+(noCredit?'&nc=1':'')):Promise.resolve({items:[{title:'Calm Piano (example)',creator:'Demo',license:'cc0',dur:95,url:'',page:'#'}]}))
+      .then(r=>{const it=r.items||[];if(!it.length){box.innerHTML='<p class="hint">Nothing found. Try another word.</p>';return}
+        box.innerHTML=it.map((m,i)=>`<div class="vrow"><button class="btn ghost" data-pl="${i}" aria-label="Listen" style="width:44px">▶</button><div style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.title)}</b><small class="hint">${esc(m.creator||'')} · ${m.dur?vfmt(m.dur).replace(/\.\d$/,''):''} · ${esc(LIC[m.license]||m.license)}</small></div><button class="btn green" data-use="${i}">Use this</button></div>`).join('')+(r.error?`<p class="hint">${esc(r.error)}</p>`:'');
+        box.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const m=it[+b.dataset.pl],was=b.textContent==='❚❚';stop();if(was)return;au=new Audio(m.url);au.play().catch(()=>toast('This track does not play here. Try another.'));b.textContent='❚❚';au.onended=stop});
+        box.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const m=it[+b.dataset.use];stop();close();onPick&&onPick({src:m.url,name:m.title+(m.creator?' – '+m.creator:''),credit:m.license==='cc0'||m.license==='pdm'?'':(m.attribution||m.title+' by '+m.creator),license:m.license,page:m.page});toast(m.license==='cc0'||m.license==='pdm'?'Music added. No credit needed.':'Music added. Credit: '+m.creator+' (write it under the video on YouTube).')})})
+      .catch(e=>{box.innerHTML=`<p class="hint">The music search did not answer (${esc(e.message)}). Try again in a minute.</p>`})};
+    s.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{s.querySelectorAll('[data-q]').forEach(x=>x.className='btn '+(x===b?'blue':'ghost'));run(b.dataset.q)});
+    $('#ms',s).onclick=()=>{const q=$('#mq',s).value.trim();if(q)run(q)};$('#mq',s).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#ms',s).click()}};
+    $('#mnc',s).onclick=e=>{noCredit=!noCredit;e.target.classList.toggle('on',noCredit);run(lastQ)};
+    run(MUSIC_G[0][1]);
+  })}
 
 /* ---------- the video editor ---------- */
 const VSIZES=[['16:9','Wide 16:9'],['9:16','Tall 9:16'],['1:1','Square'],['4:5','4:5'],['source','As filmed']];
@@ -1008,7 +1033,7 @@ function videoEditor(ed0,done,o={}){
       else{if(!v.paused)v.pause();if(seek&&loc<0){try{v.currentTime=+c.in||0}catch(e){}}}});
     ed.overlays.forEach((x,j)=>{const i=ovs[j];if(!i)return;const a=+x.t0||0,b=+x.t1||P.total,dur=Math.max(0.1,+x.dur||0.8),inn=T2>=a&&T2<=b;let op=inn?1:0,sc=1;
       if(inn&&(x.anim==='fade'||x.anim==='scale')){const d2=Math.min(dur,(b-a)/2);op=Math.min(1,(T2-a)/d2,(b-T2)/d2)}if(inn&&x.anim==='scale')sc=0.15+0.85*Math.min(1,(T2-a)/dur);
-      i.style.opacity=String(Math.max(0,op));i.style.left=(+x.x||50)+'%';i.style.top=(x.y==null?50:+x.y)+'%';i.style.width=(+x.size||30)+'%';i.style.transform='translate(-50%,-50%) scale('+sc+')';i.style.zIndex='50'});
+      i.style.opacity=String(Math.max(0,op*(x.op==null?1:+x.op)));i.style.left=(+x.x||50)+'%';i.style.top=(x.y==null?50:+x.y)+'%';i.style.width=(+x.size||30)+'%';i.style.transform='translate(-50%,-50%) scale('+sc+')';i.style.zIndex='50'});
     if(mus){const m=ed.music,mfi=+m.fade_in||0,mfo=+m.fade_out||0;let mv=Math.max(0,Math.min(1,+m.vol||0.6));if(mfi>0&&T2<mfi)mv*=T2/mfi;if(mfo>0&&T2>P.total-mfo)mv*=Math.max(0,(P.total-T2)/mfo);mus.volume=Math.max(0,Math.min(1,mv*fade));
       const want=(+m.start||0)+T2;if(mus.duration){const tt=want%mus.duration;if(seek||Math.abs(mus.currentTime-tt)>0.35)try{mus.currentTime=tt}catch(e){}}if(playing&&mus.paused){const p=mus.play();if(p&&p.catch)p.catch(()=>{})}if(!playing&&!mus.paused)mus.pause()}
     const r=$('#vt',root);if(r){r.max=P.total.toFixed(2);r.value=T2}const l=$('#vtl',root);if(l)l.textContent=vfmt(T2)+' / '+vfmt(P.total)}
@@ -1032,7 +1057,7 @@ function videoEditor(ed0,done,o={}){
        ${ed.sound!=='mute'?`<div class="field" style="margin-top:10px"><label>Volume <b>${Math.round((+ed.vol||0)*100)}%</b></label><input type="range" min="0" max="1" step="0.05" data-n="vol" value="${+ed.vol||0}"></div>
        <div class="sw"><span>Also save the sound as its own file<br><small style="color:var(--sheet-mute)">An .m4a next to the finished video, for reuse.</small></span><button class="toggle ${ed.sound_file?'on':''}" id="sf"></button></div>`:''}
        <p class="hint">A banner video always plays without sound on the site (browsers allow only silent autoplay); the sound is heard in the chat and on YouTube.</p></div></div>
-    <div class="card"><h3>Music</h3><div class="in">${ed.music&&ed.music.src?`<b>♪ ${esc(ed.music.name||vLabel(ed.music.src))}</b>
+    <div class="card"><h3>Music</h3><div class="in">${ed.music&&ed.music.src?`<b>♪ ${esc(ed.music.name||vLabel(ed.music.src))}</b>${ed.music.credit?`<p class="hint" style="margin:4px 0">Credit to write under the video on YouTube: <b>${esc(ed.music.credit)}</b></p>`:''}
        <div class="field"><label>Volume <b>${Math.round((+ed.music.vol||0)*100)}%</b></label><input type="range" min="0" max="1" step="0.05" data-m="vol" value="${ed.music.vol==null?0.6:+ed.music.vol}"></div>
        <div class="field"><label>Start the music from second</label><input type="number" min="0" step="0.5" data-m="start" value="${+ed.music.start||0}"></div>
        <div class="field"><label>Music fade in <b>${(+ed.music.fade_in||0).toFixed(1)} s</b></label><input type="range" min="0" max="5" step="0.5" data-m="fade_in" value="${+ed.music.fade_in||0}"></div>
@@ -1042,7 +1067,7 @@ function videoEditor(ed0,done,o={}){
     <div class="card"><h3>Pictures on top</h3><div class="in"><p class="hint" style="margin-top:0">A logo or a photo over the video, at the times you choose. A PNG keeps its see-through background.</p>
        ${ed.overlays.map((x,j)=>`<div class="vrow"><img class="vthumb" src="${esc(BLOB[x.src]||thumb(x.src))}" alt=""><b style="flex:1">Picture ${j+1}</b><button class="btn link" data-orm="${j}" aria-label="Remove">✕</button>
          <div style="flex-basis:100%;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center">
-         <span>Across</span><input type="range" min="0" max="100" data-o="${j}" data-f="x" value="${x.x==null?50:x.x}"><span>Up / down</span><input type="range" min="0" max="100" data-o="${j}" data-f="y" value="${x.y==null?50:x.y}"><span>Size</span><input type="range" min="5" max="100" data-o="${j}" data-f="size" value="${x.size||30}"></div>
+         <span>Across</span><input type="range" min="0" max="100" data-o="${j}" data-f="x" value="${x.x==null?50:x.x}"><span>Up / down</span><input type="range" min="0" max="100" data-o="${j}" data-f="y" value="${x.y==null?50:x.y}"><span>Size</span><input type="range" min="5" max="100" data-o="${j}" data-f="size" value="${x.size||30}"><span>Opacity</span><span style="display:flex;gap:8px;align-items:center"><input type="range" min="0" max="1" step="0.05" data-o="${j}" data-f="op" value="${x.op==null?1:x.op}" style="flex:1"><b data-opv="${j}" style="width:34px">${(x.op==null?1:+x.op).toFixed(2)}</b></span></div>
          <label>From <input type="number" min="0" step="0.1" data-o="${j}" data-f="t0" value="${+x.t0||0}"></label><button class="btn link" data-oh="${j}" data-f="t0">now</button>
          <label>To <input type="number" min="0" step="0.1" data-o="${j}" data-f="t1" value="${x.t1?+x.t1:''}" placeholder="the end"></label><button class="btn link" data-oh="${j}" data-f="t1">now</button>
          <div class="chips" style="flex-basis:100%">${[['none','Just appears'],['fade','Fades in and out'],['scale','Grows in']].map(([v,t])=>`<button class="btn ${(x.anim||'none')===v?'blue':'ghost'}" data-oa="${j}" data-v="${v}">${t}</button>`).join(' ')}</div></div>`).join('')}
@@ -1060,8 +1085,8 @@ function videoEditor(ed0,done,o={}){
     q('[data-m]').forEach(n=>n.oninput=()=>{ed.music[n.dataset.m]=+n.value||0;const lb=n.previousElementSibling&&n.previousElementSibling.querySelector('b');if(lb)lb.textContent=n.dataset.m==='vol'?Math.round(+n.value*100)+'%':(+n.value).toFixed(1)+' s';tick(true)});
     const mr=$('#mrm',box);if(mr)mr.onclick=()=>{ed.music=null;build();panel()};
     $('#mup',box).onclick=()=>pickAudio((p,name)=>{ed.music=Object.assign({vol:0.6,start:0,fade_in:1,fade_out:2},ed.music||{},{src:p,name});build();panel()});
-    $('#mfree',box).onclick=freeMusic;
-    q('[data-o]').forEach(n=>n.oninput=()=>{const x=ed.overlays[+n.dataset.o];x[n.dataset.f]=n.value===''?0:+n.value;tick(true)});
+    $('#mfree',box).onclick=()=>freeMusic(m=>{ed.music=Object.assign({vol:0.6,start:0,fade_in:1,fade_out:2},ed.music||{},m);build();panel()});
+    q('[data-o]').forEach(n=>n.oninput=()=>{const x=ed.overlays[+n.dataset.o];x[n.dataset.f]=n.value===''?0:+n.value;if(n.dataset.f==='op'){const b=box.querySelector('[data-opv="'+n.dataset.o+'"]');if(b)b.textContent=(+n.value).toFixed(2)}tick(true)});
     q('[data-oh]').forEach(b=>b.onclick=()=>{ed.overlays[+b.dataset.oh][b.dataset.f]=+now.toFixed(1);panel();tick(true)});
     q('[data-oa]').forEach(b=>b.onclick=()=>{ed.overlays[+b.dataset.oa].anim=b.dataset.v;panel();tick(true)});
     q('[data-orm]').forEach(b=>b.onclick=()=>{ed.overlays.splice(+b.dataset.orm,1);build();panel()});
@@ -1073,54 +1098,84 @@ function videoEditor(ed0,done,o={}){
 function editVideo(src,done,v){v=v||VID();const id=String(src||'').startsWith('edit:')?src.slice(5):null,ed=id?v.edits[id]:{name:'',clips:[{src,in:0,out:0}]};
   videoEditor(ed,res=>{const k=id||newEditId(res.name,v);v.edits[k]=res;done(k)})}
 
-/* ---------- Videos screen ---------- */
+/* ---------- Videos screen ----------
+   Each list (banner, chat) always has the main video; videos can be in or out of the shuffle (a holiday video can be
+   kept out of the shuffle and still play on its holiday); shuffled or in order; pictures instead of names to choose. */
+const ytId=s=>{const m=/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/.exec(String(s||''));return m&&m[1]};
+function vThumb(src,v,cls){const y=ytId(src);if(y)return `<img class="${cls||'vthumb'}" src="https://i.ytimg.com/vi/${y}/mqdefault.jpg" alt="" loading="lazy">`;const u=vUrl(src,v);return u?`<video class="${cls||'vthumb'}" src="${esc(u)}#t=0.8" muted preload="metadata" playsinline></video>`:`<div class="${cls||'vthumb'}"></div>`}
+const VMAIN='__main__';
+function vMain(k){return k==='hero'?(SEC('top_banner').video||''):((C['content/sections/chat_assistant.json']||{}).video||'https://youtu.be/Et8KFwQmsZY')}
+function vNice(it,i){const n=String(it.name||'').trim();return !n||/^\d{5,}$/.test(n)?'Video '+(i+1):n}
+/* choose a video by its picture */
+function vPick(k,L,v,cur,cb){const all=[{name:VMAIN,src:vMain(k)}].concat(L.items);
+  sheet(`<h3>Which video?</h3><div class="vgrid">${all.map((it,i)=>`<button class="vg ${it.name===cur?'on':''}" data-n="${esc(it.name)}">${vThumb(it.src,v,'vgt')}<small>${esc(it.name===VMAIN?'Main video (default)':vNice(it,i-1))}</small></button>`).join('')}</div>`,(s,close)=>{
+    s.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{close();cb(b.dataset.n)});s.querySelectorAll('video').forEach(x=>{x.onmouseenter=()=>x.play().catch(()=>{});x.onmouseleave=()=>x.pause()})})}
+function vChip(k,L,v,name,attr){const it=name===VMAIN?{src:vMain(k)}:L.items.find(i=>i.name===name);const idx=L.items.findIndex(i=>i.name===name);
+  return `<button class="vchip" ${attr}>${it?vThumb(it.src,v,'vct'):'<span class="vct"></span>'}<span>${esc(name===VMAIN?'Main video':it?vNice(it,idx):'Choose…')}</span><b>▾</b></button>`}
 function videosScreen(o={}){const v=deep(VID());let tab=o.tab||'hero';
+  /* names that are only long numbers (from the phone) become "Video 1", "Video 2"… so they can be told apart */
+  Object.values(v.lists).forEach(L=>{L.items.forEach((it,i)=>{if(/^\d{5,}$/.test(String(it.name||''))){let n='Video '+(i+1),j=2;while(L.items.some(x=>x!==it&&x.name===n))n='Video '+(i+1)+' ('+(j++)+')';L.rules.forEach(r=>{if(r.item===it.name)r.item=n});if(L.fixed===it.name)L.fixed=n;it.name=n}})});
   mgr('Videos',body=>{const draw=()=>{
     const tabs=`<div class="tabs">${Object.keys(VLIST).map(k=>`<button class="${k===tab?'on':''}" data-t="${k}">${VLIST[k]}</button>`).join('')}<button class="${tab==='edits'?'on':''}" data-t="edits">✂ Edited videos</button></div>`;
     if(tab==='edits'){const E=Object.entries(v.edits);body.innerHTML=tabs+`<div class="card"><h3>Edited videos</h3><div class="in"><p class="hint" style="margin-top:0">Trim, join with cross dissolves, fade, change the sound, add music and pictures. Your original videos are never changed.</p>
-      ${E.length?E.map(([id,ed])=>`<div class="vrow"><b style="flex:1">✂ ${esc(ed.name||id)}</b><small class="hint">${(ed.clips||[]).length} video${(ed.clips||[]).length===1?'':'s'}${ed.music&&ed.music.src?' · music':''}${(ed.overlays||[]).length?' · pictures':''}</small>
+      ${E.length?E.map(([id,ed])=>`<div class="vrow">${vThumb((ed.clips||[])[0]&&ed.clips[0].src,v)}<b style="flex:1">✂ ${esc(ed.name||id)}</b><small class="hint">${(ed.clips||[]).length} video${(ed.clips||[]).length===1?'':'s'}${ed.music&&ed.music.src?' · music':''}${(ed.overlays||[]).length?' · pictures':''}</small>
         <span style="flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap"><button class="btn blue" data-ed="${esc(id)}">Edit</button><button class="btn ghost" data-use="${esc(id)}" data-k="hero">Use as the banner video</button><button class="btn ghost" data-use="${esc(id)}" data-k="chat">Use in the chat</button><button class="btn link" data-del="${esc(id)}">Delete</button></span></div>`).join(''):'<p>No edited videos yet.</p>'}
       <button class="btn green" id="ne" style="margin-top:10px">+ New edited video</button></div></div>`;}
-    else{const L=v.lists[tab],main=tab==='hero'?(SEC('top_banner').video||''):((C['content/sections/chat_assistant.json']||{}).video||'');
-      const names=L.items.map(i=>i.name),up=window.RG_OCC?RG_OCC.upcoming(60):[],ruled=new Set(L.rules.map(r=>r.occasion));
+    else{const L=v.lists[tab],on=L.mode&&L.mode!=='main',main=vMain(tab);
+      const up=window.RG_OCC?RG_OCC.upcoming(60):[],ruled=new Set(L.rules.map(r=>r.occasion));
       const occOpts=sel=>`<option value="">Dates I choose…</option>`+(window.RG_OCC?RG_OCC.list:[]).map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.name)}</option>`).join('');
-      body.innerHTML=tabs+`<div class="card"><h3>Which video plays</h3><div class="in"><div class="chips">
-        <button class="btn ${L.mode==='main'||!L.mode?'blue':'ghost'}" data-mode="main">Always the main video</button> <button class="btn ${L.mode==='random'?'blue':'ghost'}" data-mode="random">A different one each visit</button> <button class="btn ${L.mode==='fixed'?'blue':'ghost'}" data-mode="fixed">Always this one</button></div>
-        ${L.mode==='fixed'?`<select id="fx" style="margin-top:10px">${names.map(n=>`<option ${n===L.fixed?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}
-        <p class="hint">Main video: <b>${esc(vLabel(main,v))}</b>. On a holiday you set below, its video plays first in every mode except "Always the main video". A video that does not load is skipped for the next one, and last of all the main video plays.</p></div></div>
-       <div class="card"><h3>The list</h3><div class="in">${L.items.map((it,i)=>`<div class="vrow"><video class="vthumb" muted preload="metadata" playsinline data-chk="${i}" src="${esc(vUrl(it.src,v))}"></video>
-          <div style="flex:1;min-width:0"><input type="text" data-nm="${i}" value="${esc(it.name||'')}" placeholder="A name, e.g. Hanukkah"><small class="hint" style="display:block">${esc(vLabel(it.src,v))}</small><small class="hint" id="chk${i}" style="display:block"></small></div>
-          <button class="btn link" data-ved="${i}" title="Trim, music, pictures">✂ Edit</button><button class="btn link" data-irm="${i}" aria-label="Remove">✕</button></div>`).join('')||'<p class="hint">No videos in the list yet.</p>'}
+      const tog=(attr,val,label,sub)=>`<div class="sw"><span>${label}${sub?`<br><small style="color:var(--sheet-mute)">${sub}</small>`:''}</span><button class="toggle ${val?'on':''}" ${attr}></button></div>`;
+      body.innerHTML=tabs+`<div class="card"><h3>${tab==='hero'?'Banner videos':'Chat videos'}</h3><div class="in">
+        ${tog('id="lon"',on,'Use a list of videos',on?'':'Off: the main video always plays.')}
+        ${on?`<div class="field" style="margin-top:8px"><label>How they play</label><div class="chips"><button class="btn ${L.mode==='random'?'blue':'ghost'}" data-mode="random">Shuffled</button> <button class="btn ${L.mode==='order'?'blue':'ghost'}" data-mode="order">In order</button> <button class="btn ${L.mode==='fixed'?'blue':'ghost'}" data-mode="fixed">Always one</button></div>
+          <p class="hint" style="margin:6px 0 0">${L.mode==='order'?'Each visit starts with the next video in the list below (use ↑ ↓ to set the order).':L.mode==='fixed'?'Always the video you choose here, except on holidays you set below.':'A different video each visit, from the ones switched on below.'}</p>
+          ${L.mode==='fixed'?`<div style="margin-top:8px">${vChip(tab,L,v,L.fixed||VMAIN,'id="fx"')}</div>`:''}</div>
+          ${tab==='hero'?tog('id="pl"',L.playlist,'One after another','When a video ends, the next one plays (instead of repeating the same one).'):tog('id="snd"',L.sound!==false,'Play with sound','The visitor starts the chat video, so sound is allowed.')}`:''}
+        ${tab==='hero'?'<p class="hint" style="margin-bottom:0">Banner videos always play without sound.</p>':''}</div></div>
+       ${on?`<div class="card"><h3>The videos</h3><div class="in"><p class="hint" style="margin-top:0">Switch a video off to keep it out of the shuffle: it can still play on its holiday below.</p>
+        <div class="vrow vmain">${vThumb(main,v)}<div style="flex:1;min-width:0"><b>Main video (default)</b><small class="hint" style="display:block">${esc(vLabel(main,v))} · change it in ${tab==='hero'?'Homepage → Background':'Chat assistant'}</small></div>${`<button class="toggle ${L.main_off?'':'on'}" id="mon" title="In the shuffle"></button>`}</div>
+        ${L.items.map((it,i)=>`<div class="vrow ${it.off?'voff':''}">${vThumb(it.src,v)}
+          <div style="flex:1;min-width:0"><input type="text" data-nm="${i}" value="${esc(vNice(it,i))}" aria-label="Name"><small class="hint" style="display:block">${esc(vLabel(it.src,v))}</small><small class="hint" id="chk${i}" style="display:block"></small></div>
+          <button class="toggle ${it.off?'':'on'}" data-io="${i}" title="In the shuffle"></button>
+          <span class="vbtns"><button class="btn link" data-mv="${i}" data-d="-1" ${i?'':'disabled'} aria-label="Earlier">↑</button><button class="btn link" data-mv="${i}" data-d="1" ${i<L.items.length-1?'':'disabled'} aria-label="Later">↓</button><button class="btn link" data-ved="${i}" title="Trim, music, pictures">✂</button><button class="btn link" data-irm="${i}" aria-label="Remove">✕</button></span></div>`).join('')}
         <button class="btn blue" id="ai" style="margin-top:8px">+ Add a video</button></div></div>
-       <div class="card"><h3>Holidays and special days</h3><div class="in"><p class="hint" style="margin-top:0">On these days this video plays first. The days just before a holiday count too (for example 12 days before Hanukkah), so the video is up in time.</p>
+       <div class="card"><h3>Holidays and special days</h3><div class="in"><p class="hint" style="margin-top:0">On these days this video plays first. The days just before a holiday count too (for example 12 days before Hanukkah).</p>
         ${L.rules.map((r,i)=>`<div class="vrow"><select data-ro="${i}">${occOpts(r.occasion||'')}</select>${r.occasion?'':`<input type="date" data-rf="${i}" value="${esc(r.from||'')}"> to <input type="date" data-rt="${i}" value="${esc(r.to||'')}">`}
-          <span>show</span><select data-ri="${i}">${names.map(n=>`<option ${n===r.item?'selected':''}>${esc(n)}</option>`).join('')}</select><button class="btn link" data-rrm="${i}" aria-label="Remove">✕</button></div>`).join('')}
-        <button class="btn ghost" id="ar" ${L.items.length?'':'disabled'}>+ Add a holiday or dates</button>${L.items.length?'':'<p class="hint">First add videos to the list.</p>'}</div></div>
-       <div class="card"><h3>Coming up</h3><div class="in">${up.length?up.map(x=>`<div class="vrow"><b style="flex:1">${esc(x.name)}</b><small class="hint">${x.inDays<=0?'<span class="livedot"></span> now':'in '+x.inDays+' day'+(x.inDays===1?'':'s')} · ${new Date(x.start+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</small>${ruled.has(x.id)?'<small style="color:#2e7d32">✓ has a video</small>':`<button class="btn ghost" data-occ="${x.id}">Choose a video for it</button>`}</div>`).join(''):'<p class="hint">Nothing in the next two months.</p>'}</div></div>`;}
+          <span>shows</span>${vChip(tab,L,v,r.item||VMAIN,`data-ri="${i}"`)}<button class="btn link" data-rrm="${i}" aria-label="Remove">✕</button></div>`).join('')}
+        <button class="btn ghost" id="ar">+ Add a holiday or dates</button></div></div>
+       <div class="card"><h3>Coming up</h3><div class="in">${up.length?up.map(x=>`<div class="vrow"><b style="flex:1">${esc(x.name)}</b><small class="hint">${x.inDays<=0?'<span class="livedot"></span> now':'in '+x.inDays+' day'+(x.inDays===1?'':'s')} · ${new Date(x.start+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</small>${ruled.has(x.id)?'<small style="color:#2e7d32">✓ has a video</small>':`<button class="btn ghost" data-occ="${x.id}">Choose a video for it</button>`}</div>`).join(''):'<p class="hint">Nothing in the next two months.</p>'}</div></div>`:''}`;}
     const q=s=>body.querySelectorAll(s);
     q('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
+    q('video.vthumb,video.vct').forEach(x=>{x.onmouseenter=()=>x.play().catch(()=>{});x.onmouseleave=()=>x.pause()});
     if(tab==='edits'){
       q('[data-ed]').forEach(b=>b.onclick=()=>editVideo('edit:'+b.dataset.ed,()=>draw(),v));
       q('[data-del]').forEach(b=>b.onclick=()=>confirmSheet('Delete this edited video?','Your original videos stay. Wherever it was used, the main video plays instead.','Delete',()=>{delete v.edits[b.dataset.del];Object.values(v.lists).forEach(L=>L.items=L.items.filter(i=>i.src!=='edit:'+b.dataset.del));draw()}));
       q('[data-use]').forEach(b=>b.onclick=()=>{const src='edit:'+b.dataset.use;if(b.dataset.k==='hero'){const tb=C['content/sections/top_banner.json']=C['content/sections/top_banner.json']||{};tb.video=src;tb.video_check='✓ An edited video'}else{const ca=C['content/sections/chat_assistant.json']=C['content/sections/chat_assistant.json']||{texts:{}};ca.video=src}C[VK]=deep(v);saved('Done. Press Publish: the edited video is made then.')});
       $('#ne',body).onclick=()=>chooseVideo(src=>editVideo(src,()=>draw(),v),{noEdits:true,noYT:true,title:'Start from a video'});
-    }else{const L=v.lists[tab];
-      q('[data-mode]').forEach(b=>b.onclick=()=>{L.mode=b.dataset.mode;if(L.mode==='fixed'&&!L.fixed&&L.items[0])L.fixed=L.items[0].name;if(L.mode!=='main'&&!L.items.length)toast('Add videos to the list below.');draw()});
-      const fx=$('#fx',body);if(fx)fx.onchange=()=>{L.fixed=fx.value};
-      q('[data-nm]').forEach(n=>n.onchange=()=>{const i=+n.dataset.nm,old=L.items[i].name,nn=n.value.trim()||('Video '+(i+1));L.items[i].name=nn;L.rules.forEach(r=>{if(r.item===old)r.item=nn});if(L.fixed===old)L.fixed=nn});
-      q('[data-chk]').forEach(x=>{const i=+x.dataset.chk,lab=$('#chk'+i,body),it=L.items[i];if(VYT(it.src)){lab.textContent=tab==='hero'?'⚠ YouTube can\'t play as a banner: it will be skipped':'✓ YouTube video';x.replaceWith(Object.assign(document.createElement('div'),{className:'vthumb'}));return}
-        x.onloadedmetadata=()=>{lab.textContent='✓ Plays · '+vfmt(x.duration);lab.style.color='#2e7d32'};x.onerror=()=>{lab.textContent='⚠ Does not play now: it will be skipped';lab.style.color='#b45309'}});
-      q('[data-irm]').forEach(b=>b.onclick=()=>{const it=L.items.splice(+b.dataset.irm,1)[0];L.rules=L.rules.filter(r=>r.item!==it.name);draw()});
-      q('[data-ved]').forEach(b=>b.onclick=()=>{const it=L.items[+b.dataset.ved];if(VYT(it.src)){toast('A YouTube video can\'t be edited here.');return}editVideo(it.src,id=>{it.src='edit:'+id;draw()},v)});
-      $('#ai',body).onclick=()=>chooseVideo((src,nm)=>{let n=(nm||'').trim()||('Video '+(L.items.length+1));while(L.items.some(i=>i.name===n))n+=' 2';L.items.push({name:n,src});if(!L.mode||L.mode==='main')toast('Added. Choose "A different one each visit" above to use the list.');draw()},{v,noYT:tab==='hero'});
-      const addRule=occ=>{L.rules.push({occasion:occ||'',item:L.items[0]?L.items[0].name:''});draw()};
-      const ar=$('#ar',body);if(ar)ar.onclick=()=>addRule(window.RG_OCC?RG_OCC.list[0].id:'');
-      q('[data-ro]').forEach(s=>s.onchange=()=>{const r=L.rules[+s.dataset.ro];r.occasion=s.value;if(!s.value){const d=new Date().toISOString().slice(0,10);r.from=r.from||d;r.to=r.to||d}else{delete r.from;delete r.to}draw()});
-      q('[data-rf]').forEach(s=>s.onchange=()=>{L.rules[+s.dataset.rf].from=s.value});q('[data-rt]').forEach(s=>s.onchange=()=>{L.rules[+s.dataset.rt].to=s.value});
-      q('[data-ri]').forEach(s=>s.onchange=()=>{L.rules[+s.dataset.ri].item=s.value});
-      q('[data-rrm]').forEach(b=>b.onclick=()=>{L.rules.splice(+b.dataset.rrm,1);draw()});
-      q('[data-occ]').forEach(b=>b.onclick=()=>{if(!L.items.length){toast('First add a video for it to the list.');$('#ai',body).click();return}if(!L.mode||L.mode==='main')L.mode='random';addRule(b.dataset.occ);toast('Choose which video, then Save.')});
-    }};draw();
+      return}
+    const L=v.lists[tab];
+    $('#lon',body).onclick=()=>{L.mode=L.mode&&L.mode!=='main'?'main':'random';draw()};
+    q('[data-mode]').forEach(b=>b.onclick=()=>{L.mode=b.dataset.mode;if(L.mode==='fixed'&&!L.fixed)L.fixed=VMAIN;draw()});
+    const fx=$('#fx',body);if(fx)fx.onclick=()=>vPick(tab,L,v,L.fixed,n=>{L.fixed=n;draw()});
+    const pl=$('#pl',body);if(pl)pl.onclick=()=>{L.playlist=!L.playlist;if(!L.playlist)delete L.playlist;draw()};
+    const sd=$('#snd',body);if(sd)sd.onclick=()=>{if(L.sound===false)delete L.sound;else L.sound=false;draw()};
+    const mo=$('#mon',body);if(mo)mo.onclick=()=>{L.main_off=!L.main_off;if(!L.main_off)delete L.main_off;draw()};
+    q('[data-io]').forEach(b=>b.onclick=()=>{const it=L.items[+b.dataset.io];it.off=!it.off;if(!it.off)delete it.off;draw()});
+    q('[data-nm]').forEach(n=>n.onchange=()=>{const i=+n.dataset.nm,old=L.items[i].name;let nn=n.value.trim()||('Video '+(i+1));if(L.items.some((x,j)=>j!==i&&x.name===nn))nn+=' 2';L.items[i].name=nn;L.rules.forEach(r=>{if(r.item===old)r.item=nn});if(L.fixed===old)L.fixed=nn;draw()});
+    q('video[data-chk]').forEach(x=>{});
+    L.items.forEach((it,i)=>{const lab=$('#chk'+i,body);if(!lab)return;if(VYT(it.src)){lab.textContent=tab==='hero'?'⚠ YouTube can\'t play in the banner: it is skipped':'';return}const x=body.querySelectorAll('.vrow:not(.vmain) .vthumb')[i];if(x&&x.tagName==='VIDEO'){x.onloadedmetadata=()=>{lab.textContent='✓ '+vfmt(x.duration);lab.style.color='#2e7d32'};x.onerror=()=>{lab.textContent='⚠ Does not play now: it will be skipped';lab.style.color='#b45309'}}});
+    q('[data-mv]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mv,j=i+ +b.dataset.d;[L.items[i],L.items[j]]=[L.items[j],L.items[i]];draw()});
+    q('[data-irm]').forEach(b=>b.onclick=()=>{const it=L.items.splice(+b.dataset.irm,1)[0];L.rules.forEach(r=>{if(r.item===it.name)r.item=VMAIN});if(L.fixed===it.name)L.fixed=VMAIN;draw()});
+    q('[data-ved]').forEach(b=>b.onclick=()=>{const it=L.items[+b.dataset.ved];if(VYT(it.src)){toast('A YouTube video can\'t be edited here.');return}editVideo(it.src,id=>{it.src='edit:'+id;draw()},v)});
+    const ai=$('#ai',body);if(ai)ai.onclick=()=>chooseVideo((src,nm)=>{let n=(nm||'').trim();if(!n||/^\d{5,}$/.test(n))n='Video '+(L.items.length+1);while(L.items.some(i=>i.name===n))n+=' 2';L.items.push({name:n,src});draw()},{v,noYT:tab==='hero'});
+    const addRule=occ=>{L.rules.push({occasion:occ||'',item:L.items[0]?L.items[0].name:VMAIN});draw()};
+    const ar=$('#ar',body);if(ar)ar.onclick=()=>addRule(window.RG_OCC?RG_OCC.list[0].id:'');
+    q('[data-ro]').forEach(s=>s.onchange=()=>{const r=L.rules[+s.dataset.ro];r.occasion=s.value;if(!s.value){const d=new Date().toISOString().slice(0,10);r.from=r.from||d;r.to=r.to||d}else{delete r.from;delete r.to}draw()});
+    q('[data-rf]').forEach(s=>s.onchange=()=>{L.rules[+s.dataset.rf].from=s.value});q('[data-rt]').forEach(s=>s.onchange=()=>{L.rules[+s.dataset.rt].to=s.value});
+    q('[data-ri]').forEach(b=>b.onclick=()=>{const r=L.rules[+b.dataset.ri];vPick(tab,L,v,r.item,n=>{r.item=n;draw()})});
+    q('[data-rrm]').forEach(b=>b.onclick=()=>{L.rules.splice(+b.dataset.rrm,1);draw()});
+    q('[data-occ]').forEach(b=>b.onclick=()=>{if(!L.mode||L.mode==='main')L.mode='random';const r={occasion:b.dataset.occ,item:L.items[0]?L.items[0].name:VMAIN};L.rules.push(r);draw();vPick(tab,L,v,r.item,n=>{r.item=n;draw()})});
+  };draw();
   },()=>{const bad=Object.values(v.lists).some(L=>L.rules.some(r=>!r.occasion&&!r.from));if(bad){toast('Choose the dates for each "Dates I choose" line.');return false}C[VK]=v;saved()});
 }
 /* ---------- coming up: a small "live" note about holidays, so a video can be chosen in time ---------- */
@@ -1410,7 +1465,7 @@ function manyPhotos(redraw){
 /* ---------- Banner video: choose a file, see it play, and check it is a real video ---------- */
 function pickVideo(cb){const f=document.createElement('input');f.type='file';f.accept='video/mp4,video/*';
   f.onchange=()=>{const file=f.files[0];if(!file)return;const name=slug(file.name.replace(/\.\w+$/,''))+'.mp4',p='images/media/'+name;let meta=null,read=!LIVE;const fire=()=>{if(meta&&read)cb(...meta)};
-    if(LIVE){if(file.size>90*1048576){toast('This video is too big (over 90 MB). Please choose a shorter one.');return}toast('Reading the video…');const fr=new FileReader();fr.onload=()=>{UP[p]=fr.result.split(',')[1];read=true;fire()};fr.readAsDataURL(file)}
+    if(LIVE){if(file.size>60*1048576){alertSheet('This video is too big','It is '+Math.round(file.size/1048576)+' MB; the editor can store up to 60 MB per video. Choose a shorter video, or send it to yourself on WhatsApp and save the copy (WhatsApp makes it much smaller), then upload that.');return}toast('Reading the video…');const fr=new FileReader();fr.onload=()=>{UP[p]=fr.result.split(',')[1];read=true;fire()};fr.readAsDataURL(file)}
     const url=URL.createObjectURL(file);BLOB[p]=url;const v=document.createElement('video');v.preload='metadata';v.muted=true;
     v.onloadedmetadata=()=>{const ok=v.videoWidth>0&&v.duration>0.5;meta=[url,ok?`✓ Real video: ${v.videoWidth}×${v.videoHeight}, ${Math.round(v.duration)} seconds, ${(file.size/1048576).toFixed(1)} MB${file.size>40*1048576?' (large: it is made smaller when you publish)':''}.`:'⚠ This file does not look like a video. The banner will show the photo instead.',name];fire()};
     v.onerror=()=>{meta=[url,'⚠ This file could not be played. Try an .mp4 video.',name];fire()};v.src=url};f.click()}
@@ -1428,12 +1483,23 @@ function sync(msg){SAVING=SAVING.then(async()=>{
   const rm=REMOVE.splice(0);
   if(!Object.keys(files).length&&!Object.keys(ups).length&&!rm.length)return;
   setSt('Saving…');
-  const r=await api('/save',{files,uploads:ups,remove:rm,message:rm.length&&!Object.keys(files).length?'Deleted '+rm.map(x=>x.split('/').pop()).join(', '):describe(files,msg),base:HEAD});
+  /* big uploads (videos, GIFs, music) go one at a time first: one request with several videos is too big for the server.
+     Each is tried twice; the texts and settings are saved after them, so they never point at a file that isn't stored. */
+  const big=Object.keys(ups).filter(p=>ups[p].length>2e6);
+  if(big.length&&(Object.keys(ups).length>1||Object.keys(files).length)){
+    for(let i=0;i<big.length;i++){const p=big[i];setSt(`Saving ${/\.(mp3|m4a|wav|ogg|aac)$/i.test(p)?'music':/\.gif$/i.test(p)?'GIF':'video'} ${i+1} of ${big.length}…`);
+      let ok=false,err=null;for(let t=0;t<2&&!ok;t++){try{const r1=await api('/save',{files:{},uploads:{[p]:ups[p]},remove:[],message:'Added '+p.split('/').pop(),base:HEAD});HEAD=r1.head;ok=true}catch(e){err=e;await new Promise(r=>setTimeout(r,1500))}}
+      if(!ok)throw new Error((err&&err.message||'error')+' (while storing '+p.split('/').pop()+', '+Math.round(ups[p].length*0.75/1048576)+' MB)');
+      delete UP[p];delete ups[p]}
+    if(!Object.keys(files).length&&!Object.keys(ups).length&&!rm.length){await refreshStatus();return}
+    setSt('Saving…')}
+  let r;try{r=await api('/save',{files,uploads:ups,remove:rm,message:rm.length&&!Object.keys(files).length?'Deleted '+rm.map(x=>x.split('/').pop()).join(', '):describe(files,msg),base:HEAD})}
+  catch(e){await new Promise(r=>setTimeout(r,1500));r=await api('/save',{files,uploads:ups,remove:rm,message:describe(files,msg),base:HEAD})}   // once more: the site may have published meanwhile
   HEAD=r.head;for(const k in files){if(files[k]===null)delete SERVER[k];else SERVER[k]=sent[k]}for(const p in ups)delete UP[p];
   /* a change made while this was being stored is stored right after it */
   if(Object.keys(C).some(k=>!k.endsWith('.published.json')&&SERVER[k]!==JSON.stringify(C[k])))sync();
   await refreshStatus();
-}).catch(e=>{alertSheet('Could not save','Your change is still on this screen, but it was not stored: '+e.message+'. Check the internet connection and press Save again.')})}
+}).catch(e=>{setSt('Not saved');if(LIVE)api('/problem',{kind:'site',text:'Editor could not save: '+e.message}).catch(()=>{});alertSheet('Could not save','Your change is still on this screen, but it was not stored: '+e.message+'. Check the internet connection and press Save again. (This was also written to Problems.)')})}
 function describe(files,msg){const names=Object.keys(files).map(k=>{const v=C[k];return v&&v.title_en?'"'+v.title_en+'"':k.split('/').slice(-2).join(' ').replace('.json','').replace(/_/g,' ')});return (msg&&!/^Saved\./.test(msg)?msg.replace(/\.$/,'')+': ':'Changed ')+names.slice(0,4).join(', ')+(names.length>4?' and more':'')}
 function alertSheet(h,p){sheet(`<h3>${esc(h)}</h3><p>${esc(p)}</p><div class="acts"><button class="btn green" data-c>OK</button></div>`,(s,c)=>$('[data-c]',s).onclick=c)}
 async function refreshStatus(){try{const s=await api('/status');pending=Math.max(0,s.pending);updPub();drawTop();setSt(pending?'Saved, not live yet':'All live');return s}catch(e){}}

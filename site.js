@@ -20,21 +20,31 @@ window.addEventListener('error', function (e) {
 /* Which video to show from a list made in the editor (Videos): kind = 'hero' or 'chat'.
    Returns the videos to try, in order (holiday/date rules first, then the chosen or a random one,
    then the rest as fallbacks), or null when the list is not in use. */
-window.rgPickVideo = function (kind, filesOnly) {
+window.rgPickVideo = function (kind, filesOnly, mainSrc) {
   var L = window.RG && window.RG.videos && window.RG.videos[kind];
-  if (!L || L.m === 'main' || !L.items || !L.items.length) return null;
-  var items = L.items.filter(function (i) { return i.s && (!filesOnly || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(i.s)); });
-  if (!items.length) return null;
-  function by(n) { for (var i = 0; i < items.length; i++) if (items[i].n === n) return items[i]; return null; }
+  if (!L || L.m === 'main') return null;
+  var ok = function (s) { return s && (!filesOnly || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(s)); };
+  var items = (L.items || []).filter(function (i) { return ok(i.s); });
+  var main = ok(mainSrc) ? { n: '__main__', s: mainSrc, o: L.mo } : null;   // the main video is part of every list (unless left out)
+  var all = (main ? [main] : []).concat(items);
+  if (!all.length) return null;
+  function by(n) { for (var i = 0; i < all.length; i++) if (all[i].n === n) return all[i]; return null; }
   var d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   var act = []; try { act = window.RG_OCC ? window.RG_OCC.active().map(function (o) { return o.id; }) : []; } catch (e) {}
   var out = [];
   function put(it) { if (it && out.indexOf(it.s) < 0) out.push(it.s); }
+  /* holiday and date videos come first, even ones left out of the shuffle */
   (L.rules || []).forEach(function (r) { if (r.o ? act.indexOf(r.o) >= 0 : (r.f && r.f <= today && today <= (r.t || r.f))) put(by(r.i)); });
   if (L.m === 'fixed') put(by(L.x));
-  var rest = items.slice();
-  for (var i = rest.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = rest[i]; rest[i] = rest[j]; rest[j] = t; }
-  rest.forEach(put);
+  var pool = all.filter(function (i) { return !i.o; });
+  if (L.m === 'order') {   // in order: each visit starts with the next one
+    var k = 0; try { k = +localStorage.getItem('rg-vo-' + kind) || 0; localStorage.setItem('rg-vo-' + kind, String(k + 1)); } catch (e) {}
+    if (pool.length) { k = k % pool.length; pool = pool.slice(k).concat(pool.slice(0, k)); }
+  } else {
+    for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+  }
+  pool.forEach(put);
+  put(main);   // last of all, the main video
   return out;
 };
 (function () {
@@ -606,10 +616,14 @@ window.rgPickVideo = function (kind, filesOnly) {
   var hv = $('.hero video');
   /* a list of banner videos (editor > Videos): today's holiday video, the chosen one or a random one;
      a video that does not load is skipped for the next, and last of all the main banner video */
-  var hl = hv && window.rgPickVideo ? window.rgPickVideo('hero', true) : null;
+  var hmain = hv ? (hv.querySelector('source') || hv).getAttribute('src') : '';
+  var hl = hv && window.rgPickVideo ? window.rgPickVideo('hero', true, hmain) : null;
   if (hl && hl.length) {
     var main = (hv.querySelector('source') || hv).getAttribute('src');
     if (main && hl.indexOf(main) < 0) hl.push(main);
+    /* one after another (editor > Videos): when a video ends the next one plays, round and round */
+    var HL = (window.RG.videos || {}).hero || {};
+    if (HL.pl && hl.length > 1) { hv.loop = false; hv.removeAttribute('loop'); hv.addEventListener('ended', function () { if (hi >= hl.length) hi = 0; tryV(); }); }
     var hi = 0, tryV = function () { if (hi >= hl.length) return; hv.src = hl[hi++]; try { hv.load(); var p = hv.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} };
     $$('source', hv).forEach(function (x) { x.remove(); });
     hv.addEventListener('error', function () { hv.classList.remove('on'); window.rgProblem('video', 'Banner video did not play: ' + (hl[hi - 1] || '') + (hi < hl.length ? ' (the next one was shown)' : '')); tryV(); });

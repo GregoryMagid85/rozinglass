@@ -50,7 +50,7 @@ def wanted(tb=None):
     tb = banner() if tb is None else tb
     blur, vid = blur_of(tb), (tb.get('video') or '').lstrip('/')
     # a list of banner videos (random / by holiday): the browser blurs whichever one plays
-    if ((_videos().get('lists') or {}).get('hero') or {}).get('mode') in ('random', 'fixed'): return None
+    if ((_videos().get('lists') or {}).get('hero') or {}).get('mode') in ('random', 'order', 'fixed'): return None
     if not tb.get('blur_bake') or blur <= 0 or not vid or vid.startswith('http') or not os.path.exists(R + vid): return None
     k = key(vid, blur)
     return BAKED + 'hero-%s.mp4' % k, BAKED + 'hero-%s.jpg' % k
