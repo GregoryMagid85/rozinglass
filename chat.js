@@ -4,15 +4,15 @@ const SDK = 'https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.38.0/+esm';
 const T = {
   en: { title: "Olga's assistant", hi: "Hi, welcome to Rozin Glass! Ask me anything, in any language, or tap a question:", ph: "Type a message…",
     q: ["Do you make custom orders?", "How much do pieces cost?", "Can I visit the studio?", "Who is Olga Rozin?", "How do I care for glass?", "Tell me when new pieces are ready", "I'd like to leave a message for Olga"],
-    vhi: "Hi! I'm listening. How can I help?", listen: "Listening… speak now (tap the phone to stop)", speak: "Speaking…", conn: "Connecting…",
+    vhi: "Hi! I'm listening. How can I help?", listen: "Listening… speak now (tap the voice button again to stop)", vbtn: "Talk by voice with Olga's assistant", speak: "Speaking…", conn: "Connecting…",
     sorry: "Sorry, the assistant is resting right now. Please use the phone or email icons at the top of the page.", err: "Connection problem. Please try again.", mic: "Please allow the microphone to talk by voice.", tr: "Show the whole website in English", orig: "Show the original website", code: "EN", name: "English", ex_t: "Before you go…", ex_p: "Every piece is one of a kind and sells once. Get first pick of Olga's new pieces before they go online, or ask about one made just for you.", ex_voice: "Talk with Olga's voice", ex_chat: "Get first pick of new pieces", ex_new: "I'd like first pick of new pieces before they go online", ex_cb: "Have Olga call me back", ex_cb_ph: "Your phone number", ex_cb_send: "Call me back", ex_cb_ok: "Thank you! Olga will call you back soon.", ex_cb_bad: "Please write a phone number.", ex_cart_t: "Need help with your order?", ex_cart_p: "Olga can answer any question about a piece, shipping or payment, or call you back to finish the order together.", ex_call: "Call Olga now", ex_no: "No thanks", cbmsg: "I would like Olga to call me back.", vid: "Watch Olga at work", vidtxt: "Every piece is blown and shaped by hand in Olga's studio in Ramat Gan. Would you like something made just for you?" },
   he: { title: "העוזרת של אולגה", hi: "שלום, ברוכים הבאים לרוזין גלאס! אפשר לשאול אותי כל דבר, בכל שפה, או ללחוץ על שאלה:", ph: "כתבו הודעה…",
     q: ["האם את מקבלת הזמנות אישיות?", "כמה עולות העבודות?", "אפשר לבקר בסטודיו?", "מי זו אולגה רוזין?", "איך מטפלים בזכוכית?", "עדכנו אותי כשיש עבודות חדשות", "אני רוצה להשאיר הודעה לאולגה"],
-    vhi: "שלום! אני מקשיבה. במה אפשר לעזור?", listen: "מקשיבה… דברו עכשיו (לחצו על הטלפון כדי לסיים)", speak: "מדברת…", conn: "מתחבר…",
+    vhi: "שלום! אני מקשיבה. במה אפשר לעזור?", listen: "מקשיבה… דברו עכשיו (לחצו שוב על כפתור הקול כדי לסיים)", vbtn: "לדבר בקול עם העוזרת של אולגה", speak: "מדברת…", conn: "מתחבר…",
     sorry: "מצטערים, העוזרת לא זמינה כרגע. אפשר ליצור קשר דרך הטלפון או המייל בראש העמוד.", err: "בעיית חיבור. נסו שוב.", mic: "יש לאשר את המיקרופון כדי לדבר.", tr: "לתרגם את כל האתר לעברית", orig: "להציג את האתר המקורי", code: "עב", name: "Hebrew", ex_t: "רגע לפני שהולכים…", ex_p: "כל עבודה היא יחידה במינה ונמכרת פעם אחת. קבלו זכות ראשונים על העבודות החדשות של אולגה לפני שהן עולות לאתר, או שאלו על עבודה שתיווצר במיוחד בשבילכם.", ex_voice: "לדבר בקול של אולגה", ex_chat: "זכות ראשונים על עבודות חדשות", ex_new: "אשמח לקבל זכות ראשונים על עבודות חדשות לפני שהן עולות לאתר", ex_cb: "שאולגה תחזור אליי", ex_cb_ph: "מספר הטלפון שלך", ex_cb_send: "שתחזור אליי", ex_cb_ok: "תודה! אולגה תחזור אליך בקרוב.", ex_cb_bad: "נא לכתוב מספר טלפון.", ex_cart_t: "צריכים עזרה עם ההזמנה?", ex_cart_p: "אולגה תענה על כל שאלה על עבודה, משלוח או תשלום, או תחזור אליכם כדי להשלים את ההזמנה יחד.", ex_call: "להתקשר לאולגה עכשיו", ex_no: "לא תודה", cbmsg: "אשמח שאולגה תחזור אליי בטלפון.", vid: "לראות את אולגה בעבודה", vidtxt: "כל עבודה נופחת ומעוצבת ביד בסטודיו של אולגה ברמת גן. רוצים שתכין משהו במיוחד בשבילכם?" },
   ru: { title: "Помощница Ольги", hi: "Здравствуйте, добро пожаловать в Rozin Glass! Спросите что угодно на любом языке или нажмите на вопрос:", ph: "Напишите сообщение…",
     q: ["Вы делаете изделия на заказ?", "Сколько стоят работы?", "Можно посетить студию?", "Кто такая Ольга Розин?", "Как ухаживать за стеклом?", "Сообщите мне о новых работах", "Хочу оставить сообщение Ольге"],
-    vhi: "Здравствуйте! Я слушаю. Чем могу помочь?", listen: "Слушаю… говорите (нажмите на телефон, чтобы завершить)", speak: "Говорю…", conn: "Подключение…",
+    vhi: "Здравствуйте! Я слушаю. Чем могу помочь?", listen: "Слушаю… говорите (нажмите на кнопку голоса ещё раз, чтобы завершить)", vbtn: "Поговорить голосом с помощницей Ольги", speak: "Говорю…", conn: "Подключение…",
     sorry: "Извините, помощница сейчас недоступна. Свяжитесь через телефон или почту вверху страницы.", err: "Проблема со связью. Попробуйте ещё раз.", mic: "Разрешите доступ к микрофону, чтобы говорить.", tr: "Перевести весь сайт на русский", orig: "Показать сайт без перевода", code: "RU", name: "Russian", ex_t: "Прежде чем уйти…", ex_p: "Каждая работа уникальна и продаётся один раз. Узнайте о новых работах Ольги первыми, ещё до появления на сайте, или спросите о работе, сделанной специально для вас.", ex_voice: "Поговорить голосом Ольги", ex_chat: "Первым узнать о новых работах", ex_new: "Хочу первым узнавать о новых работах, ещё до появления на сайте", ex_cb: "Попросить Ольгу перезвонить", ex_cb_ph: "Ваш номер телефона", ex_cb_send: "Перезвоните мне", ex_cb_ok: "Спасибо! Ольга скоро вам перезвонит.", ex_cb_bad: "Пожалуйста, напишите номер телефона.", ex_cart_t: "Нужна помощь с заказом?", ex_cart_p: "Ольга ответит на любой вопрос о работе, доставке или оплате или перезвонит, чтобы вместе оформить заказ.", ex_call: "Позвонить Ольге сейчас", ex_no: "Нет, спасибо", cbmsg: "Я бы хотел(а), чтобы Ольга мне перезвонила.", vid: "Посмотреть, как работает Ольга", vidtxt: "Каждое изделие выдувается и формируется вручную в студии Ольги в Рамат-Гане. Хотите, чтобы она сделала что-то специально для вас?" }
 };
 function detectLang() {
@@ -39,6 +39,19 @@ let t = T[LANG];
 const LIMIT = /quota|credit|limit|exceed|insufficient|payment|billing|balance|429|402/i;
 const $ = (id) => document.getElementById(id);
 const panel = $('rg-panel'), msgs = $('rg-msgs'), chips = $('rg-chips'), input = $('rg-in'), status = $('rg-status'), mic = $('rg-mic');
+/* the voice button: an icon chosen in the editor (Chat assistant > Voice button), in the site's colour, dark or light */
+const VICONS = {
+  wave: '<line class="b b1" x1="4" y1="10" x2="4" y2="14"/><line class="b b2" x1="8" y1="6" x2="8" y2="18"/><line class="b b3" x1="12" y1="3" x2="12" y2="21"/><line class="b b4" x1="16" y1="6" x2="16" y2="18"/><line class="b b5" x1="20" y1="10" x2="20" y2="14"/>',
+  orb: '<circle class="r1" cx="12" cy="12" r="9" stroke-opacity=".35"/><circle class="r2" cx="12" cy="12" r="6" stroke-opacity=".65"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>',
+  sparkle: '<line class="b b1" x1="4" y1="10" x2="4" y2="14"/><line class="b b2" x1="8" y1="6" x2="8" y2="18"/><line class="b b3" x1="12" y1="8" x2="12" y2="16"/><path d="M18 4l1 2.5 2.5 1-2.5 1L18 11l-1-2.5-2.5-1 2.5-1z" fill="currentColor" stroke="none"/>',
+  micbubble: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/><rect x="10.5" y="7" width="3" height="6" rx="1.5"/><path d="M8.5 11a3.5 3.5 0 0 0 7 0"/>',
+  headset: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
+  speaker: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path class="w1" d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path class="w2" d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'
+};
+{ const ui = (window.RG && window.RG.chat_ui) || {}, k = VICONS[ui.icon] ? ui.icon : 'wave';
+  mic.innerHTML = '<svg class="rg-vi rg-vi-' + k + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + VICONS[k] + '</svg>';
+  mic.dataset.tone = ['theme', 'dark', 'light'].includes(ui.color) ? ui.color : 'theme'; }
 
 let Conversation = null, conv = null, mode = null, connecting = null, typing = null, voiceBusy = false, unmuteTimer = null, agentSpeaking = false;
 const sessions = new Set();
@@ -122,6 +135,7 @@ function applyLang(l) {
   $('rg-title').textContent = t.title;
   $('rg-code').textContent = t.code;
   input.placeholder = t.ph;
+  mic.setAttribute('aria-label', t.vbtn); mic.title = t.vbtn;
   hiEl.textContent = t.hi;
   chips.innerHTML = '';
   { const v = document.createElement('button'); v.type = 'button'; v.className = 'vid'; v.innerHTML = '<svg class="rg-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'; const sp = document.createElement('span'); sp.textContent = t.vid; v.appendChild(sp); v.onclick = () => showVideo(); chips.appendChild(v); }

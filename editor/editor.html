@@ -298,6 +298,12 @@ html[data-look=night] .pvbar,html[data-look=night] .pvtop{background:#1d2126!imp
 .vnews .go{color:#fff;text-align:left;padding:4px 6px}.vnews .x{color:#aab;padding:4px;display:grid;place-items:center}.vnews .x svg{width:16px;height:16px}
 @media(min-width:900px){.vnews{bottom:18px;left:18px}}
 body:has(.mgr) .vnews,body:has(.veil) .vnews{display:none}
+.vicons{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.vic{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border:1.5px solid var(--line);border-radius:10px;background:none;cursor:pointer;color:inherit}.vic.on{border-color:#2f7de1;box-shadow:0 0 0 2px rgba(47,125,225,.25)}
+.vic small{font-size:12px;text-align:center;line-height:1.25}
+.vprev{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.5px solid #111}.vprev svg{width:22px;height:22px}
+.vprev[data-tone=theme]{background:#37718d;border-color:#37718d;color:#fff}.vprev[data-tone=dark]{background:#111;color:#fff}.vprev[data-tone=light]{background:#fff;color:#111}
+
 .vnews.prob{bottom:132px;background:#5b1d17}.vnews.prob.urgent{background:#b3261e}
 @media(min-width:900px){.vnews.prob{bottom:72px}}
 .chatlog{display:flex;flex-direction:column;gap:8px;margin:10px 0;max-height:55vh;overflow:auto}.chatlog .cl{max-width:85%;padding:8px 12px;border-radius:12px;background:#f1f3f5;color:#1b1f23;font-size:14px;white-space:pre-wrap}.chatlog .cl small{display:block;font-size:11px;opacity:.6}.chatlog .cl.visitor{align-self:flex-end;background:#1b1f23;color:#fff}
@@ -1301,6 +1307,15 @@ function versions(){if(LIVE)return liveVersions();mgr(T('Earlier versions'),body
   body.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>confirmSheet('Bring back this version?','The site goes back to how it was after this change. Press Publish to put it live.','Bring back',()=>toast('Demo: in the real editor the site now looks like that version.')));
 })}
 
+/* voice button icons (the same drawings as chat.js) */
+const VI_OPTS=[['wave','Sound bars'],['orb','Glowing circle'],['sparkle','Bars + sparkle'],['micbubble','Mic in a bubble'],['headset','Headset'],['speaker','Speaker'],['mic','Microphone']];
+const VI_SVG={wave:'<line x1="4" y1="10" x2="4" y2="14"/><line x1="8" y1="6" x2="8" y2="18"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="16" y1="6" x2="16" y2="18"/><line x1="20" y1="10" x2="20" y2="14"/>',
+ orb:'<circle cx="12" cy="12" r="9" stroke-opacity=".35"/><circle cx="12" cy="12" r="6" stroke-opacity=".65"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>',
+ sparkle:'<line x1="4" y1="10" x2="4" y2="14"/><line x1="8" y1="6" x2="8" y2="18"/><line x1="12" y1="8" x2="12" y2="16"/><path d="M18 4l1 2.5 2.5 1-2.5 1L18 11l-1-2.5-2.5-1 2.5-1z" fill="currentColor" stroke="none"/>',
+ micbubble:'<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/><rect x="10.5" y="7" width="3" height="6" rx="1.5"/><path d="M8.5 11a3.5 3.5 0 0 0 7 0"/>',
+ headset:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
+ speaker:'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'};
 /* ---------- Chat assistant ---------- */
 function chatScreen(){const s=C['content/settings.json'];s.chat=s.chat||{auto_update:true};const ca=C['content/sections/chat_assistant.json']=C['content/sections/chat_assistant.json']||{texts:{}};
   mgr(T('Chat assistant'),body=>{const draw=()=>{body.innerHTML=`<div class="card"><h3>Keep the chat up to date</h3><div class="in"><p class="hint" style="margin-top:0">The chat on the site answers in Olga's voice. When this is on, every Publish also teaches it what changed: new pieces, prices, texts, contact details.</p>
@@ -1309,8 +1324,13 @@ function chatScreen(){const s=C['content/settings.json'];s.chat=s.chat||{auto_up
    <div class="card"><h3>Voice credits (ElevenLabs)</h3><div class="in" id="vu"><p class="hint" style="margin:0">Checking…</p></div></div>
    <div class="card"><h3>Words in the chat</h3><div class="in"><p class="hint" style="margin-top:0">The greeting, the question buttons, the "Before you go" window and the other texts visitors see in the chat. Write in English; Hebrew and Russian are translated when you publish.</p><button class="btn blue" id="cw">Change the words</button></div></div>
    <div class="card"><h3>Photo in the chat</h3><div class="in"><div class="media"><div class="pic" style="width:64px;height:64px;border-radius:50%;background-size:cover;background-position:center 35%;${ca.photo?bg(ca.photo):"background-image:url('/images/olga.jpg')"}"></div><div><button class="btn blue" id="cp">Replace</button>${ca.photo?' <button class="btn link" id="cp0">Use the original</button>':''}<p class="hint">The round photo at the top of the chat. A face, close up, looks best; it is cut to a circle for you.</p></div></div></div></div>
+   <div class="card"><h3>Voice button</h3><div class="in"><p class="hint" style="margin-top:0">The round button next to the text box that starts talking with the assistant. The sound bars are the default: the sign most people know for "talk to it". Its name for screen readers follows the visitor's language.</p>
+     <div class="vicons">${VI_OPTS.map(([k,n])=>`<button class="vic ${(s.chat.voice_icon||'wave')===k?'on':''}" data-vi="${k}" title="${n}"><span class="vprev" data-tone="${s.chat.icon_color||'theme'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${VI_SVG[k]}</svg></span><small>${n}${k==='wave'?' (default)':''}</small></button>`).join('')}</div>
+     <div class="field" style="margin-top:12px"><label>Colour</label><div class="chips">${[['theme','Site colour'],['dark','Dark'],['light','Light']].map(([k,n])=>`<button class="btn ${(s.chat.icon_color||'theme')===k?'blue':'ghost'}" data-vc="${k}">${n}</button>`).join(' ')}</div></div></div></div>
    <div class="card"><h3>Voice (ElevenLabs)</h3><div class="in"><p class="hint" style="margin-top:0">The chat talks through an "agent" in ElevenLabs. To change how it sounds, change the agent's voice in ElevenLabs: nothing to do here. Only if you make a new agent, paste its ID here (it starts with <b>agent_</b>).</p><div class="field"><label>Agent ID</label><input type="text" id="ag" value="${esc(s.chat.agent||'')}" placeholder="The one in use now (leave empty)" autocomplete="off" spellcheck="false"></div><p class="hint" id="agm" style="margin:0"></p></div></div>
    <div class="card"><h3>Video in the chat</h3><div class="in"><p class="hint" style="margin-top:0">The video visitors see when they press "Watch Olga at work" or a link that shows a video. Now: <b>${esc((C['content/sections/chat_assistant.json']||{}).video||'Olga at work (YouTube)')}</b></p><button class="btn blue" id="cv">Change the video</button></div></div>`;
+   body.querySelectorAll('[data-vi]').forEach(b=>b.onclick=()=>{if(b.dataset.vi==='wave')delete s.chat.voice_icon;else s.chat.voice_icon=b.dataset.vi;saved('Voice button changed. Press Publish to put it live.');draw()});
+   body.querySelectorAll('[data-vc]').forEach(b=>b.onclick=()=>{if(b.dataset.vc==='theme')delete s.chat.icon_color;else s.chat.icon_color=b.dataset.vc;saved('Voice button colour changed. Press Publish to put it live.');draw()});
    $('#cw',body).onclick=()=>formScreen('Words in the chat','chat_assistant');
    $('#cp',body).onclick=()=>pick(p=>{ca.photo=p;saved();draw()});if($('#cp0',body))$('#cp0',body).onclick=()=>{delete ca.photo;saved();draw()};
    $('#ag',body).onchange=e=>{const v=e.target.value.trim(),m=$('#agm',body);if(v&&!/^agent_[A-Za-z0-9]{10,60}$/.test(v)){m.textContent='That does not look like an agent ID. It starts with agent_ and has no spaces.';m.style.color='#c0392b';return}

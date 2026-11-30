@@ -29,7 +29,21 @@
 #rg-mic,#rg-send{width:42px;height:42px;border-radius:50%;border:none;cursor:pointer;flex:none;font-size:18px}
 #rg-mic{background:#fff;border:1.5px solid #111;display:flex;align-items:center;justify-content:center}
 #rg-mic{color:#111}
+#rg-mic[data-tone=theme]{background:var(--teal,#37718d);border-color:var(--teal,#37718d);color:#fff}
+#rg-mic[data-tone=dark]{background:#111;border-color:#111;color:#fff}
+#rg-mic[data-tone=light]{background:#fff;border-color:#111;color:#111}
+#rg-mic .rg-vi{width:22px;height:22px}
+#rg-mic .rg-vi *{transform-box:fill-box;transform-origin:center}
 #rg-mic.on{background:#c25a12;border-color:#c25a12;color:#fff}
+/* the bars move while the voice chat is on (and on hover), so it reads as "talk" at a glance */
+#rg-mic.on .b,#rg-mic:hover .b{animation:rgwave .8s ease-in-out infinite alternate}
+#rg-mic .b2,#rg-mic .b4{animation-delay:.15s!important}#rg-mic .b3{animation-delay:.3s!important}
+#rg-mic.on .r1,#rg-mic:hover .r1{animation:rgring 1.5s ease-out infinite}
+#rg-mic.on .w1,#rg-mic.on .w2{animation:rgfade 1.2s ease-in-out infinite alternate}#rg-mic.on .w2{animation-delay:.3s}
+@keyframes rgwave{from{transform:scaleY(.5)}to{transform:scaleY(1.15)}}
+@keyframes rgring{from{transform:scale(.9);opacity:.7}to{transform:scale(1.15);opacity:0}}
+@keyframes rgfade{from{opacity:.3}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#rg-mic *{animation:none!important}}
 #rg-send{background:#111;color:#fff;display:flex;align-items:center;justify-content:center}
 #rg-lang{border:1px solid #d9d9de;background:#fff;color:#111;border-radius:18px;height:36px;padding:0 10px;font:inherit;font-size:14px;cursor:pointer;flex:none;display:flex;align-items:center;gap:5px}
 #rg-lang .rg-i{width:18px;height:18px}
