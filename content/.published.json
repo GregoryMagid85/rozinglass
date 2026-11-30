@@ -174,16 +174,6 @@
   "he": "איך שומרים על הזכוכית",
   "ru": "Уход за стеклом"
  },
- "content/pages/home.json|sections/1/body": {
-  "en": "<blockquote class=\"rge-quote\"><p>“Write the words here…”</p><cite>— Name</cite></blockquote>",
-  "he": "<blockquote class=\"rge-quote\"><p>\"כתוב את המילים כאן...\"</p><cite>— שם</cite></blockquote>",
-  "ru": "<blockquote class=\"rge-quote\"><p>«Напишите сюда слова…»</p><cite>— Имя</cite></blockquote>"
- },
- "content/pages/home.json|sections/1/heading": {
-  "en": "",
-  "he": "",
-  "ru": ""
- },
  "content/pages/home.json|title": {
   "en": "Home",
   "he": "בית",
