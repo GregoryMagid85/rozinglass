@@ -1,3 +1,6 @@
+/* the site is designed light: stop phone browsers (Xiaomi, Samsung, Chrome "auto dark") from darkening it */
+:root { color-scheme: light only; }
+html, body { background-color: #fff; }
 /* Layout: SITE123 "Art In Glass" look. Black bar header with centred logo, full-bleed blurred video hero,
    white single-column sections with centred condensed titles and a short teal rule. */
 :root {

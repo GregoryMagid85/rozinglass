@@ -331,7 +331,7 @@
     talkT = setTimeout(function () { zb.classList.remove('talk'); }, 4200);
   }
   zb.addEventListener('click', function (e) { e.stopPropagation(); zb.classList.remove('talk'); btnZoom = !btnZoom; setZoomed(btnZoom, 50, 50); });
-  function lbOpen(i, k) { li = i; lk = k || 0; lastFocus = document.activeElement; lb.hidden = false; lock(true); lbDraw(0); introZoom(); $('#lb .x').focus({ preventScroll: true }); }
+  function lbOpen(i, k) { try { if (window.rgT) rgT.piece(C.gallery[i].title); } catch (e) {} li = i; lk = k || 0; lastFocus = document.activeElement; lb.hidden = false; lock(true); lbDraw(0); introZoom(); $('#lb .x').focus({ preventScroll: true }); }
   function lbStep(d, from) { var n = count(); if (n < 2) return; lk = (lk + d + n) % n; lbDraw(d, from); }
   [grid, track].forEach(function (host) {
     host.addEventListener('click', function (e) { var t = e.target.closest('[data-i]'); if (t) { stopAuto(); t._due = Date.now() + 4000; lbOpen(+t.dataset.i, t._k || 0); startLbAuto(); } });
@@ -587,4 +587,40 @@
   /* the CV download: hidden if the PDF is not there (it is made on Publish) */
   var cvA = document.querySelector('.cv-dl a');
   if (cvA && !PREVIEW && window.fetch && location.protocol !== 'file:') fetch(cvA.href, { method: 'HEAD' }).then(function (r) { if (!r.ok) cvA.parentNode.hidden = true; }).catch(function () {});
+  /* ---------- simple visitor counts for the editor (Settings → Visitors) ----------
+     No cookies, nothing personal: once per page view it sends where the visitor came from
+     (YouTube, Instagram…), the page, language, phone or computer, how long each part of the
+     page was on screen, which pieces were opened and whether the chat was opened. */
+  (function () {
+    var host = location.hostname;
+    if (PREVIEW || navigator.webdriver || !/(^|\.)rozinglass\.com$/.test(host) || !navigator.sendBeacon) return;
+    try { if (localStorage.getItem('rg-notrack')) return; } catch (e) {}
+    if (/[?&]notrack=1/.test(location.search)) { try { localStorage.setItem('rg-notrack', '1'); } catch (e) {} return; }
+    var q = new URLSearchParams(location.search), ref = '', src;
+    try { ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\.|^m\.|^l\.|^lm\./, '') : ''; } catch (e) {}
+    var u = (q.get('utm_source') || '').toLowerCase();
+    var map = [['youtube', /youtu/], ['instagram', /instagram/], ['facebook', /facebook|fb\.|messenger/], ['whatsapp', /whatsapp|wa\.me/], ['google', /google\./], ['tiktok', /tiktok/], ['bing', /bing\./], ['linkedin', /linkedin|lnkd/], ['pinterest', /pinterest/], ['telegram', /telegram|t\.me/]];
+    for (var i = 0; i < map.length && !src; i++) if (map[i][1].test(u) || map[i][1].test(ref)) src = map[i][0];
+    if (!src) src = u ? u.slice(0, 20) : (ref && !/rozinglass/.test(ref) ? ref.slice(0, 30) : 'direct');
+    if (ref && /rozinglass/.test(ref)) src = 'inside';   /* moving between pages of the site */
+    var t0 = Date.now(), secs = {}, seen = {}, pieces = [], chat = 0, sent = false, vis = {}, last = Date.now();
+    var parts = Array.prototype.slice.call(document.querySelectorAll('main > section'));
+    function key(el) { return el.id || (el.classList.contains('hero') ? 'banner' : 'part'); }
+    function tick() { var now = Date.now(), d = (now - last) / 1000; last = now; if (document.hidden || d > 30) return; Object.keys(vis).forEach(function (k) { if (vis[k]) secs[k] = (secs[k] || 0) + d; }); }
+    if (window.IntersectionObserver) {
+      var io = new IntersectionObserver(function (es) { tick(); es.forEach(function (e) { var k = key(e.target); vis[k] = e.intersectionRatio >= 0.35 || e.intersectionRect.height > innerHeight * 0.5; if (vis[k]) seen[k] = 1; }); }, { threshold: [0, 0.35, 0.6, 1] });
+      parts.forEach(function (el) { io.observe(el); });
+    }
+    setInterval(tick, 2000);
+    window.rgT = { piece: function (n) { n = String(n || '').slice(0, 40); if (n && pieces.indexOf(n) < 0 && pieces.length < 6) pieces.push(n); }, chat: function () { chat = 1; } };
+    function send() {
+      if (sent) return; tick(); var total = Math.round((Date.now() - t0) / 1000); if (total < 2) return; sent = true;
+      var x = {}; Object.keys(secs).forEach(function (k) { x[k] = Math.round(secs[k]); }); Object.keys(seen).forEach(function (k) { if (!(k in x)) x[k] = 0; });
+      var slug = (document.querySelector('meta[name="rg-slug"]') || {}).content || 'home';
+      var data = { s: src, p: slug, l: document.documentElement.lang || 'en', m: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 1 : 0, t: Math.min(total, 3600), x: x, g: pieces, c: chat, n: (function () { try { var f = !localStorage.getItem('rg-seen'); localStorage.setItem('rg-seen', '1'); return f ? 1 : 0; } catch (e) { return 0; } })() };
+      try { navigator.sendBeacon('/api/visit', new Blob([JSON.stringify(data)], { type: 'application/json' })); } catch (e) {}
+    }
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') send(); });
+    window.addEventListener('pagehide', send);
+  })();
 })();

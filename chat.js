@@ -284,7 +284,7 @@ function closePanel() {
 window.addEventListener('pagehide', endAll);
 document.addEventListener('visibilitychange', () => { if (document.hidden) endAll(); });
 function restoreVids() { msgs.querySelectorAll('.rg-vid iframe').forEach(f => { if (!f.getAttribute('src')) f.src = f.dataset.s; }); }
-$('rg-fab').onclick = () => { panel.classList.add('open'); $('rg-fab').style.display = 'none'; chatOpened = true; restoreVids(); };
+$('rg-fab').onclick = () => { panel.classList.add('open'); $('rg-fab').style.display = 'none'; chatOpened = true; if (window.rgT) rgT.chat(); restoreVids(); };
 let swallowUntil = 0;
 document.addEventListener('click', (e) => { if (Date.now() < swallowUntil) { e.preventDefault(); e.stopPropagation(); } }, true);
 $('rg-x').addEventListener('pointerdown', (e) => { e.preventDefault(); swallowUntil = Date.now() + 450; closePanel(); });
@@ -359,7 +359,7 @@ function showExit(back, kind) {
 }
 window.rgShowExit = (kind) => showExit(false, kind);
 function hideExit() { if (!ex.classList.contains('open')) return; ex.classList.remove('open'); rearm(); }
-function openPanel() { panel.classList.add('open'); $('rg-fab').style.display = 'none'; chatOpened = true; restoreVids(); }
+function openPanel() { panel.classList.add('open'); $('rg-fab').style.display = 'none'; chatOpened = true; if (window.rgT) rgT.chat(); restoreVids(); }
 $('rg-ex-voice').onclick = () => { hideExit(); openPanel(); toggleVoice(); };
 $('rg-ex-chat').onclick = () => { hideExit(); openPanel(); send(t.ex_new); };
 /* call back: the visitor leaves a number right here, Olga gets it by email (and Telegram) */

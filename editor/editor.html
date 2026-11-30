@@ -269,6 +269,7 @@ input,textarea,select{font:inherit}
 .site .g span{display:block;font-size:12px;margin-top:4px}
 .site .btnx{display:inline-block;background:var(--accent);color:#fff;padding:9px 14px;font-size:13px;margin-top:12px}
 .site ::selection{background:transparent;color:var(--hl)}
+.vchips{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.vnums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.vnums div{background:var(--sheet-bg,#fff);border:1px solid rgba(0,0,0,.08);border-radius:8px;padding:12px}.vnums b{display:block;font-size:24px;line-height:1.1}.vnums small{color:var(--sheet-mute,#667)}.vbar{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto auto;gap:8px;align-items:center;margin:6px 0;font-size:14px}.vbar .vl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vbar .vt{height:10px;background:rgba(0,0,0,.06);border-radius:5px;overflow:hidden}.vbar .vt i{display:block;height:100%;background:#3a83e6;border-radius:5px}.vbar small{color:var(--sheet-mute,#667);min-width:34px;text-align:right}.vday{display:flex;align-items:flex-end;gap:2px;height:90px}.vday span{flex:1;height:100%;display:flex;align-items:flex-end}.vday i{display:block;width:100%;min-height:2px;background:#3a83e6;border-radius:2px 2px 0 0}.vdl{display:flex;justify-content:space-between;color:var(--sheet-mute,#667);margin-top:4px}.vheat{border-radius:6px;padding:10px 12px;margin:6px 0;color:#1d2333}.vheat b{display:block}.vheat span{font-size:13px}
 </style>
 
 <div class="app" id="app">
@@ -727,7 +728,7 @@ const SETTINGS={title:'Settings',render(el){
   $('#g').onclick=versions;$('#h').onclick=chatScreen;$('#i').onclick=messages;$('#fl').onclick=()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.');
   $('#a').onclick=contactScreen;$('#b').onclick=()=>formScreen('Menu & footer','menu_and_footer',null);$('#c').onclick=()=>formScreen('Cart & form','cart_and_form');
   $('#d').onclick=()=>{const s=C['content/settings.json'];sheet(`<h3>Languages</h3><p>You write in English. Hebrew and Russian are translated automatically when you publish. A word you correct by hand stays as you wrote it.</p><div class="sw"><span>Translate automatically</span><button class="toggle ${s.translation.automatic?'on':''}" id="t"></button></div><button class="row" id="fix">${ICON.pen}Check or correct a translation</button>`,(sh,close)=>{$('#t',sh).onclick=e=>{s.translation.automatic=!s.translation.automatic;e.target.classList.toggle('on');saved()};$('#fix',sh).onclick=()=>{close();translations()}})};
-  $('#e').onclick=()=>LIVE?open('https://analytics.google.com/','_blank'):visitors();
+  $('#e').onclick=visitors;
   $('#f').onclick=()=>LIVE?open('https://app.pagescms.org/gregorymagid85/rozinglass/main','_blank'):toast('Opens the current admin panel, kept as a backup.');
 }};
 
@@ -808,7 +809,7 @@ function openMenu(){
    <button class="row" id="m4"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>${T('Open my site')}</button>
    <button class="row" id="m5"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>${T('Help')}</button>
    <button class="row red" id="m6"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>${T('Sign out')}</button>`,(s,close)=>{
-   $('#m1',s).onclick=()=>{close();messages()};$('#m2',s).onclick=()=>{close();LIVE?open('https://analytics.google.com/','_blank'):visitors()};
+   $('#m1',s).onclick=()=>{close();messages()};$('#m2',s).onclick=()=>{close();visitors()};
    $('#m3',s).onclick=()=>{close();sheet(`<h3>${T('Editor language')}</h3><p>Only the editor's buttons change. The site is always written in English and translated automatically.</p>${[['en','English'],['ru','Русский'],['he','עברית']].map(([v,l])=>`<button class="row" data-l="${v}">${LANG===v?'✓ ':''}${l}</button>`).join('')}`,(s2,c2)=>s2.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('rge-lang',b.dataset.l)}catch(e){}location.reload()}))};
    $('#m4',s).onclick=()=>{close();LIVE?open('/','_blank'):toast('Opens the site in a new tab.')};
    $('#m5',s).onclick=()=>{close();help()};
@@ -834,8 +835,49 @@ function messages(){if(LIVE&&!messages.loaded){messages.loaded=1;api('/messages'
 function draw0(){draw()}
 
 /* ---------- Visitors ---------- */
-function visitors(){mgr(T('Visitors'),body=>{body.innerHTML=`<div class="card"><h3>Last 30 days</h3><div class="in"><p class="hint" style="margin-top:0">In the real editor these numbers come from your Google Analytics. Example numbers here.</p>
-  <div class="grid"><div class="card" style="margin:0"><div class="in"><small>Visitors</small><div style="font-size:30px;font-weight:700">—</div></div></div><div class="card" style="margin:0"><div class="in"><small>Most viewed piece</small><div style="font-size:16px;font-weight:600;margin-top:8px">—</div></div></div></div></div></div>`})}
+function visitors(){
+  const NAMES={banner:'Top banner',statement:'Artist statement',gallery:'Gallery',shop:'Order (shop)',custom:'Custom pieces',experience:'Education & Experience',contact:'Contact',part:'Other parts'};
+  const SRC={youtube:'YouTube',instagram:'Instagram',facebook:'Facebook',whatsapp:'WhatsApp',google:'Google search',tiktok:'TikTok',bing:'Bing',linkedin:'LinkedIn',pinterest:'Pinterest',telegram:'Telegram',direct:'Direct (typed, bookmark)'};
+  const LANGN={en:'English',he:'עברית',ru:'Русский'};
+  let days=30,data=null,err='';
+  const demo=()=>{const out=[],src=['instagram','youtube','direct','facebook','google','whatsapp','inside'],pcs=['Blue rose','Octopus','Trio','Candelabra','Bird'];for(let i=0;i<days*9;i++){const d=new Date(Date.now()-Math.floor(Math.random()*days)*864e5).toISOString().slice(0,10);
+    out.push({d,s:src[Math.floor(Math.random()**1.6*src.length)],p:Math.random()<.9?'home':'glass-care',l:['en','he','he','ru'][i%4],m:Math.random()<.7?1:0,t:20+Math.floor(Math.random()*160),x:{banner:4+Math.random()*8|0,statement:Math.random()*30|0,gallery:10+Math.random()*70|0,shop:Math.random()*15|0,experience:Math.random()*12|0,contact:Math.random()*10|0},g:Math.random()<.4?[pcs[Math.random()*pcs.length|0]]:[],c:Math.random()<.18?1:0,n:Math.random()<.6?1:0,k:['IL','IL','IL','US','RU','DE'][i%6]})}return {connected:true,visits:out}};
+  mgr(T('Visitors'),async body=>{
+    const load=async()=>{data=null;err='';draw();try{data=LIVE?await api('/visits?days='+days):demo()}catch(e){err=e.message}draw()};
+    const bar=(label,n,max,extra='')=>`<div class="vbar"><span class="vl">${esc(label)}</span><span class="vt"><i style="width:${max?Math.max(2,Math.round(n/max*100)):0}%"></i></span><b>${n}</b>${extra}</div>`;
+    const tally=(arr,f)=>{const m={};arr.forEach(v=>[].concat(f(v)).forEach(k=>{if(k!==undefined&&k!=='')m[k]=(m[k]||0)+1}));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+    function draw(){
+      const chips=`<div class="vchips">${[7,30,90].map(d=>`<button class="btn ${d===days?'blue':'ghost'}" data-d="${d}">Last ${d} days</button>`).join('')}</div>`;
+      if(err){body.innerHTML=chips+`<div class="card"><div class="in"><p>Could not load the numbers: ${esc(err)}</p></div></div>`;bind();return}
+      if(!data){body.innerHTML=chips+'<p class="hint">Loading…</p>';bind();return}
+      const V=data.visits.filter(v=>v.s!=='inside'||true),N=V.length;
+      if(!data.connected||!N){body.innerHTML=chips+`<div class="card"><div class="in"><p style="margin-top:0"><b>No visits counted yet.</b></p><p class="hint">Counting starts once this version is published: every page view on www.rozinglass.com is counted, without cookies and without anything personal. Come back in a day.</p></div></div>`;bind();return}
+      const ext=V.filter(v=>v.s!=='inside'),avg=Math.round(V.reduce((a,v)=>a+v.t,0)/N),chat=V.filter(v=>v.c).length,nw=V.filter(v=>v.n).length;
+      const fmt=s=>s>=60?Math.floor(s/60)+' min '+(s%60)+' s':s+' s';
+      // per day
+      const per={};for(let i=days-1;i>=0;i--)per[new Date(Date.now()-i*864e5).toISOString().slice(0,10)]=0;V.forEach(v=>{if(v.d in per)per[v.d]++});const pmax=Math.max(1,...Object.values(per));
+      const chart=`<div class="vday">${Object.entries(per).map(([d,n])=>`<span title="${d}: ${n}"><i style="height:${Math.round(n/pmax*100)}%"></i></span>`).join('')}</div><div class="vdl"><small>${Object.keys(per)[0].slice(5).split('-').reverse().join('/')}</small><small>today</small></div>`;
+      const src=tally(ext,v=>v.s),smax=src.length?src[0][1]:1;
+      // heat: time on each part of the page (home page)
+      const H=V.filter(v=>v.p==='home'),hs={};H.forEach(v=>Object.entries(v.x||{}).forEach(([k,s])=>{hs[k]=hs[k]||{seen:0,secs:0};hs[k].seen++;hs[k].secs+=s}));
+      const order=['banner','statement','gallery','shop','custom','experience','contact','part'].filter(k=>hs[k]);const hmax=Math.max(1,...order.map(k=>hs[k].secs/Math.max(1,hs[k].seen)));
+      const heat=order.map(k=>{const a=Math.round(hs[k].secs/Math.max(1,hs[k].seen)),r=a/hmax,col=`hsl(${Math.round(200-190*r)},${Math.round(55+30*r)}%,${Math.round(88-38*r)}%)`;
+        return `<div class="vheat" style="background:${col}"><b>${esc(NAMES[k]||k)}</b><span>${fmt(a)} on average · seen by ${Math.round(hs[k].seen/Math.max(1,H.length)*100)}%</span></div>`}).join('');
+      const pcs=tally(V,v=>v.g||[]).slice(0,8),pmx=pcs.length?pcs[0][1]:1;
+      const lang=tally(V,v=>LANGN[v.l]||v.l),dev=tally(V,v=>v.m?'Phone':'Computer'),cty=tally(V,v=>{try{return v.k?new Intl.DisplayNames(['en'],{type:'region'}).of(v.k):''}catch(e){return v.k}}).slice(0,6),pages=tally(V,v=>{if(v.p==='home')return 'Home';const pg=C['content/pages/'+v.p+'.json']||Object.values(C).find(x=>x&&x._slug===v.p);return pg&&pg.title_en||v.p});
+      const small=(arr)=>arr.map(([k,n])=>bar(k,n,N,`<small>${Math.round(n/N*100)}%</small>`)).join('');
+      body.innerHTML=chips+`
+      <div class="vnums"><div><b>${N}</b><small>page views</small></div><div><b>${nw}</b><small>first-time visitors</small></div><div><b>${fmt(avg)}</b><small>average time</small></div><div><b>${Math.round(chat/N*100)}%</b><small>opened the chat</small></div></div>
+      <div class="card"><h3>Every day</h3><div class="in">${chart}</div></div>
+      <div class="card"><h3>Where they came from</h3><div class="in">${src.length?src.map(([k,n])=>bar(SRC[k]||k,n,smax,`<small>${Math.round(n/ext.length*100)}%</small>`)).join(''):'<p class="hint">Only moves between pages so far.</p>'}<p class="hint" style="margin-bottom:0">Moves between pages of the site are not counted here.</p></div></div>
+      <div class="card"><h3>Where people spend time (home page)</h3><div class="in"><p class="hint" style="margin-top:0">From top to bottom of the page: the warmer the colour, the longer people stay there.</p>${heat||'<p class="hint">Not enough visits yet.</p>'}</div></div>
+      <div class="card"><h3>Pieces opened in the gallery</h3><div class="in">${pcs.length?pcs.map(([k,n])=>bar(k,n,pmx)).join(''):'<p class="hint">No piece opened yet.</p>'}</div></div>
+      <div class="card"><h3>Language · phone or computer · country</h3><div class="in">${small(lang)}<div style="height:10px"></div>${small(dev)}<div style="height:10px"></div>${small(cty)}${pages.length>1?'<div style="height:10px"></div>'+small(pages):''}</div></div>
+      <div class="card"><h3>Good to know</h3><div class="in"><p class="hint" style="margin-top:0">${LIVE?'':'<b>Example numbers.</b> '}No cookies and nothing personal are kept, and visits are kept for 4 months. To leave out your own visits, open <b>www.rozinglass.com/?notrack=1</b> once on each of your phones and computers. For deeper reports: <a href="https://analytics.google.com/" target="_blank" rel="noopener">Google Analytics</a>.</p></div></div>`;
+      bind()}
+    function bind(){body.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{days=+b.dataset.d;load()})}
+    load();
+  })}
 
 /* ---------- Earlier versions (undo anything, any day) ---------- */
 function versions(){if(LIVE)return liveVersions();mgr(T('Earlier versions'),body=>{

@@ -179,11 +179,38 @@ async function listMessages(env) {
   return (await Promise.all(l.keys.map(async k => ({ id: k.name, ...JSON.parse(await env.MSGS.get(k.name) || '{}') })))).filter(m => m.text);
 }
 
+/* ---------- visitor counts (no cookies, nothing personal) ----------
+   Each page view is one KV key whose metadata holds a short summary; the editor adds them up. */
+const VISIT_DAYS = 120;
+async function addVisit(req, env) {
+  if (!env.MSGS) return new Response(null, { status: 204 });
+  const v = await req.json().catch(() => null); if (!v || typeof v !== 'object') return new Response(null, { status: 204 });
+  const str = (x, n) => String(x || '').replace(/[^\w֐-׿Ѐ-ӿ .#'&-]/g, '').slice(0, n);
+  const x = {}; Object.keys(v.x || {}).slice(0, 12).forEach(k => { const n = Math.round(Number(v.x[k]) || 0); if (/^[\w-]{1,24}$/.test(k)) x[k] = Math.max(0, Math.min(n, 3600)); });
+  const meta = { d: new Date().toISOString().slice(0, 10), s: str(v.s, 30) || 'direct', p: str(v.p, 40) || 'home', l: ['en', 'he', 'ru'].includes(v.l) ? v.l : 'en', m: v.m ? 1 : 0,
+    t: Math.max(0, Math.min(Math.round(Number(v.t) || 0), 3600)), x, g: (Array.isArray(v.g) ? v.g : []).slice(0, 6).map(n => str(n, 40)).filter(Boolean), c: v.c ? 1 : 0, n: v.n ? 1 : 0,
+    k: str((req.cf && req.cf.country) || '', 2) };
+  let j = JSON.stringify(meta); while (j.length > 1000 && meta.g.length) { meta.g.pop(); j = JSON.stringify(meta); }
+  await env.MSGS.put('v:' + (9e15 - Date.now()).toString(36) + Math.random().toString(36).slice(2, 5), '', { metadata: meta, expirationTtl: 60 * 60 * 24 * VISIT_DAYS });
+  return new Response(null, { status: 204 });
+}
+async function listVisits(env, days) {
+  const out = []; if (!env.MSGS) return { connected: false, visits: out };
+  const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10); let cursor, n = 0;
+  do {
+    const l = await env.MSGS.list({ prefix: 'v:', limit: 1000, cursor });
+    let old = false; for (const k of l.keys) { const m = k.metadata; if (!m) continue; if (m.d < since) { old = true; break; } out.push(m); }
+    if (old || l.list_complete) break; cursor = l.cursor;
+  } while (++n < 30);
+  return { connected: true, visits: out };
+}
+
 export async function onRequest({ request, env, params }) {
   const path = '/' + [].concat(params.path || []).join('/'), method = request.method;
   try {
     // the only door open to everyone: visitors leaving a message on the site
     if (path === '/message' && method === 'POST') return addMessage(request, env);
+    if (path === '/visit' && method === 'POST') return addVisit(request, env);
 
     const mail = await who(request, env);
     if (!mail) return json({ error: 'Please sign in to the editor.' }, 401);
@@ -200,6 +227,7 @@ export async function onRequest({ request, env, params }) {
     if (path === '/status') return json(await status(G));
     if (path === '/publish' && method === 'POST') { await G('/actions/workflows/deploy.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: BRANCH }) }); return json({ ok: true }); }
     if (path === '/messages' && method === 'GET') return json(await listMessages(env));
+    if (path === '/visits' && method === 'GET') return json(await listVisits(env, Math.max(1, Math.min(VISIT_DAYS, +(new URL(request.url).searchParams.get('days')) || 30))));
     if (path === '/messages/read' && method === 'POST') {
       const { id, read } = await request.json(); const v = env.MSGS && /^m:[\w]+$/.test(id || '') && await env.MSGS.get(id);
       if (v) await env.MSGS.put(id, JSON.stringify({ ...JSON.parse(v), read: !!read }), { expirationTtl: 60 * 60 * 24 * 400 });
