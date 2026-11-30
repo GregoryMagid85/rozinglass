@@ -62,23 +62,24 @@
       "mode": "random",
       "items": [
         {
-          "name": "18125330809793277",
+          "name": "Video 1",
           "src": "images/media/18125330809793277.mp4"
         },
         {
-          "name": "18170209066375683",
+          "name": "Video 2",
           "src": "images/media/18170209066375683.mp4"
         },
         {
-          "name": "18343983421273023",
+          "name": "Video 3",
           "src": "images/media/18343983421273023.mp4"
         },
         {
-          "name": "18109328938624726",
-          "src": "images/media/18109328938624726.mp4"
+          "name": "Video 4",
+          "src": "images/media/18109328938624726.mp4",
+          "off": true
         },
         {
-          "name": "17934822236999965",
+          "name": "Video 5",
           "src": "images/media/17934822236999965.mp4",
           "off": true
         }
@@ -86,11 +87,11 @@
       "rules": [
         {
           "occasion": "hanukkah",
-          "item": "17934822236999965"
+          "item": "Video 5"
         },
         {
           "occasion": "christmas",
-          "item": "18125330809793277"
+          "item": "Video 1"
         }
       ]
     },
