@@ -2,9 +2,35 @@
   "edits": {},
   "lists": {
     "hero": {
-      "mode": "main",
-      "items": [],
-      "rules": []
+      "mode": "random",
+      "items": [
+        {
+          "name": "18125330809793277",
+          "src": "images/media/18125330809793277.mp4"
+        },
+        {
+          "name": "18170209066375683",
+          "src": "images/media/18170209066375683.mp4"
+        },
+        {
+          "name": "18343983421273023",
+          "src": "images/media/18343983421273023.mp4"
+        },
+        {
+          "name": "18109328938624726",
+          "src": "images/media/18109328938624726.mp4"
+        },
+        {
+          "name": "17934822236999965",
+          "src": "images/media/17934822236999965.mp4"
+        }
+      ],
+      "rules": [
+        {
+          "occasion": "hanukkah",
+          "item": "17934822236999965"
+        }
+      ]
     },
     "chat": {
       "mode": "main",
