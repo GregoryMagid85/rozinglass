@@ -1,0 +1,12 @@
+{
+  "title_en": "Accessibility statement",
+  "published": true,
+  "show_in_menu": false,
+  "sections": [
+    {
+      "type": "text",
+      "body_en": "<p>Olga Rozin – Art In Glass wants everyone, including people with disabilities, to be able to use this website comfortably. We work to make the site meet the Israeli Standard IS 5568, which follows the international WCAG 2.0 guidelines at level AA, in line with the Equal Rights for Persons with Disabilities (Service Accessibility Adjustments) Regulations, 2013.</p><h3>What we have done</h3><ul><li>The site works with the keyboard alone, and with screen readers.</li><li>Photos have text descriptions, and headings are arranged in order.</li><li>Clear colours and readable text; the site works on phones, tablets and computers and when the text is enlarged.</li><li>The site is available in Hebrew, English and Russian.</li><li>An accessibility menu on every page (the round button with the figure): bigger or smaller text, high contrast, black and white, highlighted links, a readable font, more space between lines, stopping animations and a big cursor.</li></ul><h3>What may not be fully accessible yet</h3><ul><li>Some videos have no captions.</li><li>Parts that come from other services (the chat assistant, maps, payment pages) may not be fully accessible.</li></ul><p>We keep improving. If you find something that is hard to use, please tell us and we will fix it as quickly as we can.</p><h3>Accessibility contact</h3><p>Olga Rozin<br>Phone: +972-54-643-7772<br>Email: rozinolga@gmail.com</p><p>This statement was last updated on 30 November 2026.</p>"
+    }
+  ],
+  "order": 20
+}

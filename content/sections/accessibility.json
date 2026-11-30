@@ -1,0 +1,19 @@
+{
+  "show": true,
+  "side": "left",
+  "texts": {
+    "a11y_btn": "Accessibility",
+    "a11y_title": "Accessibility",
+    "a11y_bigger": "Bigger text",
+    "a11y_smaller": "Smaller text",
+    "a11y_contrast": "High contrast",
+    "a11y_gray": "Black and white",
+    "a11y_links": "Highlight links",
+    "a11y_font": "Readable font",
+    "a11y_spacing": "More space between lines",
+    "a11y_still": "Stop animations",
+    "a11y_cursor": "Big cursor",
+    "a11y_reset": "Reset",
+    "a11y_statement": "Accessibility statement"
+  }
+}

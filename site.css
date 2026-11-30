@@ -457,3 +457,36 @@ html[dir="rtl"] .lb-zoom::before { left: auto; right: 9px; }
 .rv-zoom button { position: absolute; top: 14px; inset-inline-end: 16px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
 #reviews[hidden] { display: none !important; }
 #rv-more[hidden], .rv-full[hidden], .rv-x[hidden] { display: none !important; }
+
+/* ---------- accessibility menu ---------- */
+.a11y-btn { position: fixed; z-index: 2147482990; top: 50%; left: 0; transform: translateY(-50%); width: 46px; height: 46px; border: 0; border-radius: 0 8px 8px 0; background: #1d4f91; color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 3px 12px rgba(0,0,0,.25); padding: 0; }
+.a11y[data-side=right] .a11y-btn { left: auto; right: 0; border-radius: 8px 0 0 8px; }
+.a11y-btn svg { width: 28px; height: 28px; fill: currentColor; }
+.a11y-btn:focus-visible, .a11y-panel button:focus-visible, .a11y-panel a:focus-visible { outline: 3px solid #f0a03c; outline-offset: 2px; }
+.a11y-panel { position: fixed; z-index: 2147483001; top: 50%; left: 54px; transform: translateY(-50%); width: min(340px, calc(100vw - 70px)); max-height: 86vh; overflow: auto; background: #fff; color: #1c1c1c; border-radius: 10px; box-shadow: 0 12px 40px rgba(0,0,0,.3); padding: 14px; font: 15px/1.4 Arial, Heebo, sans-serif; }
+.a11y[data-side=right] .a11y-panel { left: auto; right: 54px; }
+.a11y-panel[hidden] { display: none; }
+.a11y-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.a11y-top h2 { margin: 0; font: 700 18px Arial, Heebo, sans-serif; letter-spacing: 0; text-transform: none; color: #1c1c1c; }
+.a11y-top h2::after { display: none; }
+.a11y-x { width: 36px; height: 36px; border: 0; background: #eee; border-radius: 50%; font-size: 22px; cursor: pointer; color: #1c1c1c; }
+.a11y-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.a11y-grid button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border: 2px solid #ddd; border-radius: 8px; background: #fafafa; cursor: pointer; font: 13.5px/1.25 Arial, Heebo, sans-serif; color: #1c1c1c; text-align: center; }
+.a11y-grid button b { font-size: 20px; line-height: 1; display: grid; place-items: center; height: 24px; }
+.a11y-grid button b svg { width: 22px; height: 22px; }
+.a11y-grid button[aria-pressed=true] { border-color: #1d4f91; background: #e8f0fb; }
+.a11y-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 10px; }
+.a11y-foot button { border: 0; background: #1d4f91; color: #fff; padding: 9px 16px; border-radius: 6px; cursor: pointer; font: 600 14px Arial, Heebo, sans-serif; }
+.a11y-foot a { color: #1d4f91; font-size: 14px; }
+.a11y-foot-link { color: rgba(255,255,255,.85); display: inline-block; margin-bottom: 8px; }
+/* the effects (on the page, not on the menu itself) */
+html.a11y-t1 body > :not(.a11y) { zoom: 1.15; } html.a11y-t2 body > :not(.a11y) { zoom: 1.3; } html.a11y-t3 body > :not(.a11y) { zoom: 1.45; } html.a11y-tm body > :not(.a11y) { zoom: .9; }
+html.a11y-contrast main, html.a11y-contrast header, html.a11y-contrast footer { filter: contrast(1.45); }
+html.a11y-gray main, html.a11y-gray header, html.a11y-gray footer { filter: grayscale(1); }
+html.a11y-contrast.a11y-gray main, html.a11y-contrast.a11y-gray header, html.a11y-contrast.a11y-gray footer { filter: grayscale(1) contrast(1.45); }
+html.a11y-links a { text-decoration: underline !important; outline: 2px solid #f0a03c; outline-offset: 2px; }
+html.a11y-font body, html.a11y-font body * { font-family: Arial, Heebo, sans-serif !important; letter-spacing: .01em !important; }
+html.a11y-spacing p, html.a11y-spacing li, html.a11y-spacing blockquote { line-height: 2.1 !important; word-spacing: .12em; }
+html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+html.a11y-cursor, html.a11y-cursor * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l15 11-7 1 4 8-3 1-4-8-5 5z' fill='%23000' stroke='%23fff' stroke-width='1.2'/%3E%3C/svg%3E") 4 2, auto !important; }
+@media print { .a11y { display: none; } }

@@ -141,7 +141,7 @@
     var data = { phone: c.phone, whatsapp: String(c.whatsapp || '').replace(/\D/g, ''), email: String(c.email || '').split('@'),
       instagram: c.instagram, facebook: c.facebook, youtube: c.youtube,
       first_count: parseInt(S.gallery.first_count, 10) || 8, new_badges: S.gallery.new_badges !== false, carousel_seconds: parseFloat(S.gallery.carousel_seconds) || 4.2,
-      gallery: gallery, products: products, reviews: reviews, video: String((SEC.chat_assistant || {}).video || '').trim() };
+      gallery: gallery, products: products, reviews: reviews, a11y: { show: (SEC.accessibility || {}).show !== false, side: (SEC.accessibility || {}).side === 'right' ? 'right' : 'left' }, video: String((SEC.chat_assistant || {}).video || '').trim() };
     if (/^\/?images\/media\//.test(data.video)) media(data.video);
 
     /* ---------- layout ---------- */

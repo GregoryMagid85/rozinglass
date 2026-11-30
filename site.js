@@ -656,4 +656,35 @@
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') send(); });
     window.addEventListener('pagehide', send);
   })();
+  /* ---------- accessibility menu: remembered in this browser, changes only how the page is shown ---------- */
+  (function () {
+    var box = $('#a11y'), btn = $('#a11y-btn'), panel = $('#a11y-panel'); if (!box || !btn) return;
+    var cfg = C.a11y || {}; if (cfg.show === false) { box.remove(); var fl = $('.a11y-foot-link'); if (fl) fl.nextSibling && fl.nextSibling.nodeName === 'BR' && fl.nextSibling.remove(); return; }
+    box.dataset.side = cfg.side === 'right' ? 'right' : 'left';
+    var KEYS = ['contrast', 'gray', 'links', 'font', 'spacing', 'still', 'cursor'], st = {};
+    try { st = JSON.parse(localStorage.getItem('rg-a11y') || '{}') || {}; } catch (e) {}
+    function apply() {
+      var h = document.documentElement;
+      ['a11y-t1', 'a11y-t2', 'a11y-t3', 'a11y-tm'].forEach(function (c) { h.classList.remove(c); });
+      if (st.text > 0) h.classList.add('a11y-t' + Math.min(3, st.text)); else if (st.text < 0) h.classList.add('a11y-tm');
+      KEYS.forEach(function (k) { h.classList.toggle('a11y-' + k, !!st[k]); });
+      $$('#a11y-panel [data-a]').forEach(function (b) { var a = b.dataset.a; if (a === 'reset') return; b.setAttribute('aria-pressed', a === 'bigger' ? st.text > 0 : a === 'smaller' ? st.text < 0 : !!st[a]); });
+      $$('video').forEach(function (v) { if (st.still) { try { v.pause(); } catch (e) {} } });
+      try { localStorage.setItem('rg-a11y', JSON.stringify(st)); } catch (e) {}
+    }
+    function open(on) { panel.hidden = !on; btn.setAttribute('aria-expanded', on); if (on) { var f = $('#a11y-panel [data-a]'); if (f) f.focus(); } }
+    btn.addEventListener('click', function () { open(panel.hidden); });
+    $('.a11y-x', panel).addEventListener('click', function () { open(false); btn.focus(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { open(false); btn.focus(); } });
+    document.addEventListener('click', function (e) { if (!panel.hidden && !box.contains(e.target)) open(false); });
+    panel.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a;
+      if (a === 'bigger') st.text = Math.min(3, Math.max(0, st.text || 0) + 1);
+      else if (a === 'smaller') st.text = (st.text || 0) > 0 ? st.text - 1 : -1;
+      else if (a === 'reset') st = {};
+      else st[a] = !st[a];
+      apply();
+    });
+    apply();
+  })();
 })();
