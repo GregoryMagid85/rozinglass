@@ -54,7 +54,7 @@ _tb['video'] = vres(_tb.get('video'))
 def vlist(k):
     L = (VIDS.get('lists') or {}).get(k) or {}
     items = [dict({'n': str(i.get('name') or '').strip() or 'Video %d' % (n + 1), 's': vres(i.get('src'))}, **({'o': 1} if i.get('off') else {})) for n, i in enumerate(L.get('items') or []) if str(i.get('src') or '').strip()]
-    rules = [{'o': r.get('occasion') or '', 'f': str(r.get('from') or '')[:10], 't': str(r.get('to') or '')[:10], 'i': str(r.get('item') or '')} for r in (L.get('rules') or []) if r.get('item')]
+    rules = [dict({'o': r.get('occasion') or '', 'f': str(r.get('from') or '')[:10], 't': str(r.get('to') or '')[:10], 'i': str(r.get('item') or '')}, **({'b': int(r['before'])} if str(r.get('before', '')).strip().isdigit() else {})) for r in (L.get('rules') or []) if r.get('item')]
     # m: main (list off) | random | order | fixed;  mo: the main video is left out of the shuffle;  pl: one after another;  snd: with sound (chat)
     return {'m': L.get('mode') if L.get('mode') in ('random', 'order', 'fixed') else 'main', 'x': str(L.get('fixed') or ''), 'items': items, 'rules': rules,
             'mo': 1 if L.get('main_off') else 0, 'pl': 1 if L.get('playlist') else 0, 'snd': 0 if L.get('sound') is False else 1}
@@ -182,6 +182,16 @@ data = {'phone': c['phone'], 'whatsapp': re.sub(r'\D', '', c['whatsapp']), 'emai
         'instagram': c['instagram'], 'facebook': c['facebook'], 'youtube': c['youtube'],
         'first_count': int(S['gallery'].get('first_count') or 8), 'new_badges': S['gallery'].get('new_badges') is not False, 'carousel_seconds': float(S['gallery'].get('carousel_seconds') or 4.2),
         'gallery': gallery, 'products': products, 'reviews': reviews, 'a11y': {'show': SEC.get('accessibility', {}).get('show') is not False, 'side': 'right' if SEC.get('accessibility', {}).get('side') == 'right' else 'left'}, 'video': vres(SEC.get('chat_assistant', {}).get('video')), 'videos': {'hero': vlist('hero'), 'chat': vlist('chat')}, 'shop_ui': shop_ui, 'chat_ui': {'icon': str((S.get('chat') or {}).get('voice_icon') or 'wave'), 'color': str((S.get('chat') or {}).get('icon_color') or 'theme')}}
+# banner pictures taken from the videos at Publish (tools/posters.py): shown while each banner video loads
+_ps = _ilu2.spec_from_file_location('posters', R + 'tools/posters.py'); PS = _ilu2.module_from_spec(_ps); _ps.loader.exec_module(PS)
+data['posters'] = {}
+for _s in [str(S['design'].get('hero_video') or '').lstrip('/')] + [i['s'].lstrip('/') for i in data['videos']['hero']['items']]:
+    if _s and not _s.startswith('http') and os.path.exists(R + _s):
+        _p = PS.poster(_s)
+        if os.path.exists(R + _p):
+            data['posters'][_s] = _p; os.makedirs(os.path.dirname(OUT + _p), exist_ok=True); shutil.copy(R + _p, OUT + _p)
+if _tb.get('photo_mode') != 'own' and data['posters'].get(str(S['design'].get('hero_video') or '').lstrip('/')):
+    S['design']['hero_image'] = data['posters'][str(S['design']['hero_video']).lstrip('/')]
 open(OUT + 'content.js', 'w', encoding='utf8').write('window.RG = ' + json.dumps(data, ensure_ascii=False) + ';\n')
 open(OUT + 'i18n.js', 'w', encoding='utf8').write('window.RG_T = ' + json.dumps(TX, ensure_ascii=False) + ';\nwindow.RG_TITLES = ' + json.dumps(titles, ensure_ascii=False) + ';\nwindow.RG_CV = ' + json.dumps({l: [[list(cv_row(i, l)) for i in CV.get(k) or []] for k in ['education', 'work', 'exhibitions', 'awards']] for l in LANGS}, ensure_ascii=False) + ';\n')
 
@@ -221,6 +231,20 @@ if _baked and os.path.exists(R + _baked[0]):
     _hb = 0.0
 _hy = {'top': '0%', 'upper': '25%', 'lower': '75%', 'bottom': '100%'}.get(_tb.get('focus'))   # which part of the video stays in view when it is cropped
 if _hy: tpl = tpl.replace('<section class="hero" style="', '<section class="hero" style="--hy:%s;' % _hy, 1)
+# how the video fills the banner: fill (crop), the whole video, or stretched; and a zoom
+_hf = {'contain': 'contain', 'stretch': 'fill'}.get(_tb.get('fit'))
+try: _hz = max(1.0, min(2.0, float(_tb.get('zoom') or 1)))
+except (TypeError, ValueError): _hz = 1.0
+if _hf or _hz > 1: tpl = tpl.replace('<section class="hero" style="', '<section class="hero" style="%s%s' % ('--hfit:%s;' % _hf if _hf else '', '--hz:%g;' % round(_hz, 2) if _hz > 1 else ''), 1)
+# a logo over every banner video (the same place, size and see-through for all of them)
+_wm = _tb.get('wm') or {}
+if _wm.get('on'):
+    def _n(k, dflt, lo, hi):
+        try: return max(lo, min(hi, float(_wm.get(k, dflt))))
+        except (TypeError, ValueError): return dflt
+    _wsrc = str(_wm.get('src') or SEC.get('menu_and_footer', {}).get('logo') or 'images/logo.png').lstrip('/')
+    if os.path.exists(R + _wsrc): os.makedirs(os.path.dirname(OUT + _wsrc), exist_ok=True); shutil.copy(R + _wsrc, OUT + _wsrc)
+    tpl = tpl.replace('<div class="t">', '<img class="hero-wm" src="%s" alt="" aria-hidden="true" style="left:%g%%;top:%g%%;width:%g%%;opacity:%g">\n    <div class="t">' % (e(_wsrc), _n('x', 88, 0, 100), _n('y', 86, 0, 100), _n('size', 10, 2, 60), _n('op', 0.8, 0, 1)), 1)
 if _hb > 0: tpl = tpl.replace('<section class="hero" style="', '<section class="hero" data-blur style="--hb:%s;' % ('%g' % round(_hb, 2)), 1)
 if _tb.get('name_line') is False: tpl = tpl.replace('<section class="hero"', '<section class="hero" data-noline', 1)   # no line under the name
 if _tb.get('title_line') is True: tpl = tpl.replace('<section class="hero"', '<section class="hero" data-tline', 1)   # a drawn line under the title

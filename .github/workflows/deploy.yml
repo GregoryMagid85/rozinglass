@@ -31,7 +31,7 @@ jobs:
       - run: pip install -q pillow
       - name: Video tools (only when the banner video changed)
         run: |
-          if git rev-parse -q --verify origin/published >/dev/null && [ -z "$(git diff --name-only origin/published HEAD -- '*.mp4' '*.mov' '*.webm' content/sections/top_banner.json content/sections/videos.json)" ]; then
+          if git rev-parse -q --verify origin/published >/dev/null && [ -z "$(git diff --name-only origin/published HEAD -- '*.mp4' '*.mov' '*.webm' content/sections/top_banner.json content/sections/videos.json)" ] && [ -d media/posters ]; then
             echo "Video unchanged: skipping the video check"
           else
             sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
@@ -50,12 +50,13 @@ jobs:
       - name: Edited videos and the banner blur (only when they changed)
         run: |
           python tools/video_edit.py || true
+          python tools/posters.py || true
           python tools/hero_bake.py || true
           if [ -n "$(git status --porcelain media)" ]; then
             git config user.name "Rozin Glass publisher"
             git config user.email "actions@users.noreply.github.com"
             git add -A media
-            git commit -q -m "Edited videos and banner blur"
+            git commit -q -m "Edited videos, banner pictures and blur"
             git pull --rebase -q origin main && git push -q || (sleep 5 && git pull --rebase -q origin main && git push -q)
           fi
       - run: python build.py

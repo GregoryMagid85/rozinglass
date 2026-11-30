@@ -483,7 +483,15 @@ function bannerMedia(){
      <div class="card"><h3>Blur</h3><div class="in"><p class="hint" style="margin-top:0">Upload a sharp video and choose the blur here. 0 = sharp, 1 = fully blurred. It changes in the preview as you move it.</p>
        <div style="display:flex;gap:12px;align-items:center"><input type="range" id="hb" min="0" max="1" step="0.05" value="${+d.blur||0}" style="flex:1"><b id="hbv" style="width:38px;text-align:right">${(+d.blur||0).toFixed(2)}</b></div>
        <div class="sw" style="margin-top:12px"><span>Make the blur permanent on the live site<br><small style="color:var(--sheet-mute)">Lighter for old phones. At Publish a blurred copy of the video is made for the site; your original stays as it is, so you can change the blur any time (a new copy is made).${ext?' Only for an uploaded video, not a link.':''}</small></span><button class="toggle ${d.blur_bake?'on':''}" id="bk"></button></div></div></div>
-     <div class="card"><h3>Which part stays in view</h3><div class="in"><p class="hint" style="margin-top:0">Any video shape fills the banner; the edges that don't fit are cut. Choose which part to keep.</p><div class="chips">${FOC.map(([v,t])=>`<button class="btn ${(d.focus||'')===v?'blue':'ghost'}" data-f="${v}">${t}</button>`).join(' ')}</div></div></div>`;
+     <div class="card"><h3>Which part stays in view</h3><div class="in"><p class="hint" style="margin-top:0">Any video shape fills the banner; the edges that don't fit are cut. Choose which part to keep.</p><div class="chips">${FOC.map(([v,t])=>`<button class="btn ${(d.focus||'')===v?'blue':'ghost'}" data-f="${v}">${t}</button>`).join(' ')}</div></div></div>
+     <div class="card"><h3>Video size in the banner</h3><div class="in"><div class="chips">${[['','Fill the banner'],['contain','Show all of it'],['stretch','Stretch to fit']].map(([v,t])=>`<button class="btn ${(d.fit||'')===v?'blue':'ghost'}" data-fit="${v}">${t}</button>`).join(' ')}</div>
+       <div class="field" style="margin-top:10px"><label>Zoom in <b id="hzv">${(+d.zoom||1).toFixed(2)}×</b></label><input type="range" id="hz" min="1" max="2" step="0.02" value="${+d.zoom||1}"><small class="hint">Zoom in to hide grey or black edges that are inside a video. For every banner video.</small></div></div></div>
+     <div class="card"><h3>Picture while the video loads</h3><div class="in"><div class="chips"><button class="btn ${d.photo_mode!=='own'?'blue':'ghost'}" data-pm="">From the video</button> <button class="btn ${d.photo_mode==='own'?'blue':'ghost'}" data-pm="own">My own photo</button></div>
+       <p class="hint" style="margin-bottom:0">${d.photo_mode==='own'?'Your banner photo (above) shows while the video loads.':'The first frame of each banner video (after trimming) is made into its picture when you publish, so nothing jumps when the video starts. Until then the photo above is used.'}</p></div></div>
+     <div class="card"><h3>Logo on the banner</h3><div class="in">
+       <div class="sw"><span>Show a logo over the banner videos<br><small style="color:var(--sheet-mute)">The same place, size and see-through for every banner video. Not burned into the video: switch it off any time.</small></span><button class="toggle ${(d.wm||{}).on?'on':''}" id="wmon"></button></div>
+       ${(d.wm||{}).on?`<div class="media" style="margin-top:8px"><div class="pic logo" style="background-color:#555;${bg((d.wm||{}).src||SEC('menu_and_footer').logo||'images/logo.png')}"></div><div><button class="btn ghost" id="wmrp">Another picture (PNG)</button>${(d.wm||{}).src?' <button class="btn link" id="wm0">The site logo</button>':''}</div></div>
+       <div style="display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin-top:10px">${[['x','Across',0,100,1,88],['y','Up / down',0,100,1,86],['size','Size',2,60,1,10],['op','Opacity',0,1,0.05,0.8]].map(([k,n,a,b,st,df])=>`<span>${n}</span><input type="range" data-wm="${k}" min="${a}" max="${b}" step="${st}" value="${(d.wm||{})[k]==null?df:(d.wm||{})[k]}"><b data-wmv="${k}" style="width:40px;text-align:right">${(d.wm||{})[k]==null?df:(d.wm||{})[k]}</b>`).join('')}</div>`:''}</div></div>`;
      $('#rep',body).onclick=()=>pick(p=>{d.photo=p;draw();live()});
      $('#repv',body).onclick=()=>pickVideo((url,check,name)=>{d.video='images/media/'+name;d.video_check=check;d._url=url;BLOB[d.video]=url;draw();live()});
      const edv=$('#edv',body);if(edv)edv.onclick=()=>editVideo(d.video,id=>{d.video='edit:'+id;d.video_check='✓ An edited video';delete d._url;saved('Edited video kept. Press Save, then Publish: the finished video is made then.');draw();live()});
@@ -496,9 +504,15 @@ function bannerMedia(){
      $('#bk',body).onclick=e=>{d.blur_bake=!d.blur_bake;e.target.classList.toggle('on')};
      $('#hb',body).oninput=e=>{d.blur=+e.target.value;$('#hbv',body).textContent=d.blur.toFixed(2);clearTimeout(bannerMedia.t);bannerMedia.t=setTimeout(live,120)};
      body.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(b.dataset.f)d.focus=b.dataset.f;else delete d.focus;draw();live()});
+     body.querySelectorAll('[data-fit]').forEach(b=>b.onclick=()=>{if(b.dataset.fit)d.fit=b.dataset.fit;else delete d.fit;draw();live()});
+     $('#hz',body).oninput=e=>{d.zoom=+e.target.value;if(d.zoom<=1)delete d.zoom;$('#hzv',body).textContent=(+e.target.value).toFixed(2)+'×';clearTimeout(bannerMedia.t);bannerMedia.t=setTimeout(live,120)};
+     body.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{if(b.dataset.pm)d.photo_mode=b.dataset.pm;else delete d.photo_mode;draw()});
+     $('#wmon',body).onclick=()=>{d.wm=Object.assign({x:88,y:86,size:10,op:0.8},VID().wm_last||{},d.wm||{});d.wm.on=!d.wm.on;draw();live()};
+     const wmr=$('#wmrp',body);if(wmr)wmr.onclick=()=>pickOverlay(p=>{d.wm.src=p;draw();live()});const wm0=$('#wm0',body);if(wm0)wm0.onclick=()=>{delete d.wm.src;draw();live()};
+     body.querySelectorAll('[data-wm]').forEach(r=>r.oninput=()=>{d.wm[r.dataset.wm]=+r.value;body.querySelector('[data-wmv="'+r.dataset.wm+'"]').textContent=r.value;clearTimeout(bannerMedia.t);bannerMedia.t=setTimeout(live,120)});
      if(d._url){const v=document.createElement('video');v.className='vid';v.src=d._url;v.muted=true;v.autoplay=true;v.loop=true;v.playsInline=true;v.style.filter='blur('+(+d.blur||0)*12+'px)';body.querySelectorAll('.card')[1].querySelector('.in').prepend(v)}};
     draw();pvRevertOnClose();
-  },()=>{delete d._url;C[K]=d;saved()});
+  },()=>{delete d._url;if(d.wm&&d.wm.on){const v=VID();v.wm_last={x:d.wm.x,y:d.wm.y,size:d.wm.size,op:d.wm.op}}C[K]=d;saved()});
 }
 function logoScreen(){
   const d=deep(SEC('menu_and_footer'));
@@ -1011,7 +1025,9 @@ function videoEditor(ed0,done,o={}){
     $('#vp',body).onclick=()=>playing?pause():play();
     $('#vt',body).oninput=e=>{now=+e.target.value;if(playing){t0=performance.now()-now*1000}tick(true)};
     build();panel();
-  },()=>{pause();if(!ed.clips.length){toast('Add at least one video.');return false}ed.name=(ed.name||'').trim()||'Edited video';done(deep(ed))});
+  },()=>{pause();if(!ed.clips.length){toast('Add at least one video.');return false}ed.name=(ed.name||'').trim()||'Edited video';
+    const lo=ed.overlays[ed.overlays.length-1];if(lo){VID().ov_last={x:lo.x,y:lo.y,size:lo.size,op:lo.op==null?1:lo.op}}   // the next picture starts in the same place
+    done(deep(ed))});
   function keepAlive(){return root&&root.isConnected}
   function build(){ /* the preview's layers: one video per clip, black for the fades, pictures, music */
     stage.innerHTML='';els=ed.clips.map(c=>{const v=document.createElement('video');v.src=vUrl(c.src);v.preload='auto';v.playsInline=true;v.muted=true;v.crossOrigin=null;
@@ -1021,7 +1037,7 @@ function videoEditor(ed0,done,o={}){
     mus=null;if(ed.music&&ed.music.src){mus=document.createElement('audio');mus.src=BLOB[ed.music.src]||vUrl(ed.music.src);mus.preload='auto';mus.loop=true;stage.append(mus)}
     shape();tick(true)}
   function shape(){const s=ed.size,m=META[(ed.clips[0]||{}).src]||{},r=s==='source'?((m.w&&m.h)?m.w/m.h:16/9):(s==='9:16'?9/16:s==='1:1'?1:s==='4:5'?.8:16/9);
-    stage.style.aspectRatio=String(r);stage.style.width='min(100%,'+((innerWidth<700?36:58)*r).toFixed(1)+'vh)';els.forEach(v=>v.style.objectFit=ed.fit==='contain'?'contain':'cover')}
+    stage.style.aspectRatio=String(r);stage.style.width='min(100%,'+((innerWidth<700?36:58)*r).toFixed(1)+'vh)';els.forEach(v=>{v.style.objectFit=ed.fit==='contain'?'contain':ed.fit==='fill'?'fill':'cover';v.style.transform='scale('+(+ed.zoom||1)+')'})}
   function play(){if(!ed.clips.length)return;const P=plan();if(now>=P.total-0.05)now=0;playing=true;t0=performance.now()-now*1000;$('#vp',root).textContent='❚❚ Pause';loop()}
   function pause(){playing=false;cancelAnimationFrame(raf);els.forEach(v=>{try{v.pause()}catch(e){}});if(mus)try{mus.pause()}catch(e){}const b=$('#vp',root);if(b)b.textContent='▶ Play'}
   function loop(){if(!keepAlive()){pause();return}now=(performance.now()-t0)/1000;const P=plan();if(now>=P.total){now=P.total;tick(true);pause();return}tick(false);raf=requestAnimationFrame(loop)}
@@ -1043,7 +1059,8 @@ function videoEditor(ed0,done,o={}){
   function panelTimes(){const P=plan();ed.clips.forEach((c,i)=>{const m=META[c.src],e=$('#ci'+i,root);if(e)e.textContent=m&&m.bad?'⚠ This video does not play. Remove it or choose another.':m?`The video is ${vfmt(m.d)} long · this part: ${vfmt(P.ds[i])}`:'Loading…'})}
   function panel(){const box=$('#vpanel',root),P=plan(),chip=(k,v,t)=>`<button class="btn ${ed[k]===v?'blue':'ghost'}" data-k="${k}" data-v="${v}">${t}</button>`;
     box.innerHTML=`<div class="card"><h3>Name</h3><div class="in"><div class="field" style="margin:0"><input type="text" id="vn" value="${esc(ed.name||'')}" placeholder="For example: Banner, shorter"></div></div></div>
-    <div class="card"><h3>Shape</h3><div class="in"><div class="chips">${VSIZES.map(([v,t])=>chip('size',v,t)).join(' ')}</div><div class="chips" style="margin-top:8px">${chip('fit','cover','Fill the frame')} ${chip('fit','contain','Show all of it (centred)')}</div></div></div>
+    <div class="card"><h3>Shape</h3><div class="in"><div class="chips">${VSIZES.map(([v,t])=>chip('size',v,t)).join(' ')}</div><div class="chips" style="margin-top:8px">${chip('fit','cover','Fill the frame')} ${chip('fit','contain','Show all of it (centred)')} ${chip('fit','fill','Stretch')}</div>
+       <div class="field" style="margin-top:10px"><label>Zoom in <b>${(+ed.zoom||1).toFixed(2)}×</b></label><input type="range" min="1" max="2" step="0.02" data-n="zoom" value="${+ed.zoom||1}"></div></div></div>
     <div class="card"><h3>Videos, in order</h3><div class="in">${ed.clips.map((c,i)=>`<div class="vrow"><b style="flex-basis:100%">${i+1}. ${esc(vLabel(c.src))}</b>
        <label>Start <input type="number" min="0" step="0.1" data-ci="${i}" data-f="in" value="${+c.in||0}"></label><button class="btn link" data-here="${i}" data-f="in" title="Start where the preview is now">⟵ here</button>
        <label>End <input type="number" min="0" step="0.1" data-ci="${i}" data-f="out" value="${c.out?+c.out:''}" placeholder="the end"></label><button class="btn link" data-here="${i}" data-f="out" title="End where the preview is now">here ⟶</button>
@@ -1076,7 +1093,7 @@ function videoEditor(ed0,done,o={}){
     const q=s=>box.querySelectorAll(s);
     $('#vn',box).oninput=e=>{ed.name=e.target.value};
     q('[data-k]').forEach(b=>b.onclick=()=>{ed[b.dataset.k]=b.dataset.v;shape();panel();tick(true)});
-    q('[data-n]').forEach(r=>r.oninput=()=>{ed[r.dataset.n]=+r.value;const lb=r.previousElementSibling&&r.previousElementSibling.querySelector('b');if(lb)lb.textContent=r.dataset.n==='vol'?Math.round(+r.value*100)+'%':(+r.value).toFixed(1)+' s';tick(true)});
+    q('[data-n]').forEach(r=>r.oninput=()=>{ed[r.dataset.n]=+r.value;const lb=r.previousElementSibling&&r.previousElementSibling.querySelector('b');if(lb)lb.textContent=r.dataset.n==='vol'?Math.round(+r.value*100)+'%':r.dataset.n==='zoom'?(+r.value).toFixed(2)+'×':(+r.value).toFixed(1)+' s';if(r.dataset.n==='zoom')shape();tick(true)});
     q('[data-ci]').forEach(n=>n.onchange=()=>{const c=ed.clips[+n.dataset.ci];c[n.dataset.f]=n.value===''?0:Math.max(0,+n.value);if(c.out&&c.out<=(+c.in||0)+0.2){toast('The end must come after the start.');c.out=0}panel();tick(true)});
     q('[data-here]').forEach(b=>b.onclick=()=>{const i=+b.dataset.here,c=ed.clips[i],t=+srcTime(i).toFixed(1);if(b.dataset.f==='in'){c.in=t;if(c.out&&c.out<=t+0.2)c.out=0}else{if(t<=(+c.in||0)+0.2){toast('Move the preview past this video\'s start first.');return}c.out=t}panel();tick(true)});
     q('[data-mv]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mv,j=i+ +b.dataset.d;[ed.clips[i],ed.clips[j]]=[ed.clips[j],ed.clips[i]];build();panel()});
@@ -1091,7 +1108,7 @@ function videoEditor(ed0,done,o={}){
     q('[data-oh]').forEach(b=>b.onclick=()=>{ed.overlays[+b.dataset.oh][b.dataset.f]=+now.toFixed(1);panel();tick(true)});
     q('[data-oa]').forEach(b=>b.onclick=()=>{ed.overlays[+b.dataset.oa].anim=b.dataset.v;panel();tick(true)});
     q('[data-orm]').forEach(b=>b.onclick=()=>{ed.overlays.splice(+b.dataset.orm,1);build();panel()});
-    const addO=p=>{ed.overlays.push({src:p,x:50,y:50,size:30,t0:+now.toFixed(1),t1:0,anim:'scale',dur:0.8});build();panel()};
+    const addO=p=>{const L=VID().ov_last||VID().wm_last;ed.overlays.push(Object.assign({src:p,x:50,y:50,size:30,t0:+now.toFixed(1),t1:0,anim:'scale',dur:0.8},L?{x:L.x,y:L.y,size:L.size,op:L.op,anim:'none',t0:0}:{}));build();panel()};
     $('#oup',box).onclick=()=>pickOverlay(addO);$('#ologo',box).onclick=()=>addO(SEC('menu_and_footer').logo||'images/logo.png');
     panelTimes()}
 }
@@ -1140,8 +1157,9 @@ function videosScreen(o={}){const v=deep(VID());let tab=o.tab||'hero';
           <div class="vside"><button class="toggle ${it.off?'':'on'}" data-io="${i}" title="In the shuffle"></button>
           <span class="vbtns"><button class="btn link" data-mv="${i}" data-d="-1" ${i?'':'disabled'} aria-label="Earlier">↑</button><button class="btn link" data-mv="${i}" data-d="1" ${i<L.items.length-1?'':'disabled'} aria-label="Later">↓</button><button class="btn link" data-ved="${i}" title="Trim, music, pictures">✂</button><button class="btn link" data-irm="${i}" aria-label="Remove">✕</button></span></div></div>`).join('')}
         <button class="btn blue" id="ai" style="margin-top:8px">+ Add a video</button></div></div>
-       <div class="card"><h3>Holidays and special days</h3><div class="in"><p class="hint" style="margin-top:0">On these days this video plays first. The days just before a holiday count too (for example 12 days before Hanukkah).</p>
+       <div class="card"><h3>Holidays and special days</h3><div class="in"><p class="hint" style="margin-top:0">On these days this video plays first. Choose how many days before the holiday it starts (0 = only on the holiday itself).</p>
         ${L.rules.map((r,i)=>`<div class="vrow"><select data-ro="${i}">${occOpts(r.occasion||'')}</select>${r.occasion?'':`<input type="date" data-rf="${i}" value="${esc(r.from||'')}"> to <input type="date" data-rt="${i}" value="${esc(r.to||'')}">`}
+          ${r.occasion?`<label style="white-space:nowrap">from <input type="number" min="0" max="60" data-rb="${i}" value="${r.before==null?(window.RG_OCC?RG_OCC.lead(r.occasion):0):r.before}" style="width:58px"> days before</label>`:''}
           <span>shows</span>${vChip(tab,L,v,r.item||VMAIN,`data-ri="${i}"`)}<button class="btn link" data-rrm="${i}" aria-label="Remove">✕</button></div>`).join('')}
         <button class="btn ghost" id="ar">+ Add a holiday or dates</button></div></div>
        <div class="card"><h3>Coming up</h3><div class="in">${up.length?up.map(x=>`<div class="vrow"><b style="flex:1">${esc(x.name)}</b><small class="hint">${x.inDays<=0?'<span class="livedot"></span> now':'in '+x.inDays+' day'+(x.inDays===1?'':'s')} · ${new Date(x.start+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</small>${ruled.has(x.id)?'<small style="color:#2e7d32">✓ has a video</small>':`<button class="btn ghost" data-occ="${x.id}">Choose a video for it</button>`}</div>`).join(''):'<p class="hint">Nothing in the next two months.</p>'}</div></div>`:''}`;}
@@ -1173,6 +1191,7 @@ function videosScreen(o={}){const v=deep(VID());let tab=o.tab||'hero';
     const ar=$('#ar',body);if(ar)ar.onclick=()=>addRule(window.RG_OCC?RG_OCC.list[0].id:'');
     q('[data-ro]').forEach(s=>s.onchange=()=>{const r=L.rules[+s.dataset.ro];r.occasion=s.value;if(!s.value){const d=new Date().toISOString().slice(0,10);r.from=r.from||d;r.to=r.to||d}else{delete r.from;delete r.to}draw()});
     q('[data-rf]').forEach(s=>s.onchange=()=>{L.rules[+s.dataset.rf].from=s.value});q('[data-rt]').forEach(s=>s.onchange=()=>{L.rules[+s.dataset.rt].to=s.value});
+    q('[data-rb]').forEach(n=>n.onchange=()=>{const r=L.rules[+n.dataset.rb];r.before=Math.max(0,Math.min(60,parseInt(n.value,10)||0))});
     q('[data-ri]').forEach(b=>b.onclick=()=>{const r=L.rules[+b.dataset.ri];vPick(tab,L,v,r.item,n=>{r.item=n;draw()})});
     q('[data-rrm]').forEach(b=>b.onclick=()=>{L.rules.splice(+b.dataset.rrm,1);draw()});
     q('[data-occ]').forEach(b=>b.onclick=()=>{if(!L.mode||L.mode==='main')L.mode='random';const r={occasion:b.dataset.occ,item:L.items[0]?L.items[0].name:VMAIN};L.rules.push(r);draw();vPick(tab,L,v,r.item,n=>{r.item=n;draw()})});

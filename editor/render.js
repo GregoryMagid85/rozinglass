@@ -84,7 +84,7 @@
     function vlist(k) {
       var L = (VIDS.lists || {})[k] || {};
       var items = (L.items || []).filter(function (i) { return String(i.src || '').trim(); }).map(function (i, n) { var x = { n: String(i.name || '').trim() || 'Video ' + (n + 1), s: vres(i.src) }; if (i.off) x.o = 1; return x; });
-      var rules = (L.rules || []).filter(function (r) { return r.item; }).map(function (r) { return { o: r.occasion || '', f: String(r.from || '').slice(0, 10), t: String(r.to || '').slice(0, 10), i: String(r.item || '') }; });
+      var rules = (L.rules || []).filter(function (r) { return r.item; }).map(function (r) { var x = { o: r.occasion || '', f: String(r.from || '').slice(0, 10), t: String(r.to || '').slice(0, 10), i: String(r.item || '') }; if (/^\d+$/.test(String(r.before == null ? '' : r.before).trim())) x.b = parseInt(r.before, 10); return x; });
       return { m: ['random', 'order', 'fixed'].indexOf(L.mode) >= 0 ? L.mode : 'main', x: String(L.fixed || ''), items: items, rules: rules,
         mo: L.main_off ? 1 : 0, pl: L.playlist ? 1 : 0, snd: L.sound === false ? 0 : 1 };
     }
@@ -158,6 +158,7 @@
       instagram: c.instagram, facebook: c.facebook, youtube: c.youtube,
       first_count: parseInt(S.gallery.first_count, 10) || 8, new_badges: S.gallery.new_badges !== false, carousel_seconds: parseFloat(S.gallery.carousel_seconds) || 4.2,
       gallery: gallery, products: products, reviews: reviews, a11y: { show: (SEC.accessibility || {}).show !== false, side: (SEC.accessibility || {}).side === 'right' ? 'right' : 'left' }, video: vres((SEC.chat_assistant || {}).video), videos: { hero: vlist('hero'), chat: vlist('chat') }, shop_ui: shop_ui, chat_ui: { icon: String((S.chat || {}).voice_icon || 'wave'), color: String((S.chat || {}).icon_color || 'theme') } };
+    data.posters = {};   // made at Publish (tools/posters.py): the preview shows the banner photo
     if (/^\/?images\/media\//.test(data.video)) media(data.video);
     ['hero', 'chat'].forEach(function (k) { data.videos[k].items.forEach(function (i) { if (/^\/?(images\/)?media\//.test(i.s)) i.s = media(i.s); }); });
 
@@ -176,6 +177,16 @@
     /* banner blur (0 sharp ... 1 fully blurred), done by the browser */
     var hy = { top: '0%', upper: '25%', lower: '75%', bottom: '100%' }[tb.focus];
     if (hy) tpl = tpl.replace('<section class="hero" style="', function () { return '<section class="hero" style="--hy:' + hy + ';'; });
+    /* how the video fills the banner, and a zoom */
+    var hf = { contain: 'contain', stretch: 'fill' }[tb.fit], hz = Math.max(1, Math.min(2, parseFloat(tb.zoom) || 1));
+    if (hf || hz > 1) tpl = tpl.replace('<section class="hero" style="', function () { return '<section class="hero" style="' + (hf ? '--hfit:' + hf + ';' : '') + (hz > 1 ? '--hz:' + Math.round(hz * 100) / 100 + ';' : ''); });
+    /* a logo over every banner video */
+    var wm = tb.wm || {};
+    if (wm.on) {
+      var nn = function (k, dflt, lo, hi) { var x = parseFloat(wm[k]); return isNaN(x) ? dflt : Math.max(lo, Math.min(hi, x)); };
+      var wsrc = media(String(wm.src || (SEC.menu_and_footer || {}).logo || 'images/logo.png'));
+      tpl = tpl.replace('<div class="t">', function () { return '<img class="hero-wm" src="' + e(wsrc) + '" alt="" aria-hidden="true" style="left:' + nn('x', 88, 0, 100) + '%;top:' + nn('y', 86, 0, 100) + '%;width:' + nn('size', 10, 2, 60) + '%;opacity:' + nn('op', 0.8, 0, 1) + '">\n    <div class="t">'; });
+    }
     var hb = Math.max(0, Math.min(1, parseFloat(tb.blur) || 0));
     if (hb > 0) { var hv = String(Math.round(hb * 100) / 100); tpl = tpl.replace('<section class="hero" style="', function () { return '<section class="hero" data-blur style="--hb:' + hv + ';'; }); }
     if (tb.name_line === false) tpl = tpl.replace('<section class="hero"', '<section class="hero" data-noline');

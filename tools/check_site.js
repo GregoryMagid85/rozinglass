@@ -25,6 +25,16 @@ function syntax() {
     catch (e) { bad('script does not load: ' + path.basename(f) + ' — ' + String(e.stderr || e.message).split('\n').slice(0, 4).join(' ')); }
   }
   ok(files.length + ' scripts read');
+  /* a banner video is set: the built page must have a video, and the file must be there */
+  try {
+    const tb = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/sections/top_banner.json'), 'utf8'));
+    if (String(tb.video || '').trim()) {
+      const m = /<video [^>]*><source src="([^"]+)"/.exec(fs.readFileSync(path.join(SITE, 'index.html'), 'utf8'));
+      if (!m) bad('banner: a video is set (' + tb.video + ') but the page shows only the photo');
+      else if (!/^https?:/.test(m[1]) && !fs.existsSync(path.join(SITE, m[1]))) bad('banner: the video file is missing on the site: ' + m[1]);
+      else ok('banner video is on the page');
+    }
+  } catch (e) { bad('banner check: ' + e.message); }
 }
 
 /* the editor's server, answered from the content folder (as /api/content would) */

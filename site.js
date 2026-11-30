@@ -34,7 +34,7 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
   var out = [];
   function put(it) { if (it && out.indexOf(it.s) < 0) out.push(it.s); }
   /* holiday and date videos come first, even ones left out of the shuffle */
-  (L.rules || []).forEach(function (r) { if (r.o ? act.indexOf(r.o) >= 0 : (r.f && r.f <= today && today <= (r.t || r.f))) put(by(r.i)); });
+  (L.rules || []).forEach(function (r) { var on = r.o ? (window.RG_OCC && r.b != null ? window.RG_OCC.on(r.o, r.b) : act.indexOf(r.o) >= 0) : (r.f && r.f <= today && today <= (r.t || r.f)); if (on) put(by(r.i)); });
   if (L.m === 'fixed') put(by(L.x));
   var pool = all.filter(function (i) { return !i.o; });
   if (L.m === 'order') {   // in order: each visit starts with the next one
@@ -624,7 +624,7 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
     /* one after another (editor > Videos): when a video ends the next one plays, round and round */
     var HL = (window.RG.videos || {}).hero || {};
     if (HL.pl && hl.length > 1) { hv.loop = false; hv.removeAttribute('loop'); hv.addEventListener('ended', function () { if (hi >= hl.length) hi = 0; tryV(); }); }
-    var hi = 0, tryV = function () { if (hi >= hl.length) return; hv.src = hl[hi++]; try { hv.load(); var p = hv.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} };
+    var hi = 0, tryV = function () { if (hi >= hl.length) return; var ps = (window.RG.posters || {})[String(hl[hi]).replace(/^\//, '')]; if (ps) hv.poster = ps; hv.src = hl[hi++]; try { hv.load(); var p = hv.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} };
     $$('source', hv).forEach(function (x) { x.remove(); });
     hv.addEventListener('error', function () { hv.classList.remove('on'); window.rgProblem('video', 'Banner video did not play: ' + (hl[hi - 1] || '') + (hi < hl.length ? ' (the next one was shown)' : '')); tryV(); });
     tryV();

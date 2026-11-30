@@ -70,6 +70,10 @@
     name: function (id, l) { var o = occ(id); return o ? (l === 'he' ? o[2] : l === 'ru' ? o[3] : o[1]) : id; },
     /* the occasions to show something for on this day (including the days leading up to them) */
     active: function (d) { d = d || today(); var k = iso(d); return around(d, 0, 0).filter(function (x) { return x.showFrom <= k && k <= x.end; }); },
+    /* is this holiday on today, counting `before` days ahead of it (null: its usual lead time) */
+    on: function (id, before, d) { d = d || today(); var k = iso(d), o = occ(id); if (!o) return false; var b = before == null || before === '' ? o[6] : Math.max(0, +before || 0);
+      return around(d, 0, 400).concat(around(d, 400, 0)).some(function (x) { return x.id === id && iso(add(new Date(Date.parse(x.start)), -b)) <= k && k <= x.end; }); },
+    lead: function (id) { var o = occ(id); return o ? o[6] : 0; },
     /* what is coming within n days (for the editor) */
     upcoming: function (n, d) { d = d || today(); var k = iso(d), lim = iso(add(d, n)); return around(d, 0, n + 30).filter(function (x) { return x.end >= k && x.start <= lim; }).map(function (x) { x.inDays = Math.round((Date.parse(x.start) - Date.parse(k)) / 864e5); return x; }); }
   };

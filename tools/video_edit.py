@@ -118,8 +118,11 @@ def render(eid, ed, out):
         if b <= a + 0.2: b = inf['dur']
         durs.append(b - a)
         args += ['-i', src_path(c['src'])]
-        fit = ('scale=%d:%d:force_original_aspect_ratio=increase,crop=%d:%d' % (W, H, W, H)) if cover else \
-              ('scale=%d:%d:force_original_aspect_ratio=decrease,pad=%d:%d:(ow-iw)/2:(oh-ih)/2:black' % (W, H, W, H))
+        z = num(ed.get('zoom'), 1, 1, 2); ZW, ZH = int(W * z) // 2 * 2, int(H * z) // 2 * 2
+        if ed.get('fit') == 'fill': fit = 'scale=%d:%d' % (ZW, ZH)                                   # stretched to the frame
+        elif cover: fit = 'scale=%d:%d:force_original_aspect_ratio=increase' % (ZW, ZH)
+        else: fit = 'scale=%d:%d:force_original_aspect_ratio=decrease,pad=%d:%d:(ow-iw)/2:(oh-ih)/2:black' % (ZW, ZH, ZW, ZH)
+        fit += ',crop=%d:%d' % (W, H)                                                               # the zoom keeps the middle
         f.append('[%d:v]trim=start=%.3f:end=%.3f,setpts=PTS-STARTPTS,%s,fps=%d,setsar=1,format=yuv420p[v%d]' % (i, a, b, fit, FPS, i))
         if keep:
             if inf['audio']:
