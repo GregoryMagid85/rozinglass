@@ -7,8 +7,8 @@
     "scroll": "Scroll down",
     "hero_vid_desc": "Olga Rozin at work in her glass studio, blowing and shaping hot glass at the bench."
   },
-  "video_check": "✓ An edited video",
-  "video_preview": "images/media/previews/18144409156591210-45a1392fcc.gif",
+  "video_check": "✓ Real video: 1280×720, 22 seconds (h264).",
+  "video_preview": "images/media/previews/edited-video-2-c34f4cc19c-e34ef40f6d.gif",
   "blur": 0,
   "blur_bake": true,
   "focus": "lower",
