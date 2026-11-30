@@ -173,6 +173,8 @@
     var style = ':root{--teal:' + accent + ';--teal-dark:' + darker(accent) + ';--hl:' + hl + ';--head:"' + hf + '","Arial Narrow",Arial,sans-serif;--body:"' + bf + '",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}';
     if (d.heading_line === false) style += '.title h2::after{display:none}';
     style += iconCss(d.icon_anim, d.icon_speed);
+    var cph = strip((SEC.chat_assistant || {}).photo);   /* the chat's round photo, when one was chosen */
+    if (cph) style += ':root{--rg-olga:url("' + String(o.src(cph)).replace(/["\\)]/g, '') + '")}';
     tpl = tpl.replace('<link rel="stylesheet" href="chat.css">', function () { return '<link rel="stylesheet" href="chat.css">\n<style id="rg-design">' + style + '</style>'; });
 
     /* ---------- pages are built from blocks ---------- */

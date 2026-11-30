@@ -119,6 +119,15 @@ _hf = SEC.get('menu_and_footer', {})
 _logo = (_hf.get('logo') or '').lstrip('/')
 if _logo and os.path.exists(R + _logo) and Image:
     im = ImageOps.exif_transpose(Image.open(R + _logo)).convert('RGBA'); im.thumbnail((600, 136)); im.save(OUT + 'images/logo.png')
+# the chat's round photo (Settings -> Chat assistant -> Photo): a square crop replaces images/olga.jpg
+_cph = (SEC.get('chat_assistant', {}).get('photo') or '').lstrip('/')
+if _cph and os.path.exists(R + _cph) and Image:
+    _im = ImageOps.fit(ImageOps.exif_transpose(Image.open(R + _cph)).convert('RGB'), (240, 240), Image.LANCZOS, centering=(0.5, 0.35)); _im.save(OUT + 'images/olga.jpg', quality=88)
+# the voice agent (Settings -> Chat assistant -> Voice): an ElevenLabs agent id replaces the one in chat.js
+_agent = ((S.get('chat') or {}).get('agent') or '').strip()
+if re.fullmatch(r'agent_[A-Za-z0-9]{10,60}', _agent):
+    _cj = open(OUT + 'chat.js', encoding='utf8').read()
+    open(OUT + 'chat.js', 'w', encoding='utf8').write(re.sub(r"const AGENT = '[^']*';", "const AGENT = '%s';" % _agent, _cj, count=1))
 _fav = (_hf.get('favicon') or '').lstrip('/')
 DEFAULT_FAV = 'images/media/favicon.png'
 if _fav and _fav != DEFAULT_FAV and os.path.exists(R + _fav) and Image:
