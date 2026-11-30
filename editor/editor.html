@@ -299,7 +299,8 @@ html[data-look=night] .pvbar,html[data-look=night] .pvtop{background:#1d2126!imp
 @media(min-width:900px){.vnews{bottom:18px;left:18px}}
 body:has(.mgr) .vnews,body:has(.veil) .vnews{display:none}
 .vrow.voff>.vthumb{opacity:.4;filter:grayscale(1)}.vside{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}.vside .vbtns .btn{padding:4px 6px}.vrow small.hint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vrow .toggle{flex:none}.vrow .vbtns{display:flex}.vrow.vmain{background:rgba(47,125,225,.06);border-radius:8px;padding:10px 8px}
-.vrow input[type=text]{width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:#1b1f23;font:inherit}
+.vrow input[type=text],.vrow input[type=number],.vrow input[type=date]{box-sizing:border-box;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:#1b1f23;font:inherit}.vrow input[type=text]{width:100%}
+.vrow .tset{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.vrow .tset .btn{padding:4px 6px}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;max-height:60vh;overflow:auto}.vg{display:flex;flex-direction:column;gap:6px;padding:6px;border:1.5px solid var(--line);border-radius:10px;background:none;cursor:pointer;color:inherit;text-align:center}.vg.on{border-color:#2f7de1;box-shadow:0 0 0 2px rgba(47,125,225,.25)}.vgt{width:100%;aspect-ratio:16/9;object-fit:cover;background:#222;border-radius:6px}.vg small{font-size:12px}
 .vchip{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#1b1f23;cursor:pointer;max-width:100%}.vchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vct{width:56px;height:32px;object-fit:cover;border-radius:4px;background:#222;flex:none}
 
@@ -1062,8 +1063,8 @@ function videoEditor(ed0,done,o={}){
     <div class="card"><h3>Shape</h3><div class="in"><div class="chips">${VSIZES.map(([v,t])=>chip('size',v,t)).join(' ')}</div><div class="chips" style="margin-top:8px">${chip('fit','cover','Fill the frame')} ${chip('fit','contain','Show all of it (centred)')} ${chip('fit','fill','Stretch')}</div>
        <div class="field" style="margin-top:10px"><label>Zoom in <b>${(+ed.zoom||1).toFixed(2)}×</b></label><input type="range" min="1" max="2" step="0.02" data-n="zoom" value="${+ed.zoom||1}"></div></div></div>
     <div class="card"><h3>Videos, in order</h3><div class="in">${ed.clips.map((c,i)=>`<div class="vrow"><b style="flex-basis:100%">${i+1}. ${esc(vLabel(c.src))}</b>
-       <label>Start <input type="number" min="0" step="0.1" data-ci="${i}" data-f="in" value="${+c.in||0}"></label><button class="btn link" data-here="${i}" data-f="in" title="Start where the preview is now">⟵ here</button>
-       <label>End <input type="number" min="0" step="0.1" data-ci="${i}" data-f="out" value="${c.out?+c.out:''}" placeholder="the end"></label><button class="btn link" data-here="${i}" data-f="out" title="End where the preview is now">here ⟶</button>
+       <span class="tset">Start <input type="number" min="0" step="0.1" data-ci="${i}" data-f="in" value="${+c.in||0}"><button class="btn link" data-here="${i}" data-f="in" title="Start where the preview is now">◀ now</button></span>
+       <span class="tset">End <input type="number" min="0" step="0.1" data-ci="${i}" data-f="out" value="${c.out?+c.out:''}" placeholder="the end"><button class="btn link" data-here="${i}" data-f="out" title="End where the preview is now">◀ now</button></span>
        <span class="sp"></span><button class="btn link" data-mv="${i}" data-d="-1" ${i?'':'disabled'} aria-label="Earlier">↑</button><button class="btn link" data-mv="${i}" data-d="1" ${i<ed.clips.length-1?'':'disabled'} aria-label="Later">↓</button><button class="btn link" data-rm="${i}" aria-label="Remove">✕</button>
        <p class="hint" id="ci${i}" style="flex-basis:100%;margin:0"></p></div>`).join('')}
        <button class="btn blue" id="addc" style="margin-top:8px">+ Add a video</button>
@@ -1085,9 +1086,9 @@ function videoEditor(ed0,done,o={}){
     <div class="card"><h3>Pictures on top</h3><div class="in"><p class="hint" style="margin-top:0">A logo or a photo over the video, at the times you choose. A PNG keeps its see-through background.</p>
        ${ed.overlays.map((x,j)=>`<div class="vrow"><img class="vthumb" src="${esc(BLOB[x.src]||thumb(x.src))}" alt=""><b style="flex:1">Picture ${j+1}</b><button class="btn link" data-orm="${j}" aria-label="Remove">✕</button>
          <div style="flex-basis:100%;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center">
-         <span>Across</span><input type="range" min="0" max="100" data-o="${j}" data-f="x" value="${x.x==null?50:x.x}"><span>Up / down</span><input type="range" min="0" max="100" data-o="${j}" data-f="y" value="${x.y==null?50:x.y}"><span>Size</span><input type="range" min="5" max="100" data-o="${j}" data-f="size" value="${x.size||30}"><span>Opacity</span><span style="display:flex;gap:8px;align-items:center"><input type="range" min="0" max="1" step="0.05" data-o="${j}" data-f="op" value="${x.op==null?1:x.op}" style="flex:1"><b data-opv="${j}" style="width:34px">${(x.op==null?1:+x.op).toFixed(2)}</b></span></div>
-         <label>From <input type="number" min="0" step="0.1" data-o="${j}" data-f="t0" value="${+x.t0||0}"></label><button class="btn link" data-oh="${j}" data-f="t0">now</button>
-         <label>To <input type="number" min="0" step="0.1" data-o="${j}" data-f="t1" value="${x.t1?+x.t1:''}" placeholder="the end"></label><button class="btn link" data-oh="${j}" data-f="t1">now</button>
+         ${[['x','Across',0,100,1,50],['y','Up / down',0,100,1,50],['size','Size',5,100,1,30],['op','Opacity',0,1,0.05,1]].map(([f,n,lo,hi,st,df])=>{const val=x[f]==null?df:x[f];return `<span>${n}</span><span style="display:flex;gap:8px;align-items:center"><input type="range" min="${lo}" max="${hi}" step="${st}" data-o="${j}" data-f="${f}" value="${val}" style="flex:1"><b data-ov="${j}-${f}" style="width:38px;text-align:right">${f==='op'?(+val).toFixed(2):Math.round(val)+'%'}</b></span>`}).join('')}</div>
+         <span class="tset">From <input type="number" min="0" step="0.1" data-o="${j}" data-f="t0" value="${+x.t0||0}"><button class="btn link" data-oh="${j}" data-f="t0">◀ now</button></span>
+         <span class="tset">To <input type="number" min="0" step="0.1" data-o="${j}" data-f="t1" value="${x.t1?+x.t1:''}" placeholder="the end"><button class="btn link" data-oh="${j}" data-f="t1">◀ now</button></span>
          <div class="chips" style="flex-basis:100%">${[['none','Just appears'],['fade','Fades in and out'],['scale','Grows in']].map(([v,t])=>`<button class="btn ${(x.anim||'none')===v?'blue':'ghost'}" data-oa="${j}" data-v="${v}">${t}</button>`).join(' ')}</div></div>`).join('')}
        <div class="acts" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn blue" id="oup">+ Add a picture</button><button class="btn ghost" id="ologo">+ The logo</button></div></div></div>`;
     const q=s=>box.querySelectorAll(s);
@@ -1104,7 +1105,7 @@ function videoEditor(ed0,done,o={}){
     const mr=$('#mrm',box);if(mr)mr.onclick=()=>{ed.music=null;build();panel()};
     $('#mup',box).onclick=()=>pickAudio((p,name)=>{ed.music=Object.assign({vol:0.6,start:0,fade_in:1,fade_out:2},ed.music||{},{src:p,name});build();panel()});
     $('#mfree',box).onclick=()=>freeMusic(m=>{ed.music=Object.assign({vol:0.6,start:0,fade_in:1,fade_out:2},ed.music||{},m);build();panel()});
-    q('[data-o]').forEach(n=>n.oninput=()=>{const x=ed.overlays[+n.dataset.o];x[n.dataset.f]=n.value===''?0:+n.value;if(n.dataset.f==='op'){const b=box.querySelector('[data-opv="'+n.dataset.o+'"]');if(b)b.textContent=(+n.value).toFixed(2)}tick(true)});
+    q('[data-o]').forEach(n=>n.oninput=()=>{const x=ed.overlays[+n.dataset.o];x[n.dataset.f]=n.value===''?0:+n.value;{const b=box.querySelector('[data-ov="'+n.dataset.o+'-'+n.dataset.f+'"]');if(b)b.textContent=n.dataset.f==='op'?(+n.value).toFixed(2):Math.round(+n.value)+'%'}tick(true)});
     q('[data-oh]').forEach(b=>b.onclick=()=>{ed.overlays[+b.dataset.oh][b.dataset.f]=+now.toFixed(1);panel();tick(true)});
     q('[data-oa]').forEach(b=>b.onclick=()=>{ed.overlays[+b.dataset.oa].anim=b.dataset.v;panel();tick(true)});
     q('[data-orm]').forEach(b=>b.onclick=()=>{ed.overlays.splice(+b.dataset.orm,1);build();panel()});
