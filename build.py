@@ -186,6 +186,16 @@ if d.get('statement_image'): tpl = tpl.replace('images/olga-at-work.jpg', e(d['s
 # banner blur (0 = sharp, 1 = fully blurred), applied by the browser so the video itself can stay sharp
 try: _hb = max(0.0, min(1.0, float(_tb.get('blur') or 0)))
 except (TypeError, ValueError): _hb = 0.0
+# "Make the blur permanent": a blurred copy made at Publish (tools/hero_bake.py) replaces the browser blur
+import importlib.util as _ilu
+_spec = _ilu.spec_from_file_location('hero_bake', R + 'tools/hero_bake.py'); _hbk = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_hbk)
+_baked = _hbk.wanted(_tb)
+if _baked and os.path.exists(R + _baked[0]):
+    for _f in _baked:
+        if os.path.exists(R + _f): os.makedirs(os.path.dirname(OUT + _f), exist_ok=True); shutil.copy(R + _f, OUT + _f)
+    tpl = re.sub(r'(<video [^>]*?)poster="[^"]*"', r'\1poster="%s"' % _baked[1], tpl, count=1).replace('src="%s"' % e((d.get('hero_video') or '').lstrip('/')), 'src="%s"' % _baked[0], 1)
+    tpl = tpl.replace('<section class="hero" style="background-image:url(%s)' % e(hero_img), '<section class="hero" style="background-image:url(%s)' % _baked[1], 1)
+    _hb = 0.0
 _hy = {'top': '0%', 'upper': '25%', 'lower': '75%', 'bottom': '100%'}.get(_tb.get('focus'))   # which part of the video stays in view when it is cropped
 if _hy: tpl = tpl.replace('<section class="hero" style="', '<section class="hero" style="--hy:%s;' % _hy, 1)
 if _hb > 0: tpl = tpl.replace('<section class="hero" style="', '<section class="hero" data-blur style="--hb:%s;' % ('%g' % round(_hb, 2)), 1)
