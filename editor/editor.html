@@ -272,6 +272,17 @@ input,textarea,select{font:inherit}
 .vchips{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.vnums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.vnums div{background:var(--sheet-bg,#fff);border:1px solid rgba(0,0,0,.08);border-radius:8px;padding:12px}.vnums b{display:block;font-size:24px;line-height:1.1}.vnums small{color:var(--sheet-mute,#667)}.vbar{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto auto;gap:8px;align-items:center;margin:6px 0;font-size:14px}.vbar .vl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vbar .vt{height:10px;background:rgba(0,0,0,.06);border-radius:5px;overflow:hidden}.vbar .vt i{display:block;height:100%;background:#3a83e6;border-radius:5px}.vbar small{color:var(--sheet-mute,#667);min-width:34px;text-align:right}.vday{display:flex;align-items:flex-end;gap:2px;height:90px}.vday span{flex:1;height:100%;display:flex;align-items:flex-end}.vday i{display:block;width:100%;min-height:2px;background:#3a83e6;border-radius:2px 2px 0 0}.vdl{display:flex;justify-content:space-between;color:var(--sheet-mute,#667);margin-top:4px}.vheat{border-radius:6px;padding:10px 12px;margin:6px 0;color:#1d2333}.vheat b{display:block}.vheat span{font-size:13px}
 .rvst{display:inline-flex;gap:2px}.rvst button{border:0;background:none;font-size:20px;line-height:1;color:#d5d9e0;cursor:pointer;padding:2px}.rvst button.on{color:#f0a03c}.rvc{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:4px;padding:10px;margin-bottom:10px;position:relative}.rvc.off{opacity:.6}.rvc .mv{cursor:grab;color:#8a909c;flex:none}.rvc .ph{width:64px;height:64px;flex:none;background-size:cover;background-position:center;border-radius:3px}.rvc .tx{flex:1;min-width:0}.rvc .q,.rvp .q{margin:0;font-size:14.5px;line-height:1.45}.rvc .ic{display:flex;flex-direction:column;gap:2px}.rvc .ic button{width:30px;height:30px;display:grid;place-items:center;border-radius:6px;color:#8a909c;border:0;background:none;cursor:pointer}.rvc .ic button.on{color:#f0a03c}.rvp{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.rvp img{width:64px;height:64px;object-fit:cover;flex:none;border-radius:3px}
 .vtips{background:#fff8ef;border:1px solid #f3d7b5;border-radius:8px;padding:12px 14px 6px;margin-bottom:14px}.vtips h4{margin:0 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#b45309}.vtip{margin-bottom:10px}.vtip b{display:block;font-size:15px}.vtip span{font-size:13.5px;color:var(--sheet-mute,#667)}.vact{margin-top:6px;padding:6px 12px;font-size:13.5px}
+
+/* editor look: dark (default), light, night (☰ → Look) */
+html[data-look=light]{--panel:#eef0f4;--panel-2:#e2e5eb;--tile:#ffffff;--tile-h:#f4f6f9;--ink:#1d2333;--ink-2:#5d6575;color-scheme:light}
+html[data-look=light] .tile{box-shadow:0 1px 3px rgba(0,0,0,.08)}
+html[data-look=night]{--panel:#15181c;--panel-2:#1d2126;--tile:#22262c;--tile-h:#2a2f36;--bar:#0e1013;--ink:#d9dce1;--ink-2:#8d949e;--sheet:#1e2228;--sheet-2:#262b32;--sheet-ink:#e3e6ea;--sheet-mute:#9aa1ab;--line:#353b44}
+html[data-look=night] .card,html[data-look=night] .gcard,html[data-look=night] .rvc,html[data-look=night] .vnums div,html[data-look=night] .mgr,html[data-look=night] .mbody,html[data-look=night] .sheet{background:var(--sheet)!important;color:var(--sheet-ink)}
+html[data-look=night] input,html[data-look=night] textarea,html[data-look=night] select{background:#15181c!important;color:var(--sheet-ink)!important;border-color:var(--line)!important}
+html[data-look=night] .pvbox iframe{filter:brightness(.82)}
+html[data-look=night] .vtips{background:#2b2418;border-color:#5a4526}
+html[data-look=night] .btn.ghost,html[data-look=night] .btn.link{background:#2a2f36!important;color:var(--sheet-ink)!important;border-color:var(--line)!important}
+html[data-look=night] .pvbar,html[data-look=night] .pvtop{background:#1d2126!important;color:var(--ink)!important}
 </style>
 
 <div class="app" id="app">
@@ -819,17 +830,22 @@ function renderDeskMock(){
 }
 
 /* ---------- ☰ menu ---------- */
+function LOOK(){try{return localStorage.getItem('rge-look')||'dark'}catch(e){return 'dark'}}
+function setLook(v){try{localStorage.setItem('rge-look',v)}catch(e){}document.documentElement.dataset.look=v}
+setLook(LOOK());
 function openMenu(){
   sheet(`<h3>Menu</h3>
    <button class="row" id="m1"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>${T('Messages')}${unread()?` <span class="badge" style="background:var(--blue);color:#fff">${unread()}</span>`:''}</button>
    <button class="row" id="m2">${ICON.stats.replace('<svg','<svg fill="none" stroke="currentColor"')}${T('Visitors')}</button>
    <button class="row" id="m3"><svg viewBox="0 0 24 24"><path d="M3 5h12M9 3v2c0 5-3 9-6 10M6 9c1 3 4 5 8 6M13 21l4-9 4 9M14.5 18h5"/></svg>${T('Editor language')} · ${({en:'English',ru:'Русский',he:'עברית'})[LANG]}</button>
+   <button class="row" id="m7"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Look · ${({dark:'Dark',light:'Light',night:'Night'})[LOOK()]}</button>
    <button class="row" id="m4"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>${T('Open my site')}</button>
    <button class="row" id="m5"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>${T('Help')}</button>
    <button class="row red" id="m6"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>${T('Sign out')}</button>`,(s,close)=>{
    $('#m1',s).onclick=()=>{close();messages()};$('#m2',s).onclick=()=>{close();visitors()};
    $('#m3',s).onclick=()=>{close();sheet(`<h3>${T('Editor language')}</h3><p>Only the editor's buttons change. The site is always written in English and translated automatically.</p>${[['en','English'],['ru','Русский'],['he','עברית']].map(([v,l])=>`<button class="row" data-l="${v}">${LANG===v?'✓ ':''}${l}</button>`).join('')}`,(s2,c2)=>s2.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('rge-lang',b.dataset.l)}catch(e){}location.reload()}))};
-   $('#m4',s).onclick=()=>{close();LIVE?open('/','_blank'):toast('Opens the site in a new tab.')};
+   $('#m4',s).onclick=()=>{close();LIVE?open(siteUrl(),'_blank'):toast('Opens the site in a new tab.')};
+   $('#m7',s).onclick=()=>{close();sheet(`<h3>Look of the editor</h3><p>Only for you, on this device. The website does not change.</p>${[['dark','Dark','dark panels, white windows'],['light','Light','light everywhere'],['night','Night','dark everywhere, easier on the eyes at night']].map(([v,l,d])=>`<button class="row" data-l="${v}"><b>${l}</b>&nbsp;<small style="color:var(--sheet-mute)">${d}</small>${LOOK()===v?' ✓':''}</button>`).join('')}`,(s2,c2)=>s2.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{setLook(x.dataset.l);c2()}))};
    $('#m5',s).onclick=()=>{close();help()};
    $('#m6',s).onclick=()=>{close();LIVE?location.href='/cdn-cgi/access/logout':toast('Signs you out of the editor.')};
   });

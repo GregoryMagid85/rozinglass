@@ -1,6 +1,8 @@
 /* the site is designed light: stop phone browsers (Xiaomi, Samsung, Chrome "auto dark") from darkening it */
-:root { color-scheme: light only; }
+:root { color-scheme: only light; }
 html, body { background-color: #fff; }
+/* Samsung Internet and Xiaomi's browser darken a site unless it says how it looks in dark mode: it looks the same */
+@media (prefers-color-scheme: dark) { :root { color-scheme: only light; } html, body { background-color: #fff !important; color: #2b2b2b; } }
 /* Layout: SITE123 "Art In Glass" look. Black bar header with centred logo, full-bleed blurred video hero,
    white single-column sections with centred condensed titles and a short teal rule. */
 :root {
