@@ -169,9 +169,12 @@ function showVideo(which) {
   msgs.querySelectorAll('.rg-vid').forEach(o => { o.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (e) {} }); o.remove(); });
   add('me', t.vid);
   const w = document.createElement('div'); w.className = 'rg-vid';
-  const src = vidOf(which);
+  /* no video named: the list from the editor (holiday / chosen / random), then the main chat video */
+  const list = (typeof which === 'string' && which.trim()) ? [which] : ((window.rgPickVideo && window.rgPickVideo('chat')) || []).concat([(window.RG && window.RG.video) || '']);
+  const src = vidOf(list[0]);
   if (src.file) {
-    const v = document.createElement('video'); v.src = src.file; v.controls = true; v.autoplay = true; v.playsInline = true; v.style.cssText = 'width:100%;display:block;background:#000;border-radius:8px';
+    const v = document.createElement('video'); v.src = src.file;
+    let k = 0; v.onerror = () => { while (++k < list.length) { const n = vidOf(list[k]); if (n.file) { v.src = n.file; return; } } }; v.controls = true; v.autoplay = true; v.playsInline = true; v.style.cssText = 'width:100%;display:block;background:#000;border-radius:8px';
     w.appendChild(v);
   } else {
     const f = document.createElement('iframe'); f.src = src.yt + '&autoplay=1'; f.dataset.s = src.yt; f.title = 'Olga Rozin glass';

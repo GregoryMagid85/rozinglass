@@ -1,0 +1,15 @@
+{
+  "edits": {},
+  "lists": {
+    "hero": {
+      "mode": "main",
+      "items": [],
+      "rules": []
+    },
+    "chat": {
+      "mode": "main",
+      "items": [],
+      "rules": []
+    }
+  }
+}

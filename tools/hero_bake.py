@@ -15,9 +15,20 @@ CSS_PX = 26            # the browser blur at 1.0, in screen pixels (site.css)
 SCREEN_W = 1440        # a typical banner width on a computer
 
 
-def banner():
-    try: return json.load(open(R + 'content/sections/top_banner.json', encoding='utf8'))
+def _videos():
+    try: return json.load(open(R + 'content/sections/videos.json', encoding='utf8'))
     except Exception: return {}
+
+
+def banner():
+    """the banner settings, with an edited video ("edit:<id>") turned into its file"""
+    try: tb = json.load(open(R + 'content/sections/top_banner.json', encoding='utf8'))
+    except Exception: return {}
+    v = str(tb.get('video') or '').strip()
+    if v.startswith('edit:'):
+        sys.path.insert(0, R + 'tools'); import video_edit
+        tb['video'] = video_edit.resolve(v, _videos().get('edits') or {}, R)
+    return tb
 
 
 def blur_of(tb):
@@ -38,6 +49,8 @@ def wanted(tb=None):
     """(video copy, photo copy) the live site should use, or None when the browser blurs"""
     tb = banner() if tb is None else tb
     blur, vid = blur_of(tb), (tb.get('video') or '').lstrip('/')
+    # a list of banner videos (random / by holiday): the browser blurs whichever one plays
+    if ((_videos().get('lists') or {}).get('hero') or {}).get('mode') in ('random', 'fixed'): return None
     if not tb.get('blur_bake') or blur <= 0 or not vid or vid.startswith('http') or not os.path.exists(R + vid): return None
     k = key(vid, blur)
     return BAKED + 'hero-%s.mp4' % k, BAKED + 'hero-%s.jpg' % k

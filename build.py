@@ -43,6 +43,19 @@ CV = {k: ed.get(k) or [] for k in ['education', 'work', 'exhibitions', 'awards']
 show = lambda k: SEC.get(k, {}).get('show', True) is not False
 S['contact'] = SEC.get('contact', {}).get('details') or {}
 _tb = SEC.get('top_banner', {})
+# ---------- videos: edited videos (made at Publish by tools/video_edit.py) and lists (random / by holiday) ----------
+import importlib.util as _ilu2
+_vs = _ilu2.spec_from_file_location('video_edit', R + 'tools/video_edit.py'); VE = _ilu2.module_from_spec(_vs); _vs.loader.exec_module(VE)
+VIDS = SEC.get('videos', {})
+def vres(src):
+    """'edit:<id>' -> the finished edit (or, until it is made, its first clip); anything else as it is"""
+    return VE.resolve(str(src or '').strip(), VIDS.get('edits') or {}, R)
+_tb['video'] = vres(_tb.get('video'))
+def vlist(k):
+    L = (VIDS.get('lists') or {}).get(k) or {}
+    items = [{'n': str(i.get('name') or '').strip() or 'Video %d' % (n + 1), 's': vres(i.get('src'))} for n, i in enumerate(L.get('items') or []) if str(i.get('src') or '').strip()]
+    rules = [{'o': r.get('occasion') or '', 'f': str(r.get('from') or '')[:10], 't': str(r.get('to') or '')[:10], 'i': str(r.get('item') or '')} for r in (L.get('rules') or []) if r.get('item')]
+    return {'m': L.get('mode') if L.get('mode') in ('random', 'fixed') else 'main', 'x': str(L.get('fixed') or ''), 'items': items, 'rules': rules}
 S['design'].update(hero_image=_tb.get('photo'), hero_video=None if str(_tb.get('video_check', '')).startswith('⚠') else _tb.get('video'), statement_image=SEC.get('artist_statement', {}).get('photo'))
 S['sections'] = {'statement': show('artist_statement'), 'gallery': show('gallery'), 'shop': show('shop'), 'custom': show('custom_pieces'), 'experience': show('education_and_experience'), 'contact': show('contact')}
 S['gallery'] = {'first_count': SEC.get('gallery', {}).get('first_count'), 'carousel_seconds': SEC.get('gallery', {}).get('carousel_seconds'), 'new_badges': SEC.get('gallery', {}).get('new_badges')}
@@ -81,7 +94,7 @@ def tl(obj, l):
 # ---------- output folder ----------
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(OUT + 'images')
-for f in ['site.css', 'chat.css', 'site.js', 'chat.js', 'favicon.ico', 'robots.txt']:
+for f in ['site.css', 'chat.css', 'site.js', 'chat.js', 'occasions.js', 'favicon.ico', 'robots.txt']:
     shutil.copy(R + f, OUT + f)
 for f in glob.glob(R + 'images/*'):
     if os.path.isfile(f): shutil.copy(f, OUT + 'images/')
@@ -161,7 +174,7 @@ c = S['contact']
 data = {'phone': c['phone'], 'whatsapp': re.sub(r'\D', '', c['whatsapp']), 'email': c['email'].split('@'),
         'instagram': c['instagram'], 'facebook': c['facebook'], 'youtube': c['youtube'],
         'first_count': int(S['gallery'].get('first_count') or 8), 'new_badges': S['gallery'].get('new_badges') is not False, 'carousel_seconds': float(S['gallery'].get('carousel_seconds') or 4.2),
-        'gallery': gallery, 'products': products, 'reviews': reviews, 'a11y': {'show': SEC.get('accessibility', {}).get('show') is not False, 'side': 'right' if SEC.get('accessibility', {}).get('side') == 'right' else 'left'}, 'video': (SEC.get('chat_assistant', {}).get('video') or '').strip()}
+        'gallery': gallery, 'products': products, 'reviews': reviews, 'a11y': {'show': SEC.get('accessibility', {}).get('show') is not False, 'side': 'right' if SEC.get('accessibility', {}).get('side') == 'right' else 'left'}, 'video': vres(SEC.get('chat_assistant', {}).get('video')), 'videos': {'hero': vlist('hero'), 'chat': vlist('chat')}}
 open(OUT + 'content.js', 'w', encoding='utf8').write('window.RG = ' + json.dumps(data, ensure_ascii=False) + ';\n')
 open(OUT + 'i18n.js', 'w', encoding='utf8').write('window.RG_T = ' + json.dumps(TX, ensure_ascii=False) + ';\nwindow.RG_TITLES = ' + json.dumps(titles, ensure_ascii=False) + ';\nwindow.RG_CV = ' + json.dumps({l: [[list(cv_row(i, l)) for i in CV.get(k) or []] for k in ['education', 'work', 'exhibitions', 'awards']] for l in LANGS}, ensure_ascii=False) + ';\n')
 
@@ -407,9 +420,9 @@ if HOME is None:   # safety: without a home page, use the classic layout
 for l in LANGS:
     for p in LIVE: page(p, l)
 # videos chosen for the chat or for a link: copy them
-for v in [data['video']] + [str(x.get('value') or '') for x in LINKS.values() if x.get('type') == 'video']:
+for v in [data['video']] + [i['s'] for k in ('hero', 'chat') for i in data['videos'][k]['items']] + [str(x.get('value') or '') for x in LINKS.values() if x.get('type') == 'video']:
     v = v.lstrip('/')
-    if v.startswith('images/media/') and os.path.exists(R + v) and not os.path.exists(OUT + v):
+    if v.startswith(('images/media/', 'media/')) and os.path.exists(R + v) and not os.path.exists(OUT + v):
         os.makedirs(os.path.dirname(OUT + v), exist_ok=True); shutil.copy(R + v, OUT + v)
 # photos placed inside page texts: copy them, made smaller
 for p in PAGES:
@@ -551,7 +564,7 @@ open(OUT + 'sw.js', 'w').write("self.addEventListener('install',()=>self.skipWai
 # browsers keep .js and .css for 4 hours; a fingerprint in each link makes them fetch the new file after every publish
 import hashlib
 VER = {}
-for f in ['site.css', 'chat.css', 'site.js', 'chat.js', 'i18n.js', 'content.js', 'admin/render.js', 'admin/preview.js']:
+for f in ['site.css', 'chat.css', 'site.js', 'chat.js', 'occasions.js', 'i18n.js', 'content.js', 'admin/render.js', 'admin/preview.js']:
     if os.path.exists(OUT + f): VER[f] = hashlib.md5(open(OUT + f, 'rb').read()).hexdigest()[:10]
 _asset = re.compile(r'((?:src|href)=\\?")(/?)(%s)(\\?")' % '|'.join(re.escape(f) for f in VER))
 for _f in glob.glob(OUT + '**/*.html', recursive=True):

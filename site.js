@@ -1,3 +1,23 @@
+/* Which video to show from a list made in the editor (Videos): kind = 'hero' or 'chat'.
+   Returns the videos to try, in order (holiday/date rules first, then the chosen or a random one,
+   then the rest as fallbacks), or null when the list is not in use. */
+window.rgPickVideo = function (kind, filesOnly) {
+  var L = window.RG && window.RG.videos && window.RG.videos[kind];
+  if (!L || L.m === 'main' || !L.items || !L.items.length) return null;
+  var items = L.items.filter(function (i) { return i.s && (!filesOnly || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(i.s)); });
+  if (!items.length) return null;
+  function by(n) { for (var i = 0; i < items.length; i++) if (items[i].n === n) return items[i]; return null; }
+  var d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  var act = []; try { act = window.RG_OCC ? window.RG_OCC.active().map(function (o) { return o.id; }) : []; } catch (e) {}
+  var out = [];
+  function put(it) { if (it && out.indexOf(it.s) < 0) out.push(it.s); }
+  (L.rules || []).forEach(function (r) { if (r.o ? act.indexOf(r.o) >= 0 : (r.f && r.f <= today && today <= (r.t || r.f))) put(by(r.i)); });
+  if (L.m === 'fixed') put(by(L.x));
+  var rest = items.slice();
+  for (var i = rest.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = rest[i]; rest[i] = rest[j]; rest[j] = t; }
+  rest.forEach(put);
+  return out;
+};
 (function () {
   'use strict';
   /* an old SITE123 service worker may still sit in this browser and serve stale pages: remove it */
@@ -540,6 +560,17 @@
 
   /* hero video: fade in once it really plays, pause while it is off screen, never show a half-loaded or frozen frame */
   var hv = $('.hero video');
+  /* a list of banner videos (editor > Videos): today's holiday video, the chosen one or a random one;
+     a video that does not load is skipped for the next, and last of all the main banner video */
+  var hl = hv && window.rgPickVideo ? window.rgPickVideo('hero', true) : null;
+  if (hl && hl.length) {
+    var main = (hv.querySelector('source') || hv).getAttribute('src');
+    if (main && hl.indexOf(main) < 0) hl.push(main);
+    var hi = 0, tryV = function () { if (hi >= hl.length) return; hv.src = hl[hi++]; try { hv.load(); var p = hv.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} };
+    $$('source', hv).forEach(function (x) { x.remove(); });
+    hv.addEventListener('error', function () { hv.classList.remove('on'); tryV(); });
+    tryV();
+  }
   if (hv) {
     var showV = function () { hv.classList.add('on'); };
     hv.addEventListener('playing', showV);

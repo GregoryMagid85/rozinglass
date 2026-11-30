@@ -78,6 +78,16 @@
     ['education', 'work', 'exhibitions', 'awards'].forEach(function (k) { CV[k] = ed[k] || []; });
     S.contact = (SEC.contact || {}).details || {};
     var tb = SEC.top_banner || {};
+    /* videos: an edit shows its first clip in the preview (the finished edit is made at Publish); lists pick one on the site */
+    var VIDS = SEC.videos || {}, EDITS = VIDS.edits || {};
+    function vres(src) { src = String(src || '').trim(); var m = /^edit:([\w-]+)$/.exec(src); if (!m) return src; var ed = EDITS[m[1]]; return ed && ed.clips && ed.clips[0] ? String(ed.clips[0].src || '').trim() : ''; }
+    function vlist(k) {
+      var L = (VIDS.lists || {})[k] || {};
+      var items = (L.items || []).filter(function (i) { return String(i.src || '').trim(); }).map(function (i, n) { return { n: String(i.name || '').trim() || 'Video ' + (n + 1), s: vres(i.src) }; });
+      var rules = (L.rules || []).filter(function (r) { return r.item; }).map(function (r) { return { o: r.occasion || '', f: String(r.from || '').slice(0, 10), t: String(r.to || '').slice(0, 10), i: String(r.item || '') }; });
+      return { m: L.mode === 'random' || L.mode === 'fixed' ? L.mode : 'main', x: String(L.fixed || ''), items: items, rules: rules };
+    }
+    tb = JSON.parse(JSON.stringify(tb)); tb.video = vres(tb.video);
     S.design.hero_image = tb.photo; S.design.hero_video = String(tb.video_check || '').indexOf('⚠') === 0 ? null : tb.video;
     S.design.statement_image = (SEC.artist_statement || {}).photo;
     S.gallery = { first_count: (SEC.gallery || {}).first_count, carousel_seconds: (SEC.gallery || {}).carousel_seconds, new_badges: (SEC.gallery || {}).new_badges };
@@ -141,8 +151,9 @@
     var data = { phone: c.phone, whatsapp: String(c.whatsapp || '').replace(/\D/g, ''), email: String(c.email || '').split('@'),
       instagram: c.instagram, facebook: c.facebook, youtube: c.youtube,
       first_count: parseInt(S.gallery.first_count, 10) || 8, new_badges: S.gallery.new_badges !== false, carousel_seconds: parseFloat(S.gallery.carousel_seconds) || 4.2,
-      gallery: gallery, products: products, reviews: reviews, a11y: { show: (SEC.accessibility || {}).show !== false, side: (SEC.accessibility || {}).side === 'right' ? 'right' : 'left' }, video: String((SEC.chat_assistant || {}).video || '').trim() };
+      gallery: gallery, products: products, reviews: reviews, a11y: { show: (SEC.accessibility || {}).show !== false, side: (SEC.accessibility || {}).side === 'right' ? 'right' : 'left' }, video: vres((SEC.chat_assistant || {}).video), videos: { hero: vlist('hero'), chat: vlist('chat') } };
     if (/^\/?images\/media\//.test(data.video)) media(data.video);
+    ['hero', 'chat'].forEach(function (k) { data.videos[k].items.forEach(function (i) { if (/^\/?(images\/)?media\//.test(i.s)) i.s = media(i.s); }); });
 
     /* ---------- layout ---------- */
     var tpl = rep(o.tpl, '{{CHAT_MARKUP}}', o.chat);
