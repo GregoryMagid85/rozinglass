@@ -122,7 +122,7 @@ function applyLang(l) {
   input.placeholder = t.ph;
   hiEl.textContent = t.hi;
   chips.innerHTML = '';
-  { const v = document.createElement('button'); v.type = 'button'; v.className = 'vid'; v.innerHTML = '<svg class="rg-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'; const sp = document.createElement('span'); sp.textContent = t.vid; v.appendChild(sp); v.onclick = showVideo; chips.appendChild(v); }
+  { const v = document.createElement('button'); v.type = 'button'; v.className = 'vid'; v.innerHTML = '<svg class="rg-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'; const sp = document.createElement('span'); sp.textContent = t.vid; v.appendChild(sp); v.onclick = () => showVideo(); chips.appendChild(v); }
   t.q.forEach(q => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => send(q); chips.appendChild(b); });
   const tr = $('rg-tr'), orig = $('rg-orig'), cur = document.documentElement.lang || 'en';
   tr.querySelector('span').textContent = t.tr; orig.querySelector('span').textContent = t.orig;
@@ -156,6 +156,7 @@ panel.addEventListener('click', (e) => { if (!menu.contains(e.target) && !$('rg-
 const VID = 'https://www.youtube-nocookie.com/embed/Et8KFwQmsZY?rel=0&playsinline=1&modestbranding=1';
 /* a YouTube link in any form, or a video uploaded to the site */
 function vidOf(v) {
+  if (typeof v !== 'string') v = '';   /* a click passes an event, not a video */
   v = String(v || (window.RG && window.RG.video) || '').trim(); if (!v) return { yt: VID };
   const m = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/.exec(v);
   if (m) return { yt: 'https://www.youtube-nocookie.com/embed/' + m[1] + '?rel=0&playsinline=1&modestbranding=1' };
