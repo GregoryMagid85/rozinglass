@@ -271,6 +271,7 @@ input,textarea,select{font:inherit}
 .site ::selection{background:transparent;color:var(--hl)}
 .vchips{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.vnums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.vnums div{background:var(--sheet-bg,#fff);border:1px solid rgba(0,0,0,.08);border-radius:8px;padding:12px}.vnums b{display:block;font-size:24px;line-height:1.1}.vnums small{color:var(--sheet-mute,#667)}.vbar{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto auto;gap:8px;align-items:center;margin:6px 0;font-size:14px}.vbar .vl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vbar .vt{height:10px;background:rgba(0,0,0,.06);border-radius:5px;overflow:hidden}.vbar .vt i{display:block;height:100%;background:#3a83e6;border-radius:5px}.vbar small{color:var(--sheet-mute,#667);min-width:34px;text-align:right}.vday{display:flex;align-items:flex-end;gap:2px;height:90px}.vday span{flex:1;height:100%;display:flex;align-items:flex-end}.vday i{display:block;width:100%;min-height:2px;background:#3a83e6;border-radius:2px 2px 0 0}.vdl{display:flex;justify-content:space-between;color:var(--sheet-mute,#667);margin-top:4px}.vheat{border-radius:6px;padding:10px 12px;margin:6px 0;color:#1d2333}.vheat b{display:block}.vheat span{font-size:13px}
 .rvst{display:inline-flex;gap:2px}.rvst button{border:0;background:none;font-size:20px;line-height:1;color:#d5d9e0;cursor:pointer;padding:2px}.rvst button.on{color:#f0a03c}.rvc{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:4px;padding:10px;margin-bottom:10px;position:relative}.rvc.off{opacity:.6}.rvc .mv{cursor:grab;color:#8a909c;flex:none}.rvc .ph{width:64px;height:64px;flex:none;background-size:cover;background-position:center;border-radius:3px}.rvc .tx{flex:1;min-width:0}.rvc .q,.rvp .q{margin:0;font-size:14.5px;line-height:1.45}.rvc .ic{display:flex;flex-direction:column;gap:2px}.rvc .ic button{width:30px;height:30px;display:grid;place-items:center;border-radius:6px;color:#8a909c;border:0;background:none;cursor:pointer}.rvc .ic button.on{color:#f0a03c}.rvp{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.rvp img{width:64px;height:64px;object-fit:cover;flex:none;border-radius:3px}
+.vtips{background:#fff8ef;border:1px solid #f3d7b5;border-radius:8px;padding:12px 14px 6px;margin-bottom:14px}.vtips h4{margin:0 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#b45309}.vtip{margin-bottom:10px}.vtip b{display:block;font-size:15px}.vtip span{font-size:13.5px;color:var(--sheet-mute,#667)}
 </style>
 
 <div class="app" id="app">
@@ -936,22 +937,47 @@ function rvQR(el,url){
   if(window.qrcode)return go();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=go;s.onerror=()=>{el.innerHTML='<p class="hint">The QR code could not load. Check the internet and try again.</p>'};document.head.appendChild(s);
 }
 /* ---------- Visitors ---------- */
+/* the few things worth knowing right now, in plain words (most useful first, at most three) */
+function tips(V,PREV,hs,H,src,ext,pcs,lang,dev,chat,avg){
+  const N=V.length,out=[],pct=(a,b)=>Math.round(a/Math.max(1,b)*100),NM={banner:'the banner',statement:'Artist statement',gallery:'the Gallery',shop:'the shop (Order)',custom:'Custom pieces',reviews:'Kind words',experience:'Education & Experience',contact:'Contact'};
+  const SRC={youtube:'YouTube',instagram:'Instagram',facebook:'Facebook',whatsapp:'WhatsApp',google:'Google search',tiktok:'TikTok',direct:'direct visits'};
+  if(N<15)return `<div class="vtip"><b>Too early for advice</b><span>${N} visit${N===1?'':'s'} so far. Suggestions appear here after about 15.</span></div>`;
+  // 1. trend against the period before
+  if(PREV.length>=10){const ch=Math.round((N-PREV.length)/PREV.length*100);if(Math.abs(ch)>=20)out.push([ch>0?3:4,ch>0?`Visits up ${ch}%`:`Visits down ${-ch}%`,ch>0?'Compared with the period before. Whatever you did lately works: keep it going.':'Compared with the period before. A new post or Short with a link to the site usually brings people back.'])}
+  // 2. the source that brings most people, and a fast riser
+  if(src.length&&ext.length>=10){const [k,n]=src[0],sh=pct(n,ext.length);if(sh>=35&&k!=='direct')out.push([2,`${SRC[k]||k} brings ${sh}% of visitors`,'Your strongest channel right now: post there first, and keep the link to the site visible.']);
+    const pv={};PREV.filter(v=>v.s!=='inside').forEach(v=>pv[v.s]=(pv[v.s]||0)+1);const rise=src.find(([k,n])=>k!=='direct'&&n>=5&&n>=2*(pv[k]||0)+3);if(rise&&rise[0]!==k)out.push([3,`${SRC[rise[0]]||rise[0]} is growing fast`,`${rise[1]} visits now, ${pv[rise[0]]||0} before. Worth more posts there.`])}
+  // 3. the shop and the contact: are people getting there?
+  if(H.length>=10){const reach=k=>hs[k]?pct(hs[k].seen,H.length):null;const sh=reach('shop');if(sh!==null&&sh<45)out.push([1,`Only ${sh}% reach the shop`,'Most people leave before Order. Move it higher on the page (Pages → drag), or add a button to it in the banner text.']);
+    const ct=reach('contact');if(ct!==null&&ct<25&&!(sh!==null&&sh<45))out.push([5,`Only ${ct}% reach Contact`,'The WhatsApp icon at the top already helps; the chat button too.'])}
+  // 4. the piece people look at most
+  if(pcs.length&&pcs[0][1]>=5)out.push([2,`“${pcs[0][0]}” is opened most`,'Opened '+pcs[0][1]+' times. Show it first in the gallery, offer it (or a similar piece) in the shop, or make a Short about it.']);
+  // 5. short visits
+  if(avg<25)out.push([2,'Visits are short','Under half a minute on average. The first screen counts most: a clear title and a sharp banner video help people stay.']);
+  // 6. chat
+  const cr=pct(chat,N);if(cr>=25)out.push([4,`${cr}% open the chat`,'People like asking. Check that the question buttons match what they ask most.']);
+  // 7. phones and languages
+  const ph=pct(V.filter(v=>v.m).length,N);if(ph>=75)out.push([5,`${ph}% are on phones`,'After each change, look at it with Phone at the top of the editor.']);
+  const he=pct(V.filter(v=>v.l==='he').length,N),ru=pct(V.filter(v=>v.l==='ru').length,N);if(he>=40)out.push([5,`${he}% read in Hebrew`,'Worth checking the Hebrew texts once (Settings → Languages).']);else if(ru>=25)out.push([5,`${ru}% read in Russian`,'Worth checking the Russian texts once (Settings → Languages).']);
+  if(!out.length)out.push([9,'All steady','Nothing unusual in this period.']);
+  return `<div class="vtips"><h4>What stands out</h4>${out.sort((a,b)=>a[0]-b[0]).slice(0,3).map(([,t,d])=>`<div class="vtip"><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('')}</div>`;
+}
 function visitors(){
   const NAMES={banner:'Top banner',statement:'Artist statement',gallery:'Gallery',shop:'Order (shop)',custom:'Custom pieces',reviews:'Kind words',experience:'Education & Experience',contact:'Contact',part:'Other parts'};
   const SRC={youtube:'YouTube',instagram:'Instagram',facebook:'Facebook',whatsapp:'WhatsApp',google:'Google search',tiktok:'TikTok',bing:'Bing',linkedin:'LinkedIn',pinterest:'Pinterest',telegram:'Telegram',direct:'Direct (typed, bookmark)'};
   const LANGN={en:'English',he:'עברית',ru:'Русский'};
   let days=30,data=null,err='';
-  const demo=()=>{const out=[],src=['instagram','youtube','direct','facebook','google','whatsapp','inside'],pcs=['Blue rose','Octopus','Trio','Candelabra','Bird'];for(let i=0;i<days*9;i++){const d=new Date(Date.now()-Math.floor(Math.random()*days)*864e5).toISOString().slice(0,10);
+  const demo=()=>{const out=[],src=['instagram','youtube','direct','facebook','google','whatsapp','inside'],pcs=['Blue rose','Octopus','Trio','Candelabra','Bird'];for(let i=0;i<days*16;i++){const d=new Date(Date.now()-Math.floor(Math.random()*days*2)*864e5).toISOString().slice(0,10);
     out.push({d,s:src[Math.floor(Math.random()**1.6*src.length)],p:Math.random()<.9?'home':'glass-care',l:['en','he','he','ru'][i%4],m:Math.random()<.7?1:0,t:20+Math.floor(Math.random()*160),x:{banner:4+Math.random()*8|0,statement:Math.random()*30|0,gallery:10+Math.random()*70|0,shop:Math.random()*15|0,experience:Math.random()*12|0,contact:Math.random()*10|0},g:Math.random()<.4?[pcs[Math.random()*pcs.length|0]]:[],c:Math.random()<.18?1:0,n:Math.random()<.6?1:0,k:['IL','IL','IL','US','RU','DE'][i%6]})}return {connected:true,visits:out}};
   mgr(T('Visitors'),async body=>{
-    const load=async()=>{data=null;err='';draw();try{data=LIVE?await api('/visits?days='+days):demo()}catch(e){err=e.message}draw()};
+    const load=async()=>{data=null;err='';draw();try{data=LIVE?await api('/visits?days='+Math.min(120,days*2)):demo()}catch(e){err=e.message}draw()};
     const bar=(label,n,max,extra='')=>`<div class="vbar"><span class="vl">${esc(label)}</span><span class="vt"><i style="width:${max?Math.max(2,Math.round(n/max*100)):0}%"></i></span><b>${n}</b>${extra}</div>`;
     const tally=(arr,f)=>{const m={};arr.forEach(v=>[].concat(f(v)).forEach(k=>{if(k!==undefined&&k!=='')m[k]=(m[k]||0)+1}));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
     function draw(){
       const chips=`<div class="vchips">${[7,30,90].map(d=>`<button class="btn ${d===days?'blue':'ghost'}" data-d="${d}">Last ${d} days</button>`).join('')}</div>`;
       if(err){body.innerHTML=chips+`<div class="card"><div class="in"><p>Could not load the numbers: ${esc(err)}</p></div></div>`;bind();return}
       if(!data){body.innerHTML=chips+'<p class="hint">Loading…</p>';bind();return}
-      const V=data.visits.filter(v=>v.s!=='inside'||true),N=V.length;
+      const cut=new Date(Date.now()-days*864e5).toISOString().slice(0,10),ALL=data.visits,V=ALL.filter(v=>v.d>=cut),PREV=ALL.filter(v=>v.d<cut),N=V.length;
       if(!data.connected||!N){body.innerHTML=chips+`<div class="card"><div class="in"><p style="margin-top:0"><b>No visits counted yet.</b></p><p class="hint">Counting starts once this version is published: every page view on www.rozinglass.com is counted, without cookies and without anything personal. Come back in a day.</p></div></div>`;bind();return}
       const ext=V.filter(v=>v.s!=='inside'),avg=Math.round(V.reduce((a,v)=>a+v.t,0)/N),chat=V.filter(v=>v.c).length,nw=V.filter(v=>v.n).length;
       const fmt=s=>s>=60?Math.floor(s/60)+' min '+(s%60)+' s':s+' s';
@@ -968,7 +994,7 @@ function visitors(){
       const lang=tally(V,v=>LANGN[v.l]||v.l),dev=tally(V,v=>v.m?'Phone':'Computer'),cty=tally(V,v=>{try{return v.k?new Intl.DisplayNames(['en'],{type:'region'}).of(v.k):''}catch(e){return v.k}}).slice(0,6),pages=tally(V,v=>{if(v.p==='home')return 'Home';const pg=C['content/pages/'+v.p+'.json']||Object.values(C).find(x=>x&&x._slug===v.p);return pg&&pg.title_en||v.p});
       const small=(arr)=>arr.map(([k,n])=>bar(k,n,N,`<small>${Math.round(n/N*100)}%</small>`)).join('');
       body.innerHTML=chips+`
-      <div class="vnums"><div><b>${N}</b><small>page views</small></div><div><b>${nw}</b><small>first-time visitors</small></div><div><b>${fmt(avg)}</b><small>average time</small></div><div><b>${Math.round(chat/N*100)}%</b><small>opened the chat</small></div></div>
+      ${tips(V,PREV,hs,H,src,ext,pcs,lang,dev,chat,avg)}<div class="vnums"><div><b>${N}</b><small>page views</small></div><div><b>${nw}</b><small>first-time visitors</small></div><div><b>${fmt(avg)}</b><small>average time</small></div><div><b>${Math.round(chat/N*100)}%</b><small>opened the chat</small></div></div>
       <div class="card"><h3>Every day</h3><div class="in">${chart}</div></div>
       <div class="card"><h3>Where they came from</h3><div class="in">${src.length?src.map(([k,n])=>bar(SRC[k]||k,n,smax,`<small>${Math.round(n/ext.length*100)}%</small>`)).join(''):'<p class="hint">Only moves between pages so far.</p>'}<p class="hint" style="margin-bottom:0">Moves between pages of the site are not counted here.</p></div></div>
       <div class="card"><h3>Where people spend time (home page)</h3><div class="in"><p class="hint" style="margin-top:0">From top to bottom of the page: the warmer the colour, the longer people stay there.</p>${heat||'<p class="hint">Not enough visits yet.</p>'}</div></div>
