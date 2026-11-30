@@ -63,7 +63,8 @@
       "items": [
         {
           "name": "Video 1",
-          "src": "images/media/18125330809793277.mp4"
+          "src": "images/media/18125330809793277.mp4",
+          "focus": "lower"
         },
         {
           "name": "Video 2",
