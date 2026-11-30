@@ -270,6 +270,7 @@ input,textarea,select{font:inherit}
 .site .btnx{display:inline-block;background:var(--accent);color:#fff;padding:9px 14px;font-size:13px;margin-top:12px}
 .site ::selection{background:transparent;color:var(--hl)}
 .vchips{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.vnums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.vnums div{background:var(--sheet-bg,#fff);border:1px solid rgba(0,0,0,.08);border-radius:8px;padding:12px}.vnums b{display:block;font-size:24px;line-height:1.1}.vnums small{color:var(--sheet-mute,#667)}.vbar{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto auto;gap:8px;align-items:center;margin:6px 0;font-size:14px}.vbar .vl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vbar .vt{height:10px;background:rgba(0,0,0,.06);border-radius:5px;overflow:hidden}.vbar .vt i{display:block;height:100%;background:#3a83e6;border-radius:5px}.vbar small{color:var(--sheet-mute,#667);min-width:34px;text-align:right}.vday{display:flex;align-items:flex-end;gap:2px;height:90px}.vday span{flex:1;height:100%;display:flex;align-items:flex-end}.vday i{display:block;width:100%;min-height:2px;background:#3a83e6;border-radius:2px 2px 0 0}.vdl{display:flex;justify-content:space-between;color:var(--sheet-mute,#667);margin-top:4px}.vheat{border-radius:6px;padding:10px 12px;margin:6px 0;color:#1d2333}.vheat b{display:block}.vheat span{font-size:13px}
+.rvst{display:inline-flex;gap:2px}.rvst button{border:0;background:none;font-size:20px;line-height:1;color:#d5d9e0;cursor:pointer;padding:2px}.rvst button.on{color:#f0a03c}.rvc{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:4px;padding:10px;margin-bottom:10px;position:relative}.rvc.off{opacity:.6}.rvc .mv{cursor:grab;color:#8a909c;flex:none}.rvc .ph{width:64px;height:64px;flex:none;background-size:cover;background-position:center;border-radius:3px}.rvc .tx{flex:1;min-width:0}.rvc .q,.rvp .q{margin:0;font-size:14.5px;line-height:1.45}.rvc .ic{display:flex;flex-direction:column;gap:2px}.rvc .ic button{width:30px;height:30px;display:grid;place-items:center;border-radius:6px;color:#8a909c;border:0;background:none;cursor:pointer}.rvc .ic button.on{color:#f0a03c}.rvp{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.rvp img{width:64px;height:64px;object-fit:cover;flex:none;border-radius:3px}
 </style>
 
 <div class="app" id="app">
@@ -454,14 +455,14 @@ function mgr(title,render,onSave,opts={}){
   const close=()=>w.remove();
   $('.mhead button',w).onclick=close;
   render($('.mbody',w),close);
-  if(onSave){$('.mfoot .green',w).onclick=()=>{onSave();close();opts.after&&opts.after()};$('.mfoot .link',w).onclick=close}
+  if(onSave){$('.mfoot .green',w).onclick=()=>{if(onSave()===false)return;close();opts.after&&opts.after()};$('.mfoot .link',w).onclick=close}
   return w;
 }
 function sheet(html,bind){const v=document.createElement('div');v.className='veil';v.innerHTML=`<div class="sheet"><div class="grab"></div>${html}</div>`;v.onclick=e=>{if(e.target===v)v.remove()};document.body.append(v);bind&&bind(v.firstChild,()=>v.remove());return v}
 function confirmSheet(title,text,btn,fn){sheet(`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="acts"><button class="btn link" data-c>Cancel</button><button class="btn danger" data-y>${esc(btn)}</button></div>`,(s,close)=>{$('[data-c]',s).onclick=close;$('[data-y]',s).onclick=()=>{close();fn()}})}
 
 /* ---------- Pages ---------- */
-const BLOCKNAME={banner:'Top banner',statement:'Artist statement',gallery:'Gallery',shop:'Order (shop)',custom:'Custom pieces',experience:'Education & Experience',contact:'Contact'};
+const BLOCKNAME={banner:'Top banner',statement:'Artist statement',gallery:'Gallery',shop:'Order (shop)',custom:'Custom pieces',reviews:'Kind words (reviews)',experience:'Education & Experience',contact:'Contact'};
 const PAGES={title:'Pages',render(el){
   const home=C['content/pages/home.json'];
   const extra=Object.keys(C).filter(k=>k.startsWith('content/pages/')&&!k.endsWith('/home.json'));
@@ -504,7 +505,7 @@ function editPage(k,isNew){
     $('#pn',body).oninput=e=>p.title_en=e.target.value;$('#ph',body).oninput=e=>blk.heading_en=e.target.value;$('#pb',body).oninput=e=>blk.body_en=e.target.innerHTML;
   },()=>{C[k]=p;saved()},{after:()=>{if(stack[stack.length-1]===PAGES)draw()}});
 }
-function editBlock(t){({statement:()=>formScreen('Artist statement','artist_statement',null,photoExtra('artist_statement')),gallery:openGallery,shop:openShop,custom:()=>formScreen('Custom pieces','custom_pieces'),experience:()=>timeline(PV.lang),contact:contactScreen})[t]()}
+function editBlock(t){({statement:()=>formScreen('Artist statement','artist_statement',null,photoExtra('artist_statement')),gallery:openGallery,shop:openShop,custom:()=>formScreen('Custom pieces','custom_pieces'),reviews:reviewsScreen,experience:()=>timeline(PV.lang),contact:contactScreen})[t]()}
 function photoExtra(){return{html:d=>`<div class="card"><h3>Photo</h3><div class="in"><div class="media"><div class="pic" id="ph" style="${bg(d.photo)}"></div><button class="btn blue" id="rp">Replace photo</button></div></div></div>`,bind:(b,d)=>$('#rp',b).onclick=()=>pick(p=>{d.photo=p;$('#ph',b).style.backgroundImage=`url('${thumb(p)}')`})}}
 
 /* ---------- Gallery ---------- */
@@ -724,8 +725,8 @@ function fontsScreen(){
 
 /* ---------- Settings ---------- */
 const SETTINGS={title:'Settings',render(el){
-  el.innerHTML=`<div class="tiles"><button class="tile small" id="a">Contact details</button><button class="tile small" id="b">Menu &amp; footer words</button><button class="tile small" id="c">Cart &amp; form words</button><button class="tile small" id="d">Languages</button><button class="tile small" id="e">${ICON.stats}Visitors</button><button class="tile small" id="fl">Files</button><button class="tile small" id="g">Earlier versions</button><button class="tile small" id="h">Chat assistant</button><button class="tile small" id="i">Messages</button><button class="tile small" id="f">Old panel (backup)</button></div>`;
-  $('#g').onclick=versions;$('#h').onclick=chatScreen;$('#i').onclick=messages;$('#fl').onclick=()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.');
+  el.innerHTML=`<div class="tiles"><button class="tile small" id="a">Contact details</button><button class="tile small" id="b">Menu &amp; footer words</button><button class="tile small" id="c">Cart &amp; form words</button><button class="tile small" id="d">Languages</button><button class="tile small" id="e">${ICON.stats}Visitors</button><button class="tile small" id="fl">Files</button><button class="tile small" id="g">Earlier versions</button><button class="tile small" id="h">Chat assistant</button><button class="tile small" id="i">Messages</button><button class="tile small" id="kw">Kind words (reviews)</button><button class="tile small" id="f">Old panel (backup)</button></div>`;
+  $('#kw').onclick=reviewsScreen;$('#g').onclick=versions;$('#h').onclick=chatScreen;$('#i').onclick=messages;$('#fl').onclick=()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.');
   $('#a').onclick=contactScreen;$('#b').onclick=()=>formScreen('Menu & footer','menu_and_footer',null);$('#c').onclick=()=>formScreen('Cart & form','cart_and_form');
   $('#d').onclick=()=>{const s=C['content/settings.json'];sheet(`<h3>Languages</h3><p>You write in English. Hebrew and Russian are translated automatically when you publish. A word you correct by hand stays as you wrote it.</p><div class="sw"><span>Translate automatically</span><button class="toggle ${s.translation.automatic?'on':''}" id="t"></button></div><button class="row" id="fix">${ICON.pen}Check or correct a translation</button>`,(sh,close)=>{$('#t',sh).onclick=e=>{s.translation.automatic=!s.translation.automatic;e.target.classList.toggle('on');saved()};$('#fix',sh).onclick=()=>{close();translations()}})};
   $('#e').onclick=visitors;
@@ -834,9 +835,95 @@ function messages(){if(LIVE&&!messages.loaded){messages.loaded=1;api('/messages'
 }
 function draw0(){draw()}
 
+/* ---------- Kind words (testimonials) ----------
+   What visitors see: real words, a photo, a screenshot. Never stars.
+   Stars, a private note and the client's contact are for Olga and Gregory only: kept on the server, not in the site's files. */
+const RV_SRC={whatsapp:'WhatsApp',instagram:'Instagram',facebook:'Facebook',google:'Google',email:'Email',person:'In person',site:'Sent from the website'};
+let RV_META=null;
+async function rvMeta(){if(RV_META)return RV_META;RV_META={};if(LIVE){try{RV_META=await api('/reviews/meta')}catch(e){}}return RV_META}
+function rvSaveMeta(id){const m=RV_META[id]||{};if(LIVE)api('/reviews/meta',{id,...m}).catch(()=>toast('Could not save the private part. Check the internet.'))}
+function rvDoc(){const k='content/sections/testimonials.json';C[k]=C[k]||{texts:{},items:[]};C[k].items=C[k].items||[];return C[k]}
+function stars(n,id){return `<span class="rvst" data-id="${id}">${[1,2,3,4,5].map(i=>`<button type="button" data-s="${i}" class="${i<=(n||0)?'on':''}" aria-label="${i} stars">★</button>`).join('')}</span>`}
+function reviewsScreen(){
+  mgr('Kind words (reviews)',async body=>{
+    await rvMeta();let pending=[];
+    const URL_='https://www.rozinglass.com/review/';
+    const draw=()=>{const d=rvDoc();
+      body.innerHTML=`<div class="card"><h3>Collect kind words</h3><div class="in"><p class="hint" style="margin-top:0">Clients write their words, and can add a photo, on a short page. Put its QR code on the thank-you note, the business card and in videos. What they send waits here for you; nothing goes on the site until you add it.</p>
+        <div class="field"><label>The page for clients</label><input type="text" readonly value="${URL_}" id="rvu"></div>
+        <div class="tool" style="margin:0"><button class="btn ghost" id="rvc">Copy the link</button><button class="btn blue" id="rvq">QR code</button></div><div id="rvqr"></div></div></div>
+      ${pending.length?`<div class="card"><h3>Waiting for you (${pending.length})</h3><div class="in">${pending.map((r,i)=>`<div class="rvp">${r.photo?`<img src="${r.photo}" alt="">`:''}<div><p class="q" dir="auto">“${esc(r.quote)}”</p><p class="hint" style="margin:4px 0">${esc(r.name)}${r.about?' · '+esc(r.about):''}${r.place?' · '+esc(r.place):''}${r.contact?'<br>Contact (private): '+esc(r.contact):''}<br>${r.consent?'✓ Agreed to be shown':'<b style="color:#c0392b">Did not agree to be shown</b>'} · ${new Date(r.when).toLocaleDateString('en-GB')}</p>
+        <div class="tool" style="margin:6px 0 0"><button class="btn green" data-ok="${i}">Add to my list</button><button class="btn link" data-no="${i}">Delete</button></div></div></div>`).join('')}</div></div>`:''}
+      <div class="card"><h3>Your kind words (${d.items.length})</h3><div class="in"><p class="hint" style="margin-top:0">Visitors see the words, the name, the photo and the screenshot, never the stars. <b>Stars are only for you two</b>: how strong the words are, to decide what to show first. Hold ✥ and drag to change the order; ★ Top puts one first.</p>
+        <div class="tool"><button class="btn blue" id="rvadd">+ Add kind words</button><button class="btn ghost" id="rvsort">Order by stars</button><button class="btn ghost" id="rvtx">Titles</button></div>
+        <div id="rvl">${d.items.map((r,i)=>{const m=RV_META[r.id]||{};const pic=r.photo||r.shot;return `<div class="rvc ${r.show&&r.consent?'':'off'}" data-i="${i}"><span class="mv">${ICON.move}</span>${pic?`<div class="ph" style="${bg(pic)}"></div>`:''}<div class="tx"><p class="q" dir="auto">“${esc((r.quote||'').slice(0,160))}${(r.quote||'').length>160?'…':''}”</p><p class="hint" style="margin:2px 0 4px">${esc(r.name||'')}${r.about?' · '+esc(r.about):''}${r.source?' · '+esc(RV_SRC[r.source]||r.source):''}${r.featured?' · <b>Top</b>':''}${!r.consent?' · <b style="color:#c0392b">no consent yet</b>':!r.show?' · hidden':''}</p>${stars(m.stars,r.id)}</div>
+          <div class="ic"><button data-a="top" class="${r.featured?'on':''}" aria-label="Top">${ICON.star}</button><button data-a="hide" aria-label="Show or hide">${r.show?ICON.eye:ICON.eyeoff}</button><button data-a="edit" aria-label="Edit">${ICON.pen}</button><button data-a="del" aria-label="Delete">${ICON.trash}</button></div></div>`}).join('')||'<p class="hint">None yet. Add the first one, for example from a WhatsApp message a client sent: paste the words and add a screenshot.</p>'}</div></div></div>`;
+      $('#rvc',body).onclick=()=>{navigator.clipboard.writeText(URL_).then(()=>toast('Link copied.'),()=>{$('#rvu',body).select()})};
+      $('#rvq',body).onclick=()=>rvQR($('#rvqr',body),URL_);
+      $('#rvadd',body).onclick=()=>rvEdit(null,draw);
+      $('#rvtx',body).onclick=()=>formScreen('Kind words · titles','testimonials');
+      $('#rvsort',body).onclick=()=>{const d=rvDoc();d.items.sort((a,b)=>((RV_META[b.id]||{}).stars||0)-((RV_META[a.id]||{}).stars||0));saved('Ordered by stars.');draw()};
+      body.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const r=pending[+b.dataset.ok];const d=rvDoc();const id='r'+Date.now().toString(36);let photo='';
+        if(r.photo){photo=uniq('images/media/kind-words-'+slug(r.name)+'.jpg');TH[photo]=r.photo;UP[photo]=r.photo.split(',')[1]}
+        d.items.unshift({id,name:r.name,about:r.about,place:r.place,quote:r.quote,full:'',lang:r.lang,photo,shot:'',source:'site',date:(r.when||'').slice(0,7),consent:!!r.consent,show:!!r.consent,featured:false});
+        RV_META[id]={stars:0,note:'',contact:r.contact||''};rvSaveMeta(id);
+        if(LIVE)api('/reviews/pending/delete',{id:r.id}).catch(()=>{});pending.splice(+b.dataset.ok,1);saved(r.consent?'Added. It shows on the site after Publish.':'Added as hidden: the client did not agree to be shown.');draw()});
+      body.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>confirmSheet('Delete these words?','They are removed for good.','Delete',()=>{const r=pending[+b.dataset.no];if(LIVE)api('/reviews/pending/delete',{id:r.id}).catch(()=>{});pending.splice(+b.dataset.no,1);draw()}));
+      body.querySelectorAll('.rvst').forEach(st=>st.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const id=st.dataset.id;RV_META[id]=RV_META[id]||{};const n=+b.dataset.s;RV_META[id].stars=RV_META[id].stars===n?0:n;rvSaveMeta(id);toast('Stars saved (only you two see them).');draw()}));
+      body.querySelectorAll('.rvc').forEach(c=>{const i=+c.dataset.i,d=rvDoc(),r=d.items[i];c.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+        if(a==='top'){r.featured=!r.featured;saved(r.featured?'Shown first.':'No longer first.');draw()}
+        if(a==='hide'){if(!r.show&&!r.consent)return alertSheet('No consent yet','Ask the client first. When they agree, open ✎ and switch on "The client agreed to be shown".');r.show=!r.show;saved(r.show?'Shown on the site after Publish.':'Hidden from the site.');draw()}
+        if(a==='edit')rvEdit(i,draw);
+        if(a==='del')confirmSheet('Delete the words of '+(r.name||'this client')+'?','They disappear from the site when you publish.','Delete',()=>{d.items.splice(i,1);saved('Deleted.');draw()});
+      })});
+      sortable($('#rvl',body),'.rvc','.mv',()=>{const d=rvDoc();const order=[...body.querySelectorAll('.rvc')].map(c=>d.items[+c.dataset.i]);d.items=order;saved('New order saved.');draw()});
+    };
+    draw();
+    if(LIVE){try{pending=await api('/reviews/pending')}catch(e){}draw()}
+  });
+}
+function rvEdit(i,redraw){
+  const d=rvDoc(),r=i==null?{id:'r'+Date.now().toString(36),name:'',about:'',place:'',quote:'',full:'',lang:'he',photo:'',shot:'',source:'whatsapp',date:new Date().toISOString().slice(0,7),consent:false,show:false,featured:false}:JSON.parse(JSON.stringify(d.items[i]));
+  const m={...(RV_META[r.id]||{stars:0,note:'',contact:''})};
+  mgr(i==null?'New kind words':'Kind words · '+(r.name||''),body=>{
+    const draw=()=>{body.innerHTML=`<div class="card"><h3>What visitors see</h3><div class="in">
+      <div class="field"><label>Their words <small>short and strong: the one or two sentences that matter</small></label><textarea id="q" dir="auto" rows="4">${esc(r.quote)}</textarea></div>
+      <div class="field"><label>The whole message <small>optional, behind "Read more"</small></label><textarea id="fu" dir="auto" rows="3">${esc(r.full)}</textarea></div>
+      <div class="field"><label>Name <small>a first name is enough</small></label><input type="text" id="n" dir="auto" value="${esc(r.name)}"></div>
+      <div class="field"><label>What they got <small>for example "Kiddush cup, custom order"</small></label><input type="text" id="a" dir="auto" value="${esc(r.about)}"></div>
+      <div class="field"><label>City <small>optional</small></label><input type="text" id="p" dir="auto" value="${esc(r.place)}"></div>
+      <div class="field"><label>Written in</label><select id="l">${[['he','Hebrew'],['en','English'],['ru','Russian']].map(([v,t])=>`<option value="${v}" ${r.lang===v?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="field"><label>Where it came from</label><select id="s">${Object.entries(RV_SRC).map(([v,t])=>`<option value="${v}" ${r.source===v?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="field"><label>When</label><input type="month" id="dt" value="${esc(r.date)}"></div>
+      <div class="media"><div class="pic" style="${bg(r.photo)}"></div><div><button class="btn blue" id="ph">${r.photo?'Replace photo':'Add a photo'}</button>${r.photo?' <button class="btn link" id="ph0">Remove</button>':''}<p class="hint">The piece at the client's home, or the client with it. The most convincing kind.</p></div></div>
+      <div class="media"><div class="pic" style="${bg(r.shot)}"></div><div><button class="btn blue" id="sh">${r.shot?'Replace screenshot':'Add a screenshot'}</button>${r.shot?' <button class="btn link" id="sh0">Remove</button>':''}<p class="hint">The real message (WhatsApp, Instagram…). Hide phone numbers and last names before you add it.</p></div></div>
+      <div class="sw"><span>The client agreed to be shown</span><button class="toggle ${r.consent?'on':''}" id="c"></button></div>
+      <div class="sw"><span>Show on the site</span><button class="toggle ${r.show?'on':''}" id="v"></button></div>
+      <div class="sw"><span>Top: show it first</span><button class="toggle ${r.featured?'on':''}" id="f"></button></div></div></div>
+      <div class="card"><h3>Only for you two</h3><div class="in"><p class="hint" style="margin-top:0">Never on the site.</p>
+      <div class="field"><label>Stars</label>${stars(m.stars,'e')}</div>
+      <div class="field"><label>Client's phone or email</label><input type="text" id="ct" value="${esc(m.contact)}"></div>
+      <div class="field"><label>Note</label><input type="text" id="nt" value="${esc(m.note)}" placeholder="for example: ordered twice, wants a matching plate"></div></div></div>`;
+      const v=(id,k)=>{const e=$('#'+id,body);e.oninput=e.onchange=()=>{r[k]=e.value}};v('q','quote');v('fu','full');v('n','name');v('a','about');v('p','place');v('l','lang');v('s','source');v('dt','date');
+      $('#ct',body).oninput=e=>m.contact=e.target.value;$('#nt',body).oninput=e=>m.note=e.target.value;
+      body.querySelectorAll('.rvst [data-s]').forEach(b=>b.onclick=()=>{const n=+b.dataset.s;m.stars=m.stars===n?0:n;draw()});
+      $('#ph',body).onclick=()=>pick(p=>{r.photo=p;draw()});$('#sh',body).onclick=()=>pick(p=>{r.shot=p;draw()});
+      if($('#ph0',body))$('#ph0',body).onclick=()=>{r.photo='';draw()};if($('#sh0',body))$('#sh0',body).onclick=()=>{r.shot='';draw()};
+      $('#c',body).onclick=()=>{r.consent=!r.consent;if(!r.consent)r.show=false;draw()};
+      $('#v',body).onclick=()=>{if(!r.consent&&!r.show)return alertSheet('No consent yet','Switch on "The client agreed to be shown" first.');r.show=!r.show;draw()};
+      $('#f',body).onclick=()=>{r.featured=!r.featured;draw()};
+    };draw();
+  },()=>{if(!String(r.quote).trim()){alertSheet('Their words are empty','Write or paste the client\'s words first.');return false}
+    if(i==null)d.items.unshift(r);else d.items[i]=r;RV_META[r.id]=m;rvSaveMeta(r.id);saved(r.show?'Saved. It shows on the site after Publish.':'Saved (not shown on the site).');redraw&&redraw()});
+}
+function rvQR(el,url){
+  const go=()=>{const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),cell=12,pad=4*cell,c=document.createElement('canvas');c.width=c.height=n*cell+pad*2;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(pad+k*cell,pad+r*cell,cell,cell);
+    const u=c.toDataURL('image/png');el.innerHTML=`<div style="text-align:center;margin-top:12px"><img src="${u}" alt="QR code" style="width:200px;height:200px"><br><a class="btn ghost" href="${u}" download="rozinglass-kind-words-qr.png" style="margin-top:8px;display:inline-block">Download the QR code</a><p class="hint">For the thank-you note and the business card. Prints sharp at any size.</p></div>`};
+  if(window.qrcode)return go();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=go;s.onerror=()=>{el.innerHTML='<p class="hint">The QR code could not load. Check the internet and try again.</p>'};document.head.appendChild(s);
+}
 /* ---------- Visitors ---------- */
 function visitors(){
-  const NAMES={banner:'Top banner',statement:'Artist statement',gallery:'Gallery',shop:'Order (shop)',custom:'Custom pieces',experience:'Education & Experience',contact:'Contact',part:'Other parts'};
+  const NAMES={banner:'Top banner',statement:'Artist statement',gallery:'Gallery',shop:'Order (shop)',custom:'Custom pieces',reviews:'Kind words',experience:'Education & Experience',contact:'Contact',part:'Other parts'};
   const SRC={youtube:'YouTube',instagram:'Instagram',facebook:'Facebook',whatsapp:'WhatsApp',google:'Google search',tiktok:'TikTok',bing:'Bing',linkedin:'LinkedIn',pinterest:'Pinterest',telegram:'Telegram',direct:'Direct (typed, bookmark)'};
   const LANGN={en:'English',he:'עברית',ru:'Русский'};
   let days=30,data=null,err='';

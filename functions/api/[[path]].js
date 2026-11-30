@@ -205,12 +205,40 @@ async function listVisits(env, days) {
   return { connected: true, visits: out };
 }
 
+/* ---------- kind words (testimonials) sent by clients from /review/, waiting for Olga ----------
+   Stars, notes and contact details are private: they live here (KV), never in the public content. */
+async function addReview(req, env) {
+  const r = await req.json().catch(() => null);
+  if (!r || !String(r.name || '').trim() || String(r.quote || '').trim().length < 3) return json({ ok: false }, 400);
+  const photo = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(r.photo || '') && r.photo.length < 1.6e6 ? r.photo : '';
+  const item = { name: String(r.name).slice(0, 80), about: String(r.about || '').slice(0, 80), place: String(r.place || '').slice(0, 60), quote: String(r.quote).slice(0, 2000),
+    contact: String(r.contact || '').slice(0, 120), consent: !!r.consent, lang: ['en', 'he', 'ru'].includes(r.lang) ? r.lang : 'en', photo, when: new Date().toISOString() };
+  if (!env.MSGS) return json({ ok: true });
+  const id = 'rq:' + (9e15 - Date.now()).toString(36) + Math.random().toString(36).slice(2, 6);
+  await env.MSGS.put(id, JSON.stringify(item), { expirationTtl: 60 * 60 * 24 * 365 });
+  const msg = { kind: 'form', name: item.name, contact: item.contact, text: 'Kind words for the website (see Settings → Kind words): "' + item.quote.slice(0, 600) + '"' + (item.consent ? '' : ' (did not agree to be shown)'), page: '/review/', when: item.when, read: false };
+  await env.MSGS.put('m:' + (9e15 - Date.now()).toString(36) + Math.random().toString(36).slice(2, 6), JSON.stringify(msg), { expirationTtl: 60 * 60 * 24 * 400 });
+  return json({ ok: true });
+}
+async function pendingReviews(env) {
+  if (!env.MSGS) return [];
+  const l = await env.MSGS.list({ prefix: 'rq:', limit: 100 });
+  return (await Promise.all(l.keys.map(async k => ({ id: k.name, ...JSON.parse(await env.MSGS.get(k.name) || '{}') })))).filter(r => r.quote);
+}
+async function reviewMeta(env) {
+  const out = {}; if (!env.MSGS) return out;
+  const l = await env.MSGS.list({ prefix: 'rvm:', limit: 1000 });
+  for (const k of l.keys) out[k.name.slice(4)] = k.metadata || {};
+  return out;
+}
+
 export async function onRequest({ request, env, params }) {
   const path = '/' + [].concat(params.path || []).join('/'), method = request.method;
   try {
     // the only door open to everyone: visitors leaving a message on the site
     if (path === '/message' && method === 'POST') return addMessage(request, env);
     if (path === '/visit' && method === 'POST') return addVisit(request, env);
+    if (path === '/review' && method === 'POST') return addReview(request, env);
 
     const mail = await who(request, env);
     if (!mail) return json({ error: 'Please sign in to the editor.' }, 401);
@@ -227,6 +255,17 @@ export async function onRequest({ request, env, params }) {
     if (path === '/status') return json(await status(G));
     if (path === '/publish' && method === 'POST') { await G('/actions/workflows/deploy.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: BRANCH }) }); return json({ ok: true }); }
     if (path === '/messages' && method === 'GET') return json(await listMessages(env));
+    if (path === '/reviews/pending' && method === 'GET') return json(await pendingReviews(env));
+    if (path === '/reviews/pending/delete' && method === 'POST') { const { id } = await request.json(); if (env.MSGS && /^rq:\w+$/.test(id || '')) await env.MSGS.delete(id); return json({ ok: true }); }
+    if (path === '/reviews/meta' && method === 'GET') return json(await reviewMeta(env));
+    if (path === '/reviews/meta' && method === 'POST') {
+      const { id, stars, note, contact } = await request.json();
+      if (env.MSGS && /^[\w-]{1,40}$/.test(id || '')) {
+        const m = { stars: Math.max(0, Math.min(5, Math.round(+stars || 0))), note: String(note || '').slice(0, 300), contact: String(contact || '').slice(0, 120) };
+        await env.MSGS.put('rvm:' + id, '', { metadata: m });
+      }
+      return json({ ok: true });
+    }
     if (path === '/visits' && method === 'GET') return json(await listVisits(env, Math.max(1, Math.min(VISIT_DAYS, +(new URL(request.url).searchParams.get('days')) || 30))));
     if (path === '/messages/read' && method === 'POST') {
       const { id, read } = await request.json(); const v = env.MSGS && /^m:[\w]+$/.test(id || '') && await env.MSGS.get(id);

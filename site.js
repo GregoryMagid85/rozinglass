@@ -86,7 +86,7 @@
     $$('.kin').forEach(kinetic);
     cvLang();
     $$('.langs-list button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.l === L); });
-    drawGallery(); drawCarousel(); drawProducts(); drawCart();
+    drawGallery(); drawCarousel(); drawProducts(); drawReviews(); drawCart();
     if (window.rgChatLang) window.rgChatLang(L);
   }
   window.rgSiteLang = function (l) {
@@ -437,6 +437,39 @@
   try { cart = JSON.parse(ls('rg-cart') || '[]') || []; } catch (e) { cart = []; }
   function saveCart() { ls('rg-cart', JSON.stringify(cart)); }
   function money(n) { return '₪' + Number(n).toLocaleString('en-US'); }
+  /* ---------- kind words (testimonials): real quotes, photos and screenshots; stars are never shown ---------- */
+  var rvOpen = false;
+  function drawReviews() {
+    var sec = $('#reviews'), list = $('#rv-list'); if (!sec || !list) return;
+    var R = C.reviews || [];
+    if (!R.length) { if (!PREVIEW) sec.hidden = true; list.innerHTML = PREVIEW ? '<p class="rv-empty">No kind words yet. Add them in the editor: Settings → Kind words. This part stays hidden on the site until there is at least one.</p>' : ''; return; }
+    sec.hidden = false;
+    var SRC = { whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook', google: 'Google', email: { en: 'Email', he: 'מייל', ru: 'Email' }, person: { en: 'In person', he: 'בעל פה', ru: 'Лично' }, site: { en: 'This website', he: 'האתר', ru: 'Сайт' } };
+    var MAX = 6, shown = rvOpen ? R : R.slice(0, MAX);
+    list.innerHTML = shown.map(function (r, k) {
+      var src = SRC[r.s] ? (typeof SRC[r.s] === 'string' ? SRC[r.s] : SRC[r.s][L] || SRC[r.s].en) : '';
+      var when = ''; if (/^\d{4}-\d{2}/.test(r.d || '')) { try { when = new Date(r.d.slice(0, 7) + '-15').toLocaleDateString(L === 'he' ? 'he-IL' : L === 'ru' ? 'ru-RU' : 'en-GB', { month: 'short', year: 'numeric' }); } catch (e) {} }
+      var meta = [r.a, r.p].filter(Boolean).map(esc).join(' · ');
+      return '<figure class="rv-card rv">' + (r.ph ? '<img class="rv-ph" loading="lazy" src="images/' + r.ph + '-sm.jpg" alt="">' : '') +
+        '<blockquote' + (r.lang ? ' lang="' + r.lang + '"' : '') + ' dir="auto"><p>' + esc(r.q).replace(/\n/g, '<br>') + '</p>' + (r.f ? '<p class="rv-full" hidden>' + esc(r.f).replace(/\n/g, '<br>') + '</p><button type="button" class="rv-x" data-full>' + esc(tr('te_more') || 'Read more') + '</button>' : '') + '</blockquote>' +
+        '<figcaption><b dir="auto">' + esc(r.n || '') + '</b>' + (meta ? '<span dir="auto">' + meta + '</span>' : '') +
+        '<small>' + [src, when].filter(Boolean).map(esc).join(' · ') + '</small>' +
+        (r.sh ? '<button type="button" class="rv-shot" data-shot="images/' + r.sh + '.jpg"><img loading="lazy" src="images/' + r.sh + '-sm.jpg" alt=""><span>' + esc(tr('te_shot') || 'See the message') + '</span></button>' : '') + '</figcaption></figure>';
+    }).join('');
+    var more = $('#rv-more'); if (more) { more.hidden = R.length <= MAX; more.innerHTML = esc(tr(rvOpen ? 'te_less' : 'te_more') || (rvOpen ? 'Show less' : 'Read more')); }
+    $$('.rv-card .rv', sec).forEach(function (el) { el.classList.add('in'); });
+    $$('#rv-list .rv').forEach(function (el) { el.classList.add('in'); });
+  }
+  (function () {
+    var sec = $('#reviews'); if (!sec) return;
+    var more = $('#rv-more'); if (more) more.addEventListener('click', function () { rvOpen = !rvOpen; drawReviews(); });
+    sec.addEventListener('click', function (e) {
+      var f = e.target.closest('[data-full]'); if (f) { var p = f.parentNode.querySelector('.rv-full'); p.hidden = !p.hidden; f.hidden = true; return; }
+      var b = e.target.closest('[data-shot]'); if (!b) return;
+      var z = document.createElement('div'); z.className = 'rv-zoom'; z.innerHTML = '<img alt="" src="' + b.dataset.shot + '"><button type="button" aria-label="Close">×</button>';
+      z.addEventListener('click', function () { z.remove(); lock(false); }); document.body.appendChild(z); lock(true);
+    });
+  })();
   function drawProducts() {
     if (!HAS('shop')) return;
     $('#products').innerHTML = C.products.map(function (p, k) {

@@ -150,11 +150,18 @@ for p in SHOP:
 titles = {}
 for g in GALLERY + SHOP:
     if fl(g, 'title', 'en'): titles[fl(g, 'title', 'en')] = [fl(g, 'title', 'he'), fl(g, 'title', 'ru')]
+# kind words (testimonials): only those marked "show" with the client's consent; stars stay private (never stored here)
+def review(r):
+    return {'n': str(r.get('name') or '').strip(), 'a': str(r.get('about') or '').strip(), 'p': str(r.get('place') or '').strip(), 'q': str(r.get('quote') or '').strip(),
+            'f': str(r.get('full') or '').strip(), 'lang': r.get('lang') if r.get('lang') in ('en', 'he', 'ru') else '', 'ph': photo(r.get('photo')) if r.get('photo') else '',
+            'sh': photo(r.get('shot')) if r.get('shot') else '', 's': str(r.get('source') or ''), 'd': str(r.get('date') or '')[:7]}
+_rvs = [r for r in (SEC.get('testimonials', {}).get('items') or []) if r.get('show') and r.get('consent') and str(r.get('quote') or '').strip()]
+reviews = [review(r) for r in sorted(_rvs, key=lambda r: 0 if r.get('featured') else 1)]
 c = S['contact']
 data = {'phone': c['phone'], 'whatsapp': re.sub(r'\D', '', c['whatsapp']), 'email': c['email'].split('@'),
         'instagram': c['instagram'], 'facebook': c['facebook'], 'youtube': c['youtube'],
         'first_count': int(S['gallery'].get('first_count') or 8), 'new_badges': S['gallery'].get('new_badges') is not False, 'carousel_seconds': float(S['gallery'].get('carousel_seconds') or 4.2),
-        'gallery': gallery, 'products': products, 'video': (SEC.get('chat_assistant', {}).get('video') or '').strip()}
+        'gallery': gallery, 'products': products, 'reviews': reviews, 'video': (SEC.get('chat_assistant', {}).get('video') or '').strip()}
 open(OUT + 'content.js', 'w', encoding='utf8').write('window.RG = ' + json.dumps(data, ensure_ascii=False) + ';\n')
 open(OUT + 'i18n.js', 'w', encoding='utf8').write('window.RG_T = ' + json.dumps(TX, ensure_ascii=False) + ';\nwindow.RG_TITLES = ' + json.dumps(titles, ensure_ascii=False) + ';\nwindow.RG_CV = ' + json.dumps({l: [[list(cv_row(i, l)) for i in CV.get(k) or []] for k in ['education', 'work', 'exhibitions', 'awards']] for l in LANGS}, ensure_ascii=False) + ';\n')
 
@@ -246,7 +253,7 @@ NOINDEX = ('' if LAUNCHED else '<meta name="robots" content="noindex, nofollow, 
 
 # ---------- pages are built from blocks ----------
 # the sections of the layout, cut out of the template so a page can use them in any order
-BLOCK_IDS = {'banner': 'hero', 'statement': 'statement', 'gallery': 'gallery', 'shop': 'shop', 'custom': 'custom', 'experience': 'experience', 'contact': 'contact'}
+BLOCK_IDS = {'banner': 'hero', 'statement': 'statement', 'gallery': 'gallery', 'shop': 'shop', 'custom': 'custom', 'reviews': 'reviews', 'experience': 'experience', 'contact': 'contact'}
 main_html = re.search(r'<main id="top">(.*?)</main>', tpl, re.S).group(1)
 BLOCKS = {}
 for m in re.finditer(r'\n  <section (?:class="hero"|id="(\w+)")[^>]*>.*?\n  </section>', main_html, re.S):
@@ -478,6 +485,10 @@ if not LAUNCHED:   # not launched yet: ask every search engine and scraper to st
     open(OUT + 'robots.txt', 'w').write('# Not launched yet\nUser-agent: *\nDisallow: /\n')
     os.remove(OUT + 'sitemap.xml')
     open(OUT + '_headers', 'w').write('/*\n  X-Robots-Tag: noindex, nofollow, noarchive, noimageindex\n')
+# the "share your story" page (QR code on the thank-you card points here): it saves to the editor, emails Olga
+os.makedirs(OUT + 'review', exist_ok=True)
+_rv = open(R + 'review.html', encoding='utf8').read().replace('<script>\n(function () {', '<script>window.RG_REVIEW=%s;</script>\n<script>\n(function () {' % json.dumps({'email': '@'.join(data['email']), 'cc': 'grigorimagid' + '@' + 'gmail.com'}), 1)
+open(OUT + 'review/index.html', 'w', encoding='utf8').write(_rv)
 # an old SITE123 service worker still sits in some visitors' browsers and serves stale pages; this one removes it
 open(OUT + 'sw.js', 'w').write("self.addEventListener('install',()=>self.skipWaiting());\n"
     "self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())await caches.delete(k);"

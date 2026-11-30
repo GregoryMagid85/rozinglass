@@ -429,3 +429,28 @@ html[dir="rtl"] .lb-zoom::before { left: auto; right: 9px; }
   .js .hero[data-tline] h1 { border-bottom-color: transparent; transition: border-color .9s ease .9s; }
   .js .hero[data-tline].in h1 { border-bottom-color: #fff; }
 }
+
+/* ---------- kind words (testimonials) ---------- */
+.rv-list { columns: 3 300px; column-gap: 22px; margin-top: 10px; }
+.rv-card { break-inside: avoid; margin: 0 0 22px; background: #fff; border: 1px solid #e6e6e6; overflow: hidden; display: flex; flex-direction: column; }
+.sec.alt .rv-card { background: #fff; }
+.rv-ph { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.rv-card blockquote { margin: 0; padding: 22px 22px 10px; position: relative; font-size: 15.5px; line-height: 1.65; color: var(--ink); }
+.rv-card blockquote::before { content: "\201C"; font: 64px/1 Georgia, serif; color: var(--hl); position: absolute; top: 6px; inset-inline-start: 14px; opacity: .55; }
+.rv-card blockquote p { margin: 0 0 8px; position: relative; padding-top: 18px; }
+.rv-card blockquote p + p { padding-top: 0; }
+.rv-x { background: none; border: 0; padding: 0; color: var(--teal); font: inherit; font-size: 14px; cursor: pointer; text-decoration: underline; }
+.rv-card figcaption { padding: 6px 22px 20px; display: flex; flex-direction: column; gap: 2px; }
+.rv-card figcaption b { font-family: var(--head); font-weight: 500; letter-spacing: .04em; font-size: 16px; }
+.rv-card figcaption span { color: var(--muted); font-size: 14px; }
+.rv-card figcaption small { color: var(--muted); font-size: 12.5px; letter-spacing: .03em; }
+.rv-shot { margin-top: 12px; display: flex; align-items: center; gap: 10px; background: #f4f4f4; border: 0; padding: 6px; cursor: zoom-in; font: inherit; font-size: 13.5px; color: var(--teal); text-align: start; }
+.rv-shot img { width: 46px; height: 46px; object-fit: cover; }
+.rv-center { text-align: center; margin: 6px 0 0; }
+.rv-write { text-align: center; margin: 26px 0 0; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; }
+.rv-empty { text-align: center; color: var(--muted); border: 1px dashed #ccc; padding: 22px; column-span: all; }
+.rv-zoom { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,.88); display: grid; place-items: center; padding: 20px; cursor: zoom-out; }
+.rv-zoom img { max-width: 100%; max-height: 92vh; object-fit: contain; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.rv-zoom button { position: absolute; top: 14px; inset-inline-end: 16px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
+#reviews[hidden] { display: none !important; }
+#rv-more[hidden], .rv-full[hidden], .rv-x[hidden] { display: none !important; }

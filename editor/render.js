@@ -51,7 +51,7 @@
     'Montserrat': 'Montserrat:wght@400;500;600', 'Raleway': 'Raleway:wght@400;500;600', 'Josefin Sans': 'Josefin+Sans:wght@400;600',
     'Open Sans': 'Open+Sans:wght@400;600;700', 'Lato': 'Lato:wght@400;700', 'Nunito Sans': 'Nunito+Sans:wght@400;600;700', 'Lora': 'Lora:wght@400;600', 'Source Sans 3': 'Source+Sans+3:wght@400;600;700' };
   var META = { en: 'Olga Rozin – Art In Glass | Hand-blown glass, Ramat Gan', he: 'אולגה רוזין – אמנות בזכוכית | זכוכית מנופחת בעבודת יד, רמת גן', ru: 'Ольга Розин – Искусство в стекле | Выдувное стекло ручной работы, Рамат-Ган' };
-  var BLOCK_IDS = { banner: 'hero', statement: 'statement', gallery: 'gallery', shop: 'shop', custom: 'custom', experience: 'experience', contact: 'contact' };
+  var BLOCK_IDS = { banner: 'hero', statement: 'statement', gallery: 'gallery', shop: 'shop', custom: 'custom', reviews: 'reviews', experience: 'experience', contact: 'contact' };
 
   /* a line of Education & Experience is known by its English words (same as cvid in build.py) */
   function cvid(t) {
@@ -129,11 +129,19 @@
     });
     var titles = {};
     GALLERY.concat(SHOP).forEach(function (g) { var t = fl(g, 'title', 'en'); if (t) titles[t] = [fl(g, 'title', 'he'), fl(g, 'title', 'ru')]; });
+    /* kind words (testimonials): shown ones with consent; stars stay private */
+    function review(r) {
+      var lg = ['en', 'he', 'ru'].indexOf(r.lang) >= 0 ? r.lang : '';
+      return { n: String(r.name || '').trim(), a: String(r.about || '').trim(), p: String(r.place || '').trim(), q: String(r.quote || '').trim(), f: String(r.full || '').trim(), lang: lg,
+        ph: r.photo ? photo(r.photo) : '', sh: r.shot ? photo(r.shot) : '', s: String(r.source || ''), d: String(r.date || '').slice(0, 7) };
+    }
+    var reviews = ((SEC.testimonials || {}).items || []).filter(function (r) { return r.show && r.consent && String(r.quote || '').trim(); })
+      .map(function (r, i) { return [r.featured ? 0 : 1, i, r]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return review(x[2]); });
     var c = S.contact;
     var data = { phone: c.phone, whatsapp: String(c.whatsapp || '').replace(/\D/g, ''), email: String(c.email || '').split('@'),
       instagram: c.instagram, facebook: c.facebook, youtube: c.youtube,
       first_count: parseInt(S.gallery.first_count, 10) || 8, new_badges: S.gallery.new_badges !== false, carousel_seconds: parseFloat(S.gallery.carousel_seconds) || 4.2,
-      gallery: gallery, products: products, video: String((SEC.chat_assistant || {}).video || '').trim() };
+      gallery: gallery, products: products, reviews: reviews, video: String((SEC.chat_assistant || {}).video || '').trim() };
     if (/^\/?images\/media\//.test(data.video)) media(data.video);
 
     /* ---------- layout ---------- */
