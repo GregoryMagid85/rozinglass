@@ -34,7 +34,7 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
   var out = [];
   function put(it) { if (it && out.indexOf(it.s) < 0) out.push(it.s); }
   /* holiday and date videos come first, even ones left out of the shuffle */
-  (L.rules || []).forEach(function (r) { var on = r.o ? (window.RG_OCC && r.b != null ? window.RG_OCC.on(r.o, r.b) : act.indexOf(r.o) >= 0) : (r.f && r.f <= today && today <= (r.t || r.f)); if (on) put(by(r.i)); });
+  (L.rules || []).forEach(function (r) { var on = r.o ? (window.RG_OCC ? window.RG_OCC.on(r.o, r.b != null ? r.b : 0) : false) : (r.f && r.f <= today && today <= (r.t || r.f)); if (on) put(by(r.i)); });
   if (L.m === 'fixed') put(by(L.x));
   var pool = all.filter(function (i) { return !i.o; });
   if (L.m === 'order') {   // in order: each visit starts with the next one
