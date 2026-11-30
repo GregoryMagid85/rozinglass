@@ -276,6 +276,7 @@ function closePanel() {
   panel.classList.remove('open'); $('rg-fab').style.display = 'flex';
   setStatus(''); stopTyping(); endAll();
   msgs.querySelectorAll('.rg-vid iframe').forEach(f => { f.removeAttribute('src'); });
+  msgs.querySelectorAll('.rg-vid video').forEach(v => { try { v.pause(); } catch (e) {} });   /* an uploaded video pauses where it was */
   if (LANG !== DEFAULT_LANG) applyLang(DEFAULT_LANG);
 }
 window.addEventListener('pagehide', endAll);
