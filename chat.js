@@ -181,7 +181,7 @@ function showVideo(which) {
   msgs.appendChild(w);
   add('ai', t.vidtxt);
   setTimeout(() => { msgs.scrollTop = msgs.scrollHeight; }, 50);
-  if (conv) { try { conv.sendContextualUpdate('The visitor just watched the video of Olga working with glass in the chat.'); } catch (e) {} }
+  if (conv) { try { conv.sendContextualUpdate('The visitor just watched the video in the chat.' + ((window.RG_T && window.RG_T.en && window.RG_T.en.ch_vid_desc) ? ' What the video shows: ' + window.RG_T.en.ch_vid_desc : '')); } catch (e) {} }
 }
 function langNote() { return 'The visitor\'s chosen language is ' + t.name + '. Answer in ' + t.name + ' unless they write in another language.'; }
 

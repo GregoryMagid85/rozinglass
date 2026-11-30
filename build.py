@@ -4,7 +4,7 @@
    Output: English at /, Hebrew at /he/, Russian at /ru/, extra pages at /<page>/,
    optimized photos, sitemap.xml. Run:  python3 build.py
 """
-import re, json, html, os, shutil, glob, colorsys
+import re, json, html, os, shutil, glob, colorsys, datetime
 R = os.path.dirname(os.path.abspath(__file__)) + '/'
 OUT = R + '_site/'
 SITE = 'https://www.rozinglass.com/'
@@ -368,6 +368,15 @@ def page(p, l):
             '<meta property="og:type" content="website">\n<meta property="og:locale" content="%s">\n<meta property="og:title" content="%s">\n<meta property="og:description" content="%s">\n<meta property="og:url" content="%s">\n' % (META[l][2], e(title), e(desc), url(l, slug)))
     s = re.sub(r'<title>.*?<meta property="og:url"[^>]*>\n', lambda m: head, s, count=1, flags=re.S)
     s = s.replace('</head>', '<script type="application/ld+json">%s</script>\n</head>' % json.dumps(person, ensure_ascii=False), 1)
+    # the banner and chat videos, described for Google (the words come from the editor, in this page's language)
+    if p is HOME:
+        vids = []
+        for src, desc_k, name, thumb in [(d.get('hero_video'), 'hero_vid_desc', META[l][0], hero_img), (data.get('video'), 'ch_vid_desc', TX[l].get('ch_vid') or 'Olga at work', hero_img)]:
+            src = (src or '').strip(); desc = plain(TX[l].get(desc_k, '')).strip()
+            if not src or not desc or not re.search(r'\.(mp4|webm|mov)$', src, re.I): continue
+            vids.append({"@context": "https://schema.org", "@type": "VideoObject", "name": plain(name), "description": desc, "thumbnailUrl": SITE + thumb.lstrip('/'),
+                         "contentUrl": src if src.startswith('http') else SITE + src.lstrip('/'), "uploadDate": datetime.date.today().isoformat(), "inLanguage": l})
+        if vids: s = s.replace('</head>', '<script type="application/ld+json">%s</script>\n</head>' % json.dumps(vids if len(vids) > 1 else vids[0], ensure_ascii=False), 1)
     s = relink(s, l, path)
     s = re.sub(r'<(\w+)([^>]*?) data-t="(\w+)"([^>]*)>([^<]*)</\1>', lambda m: '<%s%s data-t="%s"%s>%s</%s>' % (m.group(1), m.group(2), m.group(3), m.group(4), rich(dt.get(m.group(3), m.group(5))), m.group(1)), s)
     s = re.sub(r'data-t-aria="(\w+)"([^>]*?)aria-label="[^"]*"', lambda m: 'data-t-aria="%s"%saria-label="%s"' % (m.group(1), m.group(2), e(plain(dt.get(m.group(1), '')))), s)
@@ -501,6 +510,35 @@ if not LAUNCHED:   # not launched yet: ask every search engine and scraper to st
     open(OUT + 'robots.txt', 'w').write('# Not launched yet\nUser-agent: *\nDisallow: /\n')
     os.remove(OUT + 'sitemap.xml')
     open(OUT + '_headers', 'w').write('/*\n  X-Robots-Tag: noindex, nofollow, noarchive, noimageindex\n')
+# what the chat assistant knows: everything on the site, as plain text (sent to ElevenLabs at Publish by tools/chat_kb.py)
+def _kb():
+    T = TX['en']; strip = lambda x: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', plain(str(x or '')))).strip()
+    L = ['ROZIN GLASS – what is on the website www.rozinglass.com (updated %s). Use only these facts about pieces, prices and contact details.' % datetime.date.today().isoformat(), '']
+    L += ['ABOUT OLGA', ' '.join(strip(T.get(k)) for k in ['st_p1a', 'st_link', 'st_p1b', 'st_p2', 'st_p3'] if T.get(k)), '']
+    c2 = SEC.get('contact', {}).get('texts', {})
+    L += ['CONTACT', 'Phone: %s · WhatsApp: +%s · Email: %s' % (c['phone'], data['whatsapp'], '@'.join(data['email'])), 'Studio: %s' % strip(T.get('co_studio_t')), 'Hours: %s' % strip(T.get('co_hours_t')),
+          'Instagram: %s · Facebook: %s · YouTube: %s' % (c['instagram'], c['facebook'], c['youtube']), '']
+    L += ['CUSTOM PIECES', strip(T.get('cu_text')), '']
+    L += ['PIECES FOR SALE (shop, section "Order"; visitors add to the cart and pay with PayPal or send the order to Olga on WhatsApp)']
+    for pr in products:
+        st = {'available': 'available', 'sold': 'sold', 'soon': 'coming soon'}.get(pr.get('status'), pr.get('status'))
+        L.append('- %s: %s%s%s' % (pr['title'] or 'New piece', st, (', %s shekels' % pr['price']) if pr.get('price') and st == 'available' else '', (' – ' + strip(pr['desc'][0])) if pr.get('desc') else ''))
+    L += ['', 'GALLERY (artworks shown on the site; not for sale unless they are in the shop; ask Olga)']
+    L += ['- %s (%s%s)' % (g['title'], {'blown': 'blown glass', 'sculpted': 'hot sculpted'}.get(g['cat'], g['cat']), ', new' if g.get('new') else '') for g in gallery]
+    L += ['', 'EDUCATION & EXPERIENCE']
+    for k, n in [('education', 'Education'), ('work', 'Teaching & studio work'), ('exhibitions', 'Exhibitions'), ('awards', 'Awards')]:
+        if CV.get(k): L += [n + ':'] + ['- %s %s' % (i.get('year') or '', strip(i.get('text'))) for i in CV[k]]
+    for p_ in PAGES:
+        if p_ is HOME or p_.get('published') is False: continue
+        body = ' '.join(strip(fl(b, 'body', 'en')) for b in p_.get('sections') or [])
+        if body: L += ['', 'PAGE: %s' % fl(p_, 'title', 'en'), body]
+    if reviews: L += ['', 'WHAT CLIENTS SAY (kind words on the site)'] + ['- %s%s: "%s"' % (r['n'], (' (' + r['a'] + ')') if r['a'] else '', r['q']) for r in reviews]
+    vd = [('The video in the chat ("%s")' % strip(T.get('ch_vid')), T.get('ch_vid_desc')), ('The banner video on the home page', T.get('hero_vid_desc'))]
+    vd = [(a, strip(b)) for a, b in vd if strip(b)]
+    if vd: L += ['', 'VIDEOS ON THE SITE'] + ['- %s: %s' % v for v in vd]
+    L += ['', 'LANGUAGES: the site is in English, Hebrew and Russian.', 'LEAVE A REVIEW: clients can share their story at www.rozinglass.com/review/']
+    return '\n'.join(L) + '\n'
+open(OUT + 'chat-knowledge.txt', 'w', encoding='utf8').write(_kb())
 # the "share your story" page (QR code on the thank-you card points here): it saves to the editor, emails Olga
 os.makedirs(OUT + 'review', exist_ok=True)
 _rv = open(R + 'review.html', encoding='utf8').read().replace('<script>\n(function () {', '<script>window.RG_REVIEW=%s;</script>\n<script>\n(function () {' % json.dumps({'email': '@'.join(data['email']), 'cc': 'grigorimagid' + '@' + 'gmail.com'}), 1)

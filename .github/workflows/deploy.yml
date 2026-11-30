@@ -85,6 +85,10 @@ jobs:
             git push --force origin HEAD:live
           fi
           git push -q --force origin HEAD:published   # remembers what was last published
+      - name: Teach the chat assistant what changed (needs the ELEVENLABS_API_KEY secret)
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: python tools/chat_kb.py || true
       # backup copy on GitHub Pages: a hiccup there must never mark Publish as failed
       - uses: actions/configure-pages@v5
         continue-on-error: true
