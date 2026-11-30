@@ -18,6 +18,6 @@
   },
   "chat": {
     "auto_update": true,
-    "icon_color": "dark"
+    "icon_color": "light"
   }
 }
