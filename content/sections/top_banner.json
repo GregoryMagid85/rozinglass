@@ -12,6 +12,6 @@
   "title_line": true,
   "name_line": false,
   "focus": "lower",
-  "blur": 0.3,
+  "blur": 0,
   "blur_bake": true
 }
