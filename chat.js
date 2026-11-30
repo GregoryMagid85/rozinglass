@@ -58,7 +58,9 @@ function bubble(who, text) {
   msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
   return d;
 }
-function add(who, text) { history.push({ who, text }); stopTyping(); const d = bubble(who, text); d.classList.add('rg-msg'); d._orig = text; saveHist(); return d; }
+/* the voice's stage directions ([warm], [happy], [apologetic]…) shape how it sounds; they are not shown as text */
+function clean(t) { return String(t || '').replace(/\s*\[(?:[a-z][a-z' -]{1,30})\]\s*/gi, ' ').replace(/ {2,}/g, ' ').trim(); }
+function add(who, text) { if (who === 'ai') text = clean(text); history.push({ who, text }); stopTyping(); const d = bubble(who, text); d.classList.add('rg-msg'); d._orig = text; saveHist(); return d; }
 /* ---------- the conversation follows the chosen language: earlier messages are translated too ---------- */
 const trCache = {};
 async function gtx(text, to) {

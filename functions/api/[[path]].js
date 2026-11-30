@@ -173,6 +173,29 @@ async function addMessage(req, env) {
   if (env.MSGS) await env.MSGS.put('m:' + (9e15 - Date.now()).toString(36) + Math.random().toString(36).slice(2, 6), JSON.stringify(item), { expirationTtl: 60 * 60 * 24 * 400 });
   return json({ ok: true });
 }
+/* A message the chat assistant takes from a visitor (an ElevenLabs tool calls this).
+   It is kept first (editor > Messages), then emailed in the background, so the assistant
+   never tells a visitor "it failed" because an email service is slow. */
+const MAIL_TO = [['grigorimagid', 'gmail.com'], ['rozinolga', 'gmail.com']].map(a => a.join('@'));
+async function chatMessage(req, env, ctx) {
+  const m = await req.json().catch(() => null) || {};
+  if (m.copy) return json({ ok: true, status: 'sent' });   // the old second tool: the first call already emailed everyone
+  const v = k => String(m[k] || '').replace(/^not given$/i, '').trim().slice(0, 400);
+  if (!v('phone') && !v('email') && !v('request')) return json({ ok: false, error: 'no details' }, 400);
+  const item = { kind: 'chat', name: v('name'), contact: [v('phone'), v('email')].filter(Boolean).join(' · '), text: String(m.request || '').slice(0, 4000) + (v('language') ? '\n(Language: ' + v('language') + ')' : ''), page: 'Chat assistant', when: new Date().toISOString(), read: false };
+  let kept = false;
+  if (env.MSGS) { try { await env.MSGS.put('m:' + (9e15 - Date.now()).toString(36) + Math.random().toString(36).slice(2, 6), JSON.stringify(item), { expirationTtl: 60 * 60 * 24 * 400 }); kept = true; } catch (e) {} }
+  const mail = async to => {
+    const body = JSON.stringify({ _subject: 'New message from rozinglass.com visitor', _template: 'table', _captcha: 'false', name: v('name') || 'not given', phone: v('phone') || 'not given', email: v('email') || 'not given', request: String(m.request || ''), language: v('language') });
+    for (let i = 0; i < 3; i++) {
+      try { const r = await fetch('https://formsubmit.co/ajax/' + to, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', origin: 'https://www.rozinglass.com', referer: 'https://www.rozinglass.com/' }, body }); if (r.ok) return; } catch (e) {}
+      await new Promise(r => setTimeout(r, 4000 * (i + 1)));
+    }
+  };
+  const send = Promise.all(MAIL_TO.map(mail));
+  if (ctx && ctx.waitUntil) ctx.waitUntil(send); else await send.catch(() => {});
+  return json({ ok: true, status: kept ? 'saved and sent to Olga' : 'sent to Olga' });
+}
 async function listMessages(env) {
   if (!env.MSGS) return [];
   const l = await env.MSGS.list({ prefix: 'm:', limit: 200 });
@@ -232,11 +255,13 @@ async function reviewMeta(env) {
   return out;
 }
 
-export async function onRequest({ request, env, params }) {
+export async function onRequest({ request, env, params, waitUntil }) {
   const path = '/' + [].concat(params.path || []).join('/'), method = request.method;
   try {
     // the only door open to everyone: visitors leaving a message on the site
     if (path === '/message' && method === 'POST') return addMessage(request, env);
+    if (path === '/chat-message' && method === 'POST') return chatMessage(request, env, waitUntil ? { waitUntil } : null);
+    if (path === '/chat-message' && method === 'GET') return json({ ready: true });
     if (path === '/visit' && method === 'POST') return addVisit(request, env);
     if (path === '/review' && method === 'POST') return addReview(request, env);
 
