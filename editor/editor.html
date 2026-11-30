@@ -480,7 +480,7 @@ function nameLine(){return {html:d=>`<div class="card"><h3>How they appear</h3><
   $('#tl',body).onclick=e=>{if(d.title_line===true)delete d.title_line;else d.title_line=true;e.target.classList.toggle('on',d.title_line===true);tryIt()}}}}
 function labelFrom(k){return k.replace(/^[a-z]{2}_/,'').replace(/_/g,' ').replace(/^./,c=>c.toUpperCase())}
 function bannerMedia(){
-  const d=deep(SEC('top_banner'));
+  const d=deep(SEC('top_banner'));d.wm=WM();   // the logo is shared: the same object everywhere
   const K='content/sections/top_banner.json',live=()=>{const box=$('#desk .pvbox')||$('.pvwrap .pvbox');if(!box||!LIVE||!window.rgRender)return;const keep=C[K];C[K]=d;try{pvMount(box,!box.closest('.pvwrap'))}finally{C[K]=keep}};
   const FOC=[['top','Top'],['upper','Upper part'],['','Middle'],['lower','Lower part'],['bottom','Bottom']];
   mgr('Background',body=>{
@@ -497,10 +497,7 @@ function bannerMedia(){
        <div class="field" style="margin-top:10px"><label>Zoom <b id="hzv">${(+d.zoom||1).toFixed(2)}×</b></label><input type="range" id="hz" min="0.5" max="3" step="0.01" value="${+d.zoom||1}"><small class="hint">For the main video. Above 1× hides grey or black edges inside a video; below 1× shows more, with a blurred copy around it. Each video in a list has its own zoom: Videos → tap the video.</small></div></div></div>
      <div class="card"><h3>Picture while the video loads</h3><div class="in"><div class="chips"><button class="btn ${d.photo_mode!=='own'?'blue':'ghost'}" data-pm="">From the video</button> <button class="btn ${d.photo_mode==='own'?'blue':'ghost'}" data-pm="own">My own photo</button></div>
        <p class="hint" style="margin-bottom:0">${d.photo_mode==='own'?'Your banner photo (above) shows while the video loads.':'The first frame of each banner video (after trimming) is made into its picture when you publish, so nothing jumps when the video starts. Until then the photo above is used.'}</p></div></div>
-     <div class="card"><h3>Logo on the banner</h3><div class="in">
-       <div class="sw"><span>Show a logo over the banner videos<br><small style="color:var(--sheet-mute)">The same place, size and see-through for every banner video. Not burned into the video: switch it off any time.</small></span><button class="toggle ${(d.wm||{}).on?'on':''}" id="wmon"></button></div>
-       ${(d.wm||{}).on?`<div class="media" style="margin-top:8px"><div class="pic logo" style="background-color:#555;${bg((d.wm||{}).src||SEC('menu_and_footer').logo||'images/logo.png')}"></div><div><button class="btn ghost" id="wmrp">Another picture (PNG)</button>${(d.wm||{}).src?' <button class="btn link" id="wm0">The site logo</button>':''}</div></div>
-       <div style="display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin-top:10px">${[['x','Across',0,100,1,88],['y','Up / down',0,100,1,86],['size','Size',2,60,1,10],['op','Opacity',0,1,0.05,0.8]].map(([k,n,a,b,st,df])=>`<span>${n}</span><input type="range" data-wm="${k}" min="${a}" max="${b}" step="${st}" value="${(d.wm||{})[k]==null?df:(d.wm||{})[k]}"><b data-wmv="${k}" style="width:40px;text-align:right">${(d.wm||{})[k]==null?df:(d.wm||{})[k]}</b>`).join('')}</div>`:''}</div></div>`;
+     ${wmCard()}`;
      $('#rep',body).onclick=()=>pick(p=>{d.photo=p;draw();live()});
      $('#repv',body).onclick=()=>pickVideo((url,check,name)=>{d.video='images/media/'+name;d.video_check=check;d._url=url;BLOB[d.video]=url;draw();live()});
      const edv=$('#edv',body);if(edv)edv.onclick=()=>editVideo(d.video,id=>{d.video='edit:'+id;d.video_check='✓ An edited video';delete d._url;saved('Edited video kept. Press Save, then Publish: the finished video is made then.');draw();live()});
@@ -511,17 +508,16 @@ function bannerMedia(){
        d.video=v;d.video_check='✓ A link to a video';delete d._url;m.textContent='';draw();live()};
      $('#vdesc',body).oninput=ev=>{d.texts=d.texts||{};d.texts.hero_vid_desc=ev.target.value};
      $('#bk',body).onclick=e=>{d.blur_bake=!d.blur_bake;e.target.classList.toggle('on')};
-     $('#hb',body).oninput=e=>{d.blur=+e.target.value;$('#hbv',body).textContent=d.blur.toFixed(2);clearTimeout(bannerMedia.t);bannerMedia.t=setTimeout(live,120)};
+     $('#hb',body).oninput=e=>{d.blur=+e.target.value;$('#hbv',body).textContent=d.blur.toFixed(2);   // straight into the preview, no reload
+       pvHeroes(h=>{if(d.blur>0){h.setAttribute('data-blur','');h.style.setProperty('--hb',String(d.blur))}else{h.removeAttribute('data-blur');h.style.removeProperty('--hb')}})};
      body.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{delete d.fx;delete d.fy;if(b.dataset.f)d.focus=b.dataset.f;else delete d.focus;draw();live()});
      body.querySelectorAll('[data-fit]').forEach(b=>b.onclick=()=>{if(b.dataset.fit)d.fit=b.dataset.fit;else delete d.fit;draw();live()});
-     $('#hz',body).oninput=e=>{d.zoom=+e.target.value;if(Math.abs(d.zoom-1)<.005)delete d.zoom;$('#hzv',body).textContent=(+e.target.value).toFixed(2)+'×';clearTimeout(bannerMedia.t);bannerMedia.t=setTimeout(live,120)};
+     $('#hz',body).oninput=e=>{d.zoom=+e.target.value;if(Math.abs(d.zoom-1)<.005)delete d.zoom;$('#hzv',body).textContent=(+e.target.value).toFixed(2)+'×';clearTimeout(bannerMedia.t);bannerMedia.t=setTimeout(live,400)};
      body.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{if(b.dataset.pm)d.photo_mode=b.dataset.pm;else delete d.photo_mode;draw()});
-     $('#wmon',body).onclick=()=>{d.wm=Object.assign({x:88,y:86,size:10,op:0.8},VID().wm_last||{},d.wm||{});d.wm.on=!d.wm.on;draw();live()};
-     const wmr=$('#wmrp',body);if(wmr)wmr.onclick=()=>pickOverlay(p=>{d.wm.src=p;draw();live()});const wm0=$('#wm0',body);if(wm0)wm0.onclick=()=>{delete d.wm.src;draw();live()};
-     body.querySelectorAll('[data-wm]').forEach(r=>r.oninput=()=>{d.wm[r.dataset.wm]=+r.value;body.querySelector('[data-wmv="'+r.dataset.wm+'"]').textContent=r.value;clearTimeout(bannerMedia.t);bannerMedia.t=setTimeout(live,120)});
+     wmBind(body,{after:()=>{d.wm=WM()}});
      if(d._url){const v=document.createElement('video');v.className='vid';v.src=d._url;v.muted=true;v.autoplay=true;v.loop=true;v.playsInline=true;v.style.filter='blur('+(+d.blur||0)*12+'px)';body.querySelectorAll('.card')[1].querySelector('.in').prepend(v)}};
     draw();pvRevertOnClose();
-  },()=>{delete d._url;if(d.wm&&d.wm.on){const v=VID();v.wm_last={x:d.wm.x,y:d.wm.y,size:d.wm.size,op:d.wm.op}}C[K]=d;saved()});
+  },()=>{delete d._url;d.wm=WM();C[K]=d;wmStrip();saved()});
 }
 function logoScreen(){
   const d=deep(SEC('menu_and_footer'));
@@ -1042,6 +1038,7 @@ function videoEditor(ed0,done,o={}){
     stage.innerHTML='';els=ed.clips.map(c=>{const v=document.createElement('video');v.src=vUrl(c.src);v.preload='auto';v.playsInline=true;v.muted=true;v.crossOrigin=null;
       v.onloadedmetadata=()=>{META[c.src]={d:v.duration,w:v.videoWidth,h:v.videoHeight};shape();tick(true);panelTimes()};v.onerror=()=>{META[c.src]=META[c.src]||{d:0,bad:1};panelTimes()};stage.append(v);return v});
     blk=document.createElement('div');blk.className='vblack';stage.append(blk);
+    {const w=document.createElement('img');w.className='ov wmlive';w.alt='';w.style.transform='translate(-50%,-50%)';w.style.zIndex='60';stage.append(w);wmPaint()}
     ovs=ed.overlays.map(x=>{const i=document.createElement('img');i.className='ov';i.src=BLOB[x.src]||vUrl(x.src)||thumb(x.src);stage.append(i);return i});
     mus=null;if(ed.music&&ed.music.src){mus=document.createElement('audio');mus.src=BLOB[ed.music.src]||vUrl(ed.music.src);mus.preload='auto';mus.loop=true;stage.append(mus)}
     shape();tick(true)}
@@ -1067,8 +1064,8 @@ function videoEditor(ed0,done,o={}){
   function srcTime(i){const P=plan();return Math.max(0,(+ed.clips[i].in||0)+Math.min(P.ds[i],Math.max(0,now-P.st[i])))}
   function panelTimes(){const P=plan();ed.clips.forEach((c,i)=>{const m=META[c.src],e=$('#ci'+i,root);if(e)e.textContent=m&&m.bad?'⚠ This video does not play. Remove it or choose another.':m?`The video is ${vfmt(m.d)} long · this part: ${vfmt(P.ds[i])}`:'Loading…'})}
   function panel(){const box=$('#vpanel',root),P=plan(),chip=(k,v,t)=>`<button class="btn ${ed[k]===v?'blue':'ghost'}" data-k="${k}" data-v="${v}">${t}</button>`;
-    const LOGO=SEC('menu_and_footer').logo||'images/logo.png',isLogo=o=>o.logo||o.src===LOGO||/(^|\/)logo[^\/]*\.png$/i.test(o.src||''),hasLogo=ed.overlays.some(isLogo);
-    box.innerHTML=`<div class="card"><h3>Logo</h3><div class="in"><div class="sw"><span>Logo on this video<br><small style="color:var(--sheet-mute)">${hasLogo?'Move it or change its size and opacity under "Pictures on top" below. The next video you edit gets it in the same place.':'In the same place, size and opacity as on your other videos.'}</small></span><button class="toggle ${hasLogo?'on':''}" id="lgo"></button></div></div></div>
+    const hasLogo=ed.overlays.some(isLogoOv);
+    box.innerHTML=`${wmCard()}${hasLogo?`<div class="card"><div class="in"><p style="margin:0">This edit also has the logo burned into the picture. On the banner it would show twice. <button class="btn link" id="lgoff">Take it off this edit</button></p></div></div>`:''}
     <div class="card"><h3>Name</h3><div class="in"><div class="field" style="margin:0"><input type="text" id="vn" value="${esc(ed.name||'')}" placeholder="For example: Banner, shorter"></div></div></div>
     <div class="card"><h3>Shape</h3><div class="in"><div class="chips">${VSIZES.map(([v,t])=>chip('size',v,t)).join(' ')}</div><div class="chips" style="margin-top:8px">${chip('fit','cover','Fill the frame')} ${chip('fit','contain','Show all of it (centred)')} ${chip('fit','fill','Stretch')}</div>
        <div class="field" style="margin-top:10px"><label>Zoom in <b>${(+ed.zoom||1).toFixed(2)}×</b></label><input type="range" min="1" max="2" step="0.02" data-n="zoom" value="${+ed.zoom||1}"></div></div></div>
@@ -1103,7 +1100,8 @@ function videoEditor(ed0,done,o={}){
        <div class="acts" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn blue" id="oup">+ Add a picture</button><button class="btn ghost" id="ologo">+ The logo</button></div></div></div>`;
     const q=s=>box.querySelectorAll(s);
     $('#vn',box).oninput=e=>{ed.name=e.target.value};
-    $('#lgo',box).onclick=()=>{if(hasLogo){ed.overlays=ed.overlays.filter(o=>!isLogo(o))}else{const L=logoLayout();ed.overlays.push({src:LOGO,logo:1,x:L.x,y:L.y,size:L.size,op:L.op,t0:0,t1:0,anim:'none',dur:0.8})}build();panel();tick(true)};
+    const lf=$('#lgoff',box);if(lf)lf.onclick=()=>{ed.overlays=ed.overlays.filter(o=>!isLogoOv(o));build();panel();tick(true)};
+    wmBind(box,{after:()=>{build();panel()}});
     q('[data-k]').forEach(b=>b.onclick=()=>{ed[b.dataset.k]=b.dataset.v;shape();panel();tick(true)});
     q('[data-n]').forEach(r=>r.oninput=()=>{ed[r.dataset.n]=+r.value;const lb=r.previousElementSibling&&r.previousElementSibling.querySelector('b');if(lb)lb.textContent=r.dataset.n==='vol'?Math.round(+r.value*100)+'%':r.dataset.n==='zoom'?(+r.value).toFixed(2)+'×':(+r.value).toFixed(1)+' s';if(r.dataset.n==='zoom')shape();tick(true)});
     q('[data-ci]').forEach(n=>n.onchange=()=>{const c=ed.clips[+n.dataset.ci];c[n.dataset.f]=n.value===''?0:Math.max(0,+n.value);if(c.out&&c.out<=(+c.in||0)+0.2){toast('The end must come after the start.');c.out=0}panel();tick(true)});
@@ -1128,9 +1126,36 @@ function logoLayout(){const v=VID();if(v.ov_last)return v.ov_last;const LOGO=SEC
   const mv=String((C['content/sections/top_banner.json']||{}).video||''),mainEd=mv.startsWith('edit:')?v.edits[mv.slice(5)]:null;   // the main banner video's logo first
   for(const ed of [mainEd].concat(Object.values(v.edits||{})).filter(Boolean))for(const o of ed.overlays||[])if(o.logo||o.src===LOGO||/(^|\/)logo[^\/]*\.png$/i.test(o.src||''))return {x:o.x,y:o.y,size:o.size,op:o.op==null?1:o.op};
   return v.wm_last||{x:88,y:86,size:10,op:0.8}}
+/* ---------- the logo on the banner: ONE layer for every banner video ----------
+   Set in one place, the same everywhere it shows (Background, Videos, a video's page, the video editor).
+   It sits on top of whichever video plays and is never burned into a video, so it can be switched off or moved any time. */
+const TBK='content/sections/top_banner.json';
+const isLogoOv=o=>!!o&&(o.logo||o.src===(SEC('menu_and_footer').logo||'images/logo.png')||/(^|\/)logo[^\/]*\.png$/i.test(o.src||''));
+function WM(){const tb=C[TBK]=C[TBK]||{};if(!tb.wm){const L=logoLayout();tb.wm={on:false,x:L.x,y:L.y,size:L.size,op:L.op}}return tb.wm}
+function wmVals(w){w=w||WM();return {x:w.x==null?88:+w.x,y:w.y==null?86:+w.y,size:w.size==null?10:+w.size,op:w.op==null?.8:+w.op,src:pvSrc(String(w.src||SEC('menu_and_footer').logo||'images/logo.png').replace(/^\//,''))}}
+/* banner videos never carry a logo of their own (that is what made two logos): take burned-in logos off the edits the banner plays */
+function wmStrip(v){let n=0;[v,C[VK]].filter(Boolean).forEach(V=>{const used=new Set([String((C[TBK]||{}).video||'')].concat(((V.lists||{}).hero||{items:[]}).items.map(i=>String(i.src||''))).filter(x=>x.startsWith('edit:')).map(x=>x.slice(5)));
+  used.forEach(id=>{const e=(V.edits||{})[id];if(e&&e.overlays){const b=e.overlays.length;e.overlays=e.overlays.filter(o=>!isLogoOv(o));n+=b-e.overlays.length}})});return n}
+/* the banner of the editor's preview, changed on the spot (no reload): fn(section, document) */
+function pvHeroes(fn){document.querySelectorAll('.pvbox iframe').forEach(f=>{try{const d=f.contentDocument,h=d&&d.querySelector('section.hero');if(h)fn(h,d)}catch(e){}})}
+function wmPaint(){const w=WM(),V=wmVals(w);
+  pvHeroes((h,d)=>{let i=h.querySelector('img.hero-wm');if(!w.on){if(i)i.remove();return}if(!i){i=d.createElement('img');i.className='hero-wm';i.alt='';i.setAttribute('aria-hidden','true');h.insertBefore(i,h.querySelector('.t'))}
+    if(i.getAttribute('src')!==V.src)i.setAttribute('src',V.src);Object.assign(i.style,{left:V.x+'%',top:V.y+'%',width:V.size+'%',opacity:String(V.op)})});
+  document.querySelectorAll('img.wmlive').forEach(i=>{i.hidden=!w.on;if(i.getAttribute('src')!==V.src)i.setAttribute('src',V.src);Object.assign(i.style,{left:V.x+'%',top:V.y+'%',width:V.size+'%',opacity:String(V.op)})})}
+function wmCard(){const w=WM(),V=wmVals(w);return `<div class="card wmcard"><h3>Logo on the banner</h3><div class="in">
+  <div class="sw"><span>Show the logo<br><small style="color:var(--sheet-mute)">One logo for all banner videos: the same place, size and see-through. It sits on top of the video and is never burned in, so switch it off or move it any time. Changing it here changes it everywhere.</small></span><button class="toggle ${w.on?'on':''}" data-wmon aria-label="Show the logo"></button></div>
+  <div data-wmbox ${w.on?'':'hidden'}><div class="media" style="margin-top:8px"><div class="pic logo" style="background-color:#555;background-image:url('${esc(V.src)}')"></div><div><button class="btn ghost" data-wmpic>Another picture (PNG)</button>${w.src?' <button class="btn link" data-wm0>The site logo</button>':''}</div></div>
+  <div class="vpsl" style="margin-top:10px">${[['x','Across',0,100,1],['y','Up / down',0,100,1],['size','Size',2,60,1],['op','See-through',0,1,0.05]].map(([k,n,a,b,st])=>`<span>${n}</span><input type="range" data-wm="${k}" min="${a}" max="${b}" step="${st}" value="${V[k]}"><b data-wmv="${k}">${k==='op'?(+V[k]).toFixed(2):Math.round(V[k])+'%'}</b>`).join('')}</div></div></div></div>`}
+/* wire a logo card; opts.v = the Videos screen's own copy (its edits are cleaned too); opts.after() redraws the screen */
+function wmBind(root,opts={}){const w=WM(),q=x=>root.querySelector(x);if(!q('[data-wmon]'))return;
+  const keep=msg=>{VID().wm_last={x:w.x,y:w.y,size:w.size,op:w.op};if(opts.v)opts.v.wm_last=VID().wm_last;wmStrip(opts.v);C[VK]=C[VK]||{};saved(msg||'Logo saved. Press Publish to put it live.')};
+  q('[data-wmon]').onclick=e=>{w.on=!w.on;e.currentTarget.classList.toggle('on',w.on);q('[data-wmbox]').hidden=!w.on;const n=wmStrip(opts.v);wmPaint();keep(w.on?'Logo shown on all banner videos'+(n?' (the logo that was burned into a video was taken off, so it shows once)':'')+'. Press Publish to put it live.':'Logo hidden on all banner videos. Press Publish to put it live.');opts.after&&opts.after()};
+  root.querySelectorAll('[data-wm]').forEach(r=>{r.oninput=()=>{const k=r.dataset.wm;w[k]=+r.value;const b=root.querySelector('[data-wmv="'+k+'"]');if(b)b.textContent=k==='op'?(+r.value).toFixed(2):Math.round(r.value)+'%';wmPaint()};r.onchange=()=>keep()});
+  const pc=q('[data-wmpic]');if(pc)pc.onclick=()=>pickOverlay(p=>{w.src=p;wmPaint();keep();opts.after&&opts.after()});
+  const z=q('[data-wm0]');if(z)z.onclick=()=>{delete w.src;wmPaint();keep();opts.after&&opts.after()}}
 /* a new edit from one video, opened in the editor; done(id) once saved */
 function editVideo(src,done,v){v=v||VID();const id=String(src||'').startsWith('edit:')?src.slice(5):null,ed=id?v.edits[id]:{name:'',clips:[{src,in:0,out:0}]};
-  videoEditor(ed,res=>{const k=id||newEditId(res.name,v);v.edits[k]=res;done(k)})}
+  videoEditor(ed,res=>{const k=id||newEditId(res.name,v);v.edits[k]=res;done(k);wmStrip(v)})}
 
 /* ---------- Videos screen ----------
    Each list (banner, chat) always has the main video; videos can be in or out of the shuffle (a holiday video can be
@@ -1156,24 +1181,24 @@ function vChip(k,L,v,name,attr){const it=name===VMAIN?{src:vMain(k)}:L.items.fin
    dragging or sliders (only how it is shown; the file never changes), then trim/music, order, name, remove. i=-1 = the main video. */
 function vPage(tab,L,v,i,redraw){const isMain=i<0,it=isMain?null:L.items[i],TB=C['content/sections/top_banner.json']=C['content/sections/top_banner.json']||{};
   const target=isMain?TB:it,src=isMain?vMain(tab):it.src,hero=tab==='hero',url=vUrl(src,v);let p=vPos(target),shape='desk';
-  const LOGO=SEC('menu_and_footer').logo||'images/logo.png',wm=TB.wm||{},fit={contain:'contain',stretch:'fill'}[TB.fit]||'cover',blur=+TB.blur||0;
+  const fit={contain:'contain',stretch:'fill'}[TB.fit]||'cover',blur=+TB.blur||0;
   sheet(`<div class="vpage"><div class="vphead"><h3>${esc(isMain?'Main video (default)':vNice(it,i))}</h3><button class="btn blue" data-done>Done</button></div>
     ${isMain?'':`<div class="field"><label>Name</label><input type="text" id="vpn" value="${esc(vNice(it,i))}"></div>`}
     ${hero?`<div class="chips vpshape"><button class="btn blue" data-sh="desk">Computer</button> <button class="btn ghost" data-sh="phone">Phone</button></div>
       <div class="vpframe" data-shape="desk">${url?`<video class="bk" src="${esc(url)}" muted autoplay loop playsinline aria-hidden="true"></video><video class="fg" src="${esc(url)}" muted autoplay loop playsinline></video>`:'<p class="hint" style="color:#ccc;padding:20px">No preview for this video.</p>'}
-        ${wm.on?`<img class="vpwm" src="${esc(pvSrc(String(wm.src||LOGO).replace(/^\//,'')))}" alt="" style="left:${wm.x==null?88:wm.x}%;top:${wm.y==null?86:wm.y}%;width:${wm.size==null?10:wm.size}%;opacity:${wm.op==null?.8:wm.op}">`:''}</div>
+        <img class="vpwm wmlive" alt="" ${WM().on?'':'hidden'}></div>
       <p class="hint" style="margin:6px 0 10px">Drag the picture to move it, scroll or pinch to zoom. This is exactly what the banner shows. ${blur?'Blur (Homepage → Background) is for all videos.':''}</p>
       <div class="vpsl">
         <span>Zoom</span><input type="range" data-p="z" min="0.5" max="3" step="0.01"><b data-pv="z"></b>
         <span>Left ↔ right</span><input type="range" data-p="x" min="0" max="100" step="1"><b data-pv="x"></b>
         <span>Up ↕ down</span><input type="range" data-p="y" min="0" max="100" step="1"><b data-pv="y"></b></div>
       <div class="acts" style="justify-content:flex-start;margin-top:6px"><button class="btn link" data-reset>Reset to fill the banner</button></div>
-      <p class="hint" style="margin-top:0">Below 1× the video is smaller than the banner and a blurred copy of it fills the space around.</p>`
+      <p class="hint" style="margin-top:0">Below 1× the video is smaller than the banner and a blurred copy of it fills the space around.</p>${wmCard()}`
     :`<div class="vpframe chat">${url?`<video class="fg" src="${esc(url)}" muted autoplay loop playsinline></video>`:''}</div>`}
     <div class="sw" style="margin-top:8px"><span>In the shuffle<br><small style="color:var(--sheet-mute)">Off: it only plays on a holiday you set for it.</small></span><button class="toggle ${(isMain?L.main_off:it.off)?'':'on'}" data-in></button></div>
     <div class="vpacts">${/^https?:/i.test(src)&&!src.startsWith('edit:')?'':`<button class="btn ghost" data-ed>✂ Trim, music, pictures, logo…</button>`}
       ${isMain?'':`<button class="btn ghost" data-mv="-1" ${i?'':'disabled'}>↑ Earlier</button><button class="btn ghost" data-mv="1" ${i<L.items.length-1?'':'disabled'}>↓ Later</button><button class="btn link" data-rm style="color:var(--red)">Remove from the list</button>`}</div></div>`,(sh,close)=>{
-    sh.classList.add('wide');const q=x=>sh.querySelector(x),qa=x=>sh.querySelectorAll(x),fr=q('.vpframe');
+    sh.classList.add('wide');const q=x=>sh.querySelector(x),qa=x=>sh.querySelectorAll(x),fr=q('.vpframe');wmPaint();wmBind(sh,{v});
     const fin=()=>{close();redraw()};
     const paint=()=>{if(!hero)return;const sc=fr.clientWidth/1440;qa('.vpframe video.fg').forEach(x=>{x.style.objectFit=fit;x.style.objectPosition=p.x+'% '+p.y+'%';x.style.transformOrigin=p.x+'% '+p.y+'%';x.style.transform='scale('+((1+blur*.14)*p.z)+')';x.style.filter=blur?'blur('+(blur*26*Math.max(sc,.35)).toFixed(1)+'px)':''});
       const bk=q('video.bk');if(bk)bk.style.display=p.z<1?'':'none';
@@ -1226,7 +1251,7 @@ function videosScreen(o={}){const v=deep(VID());let tab=o.tab||'hero';
         ${L.items.map((it,i)=>`<div class="vrow vtap ${it.off?'voff':''}" data-open="${i}">${vThumb(it.src,v,'vthumb',tab==='hero'?vPos(it):null)}
           <div class="vtxt"><b>${esc(vNice(it,i))}</b><small class="hint">${esc(vLabel(it.src,v))}</small><small class="hint" id="chk${i}"></small></div>
           <button class="toggle ${it.off?'':'on'}" data-io="${i}" title="In the shuffle" aria-label="In the shuffle"></button><span class="vgo" aria-hidden="true">›</span></div>`).join('')}
-        <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;gap:8px;margin-top:8px"><button class="btn blue" id="ai">+ Add a video</button>${tab==='hero'?((C['content/sections/top_banner.json']||{}).wm||{}).on?'<span class="hint" style="align-self:center">✓ Logo on all banner videos</span><button class="btn link" id="lgnone">Remove the logo</button>':'<button class="btn ghost" id="lgall">Logo on all these videos</button>':''}</div></div></div>
+        <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;gap:8px;margin-top:8px"><button class="btn blue" id="ai">+ Add a video</button></div></div></div>${tab==='hero'?wmCard():''}
        <div class="card"><h3>Holidays and special days</h3><div class="in"><p class="hint" style="margin-top:0">On these days this video plays first. Choose how many days before the holiday it starts (0 = only on the holiday itself).</p>
         ${L.rules.map((r,i)=>`<div class="vrow"><select data-ro="${i}">${occOpts(r.occasion||'')}</select>${r.occasion?'':`<input type="date" data-rf="${i}" value="${esc(r.from||'')}"> to <input type="date" data-rt="${i}" value="${esc(r.to||'')}">`}
           ${r.occasion?`<label style="white-space:nowrap">from <input type="number" min="0" max="60" data-rb="${i}" value="${r.before==null?0:r.before}" style="width:58px"> days before</label>`:''}
@@ -1248,15 +1273,7 @@ function videosScreen(o={}){const v=deep(VID());let tab=o.tab||'hero';
     const fx=$('#fx',body);if(fx)fx.onclick=()=>vPick(tab,L,v,L.fixed,n=>{L.fixed=n;draw()});
     const pl=$('#pl',body);if(pl)pl.onclick=()=>{L.playlist=!L.playlist;if(!L.playlist)delete L.playlist;draw()};
     const sd=$('#snd',body);if(sd)sd.onclick=()=>{if(L.sound===false)delete L.sound;else L.sound=false;draw()};
-    /* the logo on every banner video at once, in the same place (each video becomes an edit; the originals stay) */
-    const LOGO=SEC('menu_and_footer').logo||'images/logo.png',isLogo=o=>o.logo||o.src===LOGO||/(^|\/)logo[^\/]*\.png$/i.test(o.src||'');
-    const allSrc=()=>[{get:()=>vMain(tab),set:x=>{const tb=C['content/sections/top_banner.json'];tb.video=x;tb.video_check='✓ An edited video'}}].concat(L.items.map(it=>({get:()=>it.src,set:x=>{it.src=x}})));
-    /* the logo goes on the banner itself, over whichever video plays: the same place on the screen for all of them
-       (burned into a tall video it would be cut off when the banner crops it). Logos burned into banner videos are taken off, so none shows twice. */
-    const lga=$('#lgall',body);if(lga)lga.onclick=()=>{const Lg=logoLayout(),tb=C['content/sections/top_banner.json'];tb.wm=Object.assign({},tb.wm||{},{on:true,x:Lg.x,y:Lg.y,size:Lg.size,op:Lg.op});v.wm_last={x:Lg.x,y:Lg.y,size:Lg.size,op:Lg.op};
-      allSrc().forEach(o=>{const src=o.get();if(src.startsWith('edit:')&&v.edits[src.slice(5)])v.edits[src.slice(5)].overlays=(v.edits[src.slice(5)].overlays||[]).filter(x=>!isLogo(x))});
-      toast('The logo is on all banner videos, in the same place. Move it in Homepage → Background → Logo on the banner. Press Save, then Publish.');draw()};
-    const lgn=$('#lgnone',body);if(lgn)lgn.onclick=()=>{const tb=C['content/sections/top_banner.json'];if(tb.wm)tb.wm.on=false;allSrc().forEach(o=>{const src=o.get();if(src.startsWith('edit:')&&v.edits[src.slice(5)])v.edits[src.slice(5)].overlays=(v.edits[src.slice(5)].overlays||[]).filter(x=>!isLogo(x))});toast('Logo removed from all banner videos. Press Save, then Publish.');draw()};
+    wmBind(body,{v,after:draw});
     const mo=$('#mon',body);if(mo)mo.onclick=e=>{e.stopPropagation();L.main_off=!L.main_off;if(!L.main_off)delete L.main_off;draw()};
     q('[data-open]').forEach(r=>r.onclick=e=>{if(e.target.closest('.toggle'))return;const i=+r.dataset.open;if(i<0&&tab!=='hero'){toast('The main chat video is changed in Chat assistant.');return}vPage(tab,L,v,i,draw)});
     q('[data-io]').forEach(b=>b.onclick=e=>{e.stopPropagation();const it=L.items[+b.dataset.io];it.off=!it.off;if(!it.off)delete it.off;draw()});
@@ -1271,7 +1288,7 @@ function videosScreen(o={}){const v=deep(VID());let tab=o.tab||'hero';
     q('[data-rrm]').forEach(b=>b.onclick=()=>{L.rules.splice(+b.dataset.rrm,1);draw()});
     q('[data-occ]').forEach(b=>b.onclick=()=>{if(!L.mode||L.mode==='main')L.mode='random';const r={occasion:b.dataset.occ,item:L.items[0]?L.items[0].name:VMAIN};L.rules.push(r);draw();vPick(tab,L,v,r.item,n=>{r.item=n;draw()})});
   };draw();
-  },()=>{const bad=Object.values(v.lists).some(L=>L.rules.some(r=>!r.occasion&&!r.from));if(bad){toast('Choose the dates for each "Dates I choose" line.');return false}C[VK]=v;saved()});
+  },()=>{const bad=Object.values(v.lists).some(L=>L.rules.some(r=>!r.occasion&&!r.from));if(bad){toast('Choose the dates for each "Dates I choose" line.');return false}wmStrip(v);C[VK]=v;saved()});
 }
 /* ---------- coming up: a small "live" note about holidays, so a video can be chosen in time ---------- */
 function occNews(){try{if(!window.RG_OCC||document.querySelector('.vnews'))return;const v=C[VK]||{},seen=JSON.parse(localStorage.getItem('rge-occ-seen')||'[]');

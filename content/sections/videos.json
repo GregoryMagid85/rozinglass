@@ -37,19 +37,7 @@
           "out": 23.9
         }
       ],
-      "overlays": [
-        {
-          "src": "images/media/logo.png",
-          "x": 89,
-          "y": 84,
-          "size": 9,
-          "t0": 0,
-          "t1": 22.3,
-          "anim": "none",
-          "dur": 0.8,
-          "op": 0.7
-        }
-      ],
+      "overlays": [],
       "size": "16:9",
       "fit": "cover",
       "sound": "mute",
