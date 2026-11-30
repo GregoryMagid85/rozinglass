@@ -110,7 +110,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .statement { display: grid; grid-template-columns: 1.15fr .85fr; gap: clamp(24px, 5vw, 56px); align-items: center; }
 .statement p { margin: 0 0 1em; max-width: 62ch; }
 .statement figure { margin: 0; }
-.statement figure img { width: 100%; border-radius: 2px; }
+.statement figure img, .statement figure video { width: 100%; border-radius: 2px; display: block; }
 @media (max-width: 760px) { .statement { grid-template-columns: 1fr; } }
 
 /* featured carousel: endless loop (clones on both ends) */
@@ -385,11 +385,11 @@ html[dir="rtl"] .lb-zoom::before { left: auto; right: 9px; }
   .js .ani-high .rv, .js .ani-high .rv-stagger > * { transform: translateY(90px); transition-duration: 1.3s; }
   .js [class*="ani-"] .rv.in, .js [class*="ani-"] .rv-stagger.in > * { opacity: 1; transform: none; }
   .js .ani-none .rv, .js .ani-none .rv-stagger > * { opacity: 1; transform: none; clip-path: none; transition: none; }
-  .hov-lift :is(.tile, .product, .prose img, .statement img, .btn-teal), .hov-tilt :is(.tile, .product, .prose img, .statement img, .btn-teal),
-  .hov-glow :is(.tile, .product, .prose img, .statement img, .btn-teal) { transition: transform .45s cubic-bezier(.22, .61, .36, 1), box-shadow .45s ease; }
-  .hov-lift :is(.tile, .product, .prose img, .statement img, .btn-teal):hover { transform: translateY(-8px); box-shadow: 0 16px 34px rgba(0, 0, 0, .18); }
-  .hov-tilt :is(.tile, .product, .prose img, .statement img, .btn-teal):hover { transform: rotate(-1.5deg) scale(1.03); }
-  .hov-glow :is(.tile, .product, .prose img, .statement img, .btn-teal):hover { box-shadow: 0 0 0 3px var(--teal), 0 0 28px var(--teal); }
+  .hov-lift :is(.tile, .product, .prose img, .statement img, .statement video, .btn-teal), .hov-tilt :is(.tile, .product, .prose img, .statement img, .statement video, .btn-teal),
+  .hov-glow :is(.tile, .product, .prose img, .statement img, .statement video, .btn-teal) { transition: transform .45s cubic-bezier(.22, .61, .36, 1), box-shadow .45s ease; }
+  .hov-lift :is(.tile, .product, .prose img, .statement img, .statement video, .btn-teal):hover { transform: translateY(-8px); box-shadow: 0 16px 34px rgba(0, 0, 0, .18); }
+  .hov-tilt :is(.tile, .product, .prose img, .statement img, .statement video, .btn-teal):hover { transform: rotate(-1.5deg) scale(1.03); }
+  .hov-glow :is(.tile, .product, .prose img, .statement img, .statement video, .btn-teal):hover { box-shadow: 0 0 0 3px var(--teal), 0 0 28px var(--teal); }
   .hov-zoom :is(.tile img, .product img, .prose img, .statement img) { transition: transform .7s cubic-bezier(.22, .61, .36, 1); }
   .hov-zoom :is(.tile, .product .img, .statement .rv) { overflow: hidden; }
   .hov-zoom :is(.tile img, .product img, .prose img, .statement img):hover { transform: scale(1.08); }

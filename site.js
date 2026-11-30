@@ -121,7 +121,7 @@ window.rgPickVideo = function (kind, filesOnly) {
     root.lang = L; root.dir = L === 'he' ? 'rtl' : 'ltr';
     $$('[data-t]').forEach(function (el) { el.innerHTML = rich(tr(el.dataset.t)); });
     $$('[data-t-aria]').forEach(function (el) { el.setAttribute('aria-label', plain(tr(el.dataset.tAria))); });
-    $$('[data-t-alt]').forEach(function (el) { el.alt = plain(tr(el.dataset.tAlt)); });
+    $$('[data-t-alt]').forEach(function (el) { var v = plain(tr(el.dataset.tAlt)); if (el.tagName === 'IMG') el.alt = v; else el.setAttribute('aria-label', v); });
     $$('.kin').forEach(kinetic);
     cvLang();
     $$('.langs-list button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.l === L); });

@@ -127,6 +127,12 @@
   }, true);
 
   if (!EDIT) return;
+  /* the artist statement picture (photo, GIF or video): click it to change it */
+  (function () {
+    var fig = d.querySelector('#statement figure'); if (!fig || !R.stMedia) return;
+    fig.style.cursor = 'pointer'; fig.title = 'Click to change this photo, GIF or video';
+    fig.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); R.stMedia(); }, true);
+  })();
 
   /* ---------- typing straight on the page ---------- */
   function editable(el) {

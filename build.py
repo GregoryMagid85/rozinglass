@@ -56,7 +56,7 @@ def vlist(k):
     items = [{'n': str(i.get('name') or '').strip() or 'Video %d' % (n + 1), 's': vres(i.get('src'))} for n, i in enumerate(L.get('items') or []) if str(i.get('src') or '').strip()]
     rules = [{'o': r.get('occasion') or '', 'f': str(r.get('from') or '')[:10], 't': str(r.get('to') or '')[:10], 'i': str(r.get('item') or '')} for r in (L.get('rules') or []) if r.get('item')]
     return {'m': L.get('mode') if L.get('mode') in ('random', 'fixed') else 'main', 'x': str(L.get('fixed') or ''), 'items': items, 'rules': rules}
-S['design'].update(hero_image=_tb.get('photo'), hero_video=None if str(_tb.get('video_check', '')).startswith('⚠') else _tb.get('video'), statement_image=SEC.get('artist_statement', {}).get('photo'))
+S['design'].update(hero_image=_tb.get('photo'), hero_video=None if str(_tb.get('video_check', '')).startswith('⚠') else _tb.get('video'), statement_image=vres(SEC.get('artist_statement', {}).get('photo')) or None)
 S['sections'] = {'statement': show('artist_statement'), 'gallery': show('gallery'), 'shop': show('shop'), 'custom': show('custom_pieces'), 'experience': show('education_and_experience'), 'contact': show('contact')}
 S['gallery'] = {'first_count': SEC.get('gallery', {}).get('first_count'), 'carousel_seconds': SEC.get('gallery', {}).get('carousel_seconds'), 'new_badges': SEC.get('gallery', {}).get('new_badges')}
 def coll(folder):
@@ -201,6 +201,9 @@ tpl = tpl.replace('images/hero.jpg', e(hero_img))
 if d.get('hero_video'): tpl = tpl.replace('images/hero.mp4', e(d['hero_video'].lstrip('/')))
 else: tpl = re.sub(r'<video [^>]*>.*?</video>', '', tpl, count=1, flags=re.S)
 if d.get('statement_image'): tpl = tpl.replace('images/olga-at-work.jpg', e(d['statement_image'].lstrip('/')))
+# the statement picture can also be a video (an upload, a link or an edited video): it plays silently, in a loop
+if re.search(r'\.(mp4|webm|mov|m4v)(\?|$)', str(d.get('statement_image') or ''), re.I):
+    tpl = re.sub(r'<img src="([^"]*)" data-t-alt="st_img" alt="([^"]*)" loading="lazy">', lambda m: '<video src="%s" data-t-alt="st_img" alt="%s" role="img" aria-label="%s" autoplay muted loop playsinline preload="metadata"></video>' % (m.group(1), m.group(2), m.group(2)), tpl, count=1)
 # banner blur (0 = sharp, 1 = fully blurred), applied by the browser so the video itself can stay sharp
 try: _hb = max(0.0, min(1.0, float(_tb.get('blur') or 0)))
 except (TypeError, ValueError): _hb = 0.0

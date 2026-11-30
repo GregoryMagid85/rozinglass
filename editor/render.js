@@ -89,7 +89,7 @@
     }
     tb = JSON.parse(JSON.stringify(tb)); tb.video = vres(tb.video);
     S.design.hero_image = tb.photo; S.design.hero_video = String(tb.video_check || '').indexOf('⚠') === 0 ? null : tb.video;
-    S.design.statement_image = (SEC.artist_statement || {}).photo;
+    S.design.statement_image = vres((SEC.artist_statement || {}).photo) || null;
     S.gallery = { first_count: (SEC.gallery || {}).first_count, carousel_seconds: (SEC.gallery || {}).carousel_seconds, new_badges: (SEC.gallery || {}).new_badges };
     function num(v) { return typeof v === 'number' ? v : 999; }
     function coll(folder) {
@@ -170,6 +170,8 @@
     if (d.hero_video) tpl = rep(tpl, 'images/hero.mp4', e(media(d.hero_video)));
     else tpl = tpl.replace(/<video [^>]*>[\s\S]*?<\/video>/, '');
     if (d.statement_image) tpl = rep(tpl, 'images/olga-at-work.jpg', e(media(d.statement_image)));
+    /* the statement picture can also be a video: it plays silently, in a loop */
+    if (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(String(d.statement_image || ''))) tpl = tpl.replace(/<img src="([^"]*)" data-t-alt="st_img" alt="([^"]*)" loading="lazy">/, function (m, a, b) { return '<video src="' + a + '" data-t-alt="st_img" alt="' + b + '" role="img" aria-label="' + b + '" autoplay muted loop playsinline preload="metadata"></video>'; });
     /* banner blur (0 sharp ... 1 fully blurred), done by the browser */
     var hy = { top: '0%', upper: '25%', lower: '75%', bottom: '100%' }[tb.focus];
     if (hy) tpl = tpl.replace('<section class="hero" style="', function () { return '<section class="hero" style="--hy:' + hy + ';'; });
