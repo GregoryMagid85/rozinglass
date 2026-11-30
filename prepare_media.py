@@ -8,8 +8,15 @@ R = os.path.dirname(os.path.abspath(__file__)) + '/'
 P = R + 'content/sections/top_banner.json'
 d = json.load(open(P, encoding='utf8'))
 video = (d.get('video') or '').lstrip('/')
+# an edited video ("edit:<id>") is checked through its finished file, or its first clip until that is made
+if video.startswith('edit:'):
+    sys.path.insert(0, R + 'tools'); import video_edit
+    try: video = video_edit.resolve(video, (json.load(open(R + 'content/sections/videos.json', encoding='utf8')).get('edits') or {}), R).lstrip('/')
+    except Exception: pass
 before = json.dumps(d, sort_keys=True)
-if not video:
+if video.startswith('http'):
+    d['video_check'] = '✓ A link to a video'; d['video_preview'] = ''
+elif not video:
     d['video_check'] = 'No video: the banner shows the photo.'; d['video_preview'] = ''
 elif not os.path.exists(R + video):
     d['video_check'] = '⚠ The video file was not found: ' + video; d['video_preview'] = ''
