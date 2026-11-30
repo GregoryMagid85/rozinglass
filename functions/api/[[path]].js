@@ -264,6 +264,45 @@ async function chats(env, id) {
   for (let i = 0; i < det.length; i++) if (det[i] && det[i].errs.length) await report(env, 'chat', 'The chat assistant could not use ' + [...new Set(det[i].errs.map(e => e.split(':')[0]))].join(', ') + ' (conversation "' + (list[i].call_summary_title || list[i].conversation_id) + '")', 'Chat assistant');
   return { connected: true, items: list.map((c, i) => ({ id: c.conversation_id, when: c.start_time_unix_secs * 1000, secs: c.call_duration_secs, n: c.message_count, title: c.call_summary_title || '', lang: c.main_language || '', errs: det[i] ? det[i].errs.length : null, msg: det[i] ? det[i].msg : null })) };
 }
+/* Messages the chat assistant took before they were kept here (or when only Telegram got them):
+   read back from ElevenLabs' conversation history and added to Messages once. A few per visit to the
+   editor (Cloudflare allows only so many requests at a time); each conversation is checked once. */
+async function syncChatMessages(env) {
+  if (!env.ELEVENLABS_API_KEY || !env.MSGS) return 0;
+  const h = { headers: { 'xi-api-key': String(env.ELEVENLABS_API_KEY).trim() } }, E = 'https://api.elevenlabs.io/v1/convai/conversations';
+  let added = 0, opened = 0, cursor = '';
+  for (let page = 0; page < 4 && opened < 35; page++) {
+    const r = await fetch(E + '?agent_id=' + AGENT_ID + '&page_size=100' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''), h);
+    if (!r.ok) break;
+    const j = await r.json(), list = (j.conversations || []).filter(c => (c.user_message_count || c.message_count || 0) > 0);
+    for (const c of list) {
+      if (opened >= 35) break;
+      const mark = 'es:' + c.conversation_id;
+      if (await env.MSGS.get(mark) !== null) continue;
+      opened++;
+      let d; try { const x = await fetch(E + '/' + encodeURIComponent(c.conversation_id), h); if (!x.ok) continue; d = await x.json(); } catch (e) { continue; }
+      if (d.status && d.status !== 'done' && d.status !== 'failed') continue;   // still going: look again next time
+      let msg = null, keptHere = false;
+      for (const t of d.transcript || []) {
+        for (const tc of t.tool_calls || []) {
+          let a = {}; try { a = JSON.parse(tc.params_as_json || '{}'); } catch (e) {}
+          if (tc.tool_name === 'send_message_to_olga' && (a.phone || a.email || a.request)) msg = { name: a.name, contact: [a.phone, a.email].filter(v => v && !/^not given$/i.test(v)).join(' · '), text: (a.request || '') + (a.language ? '\n(Language: ' + a.language + ')' : '') };
+          else if (tc.tool_name === 'telegram_alert' && !msg && a.text) msg = { name: '', contact: '', text: String(a.text) };
+        }
+        for (const tr of t.tool_results || []) if (tr.tool_name === 'send_message_to_olga' && !tr.is_error && /saved/.test(String(tr.result_value || ''))) keptHere = true;
+      }
+      if (msg && !keptHere) {
+        const when = ((d.metadata || {}).start_time_unix_secs || c.start_time_unix_secs || Date.now() / 1000) * 1000;
+        const item = { kind: 'chat', name: String(msg.name || '').replace(/^not given$/i, '').slice(0, 120), contact: msg.contact.slice(0, 160), text: msg.text.slice(0, 4000), page: 'Chat assistant (from the chat history)', when: new Date(when).toISOString(), read: false };
+        await env.MSGS.put('m:' + (9e15 - when).toString(36) + 'e' + c.conversation_id.slice(-6), JSON.stringify(item), { expirationTtl: 60 * 60 * 24 * 400 });
+        added++;
+      }
+      await env.MSGS.put(mark, '1', { expirationTtl: 60 * 60 * 24 * 400 });
+    }
+    if (!j.has_more || !j.next_cursor) break; cursor = j.next_cursor;
+  }
+  return added;
+}
 async function listMessages(env) {
   if (!env.MSGS) return [];
   const l = await env.MSGS.list({ prefix: 'm:', limit: 200 });
@@ -348,7 +387,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === '/history') return json(await history(G));
     if (path === '/status') return json(await status(G));
     if (path === '/publish' && method === 'POST') { await G('/actions/workflows/deploy.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: BRANCH }) }); return json({ ok: true }); }
-    if (path === '/messages' && method === 'GET') return json(await listMessages(env));
+    if (path === '/messages' && method === 'GET') { if (new URL(request.url).searchParams.get('sync')) { try { await syncChatMessages(env); } catch (e) { await report(env, 'chat', 'Could not read the chat history from ElevenLabs: ' + e.message); } } return json(await listMessages(env)); }
     if (path === '/problems' && method === 'GET') return json(await listProblems(env));
     if (path === '/problems/clear' && method === 'POST') { const { ids } = await request.json().catch(() => ({})); if (env.MSGS) await Promise.all((ids || []).filter(i => /^p:[\w:-]+$/.test(i)).map(i => env.MSGS.delete(i))); return json({ ok: true }); }
     if (path === '/chats' && method === 'GET') return json(await chats(env, new URL(request.url).searchParams.get('id')));

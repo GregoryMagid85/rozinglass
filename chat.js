@@ -398,7 +398,7 @@ $('rg-cb-form').onsubmit = (e) => {
   $('rg-cb-msg').textContent = t.ex_cb_ok; $('rg-cb-in').value = '';
   setTimeout(() => { ex.classList.remove('open'); rearm(); }, 2200);
 };
-$('rg-ex-call').onclick = () => { ex.classList.remove('open'); rearm(); leadSent = true; alertTG('📞 Rozin Glass: a visitor tapped "Call Olga now"', visitInfo()); };
+$('rg-ex-call').onclick = () => { ex.classList.remove('open'); rearm(); leadSent = true; alertTG('📞 Rozin Glass: a visitor tapped "Call Olga now"', visitInfo()); if (window.rgInbox) window.rgInbox('call', '', '', 'A visitor tapped "Call Olga now" (they may be calling). (' + t.name + ')'); };
 $('rg-ex-no').onclick = () => { ex.classList.remove('open'); if (viaBack) window.history.back(); else rearm(); };
 ex.addEventListener('click', (e) => { if (e.target === ex) hideExit(); });
 /* desktop: the mouse leaves through the top of the window, moving up (towards the tabs or the close button) */
