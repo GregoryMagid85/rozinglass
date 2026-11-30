@@ -1,5 +1,7 @@
 (function () {
   'use strict';
+  /* an old SITE123 service worker may still sit in this browser and serve stale pages: remove it */
+  try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { if (!/\/sw\.js$/.test((r.active || {}).scriptURL || '')) return; r.unregister(); }); }); } catch (e) {}
   var C = window.RG, TX = window.RG_T, TITLES = window.RG_TITLES || {};
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };

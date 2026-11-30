@@ -469,5 +469,20 @@ if not LAUNCHED:   # not launched yet: ask every search engine and scraper to st
     open(OUT + 'robots.txt', 'w').write('# Not launched yet\nUser-agent: *\nDisallow: /\n')
     os.remove(OUT + 'sitemap.xml')
     open(OUT + '_headers', 'w').write('/*\n  X-Robots-Tag: noindex, nofollow, noarchive, noimageindex\n')
+# an old SITE123 service worker still sits in some visitors' browsers and serves stale pages; this one removes it
+open(OUT + 'sw.js', 'w').write("self.addEventListener('install',()=>self.skipWaiting());\n"
+    "self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())await caches.delete(k);"
+    "await self.registration.unregister();for(const c of await self.clients.matchAll({type:'window'}))c.navigate(c.url)})()));\n")
+
+# browsers keep .js and .css for 4 hours; a fingerprint in each link makes them fetch the new file after every publish
+import hashlib
+VER = {}
+for f in ['site.css', 'chat.css', 'site.js', 'chat.js', 'i18n.js', 'content.js', 'admin/render.js', 'admin/preview.js']:
+    if os.path.exists(OUT + f): VER[f] = hashlib.md5(open(OUT + f, 'rb').read()).hexdigest()[:10]
+_asset = re.compile(r'((?:src|href)=\\?")(/?)(%s)(\\?")' % '|'.join(re.escape(f) for f in VER))
+for _f in glob.glob(OUT + '**/*.html', recursive=True):
+    _s = open(_f, encoding='utf8').read()
+    _n = _asset.sub(lambda m: m.group(1) + m.group(2) + m.group(3) + '?v=' + VER[m.group(3)] + m.group(4), _s)
+    if _n != _s: open(_f, 'w', encoding='utf8').write(_n)
 open(OUT + '.nojekyll', 'w').close()
 print('built: %d pages, %d gallery pieces, %d shop items, %d photos' % (len(LIVE), len(gallery), len(products), len(KEYS)))
