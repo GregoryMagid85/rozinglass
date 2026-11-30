@@ -349,6 +349,11 @@
   "he": "להמשך קנייה",
   "ru": "Продолжить покупки"
  },
+ "content/sections/cart_and_form.json|pay_all": {
+  "en": "Pay for everything with PayPal",
+  "he": "תשלום על הכול ב-PayPal",
+  "ru": "Оплатить всё через PayPal"
+ },
  "content/sections/cart_and_form.json|pay_pp": {
   "en": "Pay with PayPal",
   "he": "תשלום ב-PayPal",
@@ -428,6 +433,16 @@
   "en": "Before you go…",
   "he": "רגע לפני שהולכים…",
   "ru": "Прежде чем уйти…"
+ },
+ "content/sections/chat_assistant.json|ch_ex_talk_p": {
+  "en": "The online shop isn't open yet. Olga will gladly tell you what's ready now, make something just for you, and give you a price.",
+  "he": "החנות באתר עוד לא פתוחה. אולגה תשמח לספר מה מוכן עכשיו, להכין משהו במיוחד בשבילכם ולתת מחיר.",
+  "ru": "Магазин на сайте ещё не открыт. Ольга с радостью расскажет, что готово сейчас, сделает что-то специально для вас и назовёт цену."
+ },
+ "content/sections/chat_assistant.json|ch_ex_talk_t": {
+  "en": "Would you like a piece by Olga?",
+  "he": "רוצים יצירה של אולגה?",
+  "ru": "Хотите работу Ольги?"
  },
  "content/sections/chat_assistant.json|ch_ex_voice": {
   "en": "Talk with Olga's voice",
@@ -915,9 +930,9 @@
   "ru": "Скачать резюме (PDF)"
  },
  "content/sections/education_and_experience.json|ex_title": {
-  "en": "Education & Experience",
-  "he": "השכלה וניסיון",
-  "ru": "Образование и опыт"
+  "en": "CV",
+  "he": "קורות חיים",
+  "ru": "Биография"
  },
  "content/sections/education_and_experience.json|ex_work": {
   "en": "Teaching & Studio Work",
@@ -926,8 +941,8 @@
  },
  "content/sections/education_and_experience.json|ex_work_s": {
   "en": "Teaching, gaffing and production since 2008",
-  "he": "הוראה, עבודת גאף ופיתוח הפקה מאז 2008",
-  "ru": "Преподавание, работа главным осветителем и продюсирование с 2008 года"
+  "he": "הוראה, עבודה כמנפחת ראשית (גאפר) וייצור מאז 2008",
+  "ru": "Преподавание, работа ведущим стеклодувом (гаффером) и производство с 2008 года"
  },
  "content/sections/gallery.json|blown": {
   "en": "Blown",
@@ -1035,9 +1050,9 @@
   "ru": "Контакты"
  },
  "content/sections/menu_and_footer.json|nav_exp": {
-  "en": "Education & Experience",
-  "he": "השכלה וניסיון",
-  "ru": "Образование и опыт"
+  "en": "About Olga",
+  "he": "אודות אולגה",
+  "ru": "Об Ольге"
  },
  "content/sections/menu_and_footer.json|nav_gallery": {
   "en": "Gallery",
