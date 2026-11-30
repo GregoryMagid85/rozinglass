@@ -1044,6 +1044,41 @@
   "he": "בצילום עכשיו",
   "ru": "Сейчас фотографируется"
  },
+ "content/sections/testimonials.json|te_btn": {
+  "en": "Write a few words",
+  "he": "כתוב כמה מילים",
+  "ru": "Напишите несколько слов"
+ },
+ "content/sections/testimonials.json|te_less": {
+  "en": "Show less",
+  "he": "הצג פחות",
+  "ru": "Показать меньше"
+ },
+ "content/sections/testimonials.json|te_more": {
+  "en": "Read more",
+  "he": "קרא עוד",
+  "ru": "Читать далее"
+ },
+ "content/sections/testimonials.json|te_shot": {
+  "en": "See the message",
+  "he": "ראה את ההודעה",
+  "ru": "Посмотреть сообщение"
+ },
+ "content/sections/testimonials.json|te_sub": {
+  "en": "From people who live with Olga's glass",
+  "he": "מאנשים שחיים עם הכוס של אולגה",
+  "ru": "От людей, живущих с стаканом Ольги"
+ },
+ "content/sections/testimonials.json|te_title": {
+  "en": "Kind words",
+  "he": "מילים טובות",
+  "ru": "Добрые слова"
+ },
+ "content/sections/testimonials.json|te_write": {
+  "en": "Bought a piece from Olga? Share your story",
+  "he": "קנית יצירה מאולגה? שתף את הסיפור שלך",
+  "ru": "Купили произведение у Ольги? Поделитесь своей историей"
+ },
  "content/sections/top_banner.json|hero_name": {
   "en": "<i>Olga Rozin</i>",
   "he": "<i>אולגה רוזין</i>",

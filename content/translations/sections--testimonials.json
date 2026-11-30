@@ -1,0 +1,47 @@
+{
+  "of": "Testimonials",
+  "items": [
+    {
+      "id": "te_title",
+      "en": "Kind words",
+      "he": "מילים טובות",
+      "ru": "Добрые слова"
+    },
+    {
+      "id": "te_sub",
+      "en": "From people who live with Olga's glass",
+      "he": "מאנשים שחיים עם הכוס של אולגה",
+      "ru": "От людей, живущих с стаканом Ольги"
+    },
+    {
+      "id": "te_more",
+      "en": "Read more",
+      "he": "קרא עוד",
+      "ru": "Читать далее"
+    },
+    {
+      "id": "te_less",
+      "en": "Show less",
+      "he": "הצג פחות",
+      "ru": "Показать меньше"
+    },
+    {
+      "id": "te_shot",
+      "en": "See the message",
+      "he": "ראה את ההודעה",
+      "ru": "Посмотреть сообщение"
+    },
+    {
+      "id": "te_write",
+      "en": "Bought a piece from Olga? Share your story",
+      "he": "קנית יצירה מאולגה? שתף את הסיפור שלך",
+      "ru": "Купили произведение у Ольги? Поделитесь своей историей"
+    },
+    {
+      "id": "te_btn",
+      "en": "Write a few words",
+      "he": "כתוב כמה מילים",
+      "ru": "Напишите несколько слов"
+    }
+  ]
+}
