@@ -165,6 +165,8 @@ function vidOf(v) {
 }
 function showVideo(which) {
   if (mode === 'voice') { endAll(); setStatus(''); }
+  /* only one video at a time: an earlier one (from the chat or from a link on the page) is stopped and removed */
+  msgs.querySelectorAll('.rg-vid').forEach(o => { o.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (e) {} }); o.remove(); });
   add('me', t.vid);
   const w = document.createElement('div'); w.className = 'rg-vid';
   const src = vidOf(which);
