@@ -27,6 +27,22 @@
       "vol": 1,
       "xfade": 0,
       "fade_in": 0
+    },
+    "edited-video-2": {
+      "name": "Edited video",
+      "clips": [
+        {
+          "src": "images/media/18144409156591210.mp4",
+          "in": 0,
+          "out": 23.9
+        }
+      ],
+      "overlays": [],
+      "size": "16:9",
+      "fit": "cover",
+      "sound": "keep",
+      "vol": 1,
+      "xfade": 0
     }
   },
   "lists": {
