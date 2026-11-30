@@ -950,14 +950,21 @@ function draw0(){draw()}
 
 /* ---------- Accessibility: the menu on the site and the statement page ---------- */
 function a11yScreen(){const K='content/sections/accessibility.json';const d=deep(C[K]||{show:true,side:'left',texts:{}});
-  mgr('Accessibility',body=>{const draw=()=>{body.innerHTML=`<div class="card"><h3>The accessibility button</h3><div class="in"><p class="hint" style="margin-top:0">A round blue button on the side of every page opens a menu for visitors who see or read with difficulty: bigger or smaller text, high contrast, black and white, highlighted links, a readable font, more space between lines, no animations, a big cursor. Each visitor's choice is remembered on their device and changes nothing on the site for others.</p>
-    <div class="sw"><span>Show the accessibility button</span><button class="toggle ${d.show!==false?'on':''}" id="sh"></button></div>
-    <div class="field"><label>Side of the page</label><div class="chips"><button class="btn ${d.side!=='right'?'blue':'ghost'}" data-s="left">Left</button> <button class="btn ${d.side==='right'?'blue':'ghost'}" data-s="right">Right</button></div></div></div></div>
+  /* show the change in the preview at once, no reload */
+  const paint=()=>document.querySelectorAll('.pvbox iframe').forEach(f=>{let doc;try{doc=f.contentDocument}catch(e){}const b=doc&&doc.getElementById('a11y');if(!b)return;b.style.display=d.show===false?'none':'';b.dataset.side=d.side==='right'?'right':'left';b.dataset.pos=d.pos==='middle'?'middle':'corner';b.classList.remove('a11y-away')});
+  mgr('Accessibility',body=>{const draw=()=>{const on=d.show!==false,pos=d.pos==='middle'?'middle':'corner';body.innerHTML=`<div class="card"><h3>The accessibility button</h3><div class="in"><p class="hint" style="margin-top:0">A round blue button opens a menu for visitors who see or read with difficulty: bigger or smaller text, high contrast, black and white, highlighted links, a readable font, more space between lines, no animations, a big cursor. Each visitor's choice stays on their own device. You can also click the button in the preview to come back here.</p>
+    <div class="sw"><span>Show the accessibility button<br><small style="color:var(--sheet-mute)">Israeli law expects one on a business site. Switch it off only if you have another way.</small></span><button class="toggle ${on?'on':''}" id="sh"></button></div>
+    ${on?`<div class="field"><label>Where</label><div class="chips"><button class="btn ${pos==='corner'?'blue':'ghost'}" data-p="corner">Bottom corner, a little above the chat button</button> <button class="btn ${pos==='middle'?'blue':'ghost'}" data-p="middle">Middle of the side (the old place)</button></div></div>
+    <div class="field"><label>Side of the page</label><div class="chips"><button class="btn ${d.side!=='right'?'blue':'ghost'}" data-s="left">Left</button> <button class="btn ${d.side==='right'?'blue':'ghost'}" data-s="right">Right</button></div>${pos==='corner'&&d.side==='right'?'<small class="hint">On the right it sits in the corner by itself (the chat button is on the left).</small>':''}</div>
+    <div class="sw"><span>Keep it out of the way on the top banner<br><small style="color:var(--sheet-mute)">Hidden while the big top picture fills the screen; it appears as soon as the visitor scrolls down. Keyboard users still reach it with Tab. Off = always visible.</small></span><button class="toggle ${d.away===true?'on':''}" id="aw"></button></div>`:''}</div></div>
     <div class="card"><h3>Accessibility statement</h3><div class="in"><p class="hint" style="margin-top:0">Israeli law asks businesses with a website to publish an accessibility statement with a contact person. It is a page of the site (linked from the menu and the footer): change it like any page, in Pages → Accessibility statement. Keep the contact details and the date up to date, and check the Hebrew once.</p><button class="btn blue" id="st">Open the statement page</button></div></div>
     <div class="card"><h3>Words of the menu</h3><div class="in"><button class="btn ghost" id="tw">Change the words</button></div></div>`;
-    $('#sh',body).onclick=()=>{d.show=d.show===false;draw()};body.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{d.side=b.dataset.s;draw()});
+    $('#sh',body).onclick=()=>{d.show=d.show===false;draw();paint()};
+    body.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{d.side=b.dataset.s;draw();paint()});
+    body.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(b.dataset.p==='middle')d.pos='middle';else delete d.pos;draw();paint()});
+    const aw=$('#aw',body);if(aw)aw.onclick=()=>{if(d.away===true)delete d.away;else d.away=true;draw()};
     $('#st',body).onclick=()=>{RGE.go('accessibility');toast('The statement page is in the preview. Click its text to change it.')};
-    $('#tw',body).onclick=()=>formScreen('Accessibility · words','accessibility');};draw()},()=>{C[K]=d;saved()})}
+    $('#tw',body).onclick=()=>formScreen('Accessibility · words','accessibility');};draw();pvRevertOnClose()},()=>{C[K]=d;saved()})}
 /* ---------- Videos: lists (a random one, the chosen one, one for a holiday) and the video editor ----------
    Everything here is a recipe: the original videos are never changed. Edited videos are made at Publish
    (tools/video_edit.py); until then the site shows the edit's first clip. */
@@ -1732,6 +1739,8 @@ window.RGE={
   textOf(k){const f=textOwner(k);if(!f)return '';const v=C[f].texts[k];return v&&typeof v==='object'?(v.en||''):(v||'')},
   rich(x){return window.rgRich?rgRich(x):esc(x)},
   link(o){linkSheet(o)},
+  stMedia(){editBlock('statement')},   // the statement picture clicked in the preview
+  a11y(){a11yScreen()},   // the accessibility button clicked in the preview
   cvFix(list,n){const row=(C[CVF]&&C[CVF][list]||[])[n];if(!row||PV.lang==='en')return;cvTrSheet(cvTr(),row,PV.lang,()=>saved('Translation fixed.'))},
   setCV(list,n,f,v){const ed=C['content/sections/education_and_experience.json'];if(ed&&ed[list]&&ed[list][n])ed[list][n][f]=v},
   done(changed){pvEditing=false;if(changed)saved('Text changed.');else renderDesk()},

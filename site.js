@@ -756,6 +756,13 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
     var box = $('#a11y'), btn = $('#a11y-btn'), panel = $('#a11y-panel'); if (!box || !btn) return;
     var cfg = C.a11y || {}; if (cfg.show === false) { box.remove(); var fl = $('.a11y-foot-link'); if (fl) fl.nextSibling && fl.nextSibling.nodeName === 'BR' && fl.nextSibling.remove(); return; }
     box.dataset.side = cfg.side === 'right' ? 'right' : 'left';
+    /* where the button sits: in the bottom corner just above the chat button (default), or in the middle of the side */
+    box.dataset.pos = cfg.pos === 'middle' ? 'middle' : 'corner';
+    if (!document.getElementById('rg-fab') && !document.querySelector('[data-chat-fab]')) setTimeout(function () { if (!document.getElementById('rg-fab')) box.dataset.nochat = ''; }, 1500);
+    /* optional: kept out of the way while the top banner is on screen; it comes back as soon as the visitor scrolls,
+       and a keyboard user reaching it with Tab always sees it */
+    var heroEl = document.querySelector('.hero');
+    if (cfg.away && heroEl && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { box.classList.toggle('a11y-away', es[0].isIntersecting && es[0].intersectionRatio > 0.35 && panel.hidden); }, { threshold: [0, 0.35, 0.6] }).observe(heroEl);
     var KEYS = ['contrast', 'gray', 'links', 'font', 'spacing', 'still', 'cursor'], st = {};
     try { st = JSON.parse(localStorage.getItem('rg-a11y') || '{}') || {}; } catch (e) {}
     function apply() {

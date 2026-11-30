@@ -134,6 +134,13 @@
     fig.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); R.stMedia(); }, true);
   })();
 
+  /* the accessibility button: click it in the preview for its settings (where it sits, on or off) */
+  (function () {
+    var b = d.getElementById('a11y-btn'); if (!b || !R.a11y) return;
+    b.title = 'Click for the accessibility button settings';
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); R.a11y(); }, true);
+  })();
+
   /* ---------- typing straight on the page ---------- */
   function editable(el) {
     if (el.closest('a,button,label,summary,select,input,textarea,.rge-bar,#rg-chat,.rg-chat,[hidden]')) return null;

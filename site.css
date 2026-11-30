@@ -473,6 +473,16 @@ html[dir="rtl"] .lb-zoom::before { left: auto; right: 9px; }
 .a11y-panel { position: fixed; z-index: 2147483001; top: 50%; left: 54px; transform: translateY(-50%); width: min(340px, calc(100vw - 70px)); max-height: 86vh; overflow: auto; background: #fff; color: #1c1c1c; border-radius: 10px; box-shadow: 0 12px 40px rgba(0,0,0,.3); padding: 14px; font: 15px/1.4 Arial, Heebo, sans-serif; }
 .a11y[data-side=right] .a11y-panel { left: auto; right: 54px; }
 .a11y-panel[hidden] { display: none; }
+/* in the bottom corner, a little above the chat button (Settings > Accessibility > Where) */
+.a11y[data-pos=corner] .a11y-btn { top: auto; transform: none; left: calc(26px + env(safe-area-inset-left, 0px)); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: 46px; height: 46px; border-radius: 50%; box-shadow: 0 3px 12px rgba(0,0,0,.3); transition: opacity .3s ease, transform .3s ease; }
+.a11y[data-pos=corner][data-side=right] .a11y-btn { left: auto; right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); border-radius: 50%; }
+.a11y[data-pos=corner][data-nochat] .a11y-btn { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+.a11y[data-pos=corner] .a11y-btn svg { width: 26px; height: 26px; }
+.a11y[data-pos=corner] .a11y-panel { top: auto; transform: none; left: calc(18px + env(safe-area-inset-left, 0px)); bottom: calc(152px + env(safe-area-inset-bottom, 0px)); max-height: calc(100vh - 180px); }
+.a11y[data-pos=corner][data-side=right] .a11y-panel { left: auto; right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+.a11y[data-pos=corner][data-nochat] .a11y-panel { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+.a11y.a11y-away .a11y-btn { opacity: 0; transform: scale(.6); pointer-events: none; }
+.a11y.a11y-away .a11y-btn:focus-visible { opacity: 1; transform: none; pointer-events: auto; }
 .a11y-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .a11y-top h2 { margin: 0; font: 700 18px Arial, Heebo, sans-serif; letter-spacing: 0; text-transform: none; color: #1c1c1c; }
 .a11y-top h2::after { display: none; }
