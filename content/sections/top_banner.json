@@ -19,5 +19,6 @@
     "size": 4,
     "op": 0.25,
     "on": true
-  }
+  },
+  "name_line": false
 }
