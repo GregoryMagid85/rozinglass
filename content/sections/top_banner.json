@@ -1,14 +1,16 @@
 {
   "photo": "images/media/hero.jpg",
-  "video": "images/media/hero.mp4",
+  "video": "images/media/18144409156591210.mp4",
   "texts": {
     "hero_title": "Art In Glass",
     "hero_name": "<i>Olga Rozin</i>",
     "scroll": "Scroll down",
     "hero_vid_desc": "Olga Rozin at work in her glass studio, blowing and shaping hot glass at the bench."
   },
-  "video_check": "✓ Real video: 1092×784, 54 seconds (h264).",
+  "video_check": "✓ Real video: 720×1280, 26 seconds, 5.8 MB.",
   "video_preview": "images/media/previews/hero-fab5947937.gif",
   "title_line": true,
-  "name_line": false
+  "name_line": false,
+  "focus": "lower",
+  "blur": 0.15
 }
