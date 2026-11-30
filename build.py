@@ -482,7 +482,9 @@ for f in ['site.css', 'chat.css', 'site.js', 'chat.js', 'i18n.js', 'content.js',
 _asset = re.compile(r'((?:src|href)=\\?")(/?)(%s)(\\?")' % '|'.join(re.escape(f) for f in VER))
 for _f in glob.glob(OUT + '**/*.html', recursive=True):
     _s = open(_f, encoding='utf8').read()
-    _n = _asset.sub(lambda m: m.group(1) + m.group(2) + m.group(3) + '?v=' + VER[m.group(3)] + m.group(4), _s)
+    # the editor's page holds the site's layout as text, which the preview fills in by exact matches: only its own scripts get a fingerprint there
+    _adm = os.sep + 'admin' + os.sep in _f
+    _n = _asset.sub(lambda m: m.group(0) if _adm and not m.group(3).startswith('admin/') else m.group(1) + m.group(2) + m.group(3) + '?v=' + VER[m.group(3)] + m.group(4), _s)
     if _n != _s: open(_f, 'w', encoding='utf8').write(_n)
 open(OUT + '.nojekyll', 'w').close()
 print('built: %d pages, %d gallery pieces, %d shop items, %d photos' % (len(LIVE), len(gallery), len(products), len(KEYS)))
