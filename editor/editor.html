@@ -289,6 +289,14 @@ html[data-look=night] .pvbar,html[data-look=night] .pvtop{background:#1d2126!imp
 .vstage video,.vstage .vblack{position:absolute;inset:0;width:100%;height:100%}.vstage .vblack{background:#000;z-index:40;pointer-events:none}
 .vstage img.ov{position:absolute;pointer-events:none;height:auto}
 .vctl{display:flex;gap:10px;align-items:center;margin-top:8px}.vctl input{flex:1;min-width:0}.vctl b{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
+.vtap{cursor:pointer;flex-wrap:nowrap!important;border-radius:8px}.vtap:hover{background:rgba(47,125,225,.07)}.vtap .vtxt{flex:1;min-width:0;display:flex;flex-direction:column}.vtap .vtxt small{display:block}.vgo{font-size:26px;line-height:1;color:var(--sheet-mute);padding:0 2px}
+.sheet.wide{max-width:760px}.vphead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.vphead h3{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vpframe{position:relative;overflow:hidden;background:#111;border-radius:10px;aspect-ratio:1440/650;width:100%;touch-action:none;cursor:grab;user-select:none;margin-top:8px}.vpframe.drag{cursor:grabbing}
+.vpframe[data-shape=phone]{aspect-ratio:400/560;width:min(100%,300px);margin-left:auto;margin-right:auto}.vpframe.chat{aspect-ratio:16/9;cursor:default}
+.vpframe video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.vpframe video.bk{filter:blur(14px) brightness(.75);transform:scale(1.15)}
+.vpwm{position:absolute;transform:translate(-50%,-50%);height:auto;max-width:60%;pointer-events:none;z-index:2}
+.vpsl{display:grid;grid-template-columns:auto 1fr 52px;gap:8px 10px;align-items:center}.vpsl b{text-align:right;font-variant-numeric:tabular-nums}
+.vpacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .vrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}.vrow:first-child{border-top:0}.vrow .sp{flex:1}
 .vrow input[type=number]{width:76px;margin-left:4px}.vrow select{max-width:100%}
 .vthumb{width:96px;height:54px;object-fit:cover;background:#222;border-radius:4px;flex:none}
@@ -484,9 +492,9 @@ function bannerMedia(){
      <div class="card"><h3>Blur</h3><div class="in"><p class="hint" style="margin-top:0">Upload a sharp video and choose the blur here. 0 = sharp, 1 = fully blurred. It changes in the preview as you move it.</p>
        <div style="display:flex;gap:12px;align-items:center"><input type="range" id="hb" min="0" max="1" step="0.05" value="${+d.blur||0}" style="flex:1"><b id="hbv" style="width:38px;text-align:right">${(+d.blur||0).toFixed(2)}</b></div>
        <div class="sw" style="margin-top:12px"><span>Make the blur permanent on the live site<br><small style="color:var(--sheet-mute)">Lighter for old phones. At Publish a blurred copy of the video is made for the site; your original stays as it is, so you can change the blur any time (a new copy is made).${ext?' Only for an uploaded video, not a link.':''}</small></span><button class="toggle ${d.blur_bake?'on':''}" id="bk"></button></div></div></div>
-     <div class="card"><h3>Which part stays in view</h3><div class="in"><p class="hint" style="margin-top:0">Any video shape fills the banner; the edges that don't fit are cut. Choose which part to keep.</p><div class="chips">${FOC.map(([v,t])=>`<button class="btn ${(d.focus||'')===v?'blue':'ghost'}" data-f="${v}">${t}</button>`).join(' ')}</div></div></div>
+     <div class="card"><h3>Which part stays in view</h3><div class="in"><p class="hint" style="margin-top:0">Any video shape fills the banner; the edges that don't fit are cut. Choose which part to keep.</p><div class="chips">${FOC.map(([v,t])=>`<button class="btn ${d.fx==null&&d.fy==null&&(d.focus||'')===v?'blue':'ghost'}" data-f="${v}">${t}</button>`).join(' ')}</div><p class="hint" style="margin-bottom:0">For an exact place, drag the picture: Videos → tap the main video.</p></div></div>
      <div class="card"><h3>Video size in the banner</h3><div class="in"><div class="chips">${[['','Fill the banner'],['contain','Show all of it'],['stretch','Stretch to fit']].map(([v,t])=>`<button class="btn ${(d.fit||'')===v?'blue':'ghost'}" data-fit="${v}">${t}</button>`).join(' ')}</div>
-       <div class="field" style="margin-top:10px"><label>Zoom in <b id="hzv">${(+d.zoom||1).toFixed(2)}×</b></label><input type="range" id="hz" min="1" max="2" step="0.02" value="${+d.zoom||1}"><small class="hint">Zoom in to hide grey or black edges that are inside a video. For every banner video.</small></div></div></div>
+       <div class="field" style="margin-top:10px"><label>Zoom <b id="hzv">${(+d.zoom||1).toFixed(2)}×</b></label><input type="range" id="hz" min="0.5" max="3" step="0.01" value="${+d.zoom||1}"><small class="hint">For the main video. Above 1× hides grey or black edges inside a video; below 1× shows more, with a blurred copy around it. Each video in a list has its own zoom: Videos → tap the video.</small></div></div></div>
      <div class="card"><h3>Picture while the video loads</h3><div class="in"><div class="chips"><button class="btn ${d.photo_mode!=='own'?'blue':'ghost'}" data-pm="">From the video</button> <button class="btn ${d.photo_mode==='own'?'blue':'ghost'}" data-pm="own">My own photo</button></div>
        <p class="hint" style="margin-bottom:0">${d.photo_mode==='own'?'Your banner photo (above) shows while the video loads.':'The first frame of each banner video (after trimming) is made into its picture when you publish, so nothing jumps when the video starts. Until then the photo above is used.'}</p></div></div>
      <div class="card"><h3>Logo on the banner</h3><div class="in">
@@ -504,9 +512,9 @@ function bannerMedia(){
      $('#vdesc',body).oninput=ev=>{d.texts=d.texts||{};d.texts.hero_vid_desc=ev.target.value};
      $('#bk',body).onclick=e=>{d.blur_bake=!d.blur_bake;e.target.classList.toggle('on')};
      $('#hb',body).oninput=e=>{d.blur=+e.target.value;$('#hbv',body).textContent=d.blur.toFixed(2);clearTimeout(bannerMedia.t);bannerMedia.t=setTimeout(live,120)};
-     body.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(b.dataset.f)d.focus=b.dataset.f;else delete d.focus;draw();live()});
+     body.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{delete d.fx;delete d.fy;if(b.dataset.f)d.focus=b.dataset.f;else delete d.focus;draw();live()});
      body.querySelectorAll('[data-fit]').forEach(b=>b.onclick=()=>{if(b.dataset.fit)d.fit=b.dataset.fit;else delete d.fit;draw();live()});
-     $('#hz',body).oninput=e=>{d.zoom=+e.target.value;if(d.zoom<=1)delete d.zoom;$('#hzv',body).textContent=(+e.target.value).toFixed(2)+'×';clearTimeout(bannerMedia.t);bannerMedia.t=setTimeout(live,120)};
+     $('#hz',body).oninput=e=>{d.zoom=+e.target.value;if(Math.abs(d.zoom-1)<.005)delete d.zoom;$('#hzv',body).textContent=(+e.target.value).toFixed(2)+'×';clearTimeout(bannerMedia.t);bannerMedia.t=setTimeout(live,120)};
      body.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{if(b.dataset.pm)d.photo_mode=b.dataset.pm;else delete d.photo_mode;draw()});
      $('#wmon',body).onclick=()=>{d.wm=Object.assign({x:88,y:86,size:10,op:0.8},VID().wm_last||{},d.wm||{});d.wm.on=!d.wm.on;draw();live()};
      const wmr=$('#wmrp',body);if(wmr)wmr.onclick=()=>pickOverlay(p=>{d.wm.src=p;draw();live()});const wm0=$('#wm0',body);if(wm0)wm0.onclick=()=>{delete d.wm.src;draw();live()};
@@ -1128,7 +1136,13 @@ function editVideo(src,done,v){v=v||VID();const id=String(src||'').startsWith('e
    Each list (banner, chat) always has the main video; videos can be in or out of the shuffle (a holiday video can be
    kept out of the shuffle and still play on its holiday); shuffled or in order; pictures instead of names to choose. */
 const ytId=s=>{const m=/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/.exec(String(s||''));return m&&m[1]};
-function vThumb(src,v,cls){const y=ytId(src);if(y)return `<img class="${cls||'vthumb'}" src="https://i.ytimg.com/vi/${y}/mqdefault.jpg" alt="" loading="lazy">`;const u=vUrl(src,v);return u?`<video class="${cls||'vthumb'}" src="${esc(u)}#t=0.8" muted preload="metadata" playsinline></video>`:`<div class="${cls||'vthumb'}"></div>`}
+function vThumb(src,v,cls,pos){const y=ytId(src);if(y)return `<img class="${cls||'vthumb'}" src="https://i.ytimg.com/vi/${y}/mqdefault.jpg" alt="" loading="lazy">`;const u=vUrl(src,v);
+  const st=pos?` style="object-position:${pos.x}% ${pos.y}%"`:'';return u?`<video class="${cls||'vthumb'}" src="${esc(u)}#t=0.8" muted preload="metadata" playsinline${st}></video>`:`<div class="${cls||'vthumb'}"></div>`}
+/* where a banner video sits in the banner: the point kept in view (x, y in %) and its zoom. Only how it is shown: the file never changes */
+const FYP={top:0,upper:25,lower:75,bottom:100};
+function vPos(o){o=o||{};return {x:typeof o.fx==='number'?o.fx:50,y:typeof o.fy==='number'?o.fy:(o.focus in FYP?FYP[o.focus]:50),z:typeof o.zoom==='number'?o.zoom:1}}
+function vSetPos(o,p){delete o.focus;const x=Math.round(p.x),y=Math.round(p.y),z=Math.round(p.z*100)/100;
+  if(x===50)delete o.fx;else o.fx=x;if(y===50)delete o.fy;else o.fy=y;if(Math.abs(z-1)<.005)delete o.zoom;else o.zoom=z}
 const VMAIN='__main__';
 function vMain(k){return k==='hero'?(SEC('top_banner').video||''):((C['content/sections/chat_assistant.json']||{}).video||'https://youtu.be/Et8KFwQmsZY')}
 function vNice(it,i){const n=String(it.name||'').trim();return !n||/^\d{5,}$/.test(n)?'Video '+(i+1):n}
@@ -1138,6 +1152,55 @@ function vPick(k,L,v,cur,cb){const all=[{name:VMAIN,src:vMain(k)}].concat(L.item
     s.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{close();cb(b.dataset.n)});s.querySelectorAll('video').forEach(x=>{x.onmouseenter=()=>x.play().catch(()=>{});x.onmouseleave=()=>x.pause()})})}
 function vChip(k,L,v,name,attr){const it=name===VMAIN?{src:vMain(k)}:L.items.find(i=>i.name===name);const idx=L.items.findIndex(i=>i.name===name);
   return `<button class="vchip" ${attr}>${it?vThumb(it.src,v,'vct'):'<span class="vct"></span>'}<span>${esc(name===VMAIN?'Main video':it?vNice(it,idx):'Choose…')}</span><b>▾</b></button>`}
+/* one banner (or chat) video, opened from the Videos list: a live preview in the banner's shape, zoom and position by
+   dragging or sliders (only how it is shown; the file never changes), then trim/music, order, name, remove. i=-1 = the main video. */
+function vPage(tab,L,v,i,redraw){const isMain=i<0,it=isMain?null:L.items[i],TB=C['content/sections/top_banner.json']=C['content/sections/top_banner.json']||{};
+  const target=isMain?TB:it,src=isMain?vMain(tab):it.src,hero=tab==='hero',url=vUrl(src,v);let p=vPos(target),shape='desk';
+  const LOGO=SEC('menu_and_footer').logo||'images/logo.png',wm=TB.wm||{},fit={contain:'contain',stretch:'fill'}[TB.fit]||'cover',blur=+TB.blur||0;
+  sheet(`<div class="vpage"><div class="vphead"><h3>${esc(isMain?'Main video (default)':vNice(it,i))}</h3><button class="btn blue" data-done>Done</button></div>
+    ${isMain?'':`<div class="field"><label>Name</label><input type="text" id="vpn" value="${esc(vNice(it,i))}"></div>`}
+    ${hero?`<div class="chips vpshape"><button class="btn blue" data-sh="desk">Computer</button> <button class="btn ghost" data-sh="phone">Phone</button></div>
+      <div class="vpframe" data-shape="desk">${url?`<video class="bk" src="${esc(url)}" muted autoplay loop playsinline aria-hidden="true"></video><video class="fg" src="${esc(url)}" muted autoplay loop playsinline></video>`:'<p class="hint" style="color:#ccc;padding:20px">No preview for this video.</p>'}
+        ${wm.on?`<img class="vpwm" src="${esc(pvSrc(String(wm.src||LOGO).replace(/^\//,'')))}" alt="" style="left:${wm.x==null?88:wm.x}%;top:${wm.y==null?86:wm.y}%;width:${wm.size==null?10:wm.size}%;opacity:${wm.op==null?.8:wm.op}">`:''}</div>
+      <p class="hint" style="margin:6px 0 10px">Drag the picture to move it, scroll or pinch to zoom. This is exactly what the banner shows. ${blur?'Blur (Homepage → Background) is for all videos.':''}</p>
+      <div class="vpsl">
+        <span>Zoom</span><input type="range" data-p="z" min="0.5" max="3" step="0.01"><b data-pv="z"></b>
+        <span>Left ↔ right</span><input type="range" data-p="x" min="0" max="100" step="1"><b data-pv="x"></b>
+        <span>Up ↕ down</span><input type="range" data-p="y" min="0" max="100" step="1"><b data-pv="y"></b></div>
+      <div class="acts" style="justify-content:flex-start;margin-top:6px"><button class="btn link" data-reset>Reset to fill the banner</button></div>
+      <p class="hint" style="margin-top:0">Below 1× the video is smaller than the banner and a blurred copy of it fills the space around.</p>`
+    :`<div class="vpframe chat">${url?`<video class="fg" src="${esc(url)}" muted autoplay loop playsinline></video>`:''}</div>`}
+    <div class="sw" style="margin-top:8px"><span>In the shuffle<br><small style="color:var(--sheet-mute)">Off: it only plays on a holiday you set for it.</small></span><button class="toggle ${(isMain?L.main_off:it.off)?'':'on'}" data-in></button></div>
+    <div class="vpacts">${/^https?:/i.test(src)&&!src.startsWith('edit:')?'':`<button class="btn ghost" data-ed>✂ Trim, music, pictures, logo…</button>`}
+      ${isMain?'':`<button class="btn ghost" data-mv="-1" ${i?'':'disabled'}>↑ Earlier</button><button class="btn ghost" data-mv="1" ${i<L.items.length-1?'':'disabled'}>↓ Later</button><button class="btn link" data-rm style="color:var(--red)">Remove from the list</button>`}</div></div>`,(sh,close)=>{
+    sh.classList.add('wide');const q=x=>sh.querySelector(x),qa=x=>sh.querySelectorAll(x),fr=q('.vpframe');
+    const fin=()=>{close();redraw()};
+    const paint=()=>{if(!hero)return;const sc=fr.clientWidth/1440;qa('.vpframe video.fg').forEach(x=>{x.style.objectFit=fit;x.style.objectPosition=p.x+'% '+p.y+'%';x.style.transformOrigin=p.x+'% '+p.y+'%';x.style.transform='scale('+((1+blur*.14)*p.z)+')';x.style.filter=blur?'blur('+(blur*26*Math.max(sc,.35)).toFixed(1)+'px)':''});
+      const bk=q('video.bk');if(bk)bk.style.display=p.z<1?'':'none';
+      qa('[data-p]').forEach(r=>{r.value=p[r.dataset.p]});q('[data-pv="z"]').textContent=p.z.toFixed(2)+'×';q('[data-pv="x"]').textContent=Math.round(p.x)+'%';q('[data-pv="y"]').textContent=Math.round(p.y)+'%'};
+    const keep=()=>{vSetPos(target,p);paint()};
+    if(hero){paint();
+      qa('[data-sh]').forEach(b=>b.onclick=()=>{shape=b.dataset.sh;fr.dataset.shape=shape;qa('[data-sh]').forEach(x=>x.className='btn '+(x===b?'blue':'ghost'));requestAnimationFrame(paint)});
+      qa('[data-p]').forEach(r=>r.oninput=()=>{p[r.dataset.p]=+r.value;keep()});
+      q('[data-reset]').onclick=()=>{p={x:50,y:50,z:1};keep()};
+      /* drag to move, wheel or two fingers to zoom */
+      const pts=new Map();let st=null;
+      const start=()=>{const a=[...pts.values()];st={p:Object.assign({},p),a:a.map(x=>({x:x.x,y:x.y})),d:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0}};
+      fr.onpointerdown=e=>{fr.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});start();fr.classList.add('drag')};
+      fr.onpointermove=e=>{if(!pts.has(e.pointerId)||!st)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...pts.values()],w=fr.clientWidth,h=fr.clientHeight;
+        if(a.length>1&&st.d){p.z=Math.max(.5,Math.min(3,st.p.z*Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/st.d))}
+        else{const k=1.6/Math.max(p.z,.5);p.x=Math.max(0,Math.min(100,st.p.x-(a[0].x-st.a[0].x)/w*100*k));p.y=Math.max(0,Math.min(100,st.p.y-(a[0].y-st.a[0].y)/h*100*k))}keep()};
+      fr.onpointerup=fr.onpointercancel=e=>{pts.delete(e.pointerId);if(pts.size)start();else{st=null;fr.classList.remove('drag')}};
+      fr.onwheel=e=>{e.preventDefault();p.z=Math.max(.5,Math.min(3,p.z*(1-e.deltaY*.0015)));keep()};
+      addEventListener('resize',paint,{once:true})}
+    q('[data-done]').onclick=fin;
+    const nm=q('#vpn');if(nm)nm.onchange=()=>{const old=it.name;let nn=nm.value.trim()||('Video '+(i+1));if(L.items.some((x,j)=>j!==i&&x.name===nn))nn+=' 2';it.name=nn;L.rules.forEach(r=>{if(r.item===old)r.item=nn});if(L.fixed===old)L.fixed=nn;q('h3').textContent=nn};
+    q('[data-in]').onclick=e=>{if(isMain){L.main_off=!L.main_off;if(!L.main_off)delete L.main_off;e.target.classList.toggle('on',!L.main_off)}else{it.off=!it.off;if(!it.off)delete it.off;e.target.classList.toggle('on',!it.off)}};
+    const ed=q('[data-ed]');if(ed)ed.onclick=()=>{if(VYT(src)){toast('A YouTube video can\'t be edited here.');return}close();
+      editVideo(src,id=>{if(isMain){TB.video='edit:'+id;TB.video_check='✓ An edited video';C[VK]=deep(v);saved('Main banner video edited. Press Publish: the finished video is made then.')}else it.src='edit:'+id;redraw();vPage(tab,L,v,i,redraw)},v)};
+    qa('[data-mv]').forEach(b=>b.onclick=()=>{const j=i+ +b.dataset.mv;[L.items[i],L.items[j]]=[L.items[j],L.items[i]];close();redraw();vPage(tab,L,v,j,redraw)});
+    const rm=q('[data-rm]');if(rm)rm.onclick=()=>confirmSheet('Remove this video from the list?','The video file stays in your media. Holidays that used it play the main video instead.','Remove',()=>{L.items.splice(i,1);L.rules.forEach(r=>{if(r.item===it.name)r.item=VMAIN});if(L.fixed===it.name)L.fixed=VMAIN;close();redraw()});
+  })}
 function videosScreen(o={}){const v=deep(VID());let tab=o.tab||'hero';
   /* names that are only long numbers (from the phone) become "Video 1", "Video 2"… so they can be told apart */
   Object.values(v.lists).forEach(L=>{L.items.forEach((it,i)=>{if(/^\d{5,}$/.test(String(it.name||''))){let n='Video '+(i+1),j=2;while(L.items.some(x=>x!==it&&x.name===n))n='Video '+(i+1)+' ('+(j++)+')';L.rules.forEach(r=>{if(r.item===it.name)r.item=n});if(L.fixed===it.name)L.fixed=n;it.name=n}})});
@@ -1158,12 +1221,11 @@ function videosScreen(o={}){const v=deep(VID());let tab=o.tab||'hero';
           ${L.mode==='fixed'?`<div style="margin-top:8px">${vChip(tab,L,v,L.fixed||VMAIN,'id="fx"')}</div>`:''}</div>
           ${tab==='hero'?tog('id="pl"',L.playlist,'One after another','When a video ends, the next one plays (instead of repeating the same one).'):tog('id="snd"',L.sound!==false,'Play with sound','The visitor starts the chat video, so sound is allowed.')}`:''}
         ${tab==='hero'?'<p class="hint" style="margin-bottom:0">Banner videos always play without sound.</p>':''}</div></div>
-       ${on?`<div class="card"><h3>The videos</h3><div class="in"><p class="hint" style="margin-top:0">Each video has its own settings: what stays in view and zoom here, and <b>✂ Edit</b> for trim, music and the logo. Switch a video off to keep it out of the shuffle: it can still play on its holiday below.</p>
-        <div class="vrow vmain">${vThumb(main,v)}<div style="flex:1;min-width:0"><b>Main video (default)</b><small class="hint" style="display:block">${esc(vLabel(main,v))} · change it${tab==='hero'?' (and its part in view)':''} in ${tab==='hero'?'Homepage → Background':'Chat assistant'}</small></div><div class="vside"><button class="toggle ${L.main_off?'':'on'}" id="mon" title="In the shuffle"></button>${tab==='hero'&&!/^https?:/i.test(main)?'<span class="vbtns"><button class="btn link" id="medit" title="Trim, zoom, music, logo">✂ Edit</button></span>':''}</div></div>
-        ${L.items.map((it,i)=>`<div class="vrow ${it.off?'voff':''}">${vThumb(it.src,v)}
-          <div style="flex:1;min-width:0"><input type="text" data-nm="${i}" value="${esc(vNice(it,i))}" aria-label="Name"><small class="hint" style="display:block">${esc(vLabel(it.src,v))}</small><small class="hint" id="chk${i}" style="display:block"></small>${tab==='hero'?`<label class="vfoc">In view: <select data-fo="${i}">${[['','Middle'],['top','Top'],['upper','Upper part'],['lower','Lower part'],['bottom','Bottom']].map(([k,n])=>`<option value="${k}" ${(it.focus||'')===k?'selected':''}>${n}</option>`).join('')}</select></label><label class="vfoc">Zoom: <input type="range" min="1" max="2" step="0.05" data-zo="${i}" value="${+it.zoom||1}" style="width:90px;vertical-align:middle"> <b data-zov="${i}">${(+it.zoom||1).toFixed(2)}×</b></label>`:''}</div>
-          <div class="vside"><button class="toggle ${it.off?'':'on'}" data-io="${i}" title="In the shuffle"></button>
-          <span class="vbtns"><button class="btn link" data-mv="${i}" data-d="-1" ${i?'':'disabled'} aria-label="Earlier">↑</button><button class="btn link" data-mv="${i}" data-d="1" ${i<L.items.length-1?'':'disabled'} aria-label="Later">↓</button><button class="btn link" data-ved="${i}" title="Trim, zoom, music, logo">✂ Edit</button><button class="btn link" data-irm="${i}" aria-label="Remove">✕</button></span></div></div>`).join('')}
+       ${on?`<div class="card"><h3>The videos</h3><div class="in"><p class="hint" style="margin-top:0"><b>Tap a video</b> to open it: zoom and position (nothing in the video file changes), trim and music, order, name. The switch keeps a video in or out of the shuffle: switched off, it can still play on its holiday below.</p>
+        <div class="vrow vmain vtap" data-open="-1">${vThumb(main,v,'vthumb',tab==='hero'?vPos(SEC('top_banner')):null)}<div class="vtxt"><b>Main video (default)</b><small class="hint">${esc(vLabel(main,v))}</small><small class="hint">${tab==='hero'?'Tap to set zoom and position, or edit':'Change it in Chat assistant'}</small></div><button class="toggle ${L.main_off?'':'on'}" id="mon" title="In the shuffle" aria-label="In the shuffle"></button>${tab==='hero'?'<span class="vgo" aria-hidden="true">›</span>':''}</div>
+        ${L.items.map((it,i)=>`<div class="vrow vtap ${it.off?'voff':''}" data-open="${i}">${vThumb(it.src,v,'vthumb',tab==='hero'?vPos(it):null)}
+          <div class="vtxt"><b>${esc(vNice(it,i))}</b><small class="hint">${esc(vLabel(it.src,v))}</small><small class="hint" id="chk${i}"></small></div>
+          <button class="toggle ${it.off?'':'on'}" data-io="${i}" title="In the shuffle" aria-label="In the shuffle"></button><span class="vgo" aria-hidden="true">›</span></div>`).join('')}
         <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;gap:8px;margin-top:8px"><button class="btn blue" id="ai">+ Add a video</button>${tab==='hero'?((C['content/sections/top_banner.json']||{}).wm||{}).on?'<span class="hint" style="align-self:center">✓ Logo on all banner videos</span><button class="btn link" id="lgnone">Remove the logo</button>':'<button class="btn ghost" id="lgall">Logo on all these videos</button>':''}</div></div></div>
        <div class="card"><h3>Holidays and special days</h3><div class="in"><p class="hint" style="margin-top:0">On these days this video plays first. Choose how many days before the holiday it starts (0 = only on the holiday itself).</p>
         ${L.rules.map((r,i)=>`<div class="vrow"><select data-ro="${i}">${occOpts(r.occasion||'')}</select>${r.occasion?'':`<input type="date" data-rf="${i}" value="${esc(r.from||'')}"> to <input type="date" data-rt="${i}" value="${esc(r.to||'')}">`}
@@ -1195,17 +1257,10 @@ function videosScreen(o={}){const v=deep(VID());let tab=o.tab||'hero';
       allSrc().forEach(o=>{const src=o.get();if(src.startsWith('edit:')&&v.edits[src.slice(5)])v.edits[src.slice(5)].overlays=(v.edits[src.slice(5)].overlays||[]).filter(x=>!isLogo(x))});
       toast('The logo is on all banner videos, in the same place. Move it in Homepage → Background → Logo on the banner. Press Save, then Publish.');draw()};
     const lgn=$('#lgnone',body);if(lgn)lgn.onclick=()=>{const tb=C['content/sections/top_banner.json'];if(tb.wm)tb.wm.on=false;allSrc().forEach(o=>{const src=o.get();if(src.startsWith('edit:')&&v.edits[src.slice(5)])v.edits[src.slice(5)].overlays=(v.edits[src.slice(5)].overlays||[]).filter(x=>!isLogo(x))});toast('Logo removed from all banner videos. Press Save, then Publish.');draw()};
-    const me=$('#medit',body);if(me)me.onclick=()=>editVideo(main,id=>{const tb=C['content/sections/top_banner.json'];tb.video='edit:'+id;tb.video_check='✓ An edited video';C[VK]=deep(v);saved('Main banner video edited. Press Publish: the finished video is made then.');draw()},v);
-    const mo=$('#mon',body);if(mo)mo.onclick=()=>{L.main_off=!L.main_off;if(!L.main_off)delete L.main_off;draw()};
-    q('[data-zo]').forEach(x=>x.oninput=()=>{const it=L.items[+x.dataset.zo],z=+x.value;if(z>1)it.zoom=z;else delete it.zoom;body.querySelector('[data-zov="'+x.dataset.zo+'"]').textContent=z.toFixed(2)+'×';clearTimeout(videosScreen.t);videosScreen.t=setTimeout(()=>{},0)});
-    q('[data-fo]').forEach(x=>x.onchange=()=>{const it=L.items[+x.dataset.fo];if(x.value)it.focus=x.value;else delete it.focus;const th=x.closest('.vrow').querySelector('.vthumb');if(th)th.style.objectPosition='50% '+({top:'0%',upper:'25%',lower:'75%',bottom:'100%'}[x.value]||'50%')});
-    q('[data-io]').forEach(b=>b.onclick=()=>{const it=L.items[+b.dataset.io];it.off=!it.off;if(!it.off)delete it.off;draw()});
-    q('[data-nm]').forEach(n=>n.onchange=()=>{const i=+n.dataset.nm,old=L.items[i].name;let nn=n.value.trim()||('Video '+(i+1));if(L.items.some((x,j)=>j!==i&&x.name===nn))nn+=' 2';L.items[i].name=nn;L.rules.forEach(r=>{if(r.item===old)r.item=nn});if(L.fixed===old)L.fixed=nn;draw()});
-    q('video[data-chk]').forEach(x=>{});
-    L.items.forEach((it,i)=>{const lab=$('#chk'+i,body);if(!lab)return;if(VYT(it.src)){lab.textContent=tab==='hero'?'⚠ YouTube can\'t play in the banner: it is skipped':'';return}const x=body.querySelectorAll('.vrow:not(.vmain) .vthumb')[i];if(x&&x.tagName==='VIDEO'){x.onloadedmetadata=()=>{lab.textContent='✓ '+vfmt(x.duration);lab.style.color='#2e7d32'};x.onerror=()=>{lab.textContent='⚠ Does not play now: it will be skipped';lab.style.color='#b45309'}}});
-    q('[data-mv]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mv,j=i+ +b.dataset.d;[L.items[i],L.items[j]]=[L.items[j],L.items[i]];draw()});
-    q('[data-irm]').forEach(b=>b.onclick=()=>{const it=L.items.splice(+b.dataset.irm,1)[0];L.rules.forEach(r=>{if(r.item===it.name)r.item=VMAIN});if(L.fixed===it.name)L.fixed=VMAIN;draw()});
-    q('[data-ved]').forEach(b=>b.onclick=()=>{const it=L.items[+b.dataset.ved];if(VYT(it.src)){toast('A YouTube video can\'t be edited here.');return}editVideo(it.src,id=>{it.src='edit:'+id;draw()},v)});
+    const mo=$('#mon',body);if(mo)mo.onclick=e=>{e.stopPropagation();L.main_off=!L.main_off;if(!L.main_off)delete L.main_off;draw()};
+    q('[data-open]').forEach(r=>r.onclick=e=>{if(e.target.closest('.toggle'))return;const i=+r.dataset.open;if(i<0&&tab!=='hero'){toast('The main chat video is changed in Chat assistant.');return}vPage(tab,L,v,i,draw)});
+    q('[data-io]').forEach(b=>b.onclick=e=>{e.stopPropagation();const it=L.items[+b.dataset.io];it.off=!it.off;if(!it.off)delete it.off;draw()});
+    L.items.forEach((it,i)=>{const lab=$('#chk'+i,body);if(!lab)return;if(VYT(it.src)){lab.textContent=tab==='hero'?'⚠ YouTube can\'t play in the banner: it is skipped':'';return}const x=body.querySelectorAll('.vrow.vtap:not(.vmain) .vthumb')[i];if(x&&x.tagName==='VIDEO'){x.onloadedmetadata=()=>{lab.textContent='✓ '+vfmt(x.duration)+(it.off?' · not in the shuffle':'');lab.style.color='#2e7d32'};x.onerror=()=>{lab.textContent='⚠ Does not play now: it will be skipped';lab.style.color='#b45309'}}});
     const ai=$('#ai',body);if(ai)ai.onclick=()=>chooseVideo((src,nm)=>{let n=(nm||'').trim();if(!n||/^\d{5,}$/.test(n))n='Video '+(L.items.length+1);while(L.items.some(i=>i.name===n))n+=' 2';L.items.push({name:n,src});draw()},{v,noYT:tab==='hero'});
     const addRule=occ=>{L.rules.push({occasion:occ||'',item:L.items[0]?L.items[0].name:VMAIN});draw()};
     const ar=$('#ar',body);if(ar)ar.onclick=()=>addRule(window.RG_OCC?RG_OCC.list[0].id:'');

@@ -617,10 +617,12 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
   /* a list of banner videos (editor > Videos): today's holiday video, the chosen one or a random one;
      a video that does not load is skipped for the next, and last of all the main banner video */
   var hmain = hv ? (hv.dataset.main || (hv.querySelector('source') || hv).getAttribute('src')) : '';
-  var heroSec = hv && hv.closest('.hero'), hy0 = heroSec ? heroSec.style.getPropertyValue('--hy') : '', hz0 = heroSec ? heroSec.style.getPropertyValue('--hz') : '';
-  /* each banner video can keep its own part in view (top, middle, bottom...) */
-  function heroFocus(src) { var it = (((window.RG.videos || {}).hero || {}).items || []).filter(function (i) { return i.s === src; })[0]; if (heroSec) { if (it && it.y) heroSec.style.setProperty('--hy', it.y); else if (hy0) heroSec.style.setProperty('--hy', hy0); else heroSec.style.removeProperty('--hy');
-    if (it && it.z) heroSec.style.setProperty('--hz', it.z); else if (hz0) heroSec.style.setProperty('--hz', hz0); else heroSec.style.removeProperty('--hz'); } }
+  var heroSec = hv && hv.closest('.hero'), h0 = {};
+  if (heroSec) ['x', 'y', 'z'].forEach(function (k) { h0[k] = heroSec.style.getPropertyValue('--h' + k); });
+  /* each banner video keeps its own point in view and zoom (editor > Videos > tap a video); the main video uses the banner's own */
+  function heroFocus(src) { if (!heroSec) return; var it = (((window.RG.videos || {}).hero || {}).items || []).filter(function (i) { return i.s === src; })[0];
+    ['x', 'y', 'z'].forEach(function (k) { var v = it && it[k] ? it[k] : (it ? '' : h0[k]); if (v) heroSec.style.setProperty('--h' + k, v); else heroSec.style.removeProperty('--h' + k); });
+    var z = parseFloat(heroSec.style.getPropertyValue('--hz')) || 1; if (z < 1) heroSec.setAttribute('data-zo', ''); else heroSec.removeAttribute('data-zo'); }
   var hl = hv && window.rgPickVideo ? window.rgPickVideo('hero', true, hmain) : null;
   if (hl && hl.length) {
     var main = hmain;

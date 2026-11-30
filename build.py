@@ -51,10 +51,28 @@ def vres(src):
     """'edit:<id>' -> the finished edit (or, until it is made, its first clip); anything else as it is"""
     return VE.resolve(str(src or '').strip(), VIDS.get('edits') or {}, R)
 _tb['video'] = vres(_tb.get('video'))
+def vview(o):
+    """how a banner video sits in the banner, set in the editor and never changing the video file:
+    fx / fy = the point kept in view (0-100 %, across / up-down), zoom 0.5-3 (below 1 = smaller, a blurred picture around it).
+    Older "focus" words (top, upper...) still work."""
+    out = {}
+    def num(k, lo, hi):
+        x = o.get(k)
+        return max(lo, min(hi, float(x))) if isinstance(x, (int, float)) and not isinstance(x, bool) else None
+    y = num('fy', 0, 100)
+    if y is None: y = {'top': 0, 'upper': 25, 'lower': 75, 'bottom': 100}.get(o.get('focus'))
+    if y is not None and y != 50: out['y'] = '%g%%' % round(y, 1)
+    x = num('fx', 0, 100)
+    if x is not None and x != 50: out['x'] = '%g%%' % round(x, 1)
+    z = num('zoom', 0.5, 3)
+    if z is not None and abs(z - 1) > 0.001: zr = round(z, 2); out['z'] = int(zr) if zr == int(zr) else zr
+    return out
+
+
 def vlist(k):
     L = (VIDS.get('lists') or {}).get(k) or {}
     _fy = {'top': '0%', 'upper': '25%', 'lower': '75%', 'bottom': '100%'}
-    items = [dict({'n': str(i.get('name') or '').strip() or 'Video %d' % (n + 1), 's': vres(i.get('src'))}, **({'o': 1} if i.get('off') else {}), **({'y': _fy[i['focus']]} if i.get('focus') in _fy else {}), **({'z': round(min(2.0, float(i['zoom'])), 2)} if isinstance(i.get('zoom'), (int, float)) and i['zoom'] > 1 else {})) for n, i in enumerate(L.get('items') or []) if str(i.get('src') or '').strip()]
+    items = [dict({'n': str(i.get('name') or '').strip() or 'Video %d' % (n + 1), 's': vres(i.get('src'))}, **({'o': 1} if i.get('off') else {}), **vview(i)) for n, i in enumerate(L.get('items') or []) if str(i.get('src') or '').strip()]
     rules = [dict({'o': r.get('occasion') or '', 'f': str(r.get('from') or '')[:10], 't': str(r.get('to') or '')[:10], 'i': str(r.get('item') or '')}, **({'b': int(r['before'])} if str(r.get('before', '')).strip().isdigit() else {})) for r in (L.get('rules') or []) if r.get('item')]
     # m: main (list off) | random | order | fixed;  mo: the main video is left out of the shuffle;  pl: one after another;  snd: with sound (chat)
     return {'m': L.get('mode') if L.get('mode') in ('random', 'order', 'fixed') else 'main', 'x': str(L.get('fixed') or ''), 'items': items, 'rules': rules,
@@ -221,7 +239,7 @@ if re.search(r'\.(mp4|webm|mov|m4v)(\?|$)', str(d.get('statement_image') or ''),
 # the site picks the video first, then shows that video's own picture and plays it
 if data['videos']['hero']['m'] != 'main' and d.get('hero_video'):
     tpl = re.sub(r'<video ([^>]*?)poster="[^"]*"([^>]*)><source src="([^"]*)" type="video/mp4"></video>', r'<video \1\2 data-main="\3"></video>', tpl, count=1)
-    tpl = tpl.replace('<section class="hero" style="background-image:url(%s)' % e(hero_img), '<section class="hero" data-pick style="', 1)
+    tpl = tpl.replace('<section class="hero" style="background-image:url(%s)' % e(hero_img), '<section class="hero" style="', 1)   # data-pick is added below, after the style
 # banner blur (0 = sharp, 1 = fully blurred), applied by the browser so the video itself can stay sharp
 try: _hb = max(0.0, min(1.0, float(_tb.get('blur') or 0)))
 except (TypeError, ValueError): _hb = 0.0
@@ -235,13 +253,11 @@ if _baked and os.path.exists(R + _baked[0]):
     tpl = re.sub(r'(<video [^>]*?)poster="[^"]*"', r'\1poster="%s"' % _baked[1], tpl, count=1).replace('src="%s"' % e((d.get('hero_video') or '').lstrip('/')), 'src="%s"' % _baked[0], 1)
     tpl = tpl.replace('<section class="hero" style="background-image:url(%s)' % e(hero_img), '<section class="hero" style="background-image:url(%s)' % _baked[1], 1)
     _hb = 0.0
-_hy = {'top': '0%', 'upper': '25%', 'lower': '75%', 'bottom': '100%'}.get(_tb.get('focus'))   # which part of the video stays in view when it is cropped
-if _hy: tpl = tpl.replace('<section class="hero" style="', '<section class="hero" style="--hy:%s;' % _hy, 1)
-# how the video fills the banner: fill (crop), the whole video, or stretched; and a zoom
-_hf = {'contain': 'contain', 'stretch': 'fill'}.get(_tb.get('fit'))
-try: _hz = max(1.0, min(2.0, float(_tb.get('zoom') or 1)))
-except (TypeError, ValueError): _hz = 1.0
-if _hf or _hz > 1: tpl = tpl.replace('<section class="hero" style="', '<section class="hero" style="%s%s' % ('--hfit:%s;' % _hf if _hf else '', '--hz:%g;' % round(_hz, 2) if _hz > 1 else ''), 1)
+# the main banner video's place in the banner: the point kept in view and its zoom (the file itself is not changed)
+_vv = vview(_tb)
+_hf = {'contain': 'contain', 'stretch': 'fill'}.get(_tb.get('fit'))   # fill (crop), the whole video, or stretched
+_hst = ('--hfit:%s;' % _hf if _hf else '') + ''.join('--h%s:%s;' % (k, _vv[k]) for k in ('x', 'y', 'z') if k in _vv)
+if _hst: tpl = tpl.replace('<section class="hero" style="', '<section class="hero" style="%s' % _hst, 1)
 # a logo over every banner video (the same place, size and see-through for all of them)
 _wm = _tb.get('wm') or {}
 if _wm.get('on'):
@@ -254,6 +270,9 @@ if _wm.get('on'):
 if _hb > 0: tpl = tpl.replace('<section class="hero" style="', '<section class="hero" data-blur style="--hb:%s;' % ('%g' % round(_hb, 2)), 1)
 if _tb.get('name_line') is False: tpl = tpl.replace('<section class="hero"', '<section class="hero" data-noline', 1)   # no line under the name
 if _tb.get('title_line') is True: tpl = tpl.replace('<section class="hero"', '<section class="hero" data-tline', 1)   # a drawn line under the title
+if _vv.get('z', 1) < 1: tpl = tpl.replace('<section class="hero"', '<section class="hero" data-zo', 1)
+# (added last: the lines above add to style="..." right after class="hero")
+if data['videos']['hero']['m'] != 'main' and d.get('hero_video'): tpl = tpl.replace('<section class="hero"', '<section class="hero" data-pick', 1)   # zoomed out: a blurred picture fills around the video
 # how the banner title and the name arrive (letter animations), and how long after the title the name starts
 _KA = ('blur', 'type', 'drop', 'wave', 'zoom', 'fade', 'none')
 _ta, _na = _tb.get('title_anim'), _tb.get('name_anim')

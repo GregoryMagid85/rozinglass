@@ -10,6 +10,15 @@
   window.rgRich = rich;
   function rep(s, a, b) { return s.split(a).join(b); }
   function base(p) { return p.split('/').pop().replace(/\.[^.]*$/, ''); }
+  /* how a banner video sits in the banner (never changes the file): fx / fy the point in view (0-100 %), zoom 0.5-3; old "focus" words still work */
+  function vview(o) {
+    var out = {}, num = function (k, lo, hi) { var x = o[k]; return typeof x === 'number' && isFinite(x) ? Math.max(lo, Math.min(hi, x)) : null; };
+    var y = num('fy', 0, 100); if (y === null) { y = { top: 0, upper: 25, lower: 75, bottom: 100 }[o.focus]; if (y === undefined) y = null; }
+    if (y !== null && y !== 50) out.y = Math.round(y * 10) / 10 + '%';
+    var x = num('fx', 0, 100); if (x !== null && x !== 50) out.x = Math.round(x * 10) / 10 + '%';
+    var z = num('zoom', 0.5, 3); if (z !== null && Math.abs(z - 1) > 0.001) out.z = Math.round(z * 100) / 100;
+    return out;
+  }
   function cmp(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
   function clone(x) { return JSON.parse(JSON.stringify(x == null ? null : x)); }
   function strip(p) { return String(p || '').replace(/^\/+/, ''); }
@@ -83,8 +92,7 @@
     function vres(src) { src = String(src || '').trim(); var m = /^edit:([\w-]+)$/.exec(src); if (!m) return src; var ed = EDITS[m[1]]; return ed && ed.clips && ed.clips[0] ? String(ed.clips[0].src || '').trim() : ''; }
     function vlist(k) {
       var L = (VIDS.lists || {})[k] || {};
-      var FY = { top: '0%', upper: '25%', lower: '75%', bottom: '100%' };
-      var items = (L.items || []).filter(function (i) { return String(i.src || '').trim(); }).map(function (i, n) { var x = { n: String(i.name || '').trim() || 'Video ' + (n + 1), s: vres(i.src) }; if (i.off) x.o = 1; if (FY[i.focus]) x.y = FY[i.focus]; if (typeof i.zoom === 'number' && i.zoom > 1) x.z = Math.round(Math.min(2, i.zoom) * 100) / 100; return x; });
+      var items = (L.items || []).filter(function (i) { return String(i.src || '').trim(); }).map(function (i, n) { var x = { n: String(i.name || '').trim() || 'Video ' + (n + 1), s: vres(i.src) }; if (i.off) x.o = 1; return Object.assign(x, vview(i)); });
       var rules = (L.rules || []).filter(function (r) { return r.item; }).map(function (r) { var x = { o: r.occasion || '', f: String(r.from || '').slice(0, 10), t: String(r.to || '').slice(0, 10), i: String(r.item || '') }; if (/^\d+$/.test(String(r.before == null ? '' : r.before).trim())) x.b = parseInt(r.before, 10); return x; });
       return { m: ['random', 'order', 'fixed'].indexOf(L.mode) >= 0 ? L.mode : 'main', x: String(L.fixed || ''), items: items, rules: rules,
         mo: L.main_off ? 1 : 0, pl: L.playlist ? 1 : 0, snd: L.sound === false ? 0 : 1 };
@@ -178,14 +186,13 @@
     /* a list of banner videos is on: the site picks the video first (no first frame of the main video) */
     if (data.videos.hero.m !== 'main' && d.hero_video) {
       tpl = tpl.replace(/<video ([^>]*?)poster="[^"]*"([^>]*)><source src="([^"]*)" type="video\/mp4"><\/video>/, function (m, a, b, c) { return '<video ' + a + b + ' data-main="' + c + '"></video>'; });
-      tpl = tpl.replace('<section class="hero" style="background-image:url(' + e(heroImg) + ')', function () { return '<section class="hero" data-pick style="'; });
+      tpl = tpl.replace('<section class="hero" style="background-image:url(' + e(heroImg) + ')', function () { return '<section class="hero" style="'; });   // data-pick is added below, after the style
     }
     /* banner blur (0 sharp ... 1 fully blurred), done by the browser */
-    var hy = { top: '0%', upper: '25%', lower: '75%', bottom: '100%' }[tb.focus];
-    if (hy) tpl = tpl.replace('<section class="hero" style="', function () { return '<section class="hero" style="--hy:' + hy + ';'; });
-    /* how the video fills the banner, and a zoom */
-    var hf = { contain: 'contain', stretch: 'fill' }[tb.fit], hz = Math.max(1, Math.min(2, parseFloat(tb.zoom) || 1));
-    if (hf || hz > 1) tpl = tpl.replace('<section class="hero" style="', function () { return '<section class="hero" style="' + (hf ? '--hfit:' + hf + ';' : '') + (hz > 1 ? '--hz:' + Math.round(hz * 100) / 100 + ';' : ''); });
+    /* the main banner video's place in the banner (the point in view, zoom) and how it fills it */
+    var vv = vview(tb), hf = { contain: 'contain', stretch: 'fill' }[tb.fit];
+    var hst = (hf ? '--hfit:' + hf + ';' : '') + ['x', 'y', 'z'].filter(function (k) { return k in vv; }).map(function (k) { return '--h' + k + ':' + vv[k] + ';'; }).join('');
+    if (hst) tpl = tpl.replace('<section class="hero" style="', function () { return '<section class="hero" style="' + hst; });
     /* a logo over every banner video */
     var wm = tb.wm || {};
     if (wm.on) {
@@ -197,6 +204,8 @@
     if (hb > 0) { var hv = String(Math.round(hb * 100) / 100); tpl = tpl.replace('<section class="hero" style="', function () { return '<section class="hero" data-blur style="--hb:' + hv + ';'; }); }
     if (tb.name_line === false) tpl = tpl.replace('<section class="hero"', '<section class="hero" data-noline');
     if (tb.title_line === true) tpl = tpl.replace('<section class="hero"', '<section class="hero" data-tline');
+    if ((vv.z || 1) < 1) tpl = tpl.replace('<section class="hero"', '<section class="hero" data-zo');
+    if (data.videos.hero.m !== 'main' && d.hero_video) tpl = tpl.replace('<section class="hero"', '<section class="hero" data-pick');
     var KA = ['blur', 'type', 'drop', 'wave', 'zoom', 'fade', 'none'];
     tpl = tpl.replace('<h1 class="kin"', '<h1 class="kin' + (KA.indexOf(tb.title_anim) >= 0 ? ' ka-' + tb.title_anim : '') + '"');
     tpl = tpl.replace('<div class="sub" data-t="hero_name">', '<div class="sub kin' + (KA.indexOf(tb.name_anim) >= 0 ? ' ka-' + tb.name_anim : '') + '" style="--ko:' + ({ together: '.1', after: '1.3' }[tb.name_delay] || '.7') + 's" data-t="hero_name">');
