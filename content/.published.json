@@ -174,6 +174,16 @@
   "he": "איך שומרים על הזכוכית",
   "ru": "Уход за стеклом"
  },
+ "content/pages/home.json|sections/1/body": {
+  "en": "<blockquote class=\"rge-quote\"><p>“Write the words here…”</p><cite>— Name</cite></blockquote>",
+  "he": "<blockquote class=\"rge-quote\"><p>\"כתוב את המילים כאן...\"</p><cite>— שם</cite></blockquote>",
+  "ru": "<blockquote class=\"rge-quote\"><p>«Напишите сюда слова…»</p><cite>— Имя</cite></blockquote>"
+ },
+ "content/pages/home.json|sections/1/heading": {
+  "en": "",
+  "he": "",
+  "ru": ""
+ },
  "content/pages/home.json|title": {
   "en": "Home",
   "he": "בית",
@@ -1175,9 +1185,9 @@
   "ru": "Купили произведение у Ольги? Поделитесь своей историей"
  },
  "content/sections/top_banner.json|hero_name": {
-  "en": "<i>Olga Rozin</i>",
-  "he": "<i>אולגה רוזין</i>",
-  "ru": "<i>Ольга Розин</i>"
+  "en": "<i><b>Olga Rozin</b></i>",
+  "he": "<i><b>אולגה רוז'ין</b></i>",
+  "ru": "<i><b>Ольга Розин</b></i>"
  },
  "content/sections/top_banner.json|hero_title": {
   "en": "Art In Glas",

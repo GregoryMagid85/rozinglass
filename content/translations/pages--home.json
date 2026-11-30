@@ -6,6 +6,18 @@
       "en": "Home",
       "he": "בית",
       "ru": "Главная"
+    },
+    {
+      "id": "sections/1/heading",
+      "en": "",
+      "he": "",
+      "ru": ""
+    },
+    {
+      "id": "sections/1/body",
+      "en": "<blockquote class=\"rge-quote\"><p>“Write the words here…”</p><cite>— Name</cite></blockquote>",
+      "he": "<blockquote class=\"rge-quote\"><p>\"כתוב את המילים כאן...\"</p><cite>— שם</cite></blockquote>",
+      "ru": "<blockquote class=\"rge-quote\"><p>«Напишите сюда слова…»</p><cite>— Имя</cite></blockquote>"
     }
   ]
 }
