@@ -160,6 +160,11 @@ for p in SHOP:
     products.append({'id': p['_slug'], 'title': fl(p, 'title', 'en'), 'price': price if isinstance(price, (int, float)) and price > 0 else None,
                      'image': imgs[0] if imgs else '', 'paypal': (p.get('paypal') or '').strip(), 'status': p.get('status') or 'soon',
                      'desc': [fl(p, 'description', l) for l in LANGS] if fl(p, 'description', 'en') else None})
+# shop settings (editor > Store > settings): hide "coming soon" pieces; the "talk to Olga" pop-up; PayPal for the whole cart
+_sh = SEC.get('shop', {})
+if _sh.get('show_soon') is False: products = [p for p in products if (p['status'] == 'available' and p['price']) or p['status'] == 'sold']
+_pp = str(_sh.get('paypal') or '').strip()
+shop_ui = {'popup': _sh.get('talk_popup') is not False, 'pay': _pp.split('@') if '@' in _pp else re.sub(r'^.*paypal\.me/', '', _pp, flags=re.I).strip('/ ')}
 titles = {}
 for g in GALLERY + SHOP:
     if fl(g, 'title', 'en'): titles[fl(g, 'title', 'en')] = [fl(g, 'title', 'he'), fl(g, 'title', 'ru')]
@@ -174,7 +179,7 @@ c = S['contact']
 data = {'phone': c['phone'], 'whatsapp': re.sub(r'\D', '', c['whatsapp']), 'email': c['email'].split('@'),
         'instagram': c['instagram'], 'facebook': c['facebook'], 'youtube': c['youtube'],
         'first_count': int(S['gallery'].get('first_count') or 8), 'new_badges': S['gallery'].get('new_badges') is not False, 'carousel_seconds': float(S['gallery'].get('carousel_seconds') or 4.2),
-        'gallery': gallery, 'products': products, 'reviews': reviews, 'a11y': {'show': SEC.get('accessibility', {}).get('show') is not False, 'side': 'right' if SEC.get('accessibility', {}).get('side') == 'right' else 'left'}, 'video': vres(SEC.get('chat_assistant', {}).get('video')), 'videos': {'hero': vlist('hero'), 'chat': vlist('chat')}, 'chat_ui': {'icon': str((S.get('chat') or {}).get('voice_icon') or 'wave'), 'color': str((S.get('chat') or {}).get('icon_color') or 'theme')}}
+        'gallery': gallery, 'products': products, 'reviews': reviews, 'a11y': {'show': SEC.get('accessibility', {}).get('show') is not False, 'side': 'right' if SEC.get('accessibility', {}).get('side') == 'right' else 'left'}, 'video': vres(SEC.get('chat_assistant', {}).get('video')), 'videos': {'hero': vlist('hero'), 'chat': vlist('chat')}, 'shop_ui': shop_ui, 'chat_ui': {'icon': str((S.get('chat') or {}).get('voice_icon') or 'wave'), 'color': str((S.get('chat') or {}).get('icon_color') or 'theme')}}
 open(OUT + 'content.js', 'w', encoding='utf8').write('window.RG = ' + json.dumps(data, ensure_ascii=False) + ';\n')
 open(OUT + 'i18n.js', 'w', encoding='utf8').write('window.RG_T = ' + json.dumps(TX, ensure_ascii=False) + ';\nwindow.RG_TITLES = ' + json.dumps(titles, ensure_ascii=False) + ';\nwindow.RG_CV = ' + json.dumps({l: [[list(cv_row(i, l)) for i in CV.get(k) or []] for k in ['education', 'work', 'exhibitions', 'awards']] for l in LANGS}, ensure_ascii=False) + ';\n')
 

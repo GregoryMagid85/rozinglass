@@ -168,6 +168,18 @@
       "en": "Olga Rozin blows a cobalt-blue Kiddush cup with a matching plate in her hot-glass studio: gathering molten glass from the furnace, shaping the cup and the plate on the blowpipe, and the finished set in daylight.",
       "he": "אולגה רוזין נושבת בכוס קידוש בצבע כחול קובלט עם צלחת תואמת בסטודיו שלה לזכוכית חמה: אוספת זכוכית מותכת מהכבשן, מעצבת את הספל והצלחת על צינור הנשיפה והסט המוגמר באור יום.",
       "ru": "Ольга Розин выдувает кобальтово-синюю чашку для Кидуша с помощью подходящей тарелки в своей мастерской горячего стекла: собирает расплавленное стекло из печи, формирует чашку и тарелку на духовой трубке и готовый сервиз при дневном свете."
+    },
+    {
+      "id": "ch_ex_talk_t",
+      "en": "Would you like a piece by Olga?",
+      "he": "רוצים יצירה של אולגה?",
+      "ru": "Хотите работу Ольги?"
+    },
+    {
+      "id": "ch_ex_talk_p",
+      "en": "The online shop isn't open yet. Olga will gladly tell you what's ready now, make something just for you, and give you a price.",
+      "he": "החנות באתר עוד לא פתוחה. אולגה תשמח לספר מה מוכן עכשיו, להכין משהו במיוחד בשבילכם ולתת מחיר.",
+      "ru": "Магазин на сайте ещё не открыт. Ольга с радостью расскажет, что готово сейчас, сделает что-то специально для вас и назовёт цену."
     }
   ]
 }

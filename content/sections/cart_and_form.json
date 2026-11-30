@@ -16,6 +16,7 @@
     "f_err": "Please fill in your name, a valid email address and your message.",
     "f_sending": "Sending…",
     "f_ok": "Thank you, your message was sent. Olga will reply soon.",
-    "f_prev": "Preview only: on the live site this is sent to Olga."
+    "f_prev": "Preview only: on the live site this is sent to Olga.",
+    "pay_all": "Pay for everything with PayPal"
   }
 }

@@ -522,9 +522,10 @@ window.rgPickVideo = function (kind, filesOnly) {
       var btn = ok ? tr('add') : st === 'sold' ? tr('sold') : tr('soon_btn');
       return '<article class="product rv" style="transition-delay:' + (k * 0.12) + 's"><div class="img">' + (p.image ? '<img loading="lazy" src="images/' + esc(p.image) + '-sm.jpg" alt="' + esc(t) + '">' : esc(tr('photo_soon'))) + '</div>' +
         '<h3>' + esc(t) + '</h3>' + (p.desc ? '<p class="desc">' + esc(L === 'he' ? p.desc[1] || p.desc[0] : L === 'ru' ? p.desc[2] || p.desc[0] : p.desc[0]) + '</p>' : '') + line +
-        '<button type="button" class="add" data-add="' + esc(p.id) + '"' + (ok ? '' : ' disabled') + '>' + esc(btn) + '</button></article>';
+        (ok ? '<button type="button" class="add" data-add="' + esc(p.id) + '">' + esc(btn) + '</button>' : st === 'sold' ? '<button type="button" class="add" disabled>' + esc(btn) + '</button>' : '<button type="button" class="add soon-ask" data-talk>' + esc(btn) + '</button>') + '</article>';
     }).join('');
     observe($$('#products .rv'));
+    if (!C.products.length && !PREVIEW && $('#shop')) $('#shop').hidden = true;   // nothing to show: no empty shop
   }
   function drawCart() {
     var items = cart.map(function (id) { return C.products.filter(function (p) { return p.id === id && p.price && (p.status || 'available') === 'available'; })[0]; }).filter(Boolean);
@@ -537,7 +538,22 @@ window.rgPickVideo = function (kind, filesOnly) {
     var lines = items.map(function (p) { return '- ' + p.title + ' (' + money(p.price) + ')'; }).join('\n');
     $('#cart-wa').onclick = function () { window.rgInbox('cart', '', '', 'Order sent by WhatsApp:\n' + lines + '\nTotal: ' + money(total)); };
     $('#cart-wa').href = 'https://wa.me/' + C.whatsapp + '?text=' + encodeURIComponent('Hi Olga, I would like to order from rozinglass.com:\n' + lines + '\nTotal: ' + money(total));
-    var pp = items.length === 1 && items[0].paypal; var b = $('#cart-paypal'); b.hidden = !pp; if (pp) b.href = pp;
+    /* PayPal for the whole cart (editor > Store > settings), else a piece's own PayPal link when it is the only one */
+    var pay = (C.shop_ui || {}).pay, b = $('#cart-paypal'); b.onclick = null;
+    if (pay && pay.length && Array.isArray(pay)) {
+      b.hidden = false; b.href = '#'; b.textContent = tr(items.length > 1 ? 'pay_all' : 'pay_pp') || (items.length > 1 ? 'Pay for everything with PayPal' : 'Pay with PayPal');
+      b.onclick = function (e) {
+        e.preventDefault(); ordering = true;
+        var f = document.createElement('form'); f.method = 'POST'; f.action = 'https://www.paypal.com/cgi-bin/webscr'; f.target = '_blank';
+        var add = function (k, v) { var i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); };
+        add('cmd', '_cart'); add('upload', '1'); add('business', pay.join('@')); add('currency_code', 'ILS'); add('charset', 'utf-8');
+        items.forEach(function (p, k) { add('item_name_' + (k + 1), title(p)); add('amount_' + (k + 1), String(p.price)); });
+        window.rgInbox('cart', '', '', 'Started paying with PayPal:\n' + lines + '\nTotal: ' + money(total));
+        document.body.appendChild(f); f.submit(); setTimeout(function () { f.remove(); }, 1000);
+      };
+    } else if (pay && typeof pay === 'string') {
+      b.hidden = false; b.href = 'https://www.paypal.com/paypalme/' + encodeURIComponent(pay) + '/' + total + 'ILS'; b.textContent = tr(items.length > 1 ? 'pay_all' : 'pay_pp') || 'Pay with PayPal';
+    } else { var pp = items.length === 1 && items[0].paypal; b.hidden = !pp; if (pp) b.href = pp; }
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-add]'); if (a && !a.disabled) { cart.push(a.dataset.add); saveCart(); drawCart(); toast(tr('added')); }
@@ -549,6 +565,11 @@ window.rgPickVideo = function (kind, filesOnly) {
   function cartClosed() { if (cart.length && !ordering && window.rgShowExit) setTimeout(function () { window.rgShowExit('cart'); }, 450); }
   $('#cart .x').addEventListener('click', cartClosed);
   $('#scrim').addEventListener('click', cartClosed);
+  /* nothing can be bought yet (and the cart is empty): the cart opens "Talk to Olga" instead (editor > Store > settings) */
+  function canBuy() { return C.products.some(function (p) { return p.price && (p.status || 'available') === 'available'; }); }
+  function talk() { return (C.shop_ui || {}).popup !== false && window.rgShowExit && window.rgShowExit('talk'); }
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-talk]') && !talk() && window.rgOpenChat) window.rgOpenChat(); });
+  $('#open-cart').addEventListener('click', function (e) { if (!cart.length && !canBuy() && talk()) e.stopImmediatePropagation(); }, true);
   $('#open-cart').addEventListener('click', function () { closeAll(); lastFocus = this; $('#cart').hidden = false; $('#scrim').hidden = false; lock(true); $('#cart .x').focus(); });
   $('#cart .x').addEventListener('click', closeAll);
   $('#scrim').addEventListener('click', closeAll);

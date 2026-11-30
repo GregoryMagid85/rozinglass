@@ -27,7 +27,9 @@
     "ch_q5": "How do I care for glass?",
     "ch_q6": "Tell me when new pieces are ready",
     "ch_q7": "I'd like to leave a message for Olga",
-    "ch_vid_desc": "Olga Rozin blows a cobalt-blue Kiddush cup with a matching plate in her hot-glass studio: gathering molten glass from the furnace, shaping the cup and the plate on the blowpipe, and the finished set in daylight."
+    "ch_vid_desc": "Olga Rozin blows a cobalt-blue Kiddush cup with a matching plate in her hot-glass studio: gathering molten glass from the furnace, shaping the cup and the plate on the blowpipe, and the finished set in daylight.",
+    "ch_ex_talk_t": "Would you like a piece by Olga?",
+    "ch_ex_talk_p": "The online shop isn't open yet. Olga will gladly tell you what's ready now, make something just for you, and give you a price."
   },
   "video": "images/media/olga-working-chat-video.mp4"
 }

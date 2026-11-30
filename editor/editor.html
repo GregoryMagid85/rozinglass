@@ -631,12 +631,21 @@ function editPiece(k,redraw,shop){
 function openShop(){
   mgr('Store',body=>{
     const draw=()=>{const items=Object.keys(C).filter(k=>k.startsWith('content/shop/'));
-      body.innerHTML=`<div class="tool"><button class="btn blue" id="add">+ Add piece for sale</button><button class="btn blue" id="set" style="padding:11px 14px" aria-label="Store texts">${ICON.gear.replace('<svg','<svg width="20" height="20" fill="#fff"')}</button></div>
+      const SK='content/sections/shop.json',sh=C[SK]=C[SK]||{texts:{}},buy=items.some(k=>!C[k].hidden&&C[k].status==='available'&&C[k].price),soonN=items.filter(k=>!C[k].hidden&&!(C[k].status==='available'&&C[k].price)&&C[k].status!=='sold').length;
+      body.innerHTML=`<div class="card"><h3>Shop settings</h3><div class="in">
+        <div class="sw"><span>Show the shop on the site<br><small style="color:var(--sheet-mute)">Off: the shop part, its menu link and the cart icon are hidden.</small></span><button class="toggle ${sh.show!==false?'on':''}" data-sw="show"></button></div>
+        <div class="sw"><span>Show "Coming soon" pieces<br><small style="color:var(--sheet-mute)">${soonN} piece${soonN===1?'':'s'} without a price yet. Off: only pieces for sale (and sold ones) show. If none are left, the shop part is hidden.</small></span><button class="toggle ${sh.show_soon!==false?'on':''}" data-sw="show_soon"></button></div>
+        <div class="sw"><span>"Talk to Olga" pop-up when nothing is for sale<br><small style="color:var(--sheet-mute)">The cart icon and the "Coming soon" buttons open a window: chat, talk by voice, call-back or call Olga. ${buy?'Now there are pieces for sale, so the cart opens normally.':'Now nothing is for sale, so this is what visitors get.'}</small></span><button class="toggle ${sh.talk_popup!==false?'on':''}" data-sw="talk_popup"></button></div>
+        <div class="field" style="margin-top:10px"><label>PayPal, to pay for the whole cart at once <small>Olga's PayPal email, or her PayPal.me name</small></label><input type="text" id="ppay" value="${esc(sh.paypal||'')}" placeholder="e.g. paypal.me/olgarozin" autocomplete="off" spellcheck="false"><p class="hint" style="margin:4px 0 0">Empty: only a piece with its own PayPal link can be paid alone; the whole cart is sent to Olga on WhatsApp.</p></div>
+        <p class="hint" style="margin-bottom:0">To hide one piece, press its eye below.</p></div></div>
+      <div class="tool"><button class="btn blue" id="add">+ Add piece for sale</button><button class="btn blue" id="set" style="padding:11px 14px" aria-label="Store texts">${ICON.gear.replace('<svg','<svg width="20" height="20" fill="#fff"')}</button></div>
       <div class="grid">${items.map(k=>{const p=C[k];return `<div class="gcard ${p.hidden?'hidden':''}" data-k="${k}"><div class="ph" style="${bg((p.images||[])[0])}">${(p.images||[]).length?'':'<span style="position:absolute;inset:0;display:grid;place-items:center;color:#8a909c;font-size:13px">No photo yet</span>'}</div>
        <div class="nm">${esc(p.title_en||'New piece')}</div><div class="meta"><span class="status st-${p.status}">${({available:'Available',sold:'Sold',soon:'Coming soon'})[p.status]}</span> ${p.price?'₪'+p.price:''}</div>
        <div class="ic"><span></span><button data-a="hide">${p.hidden?ICON.eyeoff:ICON.eye}</button><button data-a="edit">${ICON.pen}</button><button data-a="del">${ICON.trash}</button></div></div>`}).join('')}</div>`;
       $('#add',body).onclick=()=>editPiece(null,draw,true);
       $('#set',body).onclick=()=>formScreen('Store · texts','shop');
+      body.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const k=b.dataset.sw;if(sh[k]===false)delete sh[k];else sh[k]=false;saved();draw()});
+      $('#ppay',body).onchange=e=>{const v=e.target.value.trim();if(v&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)&&!/^(https?:\/\/)?(www\.)?paypal\.me\/[\w.-]+\/?$/i.test(v)&&!/^[\w.-]{3,}$/.test(v)){toast('Write the PayPal email, or the PayPal.me name (for example paypal.me/olgarozin).');return}if(v)sh.paypal=v;else delete sh.paypal;saved();draw()};
       body.querySelectorAll('.gcard').forEach(c=>{const k=c.dataset.k,p=C[k];c.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
         if(a==='hide'){p.hidden=!p.hidden;saved();draw()}
         if(a==='edit')editPiece(k,draw,true);

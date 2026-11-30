@@ -137,6 +137,11 @@
       return { id: p._slug, title: fl(p, 'title', 'en'), price: typeof price === 'number' && price > 0 ? price : null, image: imgs[0] || '', paypal: String(p.paypal || '').trim(),
         status: p.status || 'soon', desc: fl(p, 'description', 'en') ? LANGS.map(function (x) { return fl(p, 'description', x); }) : null };
     });
+    /* shop settings: hide "coming soon" pieces; the "talk to Olga" pop-up; PayPal for the whole cart */
+    var SH = SEC.shop || {};
+    if (SH.show_soon === false) products = products.filter(function (p) { return (p.status === 'available' && p.price) || p.status === 'sold'; });
+    var PP = String(SH.paypal || '').trim();
+    var shop_ui = { popup: SH.talk_popup !== false, pay: PP.indexOf('@') >= 0 ? PP.split('@') : PP.replace(/^.*paypal\.me\//i, '').replace(/^[\/ ]+|[\/ ]+$/g, '') };
     var titles = {};
     GALLERY.concat(SHOP).forEach(function (g) { var t = fl(g, 'title', 'en'); if (t) titles[t] = [fl(g, 'title', 'he'), fl(g, 'title', 'ru')]; });
     /* kind words (testimonials): shown ones with consent; stars stay private */
@@ -151,7 +156,7 @@
     var data = { phone: c.phone, whatsapp: String(c.whatsapp || '').replace(/\D/g, ''), email: String(c.email || '').split('@'),
       instagram: c.instagram, facebook: c.facebook, youtube: c.youtube,
       first_count: parseInt(S.gallery.first_count, 10) || 8, new_badges: S.gallery.new_badges !== false, carousel_seconds: parseFloat(S.gallery.carousel_seconds) || 4.2,
-      gallery: gallery, products: products, reviews: reviews, a11y: { show: (SEC.accessibility || {}).show !== false, side: (SEC.accessibility || {}).side === 'right' ? 'right' : 'left' }, video: vres((SEC.chat_assistant || {}).video), videos: { hero: vlist('hero'), chat: vlist('chat') }, chat_ui: { icon: String((S.chat || {}).voice_icon || 'wave'), color: String((S.chat || {}).icon_color || 'theme') } };
+      gallery: gallery, products: products, reviews: reviews, a11y: { show: (SEC.accessibility || {}).show !== false, side: (SEC.accessibility || {}).side === 'right' ? 'right' : 'left' }, video: vres((SEC.chat_assistant || {}).video), videos: { hero: vlist('hero'), chat: vlist('chat') }, shop_ui: shop_ui, chat_ui: { icon: String((S.chat || {}).voice_icon || 'wave'), color: String((S.chat || {}).icon_color || 'theme') } };
     if (/^\/?images\/media\//.test(data.video)) media(data.video);
     ['hero', 'chat'].forEach(function (k) { data.videos[k].items.forEach(function (i) { if (/^\/?(images\/)?media\//.test(i.s)) i.s = media(i.s); }); });
 

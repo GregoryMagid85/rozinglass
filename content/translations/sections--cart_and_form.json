@@ -102,6 +102,12 @@
       "en": "Preview only: on the live site this is sent to Olga.",
       "he": "תצוגה מקדימה בלבד: באתר החי ההודעה נשלחת לאולגה.",
       "ru": "Только предпросмотр: на сайте сообщение уйдёт Ольге."
+    },
+    {
+      "id": "pay_all",
+      "en": "Pay for everything with PayPal",
+      "he": "תשלום על הכול ב-PayPal",
+      "ru": "Оплатить всё через PayPal"
     }
   ]
 }

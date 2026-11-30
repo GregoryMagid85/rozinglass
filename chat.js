@@ -355,8 +355,8 @@ function inHours() {
 let exitKind = 'leave';
 function fillExit() {
   ex.dir = LANG === 'he' ? 'rtl' : 'ltr';
-  $('rg-ex-t').textContent = exitKind === 'cart' ? t.ex_cart_t : t.ex_t;
-  $('rg-ex-p').textContent = exitKind === 'cart' ? t.ex_cart_p : t.ex_p;
+  $('rg-ex-t').textContent = exitKind === 'cart' ? t.ex_cart_t : exitKind === 'talk' ? (t.ex_talk_t || t.ex_t) : t.ex_t;
+  $('rg-ex-p').textContent = exitKind === 'cart' ? t.ex_cart_p : exitKind === 'talk' ? (t.ex_talk_p || t.ex_p) : t.ex_p;
   $('rg-ex-voice').querySelector('span').textContent = t.ex_voice;
   $('rg-ex-chat').querySelector('span').textContent = t.ex_chat;
   $('rg-ex-chat').style.display = exitKind === 'cart' ? 'none' : 'flex';
@@ -372,8 +372,8 @@ function fillExit() {
 let exitCount = Number(sstore('rg-exit-count') || 0), lastExit = 0, viaBack = false;
 function showExit(back, kind) {
   if (window.RG_PREVIEW || isBot || panel.classList.contains('open') || ex.classList.contains('open')) return false;
-  if ((kind !== 'cart' && Date.now() - lastExit < 45000) || exitCount >= 4) return false;
-  exitCount++; sstore('rg-exit-count', String(exitCount)); lastExit = Date.now(); viaBack = !!back; exitKind = kind || 'leave';
+  if (kind !== 'talk' && ((kind !== 'cart' && Date.now() - lastExit < 45000) || exitCount >= 4)) return false;
+  if (kind !== 'talk') { exitCount++; sstore('rg-exit-count', String(exitCount)); } lastExit = Date.now(); viaBack = !!back; exitKind = kind || 'leave';
   fillExit(); ex.classList.add('open'); return true;
 }
 window.rgShowExit = (kind) => showExit(false, kind);
