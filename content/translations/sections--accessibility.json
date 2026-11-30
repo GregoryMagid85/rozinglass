@@ -1,0 +1,83 @@
+{
+  "of": "Accessibility",
+  "items": [
+    {
+      "id": "a11y_btn",
+      "en": "Accessibility",
+      "he": "נְגִישׁוּת",
+      "ru": "Доступность"
+    },
+    {
+      "id": "a11y_title",
+      "en": "Accessibility",
+      "he": "נְגִישׁוּת",
+      "ru": "Доступность"
+    },
+    {
+      "id": "a11y_bigger",
+      "en": "Bigger text",
+      "he": "טקסט גדול יותר",
+      "ru": "Текст большего размера"
+    },
+    {
+      "id": "a11y_smaller",
+      "en": "Smaller text",
+      "he": "טקסט קטן יותר",
+      "ru": "Меньший текст"
+    },
+    {
+      "id": "a11y_contrast",
+      "en": "High contrast",
+      "he": "ניגודיות גבוהה",
+      "ru": "Высокая контрастность"
+    },
+    {
+      "id": "a11y_gray",
+      "en": "Black and white",
+      "he": "שחור ולבן",
+      "ru": "Черное и белое"
+    },
+    {
+      "id": "a11y_links",
+      "en": "Highlight links",
+      "he": "הדגש קישורים",
+      "ru": "Выделить ссылки"
+    },
+    {
+      "id": "a11y_font",
+      "en": "Readable font",
+      "he": "גופן קריא",
+      "ru": "Читабельный шрифт"
+    },
+    {
+      "id": "a11y_spacing",
+      "en": "More space between lines",
+      "he": "יותר מרווח בין השורות",
+      "ru": "Больше места между строками"
+    },
+    {
+      "id": "a11y_still",
+      "en": "Stop animations",
+      "he": "תפסיקי אנימציות",
+      "ru": "Остановить анимацию"
+    },
+    {
+      "id": "a11y_cursor",
+      "en": "Big cursor",
+      "he": "סמן גדול",
+      "ru": "Большой курсор"
+    },
+    {
+      "id": "a11y_reset",
+      "en": "Reset",
+      "he": "אִתחוּל",
+      "ru": "Перезагрузить"
+    },
+    {
+      "id": "a11y_statement",
+      "en": "Accessibility statement",
+      "he": "הצהרת נגישות",
+      "ru": "Заявление о доступности"
+    }
+  ]
+}
