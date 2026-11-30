@@ -519,7 +519,7 @@ function sheet(html,bind){const v=document.createElement('div');v.className='vei
 function confirmSheet(title,text,btn,fn){sheet(`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="acts"><button class="btn link" data-c>Cancel</button><button class="btn danger" data-y>${esc(btn)}</button></div>`,(s,close)=>{$('[data-c]',s).onclick=close;$('[data-y]',s).onclick=()=>{close();fn()}})}
 
 /* ---------- Pages ---------- */
-const BLOCKNAME={banner:'Top banner',statement:'Artist statement',gallery:'Gallery',shop:'Order (shop)',custom:'Custom pieces',reviews:'Kind words (reviews)',experience:'Education & Experience',contact:'Contact'};
+const BLOCKNAME={banner:'Top banner',statement:'Artist statement',gallery:'Gallery',shop:'Order (shop)',custom:'Custom pieces',reviews:'Kind words (reviews)',experience:'About Olga (CV)',contact:'Contact'};
 const PAGES={title:'Pages',render(el){
   const home=C['content/pages/home.json'];
   const extra=Object.keys(C).filter(k=>k.startsWith('content/pages/')&&!k.endsWith('/home.json'));
@@ -729,7 +729,7 @@ function timeline(lang0){
   const lists=[['education','Education'],['work','Teaching & studio work'],['exhibitions','Selected exhibitions'],['awards','Awards and honors']];
   let cur='education',lang=lang0&&CVLANG[lang0]?lang0:'en';
   const commit=msg=>{C[CVF]=d;C[CVTR]=tr;saved(msg)};
-  mgr('Education & Experience',body=>{
+  mgr('About Olga (CV)',body=>{
     const draw=()=>{const en=lang==='en';
      body.innerHTML=`<div class="chips" style="margin-bottom:12px">${Object.keys(CVLANG).map(l=>`<button class="chip ${lang===l?'on':''}" data-lang="${l}">${CVLANG[l]}</button>`).join('')}</div>
      ${en?'':`<p class="hint" style="margin:0 0 12px">The ${lang==='he'?'Hebrew':'Russian'} of each line. Lines are added, moved and deleted in English. Press a line to fix its translation. Lines marked <i>auto</i> are translated when you Publish.</p>`}
@@ -807,7 +807,7 @@ function siteHTML(ctl){
    gallery:`<h3>${esc(ga.texts.ga_title)}</h3><div class="ln"></div><div class="g">${pieces.slice(0,ga.first_count||8).map(p=>`<span><div style="${bg((p.images||[])[0])}"></div>${esc(p.title_en)}</span>`).join('')}</div><span class="btnx">${esc((ga.texts.more||'').replace('{n}',pieces.length))}</span>`,
    shop:`<h3>${esc(sh.texts.sh_title)}</h3><div class="ln"></div><p>${esc(sh.texts.sh_sub)}</p>`,
    custom:`<h3>${esc(cu.texts.cu_title)}</h3><div class="ln"></div><p>${esc(cu.texts.cu_text)}</p><span class="btnx">${esc(cu.texts.cu_btn)}</span>`,
-   experience:`<h3>Education &amp; Experience</h3><div class="ln"></div><p style="font-size:13px">${SEC('education_and_experience').education.slice(0,3).map(r=>`<b>${esc(r.year)}</b> ${esc(r.text)}`).join('<br>')}…</p>`,
+   experience:`<h3>CV</h3><div class="ln"></div><p style="font-size:13px">${SEC('education_and_experience').education.slice(0,3).map(r=>`<b>${esc(r.year)}</b> ${esc(r.text)}`).join('<br>')}…</p>`,
    contact:`<h3>${esc(co.texts.co_title)}</h3><div class="ln"></div><p>${esc(co.details.phone)}<br>${esc(co.texts.co_studio_t)}</p>`};
   let alt=false;
   return `<div class="site" style="--accent:${hexOf(s.accent)};--hl:${hexOf(s.highlight)};--hf:'${s.heading_font}';--bf:'${s.body_font}'"><div class="nav"><img src="${thumb(mf.logo)}" alt=""><span>☰</span></div><div class="hero secwrap" style="${bg(tb.photo)}">${ctl?'<div class="sc"><button data-hero>Edit text &amp; background</button></div>':''}<h2>${esc(tb.texts.hero_title)}</h2><p>${esc(tb.texts.hero_name)}</p></div>
@@ -1241,7 +1241,7 @@ function rvQR(el,url){
 /* ---------- Visitors ---------- */
 /* the few things worth knowing right now, in plain words (most useful first, at most three) */
 function tips(V,PREV,hs,H,src,ext,pcs,lang,dev,chat,avg){
-  const N=V.length,out=[],pct=(a,b)=>Math.round(a/Math.max(1,b)*100),NM={banner:'the banner',statement:'Artist statement',gallery:'the Gallery',shop:'the shop (Order)',custom:'Custom pieces',reviews:'Kind words',experience:'Education & Experience',contact:'Contact'};
+  const N=V.length,out=[],pct=(a,b)=>Math.round(a/Math.max(1,b)*100),NM={banner:'the banner',statement:'Artist statement',gallery:'the Gallery',shop:'the shop (Order)',custom:'Custom pieces',reviews:'Kind words',experience:'About Olga (CV)',contact:'Contact'};
   const SRC={youtube:'YouTube',instagram:'Instagram',facebook:'Facebook',whatsapp:'WhatsApp',google:'Google search',tiktok:'TikTok',direct:'direct visits'};
   if(N<15)return `<div class="vtip"><b>Too early for advice</b><span>${N} visit${N===1?'':'s'} so far. Suggestions appear here after about 15.</span></div>`;
   // 1. trend against the period before
@@ -1266,7 +1266,7 @@ function tips(V,PREV,hs,H,src,ext,pcs,lang,dev,chat,avg){
   return `<div class="vtips"><h4>What stands out</h4>${top.map(([,t,d,act],i)=>`<div class="vtip"><b>${esc(t)}</b><span>${esc(d)}</span>${act?`<button class="btn ghost vact" data-tip="${i}">${esc(act.label)}</button>`:''}</div>`).join('')}<p class="hint" style="margin:2px 0 6px">Nothing changes until you press a button and confirm. Undo works as usual.</p></div>`;
 }
 function visitors(){
-  const NAMES={banner:'Top banner',statement:'Artist statement',gallery:'Gallery',shop:'Order (shop)',custom:'Custom pieces',reviews:'Kind words',experience:'Education & Experience',contact:'Contact',part:'Other parts'};
+  const NAMES={banner:'Top banner',statement:'Artist statement',gallery:'Gallery',shop:'Order (shop)',custom:'Custom pieces',reviews:'Kind words',experience:'About Olga (CV)',contact:'Contact',part:'Other parts'};
   const SRC={youtube:'YouTube',instagram:'Instagram',facebook:'Facebook',whatsapp:'WhatsApp',google:'Google search',tiktok:'TikTok',bing:'Bing',linkedin:'LinkedIn',pinterest:'Pinterest',telegram:'Telegram',direct:'Direct (typed, bookmark)'};
   const LANGN={en:'English',he:'עברית',ru:'Русский'};
   let days=30,data=null,err='';
@@ -1547,7 +1547,7 @@ $('#bPrev').onclick=()=>{
 };
 
 /* ---------- links and buttons on the page: the words and where they lead ---------- */
-const SECTIONS=[['top','Top of the page'],['statement','Artist statement'],['gallery','Gallery'],['shop','Order (shop)'],['custom','Custom pieces'],['experience','Education & Experience'],['contact','Contact']];
+const SECTIONS=[['top','Top of the page'],['statement','Artist statement'],['gallery','Gallery'],['shop','Order (shop)'],['custom','Custom pieces'],['experience','About Olga (CV)'],['contact','Contact']];
 function linkSheet(o){
   const pages=Object.keys(C).filter(k=>/^content\/pages\/[^/]+\.json$/.test(k)).map(k=>[k.split('/').pop().replace('.json',''),C[k].title_en||'Home']);
   const co=(SEC('contact')||{}).details||{};
