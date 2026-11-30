@@ -421,6 +421,20 @@ def assemble(p, l):
     stubs = ''.join(v for k, v in STUBS.items() if k not in used)
     return '<main id="top"%s>%s\n%s</main>' % ('' if p is HOME else ' class="subpage"', ''.join(out), '<div hidden id="rg-stubs">%s</div>' % stubs if stubs else '')
 
+def custom_code(s, home):
+    """your own code (editor > Settings > Custom code): added to every page, or only the home page, at the end of <head>
+    or of <body>. Each piece can be switched off; nothing else on the site changes, so removing it puts the site back as it was."""
+    for c in (SEC.get('custom_code', {}).get('snippets') or []):
+        code = str(c.get('code') or '').strip()
+        if c.get('on') is False or not code or (c.get('pages') == 'home' and not home): continue
+        mark = '<!-- custom code: %s -->\n' % re.sub(r'-{2,}|[<>]', '', str(c.get('name') or 'code'))[:60]
+        if c.get('where') == 'head': s = s.replace('</head>', mark + code + '\n</head>', 1)
+        else:
+            i = s.rfind('</body>')
+            if i >= 0: s = s[:i] + mark + code + '\n' + s[i:]
+    return s
+
+
 def page(p, l):
     slug = slug_of(p)
     s, dt = tpl, TX[l]
@@ -470,6 +484,7 @@ def page(p, l):
         s = s.replace('</nav>\n    <div class="right">', links + '</nav>\n    <div class="right">', 1)
         s = re.sub(r'(<ul class="menu-list">.*?)(\n    </ul>)', lambda m: m.group(1) + ''.join('<li>%s</li>' % a for a in re.findall(r'<a [^>]*>.*?</a>', links)) + m.group(2), s, count=1, flags=re.S)
         s = re.sub(r'(<footer>\s*<nav aria-label="Footer">.*?)(</nav>)', lambda m: m.group(1) + links + m.group(2), s, count=1, flags=re.S)
+    s = custom_code(s, p is HOME)
     out = OUT + path(l, slug) + 'index.html'
     os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, 'w', encoding='utf8').write(s)

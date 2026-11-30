@@ -331,6 +331,15 @@
       s = s.replace(/(<footer>\s*<nav aria-label="Footer">[\s\S]*?)(<\/nav>)/, function (m, a, b) { return a + links + b; });
     }
 
+    /* your own code (Settings > Custom code), as build.py adds it; in the editor's preview only the pieces marked "run in the preview" */
+    ((SEC.custom_code || {}).snippets || []).forEach(function (c) {
+      var code = String(c.code || '').trim();
+      if (c.on === false || !code || (c.pages === 'home' && p !== HOME) || (o.ctl && !c.preview)) return;
+      var mark = '<!-- custom code: ' + String(c.name || 'code').replace(/-{2,}|[<>]/g, '').slice(0, 60) + ' -->\n';
+      if (c.where === 'head') s = s.replace('</head>', function () { return mark + code + '\n</head>'; });
+      else { var i = s.lastIndexOf('</body>'); if (i >= 0) s = s.slice(0, i) + mark + code + '\n' + s.slice(i); }
+    });
+
     /* ---------- preview only: no analytics, data inline, photos that aren't published yet still show ---------- */
     s = s.replace(/<script async src="https:\/\/www\.googletagmanager\.com[^>]*><\/script>\n?/, '').replace(/<script>window\.dataLayer[\s\S]*?<\/script>\n?/, '');
     var esc = function (x) { return JSON.stringify(x).replace(/</g, '\\u003c'); };

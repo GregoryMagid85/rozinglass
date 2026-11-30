@@ -178,6 +178,9 @@ input,textarea,select{font:inherit}
 .dtop .ur button{width:34px;height:34px;border-radius:4px;color:#d7dbe0;font-size:18px}
 .dtop .ur button:disabled{opacity:.3}
 .dtop .st{color:#8d939b;font-size:13px;margin:0 12px}
+.dtop .elb{color:#fff;background:rgba(255,255,255,.1);border-radius:4px;padding:8px 10px;margin-right:8px;font-weight:600}.dtop .elb:hover{background:rgba(255,255,255,.2)}
+.elg{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.elg .row{padding:11px 4px}
+.ccode{width:100%;min-height:160px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:#0f1419;color:#e6edf3;box-sizing:border-box;tab-size:2;white-space:pre}
 .dtop .pub{background:var(--green);color:#fff;padding:9px 18px;border-radius:4px;font-weight:600;display:flex;align-items:center;gap:6px}
 .burger{width:38px;height:38px;border-radius:6px;display:grid;place-items:center;color:#fff;background:var(--blue);position:relative}
 .burger .dotn{position:absolute;right:-5px;top:-5px;background:var(--red);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center}
@@ -833,8 +836,8 @@ function fontsScreen(){
 
 /* ---------- Settings ---------- */
 const SETTINGS={title:'Settings',render(el){
-  el.innerHTML=`<div class="tiles"><button class="tile small" id="a">Contact details</button><button class="tile small" id="b">Menu &amp; footer words</button><button class="tile small" id="c">Cart &amp; form words</button><button class="tile small" id="d">Languages</button><button class="tile small" id="e">${ICON.stats}Visitors</button><button class="tile small" id="fl">Files</button><button class="tile small" id="g">Earlier versions</button><button class="tile small" id="h">Chat assistant</button><button class="tile small" id="i">Messages</button><button class="tile small" id="kw">Kind words (reviews)</button><button class="tile small" id="ax">Accessibility</button><button class="tile small" id="vdo">Videos</button><button class="tile small" id="pb">Problems &amp; chats</button></div>`;
-  $('#kw').onclick=reviewsScreen;$('#vdo').onclick=()=>videosScreen();$('#pb').onclick=()=>problemsScreen();$('#ax').onclick=a11yScreen;$('#g').onclick=versions;$('#h').onclick=chatScreen;$('#i').onclick=messages;$('#fl').onclick=()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.');
+  el.innerHTML=`<div class="tiles"><button class="tile small" id="a">Contact details</button><button class="tile small" id="b">Menu &amp; footer words</button><button class="tile small" id="c">Cart &amp; form words</button><button class="tile small" id="d">Languages</button><button class="tile small" id="e">${ICON.stats}Visitors</button><button class="tile small" id="fl">Files</button><button class="tile small" id="g">Earlier versions</button><button class="tile small" id="h">Chat assistant</button><button class="tile small" id="i">Messages</button><button class="tile small" id="kw">Kind words (reviews)</button><button class="tile small" id="ax">Accessibility</button><button class="tile small" id="vdo">Videos</button><button class="tile small" id="pb">Problems &amp; chats</button><button class="tile small" id="cc">Custom code &amp; code review</button><button class="tile small" id="el">🌐 Editor language</button></div>`;
+  $('#kw').onclick=reviewsScreen;$('#vdo').onclick=()=>videosScreen();$('#pb').onclick=()=>problemsScreen();$('#cc').onclick=customCodeScreen;$('#el').onclick=editorLangSheet;$('#ax').onclick=a11yScreen;$('#g').onclick=versions;$('#h').onclick=chatScreen;$('#i').onclick=messages;$('#fl').onclick=()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.');
   $('#a').onclick=contactScreen;$('#b').onclick=()=>formScreen('Menu & footer','menu_and_footer',null);$('#c').onclick=()=>formScreen('Cart & form','cart_and_form');
   $('#d').onclick=()=>{const s=C['content/settings.json'];sheet(`<h3>Languages</h3><p>You write in English. Hebrew and Russian are translated automatically when you publish. A word you correct by hand stays as you wrote it.</p><div class="sw"><span>Translate automatically</span><button class="toggle ${s.translation.automatic?'on':''}" id="t"></button></div><button class="row" id="fix">${ICON.pen}Check or correct a translation</button>`,(sh,close)=>{$('#t',sh).onclick=e=>{s.translation.automatic=!s.translation.automatic;e.target.classList.toggle('on');saved()};$('#fix',sh).onclick=()=>{close();translations()}})};
   $('#e').onclick=visitors;
@@ -871,7 +874,23 @@ let BASE=snap();
 window.addEventListener('beforeunload',e=>{if(document.querySelector('.mgr .mfoot')){e.preventDefault();e.returnValue=''}});
 $('#bPrev').lastChild.textContent=T('Preview');
 document.querySelector('#bPub span').firstChild.textContent=T('Publish');
-if(LANG==='he'){$('#app').dir='rtl'}
+if(LANG==='he'||LANG==='ar'||LANG==='iw'){$('#app').dir='rtl'}
+/* ---------- the editor in another language: our own words for Russian and Hebrew, Google Translate for the rest
+   (any language Google Translate has). If Google Translate can't load, the editor simply stays in English. ---------- */
+const ELANGS=[['en','English'],['ru','Русский'],['he','עברית'],['uk','Українська'],['ar','العربية'],['fr','Français'],['de','Deutsch'],['es','Español'],['it','Italiano'],['pt','Português'],['pl','Polski'],['ro','Română'],['tr','Türkçe'],['am','አማርኛ'],['ka','ქართული'],['hy','Հայերեն'],['zh-CN','中文'],['ja','日本語'],['ko','한국어'],['hi','हिन्दी'],['th','ไทย'],['nl','Nederlands'],['el','Ελληνικά'],['cs','Čeština'],['hu','Magyar'],['fa','فارسی']];
+const elangName=c=>(ELANGS.find(x=>x[0]===c)||[c,c])[1];
+function editorLangSheet(){sheet(`<h3>Editor language</h3><p>Only the editor changes (buttons, help texts). The site itself is written in English and translated automatically. Languages other than English are translated by Google Translate; if it can't load, the editor stays in English.</p>
+  <div class="elg">${ELANGS.map(([v,l])=>`<button class="row" data-l="${v}">${LANG===v?'✓ ':''}${l}</button>`).join('')}</div>`,(s2)=>s2.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('rge-lang',b.dataset.l)}catch(e){}
+    document.cookie='googtrans='+(b.dataset.l==='en'?'':'/en/'+b.dataset.l)+';path=/'+(b.dataset.l==='en'?';max-age=0':'');location.reload()}))}
+(function gtStart(){if(LANG==='en'){document.cookie='googtrans=;path=/;max-age=0';return}
+  document.documentElement.removeAttribute('translate');document.querySelectorAll('meta[name=google]').forEach(m=>m.remove());
+  document.cookie='googtrans=/en/'+LANG+';path=/';
+  const st=document.createElement('style');st.textContent='.goog-te-banner-frame,iframe.skiptranslate,#goog-gt-tt,.goog-te-balloon-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd{display:none!important}body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:none!important}';document.head.append(st);
+  const g=document.createElement('div');g.id='gt';g.hidden=true;document.body.append(g);
+  window.gtInit=()=>{try{new google.translate.TranslateElement({pageLanguage:'en',autoDisplay:false},'gt')}catch(e){}};
+  const sc=document.createElement('script');sc.src='https://translate.google.com/translate_a/element.js?cb=gtInit';sc.onerror=()=>toast('Google Translate could not load: the editor is in English.');document.head.append(sc)})();
+/* parts that must never be translated: the site preview, what you type, file names */
+new MutationObserver(()=>document.querySelectorAll('.pvbox,#desk,input,textarea,select,code,pre,.vlab,.hint code').forEach(x=>x.classList.contains('notranslate')||x.classList.add('notranslate'))).observe(document.body,{childList:true,subtree:true});
 
 /* ---------- desktop top bar, like SITE123 on a computer ---------- */
 let DEV='desktop';
@@ -882,16 +901,17 @@ function drawTop(){
    <img src="${thumb(SEC('menu_and_footer').logo)}" alt="" style="height:30px;margin-right:6px"><b style="margin-right:14px;color:#fff">Rozin Glass Editor</b>
    <button data-m="pages">${T('Pages')}</button><button data-m="gallery">${T('Gallery')}</button><button data-m="store">${T('Store')}</button><button data-m="files">Files</button>
    <div class="dm"><button>${T('Design')} ▾</button><div class="menu"><button data-m="colors">${T('Colors')}</button><button data-m="fonts">${T('Fonts')}</button><button data-m="logo">${T('Logo & tab icon')}</button><button data-m="motion">Animations &amp; lines</button></div></div>
-   <div class="dm"><button>${T('Settings')} ▾</button><div class="menu"><button data-m="contact">${T('Contact details')}</button><button data-m="menuwords">Menu &amp; footer words</button><button data-m="cart">Cart &amp; form words</button><button data-m="langs">${T('Languages')}</button><button data-m="files">Files (photos &amp; videos)</button><button data-m="videos">Videos (lists, holidays, editing)</button><button data-m="problems">Problems &amp; chats</button><button data-m="versions">${T('Earlier versions')}</button><button data-m="chat">${T('Chat assistant')}</button></div></div>
+   <div class="dm"><button>${T('Settings')} ▾</button><div class="menu"><button data-m="contact">${T('Contact details')}</button><button data-m="menuwords">Menu &amp; footer words</button><button data-m="cart">Cart &amp; form words</button><button data-m="langs">${T('Languages')}</button><button data-m="files">Files (photos &amp; videos)</button><button data-m="videos">Videos (lists, holidays, editing)</button><button data-m="problems">Problems &amp; chats</button><button data-m="reviews">Kind words (reviews)</button><button data-m="a11y">Accessibility</button><button data-m="code">Custom code &amp; code review</button><button data-m="versions">${T('Earlier versions')}</button><button data-m="chat">${T('Chat assistant')}</button></div></div>
    <span class="sp"></span>
    <div class="dev"><button class="${DEV==='desktop'?'on':''}" data-dev="desktop">🖥 Computer</button><button class="${DEV==='phone'?'on':''}" data-dev="phone">📱 Phone</button></div>
    <span class="sp"></span>${LIVE?'':'<span class="demo">Demo · nothing is saved</span>'}
    <div class="ur"><button ${canU?'':'disabled'} onclick="undo()" title="Undo">↶</button><button ${canR?'':'disabled'} onclick="redo()" title="Redo">↷</button></div>
    <span class="st">${pending?'Saved, not live yet':'All live'}</span>
+   <button class="elb notranslate" onclick="editorLangSheet()" title="Editor language">🌐 ${LANG.split('-')[0].toUpperCase()}</button>
    <button class="pub" onclick="$('#bPub').click()">📣 ${T('Publish')}<span class="badge ${pending?'':'hide'}" id="dPubN">${pending}</span></button>`;
   d.querySelectorAll('.dm>button').forEach(b=>b.onclick=e=>{e.stopPropagation();const o=b.parentNode.classList.contains('open');d.querySelectorAll('.dm').forEach(x=>x.classList.remove('open'));if(!o)b.parentNode.classList.add('open')});
   d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{d.querySelectorAll('.dm').forEach(x=>x.classList.remove('open'));document.querySelectorAll('.mgr').forEach(m=>m.remove());
-    ({pages:()=>{stack.length=1;go(PAGES)},gallery:openGallery,store:openShop,colors:colorsScreen,fonts:fontsScreen,logo:logoScreen,contact:contactScreen,menuwords:()=>formScreen('Menu & footer','menu_and_footer',null),cart:()=>formScreen('Cart & form','cart_and_form'),langs:translations,versions,chat:chatScreen,videos:()=>videosScreen(),problems:()=>problemsScreen(),motion:()=>LIVE?motionScreen():toast('Animations for the whole site.'),files:()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.')})[b.dataset.m]()});
+    ({pages:()=>{stack.length=1;go(PAGES)},gallery:openGallery,store:openShop,colors:colorsScreen,fonts:fontsScreen,logo:logoScreen,contact:contactScreen,menuwords:()=>formScreen('Menu & footer','menu_and_footer',null),cart:()=>formScreen('Cart & form','cart_and_form'),langs:translations,versions,chat:chatScreen,videos:()=>videosScreen(),problems:()=>problemsScreen(),code:customCodeScreen,reviews:reviewsScreen,a11y:a11yScreen,motion:()=>LIVE?motionScreen():toast('Animations for the whole site.'),files:()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.')})[b.dataset.m]()});
   d.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{DEV=b.dataset.dev;drawTop();renderDesk()});
 }
 document.addEventListener('click',()=>document.querySelectorAll('.dtop .dm').forEach(x=>x.classList.remove('open')));
@@ -916,13 +936,13 @@ function openMenu(){
   sheet(`<h3>Menu</h3>
    <button class="row" id="m1"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>${T('Messages')}${unread()?` <span class="badge" style="background:var(--blue);color:#fff">${unread()}</span>`:''}</button>
    <button class="row" id="m2">${ICON.stats.replace('<svg','<svg fill="none" stroke="currentColor"')}${T('Visitors')}</button>
-   <button class="row" id="m3"><svg viewBox="0 0 24 24"><path d="M3 5h12M9 3v2c0 5-3 9-6 10M6 9c1 3 4 5 8 6M13 21l4-9 4 9M14.5 18h5"/></svg>${T('Editor language')} · ${({en:'English',ru:'Русский',he:'עברית'})[LANG]}</button>
+   <button class="row" id="m3"><svg viewBox="0 0 24 24"><path d="M3 5h12M9 3v2c0 5-3 9-6 10M6 9c1 3 4 5 8 6M13 21l4-9 4 9M14.5 18h5"/></svg>${T('Editor language')} · ${elangName(LANG)}</button>
    <button class="row" id="m7"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Look · ${({dark:'Dark',light:'Light',night:'Night'})[LOOK()]}</button>
    <button class="row" id="m4"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>${T('Open my site')}</button>
    <button class="row" id="m5"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>${T('Help')}</button>
    <button class="row red" id="m6"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>${T('Sign out')}</button>`,(s,close)=>{
    $('#m1',s).onclick=()=>{close();messages()};$('#m2',s).onclick=()=>{close();visitors()};
-   $('#m3',s).onclick=()=>{close();sheet(`<h3>${T('Editor language')}</h3><p>Only the editor's buttons change. The site is always written in English and translated automatically.</p>${[['en','English'],['ru','Русский'],['he','עברית']].map(([v,l])=>`<button class="row" data-l="${v}">${LANG===v?'✓ ':''}${l}</button>`).join('')}`,(s2,c2)=>s2.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('rge-lang',b.dataset.l)}catch(e){}location.reload()}))};
+   $('#m3',s).onclick=()=>{close();editorLangSheet()};
    $('#m4',s).onclick=()=>{close();LIVE?open(siteUrl(),'_blank'):toast('Opens the site in a new tab.')};
    $('#m7',s).onclick=()=>{close();sheet(`<h3>Look of the editor</h3><p>Only for you, on this device. The website does not change.</p>${[['dark','Dark','dark panels, white windows'],['light','Light','light everywhere'],['night','Night','dark everywhere, easier on the eyes at night']].map(([v,l,d])=>`<button class="row" data-l="${v}"><b>${l}</b>&nbsp;<small style="color:var(--sheet-mute)">${d}</small>${LOOK()===v?' ✓':''}</button>`).join('')}`,(s2,c2)=>s2.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{setLook(x.dataset.l);c2()}))};
    $('#m5',s).onclick=()=>{close();help()};
@@ -947,6 +967,36 @@ function messages(){if(LIVE&&!messages.loaded){messages.loaded=1;api('/messages?
 }
 function draw0(){draw()}
 
+/* ---------- Custom code: your own code on the site, without changing anything else (like Shopify's custom code / Liquid snippets)
+   Each piece: on or off, at the end of <head> or <body>, every page or only the home page. Switch it off and the site is as before.
+   Plus the site's own code, open for review by anyone or any AI (it is a public GitHub repository). ---------- */
+const CCK='content/sections/custom_code.json',REPO='https://github.com/GregoryMagid85/rozinglass';
+function customCodeScreen(){const d=deep(C[CCK]||{snippets:[]});d.snippets=d.snippets||[];
+  const review=`Please review the code of my website, ${REPO} (public). It is a static site: build.py builds it from content/*.json, site.js / site.css run in the browser, chat.js is the chat assistant, functions/api/[[path]].js runs on Cloudflare Pages, and editor/ is the site's own editor (editor/render.js must build exactly what build.py builds). Look for bugs, security problems, accessibility problems and slow parts, and tell me what to fix first, with the file and line.`;
+  mgr('Custom code',body=>{const draw=()=>{body.innerHTML=`<div class="card"><h3>Your own code on the site</h3><div class="in"><p class="hint" style="margin-top:0">For code from Google, Meta, Hotjar, a chat or booking service, or from any AI or developer: paste it here. It is added on top of the site, never into it, so switching a piece off (or deleting it) puts the site back exactly as it was. It goes live when you publish.</p>
+      ${d.snippets.length?'':'<p>No code yet.</p>'}
+      ${d.snippets.map((c,i)=>`<div class="card" style="margin:10px 0;box-shadow:none;border:1px solid var(--line)"><div class="in">
+        <div class="sw" style="margin:0 0 8px"><span><input type="text" data-cn="${i}" value="${esc(c.name||'')}" placeholder="What it is, e.g. Google Search Console" style="width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></span><button class="toggle ${c.on!==false?'on':''}" data-con="${i}" title="On / off"></button></div>
+        <div class="chips" style="margin-bottom:8px"><button class="btn ${c.where==='head'?'blue':'ghost'}" data-cw="${i}" data-v="head">In &lt;head&gt;</button> <button class="btn ${c.where!=='head'?'blue':'ghost'}" data-cw="${i}" data-v="body">End of &lt;body&gt;</button>
+          <span style="width:10px"></span><button class="btn ${c.pages!=='home'?'blue':'ghost'}" data-cp="${i}" data-v="all">Every page</button> <button class="btn ${c.pages==='home'?'blue':'ghost'}" data-cp="${i}" data-v="home">Home page only</button></div>
+        <textarea class="ccode" data-cc="${i}" spellcheck="false" placeholder="&lt;script&gt;…&lt;/script&gt;, &lt;meta …&gt;, &lt;style&gt;…&lt;/style&gt;">${esc(c.code||'')}</textarea>
+        <div class="sw" style="margin-top:8px"><span>Also run it in the editor's preview<br><small style="color:var(--sheet-mute)">Off is safer: code that misbehaves can't disturb the editor. It always runs on the live site when it is on.</small></span><button class="toggle ${c.preview?'on':''}" data-cpv="${i}"></button></div>
+        <div class="acts" style="justify-content:flex-start;margin-top:6px"><button class="btn link" data-crm="${i}" style="color:var(--red)">Delete this code</button></div></div></div>`).join('')}
+      <button class="btn blue" id="cadd">+ Add code</button></div></div>
+     <div class="card"><h3>Code review, by anyone</h3><div class="in"><p class="hint" style="margin-top:0">The site's whole code is open (a public GitHub repository), so any developer or any AI (ChatGPT, Gemini, Claude, Copilot…) can read and review it, not only Claude. Give them the link or the zip, with the request below.</p>
+      <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;gap:8px"><a class="btn ghost" href="${REPO}" target="_blank" rel="noopener">Open the code on GitHub</a><a class="btn ghost" href="${REPO}/archive/refs/heads/main.zip">Download all the code (zip)</a><button class="btn blue" id="crev">Copy a review request for any AI</button></div>
+      <textarea class="ccode" readonly style="min-height:110px;margin-top:10px;white-space:pre-wrap">${esc(review)}</textarea></div></div>`;
+    const q=x=>body.querySelectorAll(x);
+    q('[data-cn]').forEach(n=>n.oninput=()=>{d.snippets[+n.dataset.cn].name=n.value});
+    q('[data-cc]').forEach(n=>{n.oninput=()=>{d.snippets[+n.dataset.cc].code=n.value};n.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();document.execCommand('insertText',false,'  ')}}});
+    q('[data-con]').forEach(b=>b.onclick=()=>{const c=d.snippets[+b.dataset.con];if(c.on===false)delete c.on;else c.on=false;draw()});
+    q('[data-cpv]').forEach(b=>b.onclick=()=>{const c=d.snippets[+b.dataset.cpv];if(c.preview)delete c.preview;else c.preview=true;draw()});
+    q('[data-cw]').forEach(b=>b.onclick=()=>{const c=d.snippets[+b.dataset.cw];if(b.dataset.v==='head')c.where='head';else delete c.where;draw()});
+    q('[data-cp]').forEach(b=>b.onclick=()=>{const c=d.snippets[+b.dataset.cp];if(b.dataset.v==='home')c.pages='home';else delete c.pages;draw()});
+    q('[data-crm]').forEach(b=>b.onclick=()=>confirmSheet('Delete this code?','It is taken off the site when you publish. Nothing else changes.','Delete',()=>{d.snippets.splice(+b.dataset.crm,1);draw()}));
+    $('#cadd',body).onclick=()=>{d.snippets.push({name:'',code:''});draw();const t=body.querySelectorAll('.ccode[data-cc]');t[t.length-1].focus()};
+    $('#crev',body).onclick=()=>{const t=body.querySelector('textarea[readonly]');navigator.clipboard.writeText(review).then(()=>toast('Copied. Paste it into any AI chat.'),()=>{t.select();toast('Select and copy the text below.')})};
+  };draw()},()=>{d.snippets=d.snippets.filter(c=>String(c.code||'').trim()||String(c.name||'').trim());C[CCK]=d;saved('Custom code saved. Press Publish to put it live.')})}
 /* ---------- Accessibility: the menu on the site and the statement page ---------- */
 function a11yScreen(){const K='content/sections/accessibility.json';const d=deep(C[K]||{show:true,side:'left',texts:{}});
   /* show the change in the preview at once, no reload */
