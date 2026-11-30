@@ -17,6 +17,7 @@
     "visible_to_search_engines": true
   },
   "chat": {
-    "auto_update": true
+    "auto_update": true,
+    "icon_color": "dark"
   }
 }
