@@ -33,14 +33,26 @@
       "clips": [
         {
           "src": "images/media/18144409156591210.mp4",
-          "in": 0,
+          "in": 1.6,
           "out": 23.9
         }
       ],
-      "overlays": [],
+      "overlays": [
+        {
+          "src": "images/media/logo.png",
+          "x": 89,
+          "y": 84,
+          "size": 9,
+          "t0": 0,
+          "t1": 22.3,
+          "anim": "none",
+          "dur": 0.8,
+          "op": 0.7
+        }
+      ],
       "size": "16:9",
       "fit": "cover",
-      "sound": "keep",
+      "sound": "mute",
       "vol": 1,
       "xfade": 0
     }
