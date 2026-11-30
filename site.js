@@ -1,3 +1,22 @@
+/* Problems a visitor's browser runs into (a script error, a video that won't play, the chat not connecting)
+   are sent to the editor's "Problems & chats", so they are seen even when nobody reports them.
+   Only on the live site; at most 5 per page; nothing personal is sent. */
+window.rgProblem = (function () {
+  var n = 0, seen = {};
+  return function (kind, text) {
+    try {
+      if (!/(^|\.)rozinglass\.com$/.test(location.hostname) || window.RG_PREVIEW || n >= 5) return;
+      text = String(text || '').slice(0, 280); if (!text || seen[text]) return; seen[text] = 1; n++;
+      var body = JSON.stringify({ kind: kind, text: text, page: location.pathname + ' · ' + (navigator.userAgent.match(/(Android|iPhone|iPad|Windows|Mac OS X|Linux)/) || [''])[0] });
+      if (navigator.sendBeacon) navigator.sendBeacon('/api/problem', new Blob([body], { type: 'application/json' }));
+      else fetch('/api/problem', { method: 'POST', headers: { 'content-type': 'application/json' }, body: body, keepalive: true });
+    } catch (e) {}
+  };
+})();
+window.addEventListener('error', function (e) {
+  if (!e || !e.filename || e.filename.indexOf(location.origin) !== 0) return;   // only our own scripts, not browser extensions
+  window.rgProblem('site', (e.message || 'Script error') + ' (' + e.filename.replace(location.origin, '').split('?')[0] + ':' + (e.lineno || 0) + ')');
+});
 /* Which video to show from a list made in the editor (Videos): kind = 'hero' or 'chat'.
    Returns the videos to try, in order (holiday/date rules first, then the chosen or a random one,
    then the rest as fallbacks), or null when the list is not in use. */
@@ -183,7 +202,9 @@ window.rgPickVideo = function (kind, filesOnly) {
   window.rgInbox = function (kind, name, contact, text) {
     if (PREVIEW) return;
     if (!/(^|\.)rozinglass\.(com|pages\.dev)$/.test(location.hostname)) return;
-    try { fetch('/api/message', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: kind, name: name || '', contact: contact || '', text: text, page: location.pathname }) }).catch(function () {}); } catch (e) {}
+    var b = JSON.stringify({ kind: kind, name: name || '', contact: contact || '', text: text, page: location.pathname });
+    var go = function () { return fetch('/api/message', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: b }).then(function (r) { if (!r.ok) throw 0; }); };
+    try { go().catch(function () { setTimeout(function () { go().catch(function () { window.rgProblem('delivery', 'A ' + kind + ' message from ' + (name || contact || 'a visitor') + ' could not be kept in Messages (it went out by email and Telegram).'); }); }, 3000); }); } catch (e) {}
   };
   /* ---------- contact form ---------- */
   var TG = 'https://api.telegram.org/bot9295597713:AAH2Q675Ls4xqDND6ujsndkf9gBr6jo_mv0/sendMessage', TG_CHAT = '5376910919';
@@ -199,7 +220,9 @@ window.rgPickVideo = function (kind, filesOnly) {
     try { var fd = new FormData(); fd.append('chat_id', TG_CHAT); fd.append('text', '✉️ Rozin Glass: contact form\n' + body); navigator.sendBeacon(TG, fd); } catch (err) {}
     var payload = JSON.stringify({ name: name, email: mail, message: text, _subject: 'New message from rozinglass.com', _template: 'table', _captcha: 'false' });
     var send = function (to) { return fetch('https://formsubmit.co/ajax/' + to, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: payload }); };
-    Promise.allSettled([send(EMAIL), send(['grigorimagid', 'gmail.com'].join('@'))]).then(function () {
+    Promise.allSettled([send(EMAIL), send(['grigorimagid', 'gmail.com'].join('@'))]).then(function (rs) {
+      var bad = rs.filter(function (r) { return r.status !== 'fulfilled' || !r.value.ok; }).length;
+      if (bad) window.rgProblem('delivery', 'Contact form from ' + (name || 'a visitor') + ': ' + bad + ' of 2 emails did not go out (the message is in Messages).');
       msg.textContent = tr('f_ok'); f.reset(); btn.disabled = false;
     });
   });
@@ -568,7 +591,7 @@ window.rgPickVideo = function (kind, filesOnly) {
     if (main && hl.indexOf(main) < 0) hl.push(main);
     var hi = 0, tryV = function () { if (hi >= hl.length) return; hv.src = hl[hi++]; try { hv.load(); var p = hv.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} };
     $$('source', hv).forEach(function (x) { x.remove(); });
-    hv.addEventListener('error', function () { hv.classList.remove('on'); tryV(); });
+    hv.addEventListener('error', function () { hv.classList.remove('on'); window.rgProblem('video', 'Banner video did not play: ' + (hl[hi - 1] || '') + (hi < hl.length ? ' (the next one was shown)' : '')); tryV(); });
     tryV();
   }
   if (hv) {

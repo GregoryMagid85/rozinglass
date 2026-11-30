@@ -173,28 +173,96 @@ async function addMessage(req, env) {
   if (env.MSGS) await env.MSGS.put('m:' + (9e15 - Date.now()).toString(36) + Math.random().toString(36).slice(2, 6), JSON.stringify(item), { expirationTtl: 60 * 60 * 24 * 400 });
   return json({ ok: true });
 }
+/* ---------- problems: anything that went wrong, shown in the editor (Problems & chats) ----------
+   The same problem on the same day is one line with a count, so a repeating error can't flood the list. */
+async function report(env, kind, text, page) {
+  if (!env.MSGS) return;
+  text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 300); if (!text) return;
+  const day = new Date().toISOString().slice(0, 10);
+  let h = 0; for (const c of kind + text) h = (h * 31 + c.charCodeAt(0)) | 0;
+  const key = 'p:' + day + ':' + (h >>> 0).toString(36);
+  try {
+    const old = await env.MSGS.getWithMetadata(key);
+    const md = (old && old.metadata) || { kind: String(kind).slice(0, 20), text, page: String(page || '').slice(0, 120), first: new Date().toISOString(), n: 0 };
+    md.n = (md.n || 0) + 1; md.last = new Date().toISOString();
+    await env.MSGS.put(key, '', { metadata: md, expirationTtl: 60 * 60 * 24 * 60 });
+  } catch (e) {}
+}
+async function listProblems(env) {
+  if (!env.MSGS) return [];
+  const l = await env.MSGS.list({ prefix: 'p:', limit: 300 });
+  return l.keys.map(k => ({ id: k.name, ...(k.metadata || {}) })).sort((a, b) => (b.last || '').localeCompare(a.last || ''));
+}
+/* a problem seen by a visitor's browser (a script error, a video that would not play, the chat failing to connect) */
+async function siteProblem(req, env) {
+  const o = req.headers.get('origin') || '';
+  try { if (o && !/rozinglass\.(com|pages\.dev)$/.test(new URL(o).hostname)) return json({ ok: false }, 403); } catch (e) { return json({ ok: false }, 403); }
+  const m = await req.json().catch(() => null) || {};
+  await report(env, ['site', 'chat', 'video', 'delivery'].includes(m.kind) ? m.kind : 'site', m.text, m.page);
+  return json({ ok: true });
+}
+
 /* A message the chat assistant takes from a visitor (an ElevenLabs tool calls this).
-   It is kept first (editor > Messages), then emailed in the background, so the assistant
-   never tells a visitor "it failed" because an email service is slow. */
+   1. It is kept first, on our own server: it always shows in the editor (Messages), whatever else fails.
+   2. Then, in the background, it goes out by email to Gregory and to Olga (FormSubmit), and by Telegram
+      when the TELEGRAM_BOT and TELEGRAM_CHAT secrets are set in Cloudflare; each is tried up to three times.
+   3. Anything that still fails is written to Problems, so it is seen in the editor.
+   The visitor never hears "technical error" because an outside service is slow. */
 const MAIL_TO = [['grigorimagid', 'gmail.com'], ['rozinolga', 'gmail.com']].map(a => a.join('@'));
+async function tryHard(fn) {
+  for (let i = 0; i < 3; i++) {
+    try { const r = await fn(); if (r && r.ok) return true; } catch (e) {}
+    if (i < 2) await new Promise(r => setTimeout(r, 3000 * (i + 1)));
+  }
+  return false;
+}
 async function chatMessage(req, env, ctx) {
   const m = await req.json().catch(() => null) || {};
-  if (m.copy) return json({ ok: true, status: 'sent' });   // the old second tool: the first call already emailed everyone
+  if (m.copy) return json({ ok: true, status: 'sent' });   // the old second tool: the first call already reaches everyone
   const v = k => String(m[k] || '').replace(/^not given$/i, '').trim().slice(0, 400);
   if (!v('phone') && !v('email') && !v('request')) return json({ ok: false, error: 'no details' }, 400);
+  const who = v('name') || 'a visitor';
   const item = { kind: 'chat', name: v('name'), contact: [v('phone'), v('email')].filter(Boolean).join(' · '), text: String(m.request || '').slice(0, 4000) + (v('language') ? '\n(Language: ' + v('language') + ')' : ''), page: 'Chat assistant', when: new Date().toISOString(), read: false };
   let kept = false;
-  if (env.MSGS) { try { await env.MSGS.put('m:' + (9e15 - Date.now()).toString(36) + Math.random().toString(36).slice(2, 6), JSON.stringify(item), { expirationTtl: 60 * 60 * 24 * 400 }); kept = true; } catch (e) {} }
-  const mail = async to => {
-    const body = JSON.stringify({ _subject: 'New message from rozinglass.com visitor', _template: 'table', _captcha: 'false', name: v('name') || 'not given', phone: v('phone') || 'not given', email: v('email') || 'not given', request: String(m.request || ''), language: v('language') });
-    for (let i = 0; i < 3; i++) {
-      try { const r = await fetch('https://formsubmit.co/ajax/' + to, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', origin: 'https://www.rozinglass.com', referer: 'https://www.rozinglass.com/' }, body }); if (r.ok) return; } catch (e) {}
-      await new Promise(r => setTimeout(r, 4000 * (i + 1)));
-    }
+  if (env.MSGS) { for (let i = 0; i < 2 && !kept; i++) { try { await env.MSGS.put('m:' + (9e15 - Date.now()).toString(36) + Math.random().toString(36).slice(2, 6), JSON.stringify(item), { expirationTtl: 60 * 60 * 24 * 400 }); kept = true; } catch (e) {} } }
+  const body = JSON.stringify({ _subject: 'New message from rozinglass.com visitor', _template: 'table', _captcha: 'false', name: v('name') || 'not given', phone: v('phone') || 'not given', email: v('email') || 'not given', request: String(m.request || ''), language: v('language') });
+  const mail = to => tryHard(() => fetch('https://formsubmit.co/ajax/' + to, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', origin: 'https://www.rozinglass.com', referer: 'https://www.rozinglass.com/' }, body }));
+  const tgText = 'New message (chat)\nName: ' + (v('name') || 'not given') + '\nPhone: ' + (v('phone') || 'not given') + '\nEmail: ' + (v('email') || 'not given') + '\nWants: ' + String(m.request || '').slice(0, 600) + '\nLanguage: ' + (v('language') || '?') + (kept ? '\n(Also in the editor > Messages)' : '');
+  const tgOn = !!(env.TELEGRAM_BOT && env.TELEGRAM_CHAT);
+  const tg = () => tgOn ? tryHard(() => fetch('https://api.telegram.org/bot' + String(env.TELEGRAM_BOT).trim().replace(/^bot/, '') + '/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: String(env.TELEGRAM_CHAT).trim(), text: tgText }) })) : Promise.resolve(null);
+  const out = (async () => {
+    const [g, o, t] = await Promise.all([mail(MAIL_TO[0]), mail(MAIL_TO[1]), tg()]);
+    const failed = [g ? '' : 'email to Gregory', o ? '' : 'email to Olga', t === false ? 'Telegram' : ''].filter(Boolean);
+    if (failed.length) await report(env, 'delivery', 'Message from ' + who + ': ' + failed.join(', ') + ' did not go out' + (kept ? ' (the message is in Messages)' : '') + '.', 'Chat assistant');
+    if (!kept) await report(env, 'delivery', 'A chat message from ' + who + ' could not be kept in Messages' + (g || o || t ? '; it went out by ' + [g && 'email to Gregory', o && 'email to Olga', t && 'Telegram'].filter(Boolean).join(', ') : ' and did not go out at all: ' + (v('phone') || v('email'))) + '.', 'Chat assistant');
+  })();
+  if (ctx && ctx.waitUntil) ctx.waitUntil(out); else await out.catch(() => {});
+  return json({ ok: true, status: kept ? 'saved; Olga will see it' : 'sent to Olga' });
+}
+
+/* the chat assistant's recent conversations, read from ElevenLabs (needs ELEVENLABS_API_KEY in Cloudflare) */
+const AGENT_ID = 'agent_4701m8ecy9vvef6ajvhg18gvmvgx';
+async function chats(env, id) {
+  if (!env.ELEVENLABS_API_KEY) return { connected: false };
+  const h = { headers: { 'xi-api-key': String(env.ELEVENLABS_API_KEY).trim() } }, E = 'https://api.elevenlabs.io/v1/convai/conversations';
+  const detail = async cid => { const r = await fetch(E + '/' + encodeURIComponent(cid), h); if (!r.ok) throw new Error('ElevenLabs answered ' + r.status); return r.json(); };
+  const sum = d => {
+    const tr = d.transcript || [], calls = [], errs = [];
+    tr.forEach(t => { (t.tool_calls || []).forEach(c => calls.push(c.tool_name)); (t.tool_results || []).forEach(x => { if (x.is_error) errs.push(x.tool_name + ': ' + String(x.result_value || '').slice(0, 80)); }); });
+    return { calls, errs, msg: calls.some(c => /send_message|telegram/.test(c)) };
   };
-  const send = Promise.all(MAIL_TO.map(mail));
-  if (ctx && ctx.waitUntil) ctx.waitUntil(send); else await send.catch(() => {});
-  return json({ ok: true, status: kept ? 'saved and sent to Olga' : 'sent to Olga' });
+  if (id) {
+    const d = await detail(id), s = sum(d);
+    return { id, when: ((d.metadata || {}).start_time_unix_secs || 0) * 1000, title: (d.analysis || {}).call_summary_title || '', summary: (d.analysis || {}).transcript_summary || '', errs: s.errs,
+      lines: (d.transcript || []).filter(t => (t.message || '').trim()).map(t => ({ who: t.role === 'user' ? 'visitor' : 'assistant', text: String(t.message).replace(/\s*\[[a-z][a-z' -]{1,30}\]\s*/gi, ' ').trim() })) };
+  }
+  const r = await fetch(E + '?agent_id=' + AGENT_ID + '&page_size=25', h);
+  if (!r.ok) return { connected: false, error: 'ElevenLabs answered ' + r.status };
+  const list = ((await r.json()).conversations || []).filter(c => (c.message_count || 0) > 0);
+  // the newest ones are opened, so problems and messages left show without clicking
+  const det = await Promise.all(list.slice(0, 12).map(c => detail(c.conversation_id).then(sum).catch(() => null)));
+  for (let i = 0; i < det.length; i++) if (det[i] && det[i].errs.length) await report(env, 'chat', 'The chat assistant could not use ' + [...new Set(det[i].errs.map(e => e.split(':')[0]))].join(', ') + ' (conversation "' + (list[i].call_summary_title || list[i].conversation_id) + '")', 'Chat assistant');
+  return { connected: true, items: list.map((c, i) => ({ id: c.conversation_id, when: c.start_time_unix_secs * 1000, secs: c.call_duration_secs, n: c.message_count, title: c.call_summary_title || '', lang: c.main_language || '', errs: det[i] ? det[i].errs.length : null, msg: det[i] ? det[i].msg : null })) };
 }
 async function listMessages(env) {
   if (!env.MSGS) return [];
@@ -262,6 +330,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === '/message' && method === 'POST') return addMessage(request, env);
     if (path === '/chat-message' && method === 'POST') return chatMessage(request, env, waitUntil ? { waitUntil } : null);
     if (path === '/chat-message' && method === 'GET') return json({ ready: true });
+    if (path === '/problem' && method === 'POST') return siteProblem(request, env);
     if (path === '/visit' && method === 'POST') return addVisit(request, env);
     if (path === '/review' && method === 'POST') return addReview(request, env);
 
@@ -280,6 +349,9 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === '/status') return json(await status(G));
     if (path === '/publish' && method === 'POST') { await G('/actions/workflows/deploy.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: BRANCH }) }); return json({ ok: true }); }
     if (path === '/messages' && method === 'GET') return json(await listMessages(env));
+    if (path === '/problems' && method === 'GET') return json(await listProblems(env));
+    if (path === '/problems/clear' && method === 'POST') { const { ids } = await request.json().catch(() => ({})); if (env.MSGS) await Promise.all((ids || []).filter(i => /^p:[\w:-]+$/.test(i)).map(i => env.MSGS.delete(i))); return json({ ok: true }); }
+    if (path === '/chats' && method === 'GET') return json(await chats(env, new URL(request.url).searchParams.get('id')));
     if (path === '/reviews/pending' && method === 'GET') return json(await pendingReviews(env));
     if (path === '/reviews/pending/delete' && method === 'POST') { const { id } = await request.json(); if (env.MSGS && /^rq:\w+$/.test(id || '')) await env.MSGS.delete(id); return json({ ok: true }); }
     if (path === '/reviews/meta' && method === 'GET') return json(await reviewMeta(env));

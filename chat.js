@@ -176,7 +176,7 @@ function showVideo(which) {
   const src = vidOf(list[0]);
   if (src.file) {
     const v = document.createElement('video'); v.src = src.file;
-    let k = 0; v.onerror = () => { while (++k < list.length) { const n = vidOf(list[k]); if (n.file) { v.src = n.file; return; } } }; v.controls = true; v.autoplay = true; v.playsInline = true; v.style.cssText = 'width:100%;display:block;background:#000;border-radius:8px';
+    let k = 0; v.onerror = () => { if (window.rgProblem) window.rgProblem('video', 'Chat video did not play: ' + (list[k] || '')); while (++k < list.length) { const n = vidOf(list[k]); if (n.file) { v.src = n.file; return; } } }; v.controls = true; v.autoplay = true; v.playsInline = true; v.style.cssText = 'width:100%;display:block;background:#000;border-radius:8px';
     w.appendChild(v);
   } else {
     const f = document.createElement('iframe'); f.src = src.yt + '&autoplay=1'; f.dataset.s = src.yt; f.title = 'Olga Rozin glass';
@@ -198,7 +198,7 @@ function onMessage(m) {
   else add('ai', text);
 }
 function onDisconnect(c) { return () => { sessions.delete(c); if (conv === c || !conv) { conv = null; mode = null; mic.classList.remove('on'); if (status.textContent !== t.sorry) setStatus(''); } }; }
-function onError(e) { const s = String((e && e.message) || e); if (LIMIT.test(s)) setStatus(t.sorry); }
+function onError(e) { const s = String((e && e.message) || e); if (window.rgProblem) window.rgProblem('chat', 'Chat assistant: ' + s.slice(0, 200)); if (LIMIT.test(s)) setStatus(t.sorry); }
 function priorContext(skipLast) {
   const h = history.slice(0, skipLast ? -1 : undefined).slice(-12);
   return h.length ? 'Earlier in this chat:\n' + h.map(x => (x.who === 'me' ? 'Visitor: ' : 'Assistant: ') + x.text).join('\n') : '';
@@ -379,7 +379,7 @@ $('rg-cb-form').onsubmit = (e) => {
   if (window.rgInbox) window.rgInbox('call', '', num, 'Please call me back. (' + t.name + ')');
   if (/(^|\.)rozinglass\.com$/.test(location.hostname) && window.RG) {
     const payload = JSON.stringify({ phone: num, language: t.name, _subject: 'Call-back request from rozinglass.com', _template: 'table', _captcha: 'false' });
-    [window.RG.email.join('@'), ['grigorimagid', 'gmail.com'].join('@')].forEach(to => fetch('https://formsubmit.co/ajax/' + to, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: payload }).catch(() => {}));
+    [window.RG.email.join('@'), ['grigorimagid', 'gmail.com'].join('@')].forEach(to => fetch('https://formsubmit.co/ajax/' + to, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: payload }).then(r => { if (!r.ok) throw 0; }).catch(() => { if (window.rgProblem) window.rgProblem('delivery', 'Call-back request ' + num + ': an email did not go out (it is in Messages).'); }));
   }
   $('rg-cb-msg').textContent = t.ex_cb_ok; $('rg-cb-in').value = '';
   setTimeout(() => { ex.classList.remove('open'); rearm(); }, 2200);

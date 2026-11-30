@@ -298,6 +298,10 @@ html[data-look=night] .pvbar,html[data-look=night] .pvtop{background:#1d2126!imp
 .vnews .go{color:#fff;text-align:left;padding:4px 6px}.vnews .x{color:#aab;padding:4px;display:grid;place-items:center}.vnews .x svg{width:16px;height:16px}
 @media(min-width:900px){.vnews{bottom:18px;left:18px}}
 body:has(.mgr) .vnews,body:has(.veil) .vnews{display:none}
+.vnews.prob{bottom:132px;background:#5b1d17}.vnews.prob.urgent{background:#b3261e}
+@media(min-width:900px){.vnews.prob{bottom:72px}}
+.chatlog{display:flex;flex-direction:column;gap:8px;margin:10px 0;max-height:55vh;overflow:auto}.chatlog .cl{max-width:85%;padding:8px 12px;border-radius:12px;background:#f1f3f5;color:#1b1f23;font-size:14px;white-space:pre-wrap}.chatlog .cl small{display:block;font-size:11px;opacity:.6}.chatlog .cl.visitor{align-self:flex-end;background:#1b1f23;color:#fff}
+
 @media(prefers-reduced-motion:reduce){.livedot{animation:none}}
 </style>
 
@@ -772,8 +776,8 @@ function fontsScreen(){
 
 /* ---------- Settings ---------- */
 const SETTINGS={title:'Settings',render(el){
-  el.innerHTML=`<div class="tiles"><button class="tile small" id="a">Contact details</button><button class="tile small" id="b">Menu &amp; footer words</button><button class="tile small" id="c">Cart &amp; form words</button><button class="tile small" id="d">Languages</button><button class="tile small" id="e">${ICON.stats}Visitors</button><button class="tile small" id="fl">Files</button><button class="tile small" id="g">Earlier versions</button><button class="tile small" id="h">Chat assistant</button><button class="tile small" id="i">Messages</button><button class="tile small" id="kw">Kind words (reviews)</button><button class="tile small" id="ax">Accessibility</button><button class="tile small" id="vdo">Videos</button><button class="tile small" id="f">Old panel (backup)</button></div>`;
-  $('#kw').onclick=reviewsScreen;$('#vdo').onclick=()=>videosScreen();$('#ax').onclick=a11yScreen;$('#g').onclick=versions;$('#h').onclick=chatScreen;$('#i').onclick=messages;$('#fl').onclick=()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.');
+  el.innerHTML=`<div class="tiles"><button class="tile small" id="a">Contact details</button><button class="tile small" id="b">Menu &amp; footer words</button><button class="tile small" id="c">Cart &amp; form words</button><button class="tile small" id="d">Languages</button><button class="tile small" id="e">${ICON.stats}Visitors</button><button class="tile small" id="fl">Files</button><button class="tile small" id="g">Earlier versions</button><button class="tile small" id="h">Chat assistant</button><button class="tile small" id="i">Messages</button><button class="tile small" id="kw">Kind words (reviews)</button><button class="tile small" id="ax">Accessibility</button><button class="tile small" id="vdo">Videos</button><button class="tile small" id="pb">Problems &amp; chats</button><button class="tile small" id="f">Old panel (backup)</button></div>`;
+  $('#kw').onclick=reviewsScreen;$('#vdo').onclick=()=>videosScreen();$('#pb').onclick=()=>problemsScreen();$('#ax').onclick=a11yScreen;$('#g').onclick=versions;$('#h').onclick=chatScreen;$('#i').onclick=messages;$('#fl').onclick=()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.');
   $('#a').onclick=contactScreen;$('#b').onclick=()=>formScreen('Menu & footer','menu_and_footer',null);$('#c').onclick=()=>formScreen('Cart & form','cart_and_form');
   $('#d').onclick=()=>{const s=C['content/settings.json'];sheet(`<h3>Languages</h3><p>You write in English. Hebrew and Russian are translated automatically when you publish. A word you correct by hand stays as you wrote it.</p><div class="sw"><span>Translate automatically</span><button class="toggle ${s.translation.automatic?'on':''}" id="t"></button></div><button class="row" id="fix">${ICON.pen}Check or correct a translation</button>`,(sh,close)=>{$('#t',sh).onclick=e=>{s.translation.automatic=!s.translation.automatic;e.target.classList.toggle('on');saved()};$('#fix',sh).onclick=()=>{close();translations()}})};
   $('#e').onclick=visitors;
@@ -822,7 +826,7 @@ function drawTop(){
    <img src="${thumb(SEC('menu_and_footer').logo)}" alt="" style="height:30px;margin-right:6px"><b style="margin-right:14px;color:#fff">Rozin Glass Editor</b>
    <button data-m="pages">${T('Pages')}</button><button data-m="gallery">${T('Gallery')}</button><button data-m="store">${T('Store')}</button><button data-m="files">Files</button>
    <div class="dm"><button>${T('Design')} ▾</button><div class="menu"><button data-m="colors">${T('Colors')}</button><button data-m="fonts">${T('Fonts')}</button><button data-m="logo">${T('Logo & tab icon')}</button><button data-m="motion">Animations &amp; lines</button></div></div>
-   <div class="dm"><button>${T('Settings')} ▾</button><div class="menu"><button data-m="contact">${T('Contact details')}</button><button data-m="menuwords">Menu &amp; footer words</button><button data-m="cart">Cart &amp; form words</button><button data-m="langs">${T('Languages')}</button><button data-m="files">Files (photos &amp; videos)</button><button data-m="videos">Videos (lists, holidays, editing)</button><button data-m="versions">${T('Earlier versions')}</button><button data-m="chat">${T('Chat assistant')}</button></div></div>
+   <div class="dm"><button>${T('Settings')} ▾</button><div class="menu"><button data-m="contact">${T('Contact details')}</button><button data-m="menuwords">Menu &amp; footer words</button><button data-m="cart">Cart &amp; form words</button><button data-m="langs">${T('Languages')}</button><button data-m="files">Files (photos &amp; videos)</button><button data-m="videos">Videos (lists, holidays, editing)</button><button data-m="problems">Problems &amp; chats</button><button data-m="versions">${T('Earlier versions')}</button><button data-m="chat">${T('Chat assistant')}</button></div></div>
    <span class="sp"></span>
    <div class="dev"><button class="${DEV==='desktop'?'on':''}" data-dev="desktop">🖥 Computer</button><button class="${DEV==='phone'?'on':''}" data-dev="phone">📱 Phone</button></div>
    <span class="sp"></span>${LIVE?'':'<span class="demo">Demo · nothing is saved</span>'}
@@ -831,7 +835,7 @@ function drawTop(){
    <button class="pub" onclick="$('#bPub').click()">📣 ${T('Publish')}<span class="badge ${pending?'':'hide'}" id="dPubN">${pending}</span></button>`;
   d.querySelectorAll('.dm>button').forEach(b=>b.onclick=e=>{e.stopPropagation();const o=b.parentNode.classList.contains('open');d.querySelectorAll('.dm').forEach(x=>x.classList.remove('open'));if(!o)b.parentNode.classList.add('open')});
   d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{d.querySelectorAll('.dm').forEach(x=>x.classList.remove('open'));document.querySelectorAll('.mgr').forEach(m=>m.remove());
-    ({pages:()=>{stack.length=1;go(PAGES)},gallery:openGallery,store:openShop,colors:colorsScreen,fonts:fontsScreen,logo:logoScreen,contact:contactScreen,menuwords:()=>formScreen('Menu & footer','menu_and_footer',null),cart:()=>formScreen('Cart & form','cart_and_form'),langs:translations,versions,chat:chatScreen,videos:()=>videosScreen(),motion:()=>LIVE?motionScreen():toast('Animations for the whole site.'),files:()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.')})[b.dataset.m]()});
+    ({pages:()=>{stack.length=1;go(PAGES)},gallery:openGallery,store:openShop,colors:colorsScreen,fonts:fontsScreen,logo:logoScreen,contact:contactScreen,menuwords:()=>formScreen('Menu & footer','menu_and_footer',null),cart:()=>formScreen('Cart & form','cart_and_form'),langs:translations,versions,chat:chatScreen,videos:()=>videosScreen(),problems:()=>problemsScreen(),motion:()=>LIVE?motionScreen():toast('Animations for the whole site.'),files:()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.')})[b.dataset.m]()});
   d.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{DEV=b.dataset.dev;drawTop();renderDesk()});
 }
 document.addEventListener('click',()=>document.querySelectorAll('.dtop .dm').forEach(x=>x.classList.remove('open')));
@@ -1091,6 +1095,48 @@ function occNews(){try{if(!window.RG_OCC||document.querySelector('.vnews'))retur
   const x=RG_OCC.upcoming(21).find(o=>!seen.includes(o.id+o.start)&&!Object.values(v.lists||{}).some(L=>L.mode&&L.mode!=='main'&&(L.rules||[]).some(r=>r.occasion===o.id)));if(!x)return;
   const n=document.createElement('div');n.className='vnews';n.innerHTML=`<span class="livedot"></span><button class="go"><b>${esc(x.name)}</b> ${x.inDays<=0?'is now':'in '+x.inDays+' day'+(x.inDays===1?'':'s')}: choose a video for it</button><button class="x" aria-label="Not now">${ICON.x}</button>`;
   $('.go',n).onclick=()=>{n.remove();videosScreen({tab:'hero'})};$('.x',n).onclick=()=>{n.remove();seen.push(x.id+x.start);try{localStorage.setItem('rge-occ-seen',JSON.stringify(seen.slice(-40)))}catch(e){}};document.body.append(n)}catch(e){}}
+/* ---------- Problems & chats: what went wrong on the site, and the chat assistant's conversations ----------
+   Problems come from visitors' browsers (script errors, videos that won't play, the chat not connecting),
+   from messages that could not be emailed, and from chat conversations where a tool failed. */
+let PROBS=[];
+const PK={site:['Site','#b45309'],video:['Video','#7c3aed'],chat:['Chat','#0e7490'],delivery:['Message delivery','#c0392b']};
+function loadProblems(){if(!LIVE)return Promise.resolve([]);return api('/problems').then(p=>{PROBS=p||[];probNews();return PROBS}).catch(()=>[])}
+function probSeen(){try{return localStorage.getItem('rge-prob-seen')||''}catch(e){return ''}}
+function probNews(){try{document.querySelectorAll('.vnews.prob').forEach(n=>n.remove());const fresh=PROBS.filter(p=>(p.last||'')>probSeen());if(!fresh.length)return;
+  const urgent=fresh.some(p=>p.kind==='delivery'),n=document.createElement('div');n.className='vnews prob'+(urgent?' urgent':'');
+  n.innerHTML=`<span class="livedot"></span><button class="go"><b>${fresh.length} new problem${fresh.length===1?'':'s'}</b> on the site${urgent?': a message did not go out':''}. See them</button><button class="x" aria-label="Later">${ICON.x}</button>`;
+  $('.go',n).onclick=()=>{n.remove();problemsScreen()};$('.x',n).onclick=()=>n.remove();document.body.append(n)}catch(e){}}
+function fmtWhen(t){if(!t)return '';const d=new Date(t);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
+function problemsScreen(o={}){let tab=o.tab||'problems',CH=null,chErr='';
+  const demoP=[{id:'p:1',kind:'delivery',text:'Message from Dana: email to Olga did not go out (the message is in Messages).',n:1,last:new Date().toISOString(),first:new Date().toISOString(),page:'Chat assistant'},{id:'p:2',kind:'video',text:'Banner video did not play: images/media/old.mp4 (the next one was shown)',n:3,last:new Date(Date.now()-36e5).toISOString(),page:'/ · Android'}];
+  mgr('Problems & chats',body=>{
+    const draw=()=>{const P=LIVE?PROBS:demoP,seen=probSeen();
+      body.innerHTML=`<div class="tabs"><button class="${tab==='problems'?'on':''}" data-t="problems">Problems${P.length?' ('+P.length+')':''}</button><button class="${tab==='chats'?'on':''}" data-t="chats">Chat conversations</button></div>`+(tab==='problems'?
+      `<p class="hint" style="margin:0 0 12px">Anything that went wrong for a visitor, found automatically: a message that could not be emailed, a video that would not play, a page error, the chat not working. Messages themselves are always kept in <b>Messages</b>, even when an email fails.${LIVE?'':' <b>Examples</b> in this demo.'}</p>
+       ${P.length?P.map(p=>{const k=PK[p.kind]||PK.site;return `<div class="msg ${(p.last||'')>seen?'unread':''}"><div class="mh"><span><span class="kind" style="background:${k[1]};color:#fff">${k[0]}</span>${esc(fmtWhen(p.last))}${p.n>1?' · '+p.n+' times':''}</span></div><p style="margin:6px 0">${esc(p.text)}</p>${p.page?`<small class="hint">${esc(p.page)}</small>`:''}
+         <div class="acts">${p.kind==='delivery'?'<button class="btn blue" data-msgs>Open Messages</button>':''}<button class="btn link" data-clr="${esc(p.id)}">Solved, remove</button></div></div>`}).join('')+'<div class="acts"><button class="btn ghost" id="clrall">Remove all</button></div>'
+       :'<div class="card"><div class="in"><p style="margin:0">✓ No problems found. Everything works.</p></div></div>'}`
+      :`<p class="hint" style="margin:0 0 12px">What visitors said to the chat assistant, newest first, read from ElevenLabs. ✉ = left a message for Olga · ⚠ = something failed in that conversation.</p>
+       ${CH===null?'<p class="hint">Loading…</p>':!CH.connected?`<div class="card"><div class="in"><p style="margin:0">${esc(chErr||CH.error||'The conversations show here once the ElevenLabs key is added to the site (ELEVENLABS_API_KEY in Cloudflare). Ask Gregory.')}</p></div></div>`
+       :CH.items.length?CH.items.map((c,i)=>`<button class="msg" data-c="${i}" style="display:block;width:100%;text-align:left;cursor:pointer"><div class="mh"><span>${c.errs?'<span class="kind" style="background:#c0392b;color:#fff">⚠ Problem</span>':''}${c.msg?'<span class="kind k-chat">✉ Message</span>':''}${esc(fmtWhen(c.when))} · ${Math.round((c.secs||0)/60)||'<1'} min · ${esc((c.lang||'').toUpperCase())}</span></div><b>${esc(c.title||'Conversation')}</b></button>`).join(''):'<p>No conversations yet.</p>'}`);
+      const q=sel=>body.querySelectorAll(sel);
+      q('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;if(tab==='chats'&&CH===null)loadChats();draw()});
+      q('[data-clr]').forEach(b=>b.onclick=()=>{const id=b.dataset.clr;PROBS=PROBS.filter(p=>p.id!==id);if(LIVE)api('/problems/clear',{ids:[id]}).catch(()=>{});draw()});
+      const ca=$('#clrall',body);if(ca)ca.onclick=()=>confirmSheet('Remove all problems?','Only the list is cleared. Messages are not touched.','Remove all',()=>{const ids=PROBS.map(p=>p.id);PROBS=[];if(LIVE)api('/problems/clear',{ids}).catch(()=>{});draw()});
+      q('[data-msgs]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mgr').forEach(m=>m.remove());messages()});
+      q('[data-c]').forEach(b=>b.onclick=()=>openChat(CH.items[+b.dataset.c]));
+    };
+    const loadChats=()=>{if(!LIVE){CH={connected:true,items:[{id:'x',when:Date.now(),secs:200,lang:'ru',title:'Failed message, language switch',errs:2,msg:true},{id:'y',when:Date.now()-864e5,secs:52,lang:'en',title:'Glass art questions',errs:0,msg:false}]};draw();return}
+      api('/chats').then(r=>{CH=r;loadProblems().then(draw);draw()}).catch(e=>{CH={connected:false};chErr=e.message;draw()})};
+    if(tab==='chats')loadChats();draw();
+    try{localStorage.setItem('rge-prob-seen',new Date().toISOString())}catch(e){}document.querySelectorAll('.vnews.prob').forEach(n=>n.remove());
+  });
+}
+function openChat(c){if(!LIVE){toast('Opens the whole conversation.');return}
+  const v=sheet(`<h3>${esc(c.title||'Conversation')}</h3><p class="hint">Loading…</p>`);
+  api('/chats?id='+encodeURIComponent(c.id)).then(d=>{const s=v.firstChild;s.innerHTML=`<div class="grab"></div><h3>${esc(d.title||'Conversation')}</h3><p class="hint">${esc(fmtWhen(d.when))}${d.summary?' · '+esc(d.summary):''}</p>
+    ${(d.errs||[]).length?`<div class="card" style="border-color:#c0392b"><div class="in"><b style="color:#c0392b">What failed</b>${d.errs.map(e=>`<p class="hint" style="margin:4px 0">${esc(e)}</p>`).join('')}</div></div>`:''}
+    <div class="chatlog">${d.lines.map(l=>`<div class="cl ${l.who}"><small>${l.who==='visitor'?'Visitor':'Assistant'}</small>${esc(l.text)}</div>`).join('')}</div><div class="acts"><button class="btn green" data-c>Close</button></div>`;$('[data-c]',s).onclick=()=>v.remove()}).catch(e=>{v.firstChild.innerHTML='<div class="grab"></div><p>'+esc(e.message)+'</p>'})}
 /* ---------- Kind words (testimonials) ----------
    What visitors see: real words, a photo, a screenshot. Never stars.
    Stars, a private note and the client's contact are for Olga and Gregory only: kept on the server, not in the site's files. */
@@ -1621,7 +1667,7 @@ async function boot(){
   if(!LIVE){go(HOME);renderDesk();drawTop();updPub();setTimeout(occNews,2500);return}
   $('#stage').innerHTML='<p style="color:var(--ink-2);padding:30px 0;text-align:center">Opening the editor…</p>';
   try{await load()}catch(e){$('#stage').innerHTML=`<div style="padding:30px 0;text-align:center"><p style="font-size:17px">The editor could not open.</p><p style="color:var(--ink-2)">${esc(e.message)}</p><button class="btn green" onclick="location.reload()">Try again</button><p style="color:var(--ink-2);margin-top:26px;font-size:14px">Until the new editor is switched on, use the current panel:</p><a class="btn blue" href="https://app.pagescms.org/gregorymagid85/rozinglass/main">Open the current panel</a></div>`;return}
-  go(HOME);renderDesk();drawTop();updPub();refreshStatus();setTimeout(voiceReminder,4000);setTimeout(occNews,2500);
+  go(HOME);renderDesk();drawTop();updPub();refreshStatus();setTimeout(voiceReminder,4000);setTimeout(occNews,2500);loadProblems();setInterval(loadProblems,5*60e3);
   api('/messages').then(m=>{MSGS=m.map(x=>({...x,when:new Date(x.when).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),phone:/\d{6}/.test(x.contact),email:/@/.test(x.contact)}));messages.loaded=1;drawTop();if(stack.length===1)draw()}).catch(()=>{});
   window.addEventListener('beforeunload',e=>{if(Object.keys(UP).length){e.preventDefault();e.returnValue=''}});
 }
