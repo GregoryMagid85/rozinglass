@@ -183,6 +183,12 @@ tpl = tpl.replace('images/hero.jpg', e(hero_img))
 if d.get('hero_video'): tpl = tpl.replace('images/hero.mp4', e(d['hero_video'].lstrip('/')))
 else: tpl = re.sub(r'<video [^>]*>.*?</video>', '', tpl, count=1, flags=re.S)
 if d.get('statement_image'): tpl = tpl.replace('images/olga-at-work.jpg', e(d['statement_image'].lstrip('/')))
+# banner blur (0 = sharp, 1 = fully blurred), applied by the browser so the video itself can stay sharp
+try: _hb = max(0.0, min(1.0, float(_tb.get('blur') or 0)))
+except (TypeError, ValueError): _hb = 0.0
+_hy = {'top': '0%', 'upper': '25%', 'lower': '75%', 'bottom': '100%'}.get(_tb.get('focus'))   # which part of the video stays in view when it is cropped
+if _hy: tpl = tpl.replace('<section class="hero" style="', '<section class="hero" style="--hy:%s;' % _hy, 1)
+if _hb > 0: tpl = tpl.replace('<section class="hero" style="', '<section class="hero" data-blur style="--hb:%s;' % ('%g' % round(_hb, 2)), 1)
 if _tb.get('name_line') is False: tpl = tpl.replace('<section class="hero"', '<section class="hero" data-noline', 1)   # no line under the name
 if _tb.get('title_line') is True: tpl = tpl.replace('<section class="hero"', '<section class="hero" data-tline', 1)   # a drawn line under the title
 # how the banner title and the name arrive (letter animations), and how long after the title the name starts

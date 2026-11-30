@@ -428,15 +428,27 @@ function nameLine(){return {html:d=>`<div class="card"><h3>How they appear</h3><
 function labelFrom(k){return k.replace(/^[a-z]{2}_/,'').replace(/_/g,' ').replace(/^./,c=>c.toUpperCase())}
 function bannerMedia(){
   const d=deep(SEC('top_banner'));
+  const K='content/sections/top_banner.json',live=()=>{const box=$('#desk .pvbox')||$('.pvwrap .pvbox');if(!box||!LIVE||!window.rgRender)return;const keep=C[K];C[K]=d;try{pvMount(box,!box.closest('.pvwrap'))}finally{C[K]=keep}};
+  const FOC=[['top','Top'],['upper','Upper part'],['','Middle'],['lower','Lower part'],['bottom','Bottom']];
   mgr('Background',body=>{
-    const draw=()=>{body.innerHTML=`<div class="tabs"><button class="on">Media</button></div>
+    const draw=()=>{const ext=/^https?:\/\//i.test(d.video||'');body.innerHTML=`<div class="tabs"><button class="on">Media</button></div>
      <div class="card"><h3>Banner photo</h3><div class="in"><div class="media"><div class="pic" style="${bg(d.photo)}"></div><div><button class="btn blue" id="rep">Replace photo</button><p class="hint">Shown while the video loads, and on slow phones.</p></div></div></div></div>
-     <div class="card"><h3>Banner video</h3><div class="in"><div class="media"><div class="pic" style="background:#111;display:grid;place-items:center;color:#fff">▶</div><div><b>${esc((d.video||'none').split('/').pop())}</b><p class="hint" style="color:${/^✓/.test(d.video_check||'')?'#2e7d32':'#b45309'}">${esc(d.video_check||'Checked when you publish')}</p><button class="btn ghost" id="repv">Replace video</button></div></div></div></div>`;
-     $('#rep',body).onclick=()=>pick(p=>{d.photo=p;draw()});
-     $('#repv',body).onclick=()=>pickVideo((url,check,name)=>{d.video='images/media/'+name;d.video_check=check;d._url=url;BLOB[d.video]=url;draw()});
-     if(d._url){const v=document.createElement('video');v.className='vid';v.src=d._url;v.muted=true;v.autoplay=true;v.loop=true;v.playsInline=true;body.querySelectorAll('.card')[1].querySelector('.in').prepend(v)}};
-    draw();
-  },()=>{delete d._url;C['content/sections/top_banner.json']=d;saved()});
+     <div class="card"><h3>Banner video</h3><div class="in"><div class="media"><div class="pic" style="background:#111;display:grid;place-items:center;color:#fff">▶</div><div><b>${esc(ext?d.video:(d.video||'none').split('/').pop())}</b><p class="hint" style="color:${/^✓/.test(d.video_check||'')||ext?'#2e7d32':'#b45309'}">${esc(ext?'✓ A link to a video':d.video_check||'Checked when you publish')}</p><button class="btn ghost" id="repv">Upload from the computer</button></div></div>
+       <div class="field" style="margin-top:12px"><label>Or a link to a video file <small>ends with .mp4 or .webm</small></label><input type="text" id="vl" value="${esc(ext?d.video:'')}" placeholder="https://…/video.mp4"></div><p class="hint" id="vlm" style="margin-top:-4px"></p></div></div>
+     <div class="card"><h3>Blur</h3><div class="in"><p class="hint" style="margin-top:0">Upload a sharp video and choose the blur here. 0 = sharp, 1 = fully blurred. It changes in the preview as you move it.</p>
+       <div style="display:flex;gap:12px;align-items:center"><input type="range" id="hb" min="0" max="1" step="0.05" value="${+d.blur||0}" style="flex:1"><b id="hbv" style="width:38px;text-align:right">${(+d.blur||0).toFixed(2)}</b></div></div></div>
+     <div class="card"><h3>Which part stays in view</h3><div class="in"><p class="hint" style="margin-top:0">Any video shape fills the banner; the edges that don't fit are cut. Choose which part to keep.</p><div class="chips">${FOC.map(([v,t])=>`<button class="btn ${(d.focus||'')===v?'blue':'ghost'}" data-f="${v}">${t}</button>`).join(' ')}</div></div></div>`;
+     $('#rep',body).onclick=()=>pick(p=>{d.photo=p;draw();live()});
+     $('#repv',body).onclick=()=>pickVideo((url,check,name)=>{d.video='images/media/'+name;d.video_check=check;d._url=url;BLOB[d.video]=url;draw();live()});
+     $('#vl',body).onchange=e=>{const v=e.target.value.trim(),m=$('#vlm',body);if(!v)return;
+       if(/youtu\.?be/i.test(v)){m.textContent='A YouTube link can\'t play as a background. Use a link to the video file itself (.mp4), or upload the video.';m.style.color='#c0392b';return}
+       if(!/^https:\/\/\S+$/i.test(v)){m.textContent='The link should start with https://';m.style.color='#c0392b';return}
+       d.video=v;d.video_check='✓ A link to a video';delete d._url;m.textContent='';draw();live()};
+     $('#hb',body).oninput=e=>{d.blur=+e.target.value;$('#hbv',body).textContent=d.blur.toFixed(2);clearTimeout(bannerMedia.t);bannerMedia.t=setTimeout(live,120)};
+     body.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(b.dataset.f)d.focus=b.dataset.f;else delete d.focus;draw();live()});
+     if(d._url){const v=document.createElement('video');v.className='vid';v.src=d._url;v.muted=true;v.autoplay=true;v.loop=true;v.playsInline=true;v.style.filter='blur('+(+d.blur||0)*12+'px)';body.querySelectorAll('.card')[1].querySelector('.in').prepend(v)}};
+    draw();pvRevertOnClose();
+  },()=>{delete d._url;C[K]=d;saved()});
 }
 function logoScreen(){
   const d=deep(SEC('menu_and_footer'));

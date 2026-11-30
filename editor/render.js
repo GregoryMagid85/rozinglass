@@ -154,6 +154,11 @@
     if (d.hero_video) tpl = rep(tpl, 'images/hero.mp4', e(media(d.hero_video)));
     else tpl = tpl.replace(/<video [^>]*>[\s\S]*?<\/video>/, '');
     if (d.statement_image) tpl = rep(tpl, 'images/olga-at-work.jpg', e(media(d.statement_image)));
+    /* banner blur (0 sharp ... 1 fully blurred), done by the browser */
+    var hy = { top: '0%', upper: '25%', lower: '75%', bottom: '100%' }[tb.focus];
+    if (hy) tpl = tpl.replace('<section class="hero" style="', function () { return '<section class="hero" style="--hy:' + hy + ';'; });
+    var hb = Math.max(0, Math.min(1, parseFloat(tb.blur) || 0));
+    if (hb > 0) { var hv = String(Math.round(hb * 100) / 100); tpl = tpl.replace('<section class="hero" style="', function () { return '<section class="hero" data-blur style="--hb:' + hv + ';'; }); }
     if (tb.name_line === false) tpl = tpl.replace('<section class="hero"', '<section class="hero" data-noline');
     if (tb.title_line === true) tpl = tpl.replace('<section class="hero"', '<section class="hero" data-tline');
     var KA = ['blur', 'type', 'drop', 'wave', 'zoom', 'fade', 'none'];
