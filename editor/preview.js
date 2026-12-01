@@ -122,6 +122,8 @@
 
   /* Hebrew or Russian preview: a line of Education & Experience opens its translation, to fix it */
   if (CTL && !EDIT) d.addEventListener('click', function (e) {
+    var text = e.target.closest && e.target.closest('[data-t]');
+    if (text && R.translateText) { e.preventDefault(); e.stopPropagation(); R.translateText(text.dataset.t); return; }
     var li = e.target.closest && e.target.closest('li[data-rge-cv]'); if (!li || !R.cvFix) return;
     e.preventDefault(); e.stopPropagation(); var cv = li.dataset.rgeCv.split(':'); R.cvFix(cv[0], +cv[1]);
   }, true);
