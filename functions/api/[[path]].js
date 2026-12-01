@@ -396,6 +396,9 @@ async function reviewMeta(env) {
 
 /* ---------- testers: view-only passes for a set time (Settings → Testers). The pass is a secret link; only its
    fingerprint is stored, and it disappears by itself when the time is up. Testers can look, never save or publish. ---------- */
+const cookieTok = req => (/(?:^|;\s*)rgk=([^;]+)/.exec(req.headers.get('cookie') || '') || [])[1] || '';
+/* KV keeps at most ~1 KB of metadata: the list needs only the short facts */
+const gmeta = g => ({ email: g.email, exp: g.exp, by: g.by, made: g.made, focus: String(g.focus || '').slice(0, 100), voice: g.voice ?? 60, voiceUsed: g.voiceUsed || 0 });
 const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
 export async function guestCheck(env, token) {
   if (!env.MSGS || !token || !/^[A-Za-z0-9_-]{30,80}$/.test(token)) return null;
@@ -415,8 +418,8 @@ async function guestAdd(env, req, mail, origin) {
   const email = String(b.email || '').trim().slice(0, 160), minutes = Math.max(10, Math.min(60 * 24 * 30, Math.round(+b.minutes || 60)));
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Please write the tester’s email.');
   const raw = crypto.getRandomValues(new Uint8Array(32)), token = btoa(String.fromCharCode(...raw)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  const g = { email, exp: Date.now() + minutes * 60e3, by: mail, made: Date.now(), focus: String(b.focus || '').slice(0, 600) };
-  await env.MSGS.put('gt:' + await sha(token), JSON.stringify(g), { expirationTtl: Math.max(60, minutes * 60), metadata: g });
+  const g = { email, exp: Date.now() + minutes * 60e3, by: mail, made: Date.now(), focus: String(b.focus || '').slice(0, 600), voice: Math.max(0, Math.min(3600, Math.round(b.voice === undefined ? 60 : +b.voice || 0))), voiceUsed: 0 };
+  await env.MSGS.put('gt:' + await sha(token), JSON.stringify(g), { expirationTtl: Math.max(60, minutes * 60), metadata: gmeta(g) });
   return { link: origin + '/try/?k=' + token, ...g };
 }
 /* QA notes from testers: a checklist answer or a free note (bug, idea, liked, did not like), with where they were */
@@ -486,6 +489,14 @@ export async function guestApi(request, env, path, g) {
     if (env.MSGS) await env.MSGS.put('gs:' + g.email.toLowerCase(), '', { expirationTtl: 60 * 60 * 24 * 7, metadata: { seen: Date.now(), where: String(b.where || '').slice(0, 80), device: String(b.device || '').slice(0, 40) } });
     return json({ ok: true });
   }
+  if (path === '/qa/voice-used' && request.method === 'POST') {   /* the tester used some voice-chat seconds (counted against the admin's limit) */
+    const b = await request.json().catch(() => ({})), add = Math.max(0, Math.min(120, Math.round(+b.sec || 0)));
+    const id = await sha(cookieTok(request)), v = env.MSGS && await env.MSGS.get('gt:' + id);
+    if (v && add) { const gg = JSON.parse(v); gg.voiceUsed = Math.min(36000, (gg.voiceUsed || 0) + add);
+      await env.MSGS.put('gt:' + id, JSON.stringify(gg), { expirationTtl: Math.max(60, Math.round((gg.exp - Date.now()) / 1000)), metadata: gmeta(gg) });
+      return json({ ok: true, left: Math.max(0, (gg.voice ?? 60) - gg.voiceUsed) }); }
+    return json({ ok: true });
+  }
   if (path === '/qa/more-time' && request.method === 'POST') {   /* the tester asks for more time; the owners decide */
     const b = await request.json().catch(() => ({}));
     const days = Math.max(1, Math.min(30, Math.round(+b.days || 1)));
@@ -546,9 +557,17 @@ export async function onRequest({ request, env, params, waitUntil }) {
       const v = await env.MSGS.get('gt:' + id); if (!v) return json({ error: 'This tester link has already ended – make a new one.' }, 404);
       const g = JSON.parse(v), add = Math.max(10, Math.min(60 * 24 * 30, Math.round(+minutes || 1440)));
       g.exp = Math.max(g.exp, Date.now()) + add * 60e3;
-      await env.MSGS.put('gt:' + id, JSON.stringify(g), { expirationTtl: Math.max(60, Math.round((g.exp - Date.now()) / 1000)), metadata: g });
+      await env.MSGS.put('gt:' + id, JSON.stringify(g), { expirationTtl: Math.max(60, Math.round((g.exp - Date.now()) / 1000)), metadata: gmeta(g) });
       await env.MSGS.delete('gx:' + String(g.email || '').toLowerCase());
       return json({ ok: true, exp: g.exp });
+    }
+    if (path === '/guests/voice' && method === 'POST') {   /* the admin changes a tester's voice-chat time */
+      const { id, seconds, reset } = await request.json().catch(() => ({}));
+      if (!env.MSGS || !/^[0-9a-f]{64}$/.test(id || '')) return json({ error: 'Unknown tester.' }, 400);
+      const v = await env.MSGS.get('gt:' + id); if (!v) return json({ error: 'This tester link has ended.' }, 404);
+      const g = JSON.parse(v); g.voice = Math.max(0, Math.min(3600, Math.round(+seconds || 0))); if (reset) g.voiceUsed = 0;
+      await env.MSGS.put('gt:' + id, JSON.stringify(g), { expirationTtl: Math.max(60, Math.round((g.exp - Date.now()) / 1000)), metadata: gmeta(g) });
+      return json({ ok: true });
     }
     if (path === '/guests/remove' && method === 'POST') { const { id } = await request.json().catch(() => ({})); if (env.MSGS && /^[0-9a-f]{64}$/.test(id || '')) await env.MSGS.delete('gt:' + id); return json({ ok: true }); }
     if (path === '/content' && method === 'GET') return json(await readContent(Q));

@@ -26,7 +26,7 @@ export async function onRequest({ request, env, params }) {
   // 4. the editor itself, in tester mode
   const r = await env.ASSETS.fetch(new URL('/admin/', u.origin));
   let html = await r.text();
-  html = html.replace(/(<script id="data" type="application\/json">\{)/, '$1"guest":' + JSON.stringify({ email: g.email, until: g.exp, focus: g.focus || '', owner: g.by || '' }).replace(/</g, '\\u003c') + ',')
+  html = html.replace(/(<script id="data" type="application\/json">\{)/, '$1"guest":' + JSON.stringify({ email: g.email, until: g.exp, focus: g.focus || '', owner: g.by || '', voice: g.voice ?? 60, voiceUsed: g.voiceUsed || 0 }).replace(/</g, '\\u003c') + ',')
              .replace(/(["'(])\/admin\//g, '$1/try/a/');
   // the cookie follows the link's time (it may have been extended by the owners)
   const ck = `rgk=${cookieOf(request)}; Path=/try; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.max(60, Math.round((g.exp - Date.now()) / 1000))}`;

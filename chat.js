@@ -272,13 +272,18 @@ async function send(text) {
 }
 async function endAll() {
   clearTimeout(unmuteTimer); panel.classList.remove('rg-voice', 'rg-listen'); panel.style.setProperty('--rg-v', 0);
+  vbStop();
   const list = Array.from(sessions); sessions.clear();
   conv = null; mode = null; mic.classList.remove('on');
   for (const c of list) { try { await c.endSession(); } catch (e) {} }
 }
+/* tester view only: voice time is limited by the admin (window.RG_VOICE_BUDGET = { left: seconds, msg }); the public site has no budget */
+const VB = window.RG_VOICE_BUDGET; let vbT = null;
+const vbStop = () => { clearInterval(vbT); vbT = null; };
 async function toggleVoice() {
   if (voiceBusy) return;
   if (mode === 'voice') { await endAll(); setStatus(''); return; }
+  if (VB && VB.left <= 0) { setStatus(VB.msg || 'The voice test time is used up.'); return; }
   voiceBusy = true; agentSpeaking = false;
   try {
     try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(tr => tr.stop()); }
@@ -303,6 +308,8 @@ async function toggleVoice() {
     if (agentSpeaking) { try { c.setMicMuted(true); } catch (e) {} }
     if (!panel.classList.contains('open')) { await endAll(); return; }
     conv = c; mode = 'voice'; if (!agentSpeaking) setStatus(t.listen, 'mic');
+    if (VB) { vbStop(); vbT = setInterval(() => { if (mode !== 'voice') return vbStop(); VB.left--; try { parent.postMessage({ rgVoiceSec: 1 }, '*'); } catch (e) {}
+      if (VB.left <= 0) { vbStop(); endAll().then(() => setStatus(VB.msg || 'The voice test time is used up.')); } }, 1000); }
     panel.classList.add('rg-voice');
     const tick = () => {
       if (conv !== c || mode !== 'voice') { panel.classList.remove('rg-voice', 'rg-listen'); panel.style.setProperty('--rg-v', 0); return; }
