@@ -119,6 +119,8 @@ for f in ['site.css', 'chat.css', 'site.js', 'chat.js', 'occasions.js', 'favicon
     shutil.copy(R + f, OUT + f)
 for f in glob.glob(R + 'images/*'):
     if os.path.isfile(f): shutil.copy(f, OUT + 'images/')
+# small sounds: the glass "cling" when a piece goes in the cart, and the editor's interface sounds (Kenney, CC0)
+shutil.copytree(R + 'sfx', OUT + 'sfx', dirs_exist_ok=True)
 
 # ---------- photos: every photo gets a sharp version (max 1600px) and a small one (560px) ----------
 try:
@@ -200,7 +202,7 @@ c = S['contact']
 data = {'phone': c['phone'], 'whatsapp': re.sub(r'\D', '', c['whatsapp']), 'email': c['email'].split('@'),
         'instagram': c['instagram'], 'facebook': c['facebook'], 'youtube': c['youtube'],
         'first_count': int(S['gallery'].get('first_count') or 8), 'new_badges': S['gallery'].get('new_badges') is not False, 'carousel_seconds': float(S['gallery'].get('carousel_seconds') or 4.2),
-        'gallery': gallery, 'products': products, 'reviews': reviews, 'a11y': dict({'show': SEC.get('accessibility', {}).get('show') is not False, 'side': 'right' if SEC.get('accessibility', {}).get('side') == 'right' else 'left', 'pos': 'middle' if SEC.get('accessibility', {}).get('pos') == 'middle' else 'corner'}, **({'away': 1} if SEC.get('accessibility', {}).get('away') is True else {})), 'video': vres(SEC.get('chat_assistant', {}).get('video')), 'videos': {'hero': vlist('hero'), 'chat': vlist('chat')}, 'shop_ui': shop_ui, 'chat_ui': {'icon': str((S.get('chat') or {}).get('voice_icon') or 'wave'), 'color': str((S.get('chat') or {}).get('icon_color') or 'theme')}}
+        'gallery': gallery, 'products': products, 'reviews': reviews, 'sfx': 0 if (S.get('sounds') or {}).get('site') is False else 1, 'a11y': dict({'show': SEC.get('accessibility', {}).get('show') is not False, 'side': 'right' if SEC.get('accessibility', {}).get('side') == 'right' else 'left', 'pos': 'middle' if SEC.get('accessibility', {}).get('pos') == 'middle' else 'corner'}, **({'away': 1} if SEC.get('accessibility', {}).get('away') is True else {})), 'video': vres(SEC.get('chat_assistant', {}).get('video')), 'videos': {'hero': vlist('hero'), 'chat': vlist('chat')}, 'shop_ui': shop_ui, 'chat_ui': {'icon': str((S.get('chat') or {}).get('voice_icon') or 'wave'), 'color': str((S.get('chat') or {}).get('icon_color') or 'theme')}}
 # banner pictures taken from the videos at Publish (tools/posters.py): shown while each banner video loads
 _ps = _ilu2.spec_from_file_location('posters', R + 'tools/posters.py'); PS = _ilu2.module_from_spec(_ps); _ps.loader.exec_module(PS)
 data['posters'] = {}

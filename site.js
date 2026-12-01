@@ -566,7 +566,7 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
     } else { var pp = items.length === 1 && items[0].paypal; b.hidden = !pp; if (pp) b.href = pp; }
   }
   document.addEventListener('click', function (e) {
-    var a = e.target.closest('[data-add]'); if (a && !a.disabled) { cart.push(a.dataset.add); saveCart(); drawCart(); toast(tr('added')); }
+    var a = e.target.closest('[data-add]'); if (a && !a.disabled) { cart.push(a.dataset.add); saveCart(); drawCart(); toast(tr('added')); cling(); }
     var r = e.target.closest('[data-rm]'); if (r) { cart.splice(+r.dataset.rm, 1); saveCart(); drawCart(); }
   });
   /* closing the cart with pieces in it, without starting the order, offers help */
@@ -611,6 +611,14 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
     });
   }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }) : null;
   function observe(els) { els.forEach(function (el) { if (io) io.observe(el); else el.classList.add('in'); }); }
+
+  /* the glass "cling" when a piece goes in the cart (the visitor just clicked, so the browser lets it play; it can be
+     switched off in the editor: Settings > Sounds) */
+  function cling() {
+    if (!window.RG || window.RG.sfx === 0) return;
+    try { var a = cling.a || (cling.a = new Audio((document.querySelector('base') ? '' : '/') + 'sfx/glass.mp3')); a.volume = 0.45; a.currentTime = 0; var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+  window.rgCling = cling;
 
   /* light / dark: the button next to the cart. The site changes smoothly; the choice is kept on this device */
   (function () {
