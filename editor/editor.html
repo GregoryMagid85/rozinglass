@@ -2921,7 +2921,20 @@ function offerScreen(){mgr('What the site offers',body=>{
   try{localStorage.setItem('rge-offer',JSON.stringify(now))}catch(e){}
   const file=(type,ext,html)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type}));a.download='What rozinglass.com offers.'+ext;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};
   $('[data-doc]',body).onclick=()=>{file('application/msword','doc','<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>What rozinglass.com offers</title></head><body>'+offerHTML(true)+'</body></html>');toast('Downloaded – open it in Word or Google Docs')};
-  $('[data-pdf]',body).onclick=()=>{const w=window.open('','_blank');if(!w)return toast('Allow pop-ups to save as PDF');w.document.write('<!doctype html><meta charset="utf-8"><title>What rozinglass.com offers</title><body style="max-width:760px;margin:30px auto;padding:0 20px">'+offerHTML(false)+'<script>setTimeout(()=>print(),300)<\/script></body>');w.document.close()};
+  $('[data-pdf]',body).onclick=async()=>{
+    const html=offerHTML(false),w=window.open('','_blank');
+    if(!w)return toast('Allow pop-ups to save as PDF');
+    try{
+      w.document.open();
+      w.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>What rozinglass.com offers</title><style>@page{size:A4;margin:16mm}html,body{background:#fff;color:#111;color-scheme:light}body{font:15px/1.55 system-ui,sans-serif;margin:0}h1,h2{break-after:avoid}li{break-inside:avoid}button{font:inherit;padding:8px 14px;margin:0 0 16px}@media print{button{display:none}}</style></head><body><button type="button" id="print-document">Print or save as PDF</button><main>'+html+'</main></body></html>');
+      w.document.close();
+      const print=()=>{w.focus();w.print()};
+      w.document.getElementById('print-document').onclick=print;
+      await w.document.fonts.ready;
+      await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
+      if(!w.closed&&w.document.querySelector('main h1'))print();
+    }catch(e){toast('Could not open PDF printing. Use the Print or save as PDF button in the document tab.')}
+  };
   $('[data-cp]',body).onclick=()=>{const t=siteOffer().map(([,h,l])=>h.toUpperCase()+'\n'+l.map(x=>'• '+x).join('\n')).join('\n\n');navigator.clipboard.writeText(t).then(()=>toast('Copied')).catch(()=>toast('Could not copy'))}})}
 function guestOutside(u){try{const h=new URL(u,location.href).hostname;if(!h||h===location.hostname||/(^|\.)rozinglass\.(com|pages\.dev)$/.test(h)||/raw\.githubusercontent\.com$/.test(h))return '';
   const N=[[/elevenlabs/,'ElevenLabs (the voice and chat assistant – a paid account)'],[/cloudflare/,'Cloudflare (where the site lives)'],[/github/,'GitHub (where the site’s files are kept)'],[/analytics\.google|search\.google|google\.com/,'Google (analytics and search tools)'],[/youtube/,'YouTube'],[/paypal/,'PayPal'],[/telegram|t\.me/,'Telegram'],[/instagram/,'Instagram'],[/facebook/,'Facebook'],[/wa\.me|whatsapp/,'WhatsApp']];
