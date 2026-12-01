@@ -428,6 +428,10 @@ html.lk-anim,html.lk-anim *:not(.dn):not(.dn *){transition:background-color .5s 
 .site .g span{display:block;font-size:12px;margin-top:4px}
 .site .btnx{display:inline-block;background:var(--accent);color:#fff;padding:9px 14px;font-size:13px;margin-top:12px}
 .site ::selection{background:transparent;color:var(--hl)}
+.imp{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px;flex:none}
+.imp3{background:#e5484d;box-shadow:0 0 0 3px color-mix(in srgb,#e5484d 22%,transparent)}.imp2{background:#f5a524}.imp1{background:#9aa3ae}
+.implegend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--sheet-mute);padding:8px 12px 6px}.implegend span{display:inline-flex;align-items:center}
+.publist li.i3{background:color-mix(in srgb,#e5484d 7%,transparent)}.publist li.i1 .pl-w{color:var(--sheet-mute)}.imp3t{color:#e5484d}
 .publist{margin:6px 0 4px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .publist:empty{display:none}.publist>.hint{padding:10px 12px;margin:0}
 .pl-h{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--sheet-2,#f0f2f6);font-size:14px}.pl-h span{font-size:12px;color:var(--sheet-mute)}
@@ -2085,6 +2089,17 @@ async function publishExtras(){
    The Publish button shows the progress; when it is live a window tells you. It can also be stopped. ---------- */
 const PUB={on:false,t0:0,pct:0,step:'',res:null,stop:false,iv:0,sh:null};
 const PSTEPS=['Translating and preparing photos','Building the pages','Putting it online','Teaching the chat assistant what changed'];
+/* how much a change matters to visitors – a colored mark like the Visitors heat map:
+   red = visitors notice it right away (deleted, prices, banner, contact, site fixes), amber = what they read or see (texts, photos, design),
+   grey = small or behind the scenes (order, editor-only updates, sounds) */
+function impOf(what,by){const w=String(what||'').toLowerCase(),site=/site update|claude/i.test(by||'');
+  if(site)return /\bfix|broken|bug|could be dragged|did not|not work/.test(w)?3:/^editor|editor:|editor |sound|tour|qa\b|confetti|reminder/.test(w)?1:2;   /* changes to how the site or editor work */
+  if(/\border\b|sort|drag|sound|music volume|tab icon|accessib/.test(w))return 1;
+  if(/delet|remov|price|₪|banner|contact|phone|whatsapp|paypal|launch|hidden|sold/.test(w))return 3;
+  return 2}
+const IMPN={3:'Visitors notice it right away',2:'What visitors read or see',1:'Small, or behind the scenes'};
+const impDot=i=>`<span class="imp imp${i}" title="${IMPN[i]}"></span>`;
+const impLegend=()=>`<div class="implegend">${[3,2,1].map(i=>`<span>${impDot(i)}${IMPN[i]}</span>`).join('')}</div>`;
 function pubPaint(){const s=PUB.sh;updPub();if(!s||!s.isConnected){PUB.sh=null;return}
   if(PUB.on){const b=$('.prog i',s);if(b)b.style.width=PUB.pct+'%';const ps=$('#ps',s);if(ps)ps.textContent=PUB.stop?'Stopping…':PUB.step;const sb=$('[data-stop]',s);if(sb)sb.disabled=PUB.stop;return}
   const r=PUB.res;if(!r)return;
@@ -2136,7 +2151,8 @@ async function livePublish(){
     api('/status').then(st=>{const el=$('#publist',s);if(!el)return;const ch=(st&&st.changes)||[];
       if(!ch.length){el.innerHTML='';return}
       const who=n=>/claude/i.test(n)?'Site update':n.split(' ')[0];
-      el.innerHTML=`<div class="pl-h"><b>What goes live</b><span>${ch.length}</span></div><ol>${ch.map(c=>{const d=c.when?new Date(c.when):null;return `<li><span class="pl-w">${esc(c.what)}</span><span class="pl-m">${esc(who(c.by||''))}${d?' · '+d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''}</span></li>`}).join('')}</ol>`}).catch(()=>{const el=$('#publist',s);if(el)el.innerHTML=''});
+      const n3=ch.filter(c=>impOf(c.what,c.by)===3).length;
+      el.innerHTML=`<div class="pl-h"><b>What goes live</b><span>${n3?`<b class="imp3t">${n3} important</b> · `:''}${ch.length}</span></div>${impLegend()}<ol>${ch.map(c=>{const d=c.when?new Date(c.when):null,im=impOf(c.what,c.by);return `<li class="i${im}"><span class="pl-w">${impDot(im)}${esc(c.what)}</span><span class="pl-m">${esc(who(c.by||''))}${d?' · '+d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''}</span></li>`}).join('')}</ol>`}).catch(()=>{const el=$('#publist',s);if(el)el.innerHTML=''});
     $('[data-c]',s).onclick=close;
     $('[data-y]',s).onclick=()=>{close();pubSheet();pubStart()};
   });
@@ -2144,8 +2160,8 @@ async function livePublish(){
 function liveVersions(){mgr(T('Earlier versions'),async body=>{body.innerHTML='<p class="hint">Loading…</p>';let list=[];try{list=await api('/history')}catch(e){body.innerHTML='<p>'+esc(e.message)+'</p>';return}
   const dt=w=>{const d=new Date(w);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
   let firstContent=list.findIndex(v=>v.kind!=='site');
-  body.innerHTML=`<div class="card"><h3>Every change is kept</h3><div class="in"><p class="hint" style="margin-top:0">Newest first – like a list of commits. <b>Bring back</b> returns all texts, pieces and pages to how they were right after that change (it becomes a new save, so it can be undone the same way; then press Publish). <span class="vtag">Site update</span> lines are changes to how the site and editor work – they are listed so you can read them; ask Gregory or Claude to undo one.</p>
-  ${list.map((v,i)=>`${v.publishedAt?`<div class="vpub">✓ Published ${dt(v.publishedAt)} – everything below this line is on the site</div>`:''}<div class="ver ${v.kind==='site'?'is-site':''}" data-q="${esc(v.more||'')}"><span class="when">${dt(v.when).replace(/ (?=\d\d:)/,'<br>')}</span><span class="what">${esc(v.what)}<br><small style="color:var(--sheet-mute)">${v.kind==='site'?'<span class="vtag">Site update</span> ':''}${v.by&&v.kind!=='site'?esc(v.by)+' · ':''}${v.live?'live':'<b class="vwait">waiting for Publish</b>'}</small>${v.more?`<details class="vmore"><summary>More</summary><div>${esc(v.more).replace(/\n/g,'<br>')}</div></details>`:''}</span>${v.kind==='site'?'':i===firstContent?'<small style="color:var(--sheet-mute)">now</small>':`<button class="btn ghost" data-v="${v.sha}">Bring back</button>`}</div>`).join('')}</div></div>`;
+  body.innerHTML=`<div class="card"><h3>Every change is kept</h3><div class="in">${impLegend()}<p class="hint" style="margin-top:0">Newest first – like a list of commits. <b>Bring back</b> returns all texts, pieces and pages to how they were right after that change (it becomes a new save, so it can be undone the same way; then press Publish). <span class="vtag">Site update</span> lines are changes to how the site and editor work – they are listed so you can read them; ask Gregory or Claude to undo one.</p>
+  ${list.map((v,i)=>`${v.publishedAt?`<div class="vpub">✓ Published ${dt(v.publishedAt)} – everything below this line is on the site</div>`:''}<div class="ver ${v.kind==='site'?'is-site':''}" data-q="${esc(v.more||'')}"><span class="when">${dt(v.when).replace(/ (?=\d\d:)/,'<br>')}</span><span class="what">${impDot(impOf(v.what,v.by))}${esc(v.what)}<br><small style="color:var(--sheet-mute)">${v.kind==='site'?'<span class="vtag">Site update</span> ':''}${v.by&&v.kind!=='site'?esc(v.by)+' · ':''}${v.live?'live':'<b class="vwait">waiting for Publish</b>'}</small>${v.more?`<details class="vmore"><summary>More</summary><div>${esc(v.more).replace(/\n/g,'<br>')}</div></details>`:''}</span>${v.kind==='site'?'':i===firstContent?'<small style="color:var(--sheet-mute)">now</small>':`<button class="btn ghost" data-v="${v.sha}">Bring back</button>`}</div>`).join('')}</div></div>`;
   finder(body,{key:'versions',items:'.ver',at:'.ver',ph:'Search changes, e.g. gallery or a piece name'});
   body.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>confirmSheet('Bring back this version?','All texts, pieces and pages go back to how they were after this change. Press Publish afterwards to put it live.','Bring back',async()=>{await SAVING;try{await api('/restore',{sha:b.dataset.v});await load();toast('Brought back. Press Publish to put it live.');refresh()}catch(e){alertSheet('Could not bring it back',e.message)}}))})}
 /* ---------- the real website as the preview (built in the browser from the same layout as Publish) ---------- */
