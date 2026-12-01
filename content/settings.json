@@ -20,6 +20,6 @@
   "chat": {
     "auto_update": true,
     "icon_color": "light",
-    "voice_icon": "orb"
+    "voice_icon": "micbubble"
   }
 }
