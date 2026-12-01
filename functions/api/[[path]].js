@@ -404,7 +404,8 @@ export async function guestCheck(env, token) {
 async function guests(env) {
   if (!env.MSGS) return [];
   const l = await env.MSGS.list({ prefix: 'gt:', limit: 200 });
-  return l.keys.map(k => ({ id: k.name.slice(3), ...(k.metadata || {}) })).filter(g => g.exp > Date.now()).sort((a, b) => a.exp - b.exp);
+  const pres = {}; try { (await env.MSGS.list({ prefix: 'gs:', limit: 200 })).keys.forEach(k => pres[k.name.slice(3)] = k.metadata || {}); } catch (e) {}
+  return l.keys.map(k => ({ id: k.name.slice(3), ...(k.metadata || {}) })).filter(g => g.exp > Date.now()).map(g => ({ ...g, seen: (pres[(g.email || '').toLowerCase()] || {}).seen || 0, where: (pres[(g.email || '').toLowerCase()] || {}).where || '', device: (pres[(g.email || '').toLowerCase()] || {}).device || '' })).sort((a, b) => b.seen - a.seen || a.exp - b.exp);
 }
 async function guestAdd(env, req, mail, origin) {
   if (!env.MSGS) throw new Error('Tester passes need the MSGS storage.');
@@ -441,6 +442,36 @@ async function qaAdd(env, req, who) {
   }
   return { ok: true };
 }
+/* a tester's proposal: their sandbox changes as small 'commits', for the owners to accept all, some, or none */
+async function propAdd(env, req, g) {
+  if (!env.MSGS) throw new Error('No storage.');
+  const b = await req.json().catch(() => ({}));
+  const commits = (Array.isArray(b.commits) ? b.commits : []).slice(0, 60).map(c => ({ msg: String(c.msg || 'Change').slice(0, 200),
+    changes: (Array.isArray(c.changes) ? c.changes : []).slice(0, 200).map(x => ({ path: String(x.path || '').slice(0, 200), key: String(x.key || '').slice(0, 300), from: x.from === undefined ? null : x.from, to: x.to === undefined ? null : x.to })).filter(x => /^content\//.test(x.path)) })).filter(c => c.changes.length);
+  if (!commits.length) throw new Error('There are no changes to send yet – change something and press Save first.');
+  const raw = JSON.stringify(commits); if (raw.length > 2e6) throw new Error('This proposal is too big – send fewer changes at a time.');
+  const pr = { who: g.email, owner: g.by || '', title: String(b.title || 'Proposal').slice(0, 160), why: String(b.why || '').slice(0, 2000), critical: !!b.critical, commits, when: Date.now(), state: 'waiting' };
+  const key = 'pr:' + (9e15 - pr.when).toString(36) + Math.random().toString(36).slice(2, 6);
+  await env.MSGS.put(key, JSON.stringify(pr), { expirationTtl: 60 * 60 * 24 * 180 });
+  if (env.TELEGRAM_BOT && env.TELEGRAM_CHAT) {
+    const t = `${pr.critical ? '🚨 CRITICAL ' : '🧪 '}Proposal from ${g.email}: ${pr.title}\n${commits.length} change(s)${pr.why ? '\n' + pr.why : ''}\nReview it: editor → Settings → QA → Proposals`;
+    try { await fetch('https://api.telegram.org/bot' + String(env.TELEGRAM_BOT).trim().replace(/^bot/, '') + '/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: String(env.TELEGRAM_CHAT).trim(), text: t.slice(0, 3500) }) }); } catch (e) {}
+  }
+  return { ok: true, id: key };
+}
+async function propList(env) {
+  if (!env.MSGS) return [];
+  const l = await env.MSGS.list({ prefix: 'pr:', limit: 200 });
+  return (await Promise.all(l.keys.map(async k => ({ id: k.name, ...JSON.parse(await env.MSGS.get(k.name) || '{}') })))).filter(p => p.when);
+}
+async function propState(env, req, mail) {
+  const { id, state, picked } = await req.json().catch(() => ({}));
+  if (!env.MSGS || !/^pr:\w+$/.test(id || '') || !['applied', 'declined', 'waiting'].includes(state)) throw new Error('Unknown proposal.');
+  const pr = JSON.parse(await env.MSGS.get(id) || 'null'); if (!pr) throw new Error('This proposal is no longer kept.');
+  Object.assign(pr, { state, picked: Array.isArray(picked) ? picked.slice(0, 60) : null, decidedBy: mail, decided: Date.now() });
+  await env.MSGS.put(id, JSON.stringify(pr), { expirationTtl: 60 * 60 * 24 * 180 });
+  return { ok: true };
+}
 async function qaList(env) {
   if (!env.MSGS) return [];
   const l = await env.MSGS.list({ prefix: 'qa:', limit: 500 });
@@ -448,7 +479,14 @@ async function qaList(env) {
 }
 /* what a tester may read: the same content and lists the editor shows, nothing private (no messages, visitors, chats) */
 export async function guestApi(request, env, path, g) {
+  if (path === '/qa/ping' && request.method === 'POST') {   /* the tester is here: shown to the owners as "online now" */
+    const b = await request.json().catch(() => ({}));
+    if (env.MSGS) await env.MSGS.put('gs:' + g.email.toLowerCase(), '', { expirationTtl: 60 * 60 * 24 * 7, metadata: { seen: Date.now(), where: String(b.where || '').slice(0, 80), device: String(b.device || '').slice(0, 40) } });
+    return json({ ok: true });
+  }
   if (path === '/qa/note' && request.method === 'POST') return json(await qaAdd(env, request, g.email));
+  if (path === '/qa/proposal' && request.method === 'POST') return json(await propAdd(env, request, g));
+  if (path === '/qa/proposals/mine') return json((await propList(env)).filter(p => p.who === g.email).map(p => ({ id: p.id, title: p.title, when: p.when, state: p.state, n: p.commits.length, picked: p.picked })));
   if (request.method !== 'GET') return json({ error: 'This is a view-only tester pass: nothing can be saved or published.' }, 403);
   if (!env.GITHUB_TOKEN) return json({ error: 'Not connected.' }, 503);
   const G = gh(env), Q = gql(env);
@@ -482,6 +520,8 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === '/me') return json({ email: mail, name: nameOf(env, mail) });
     if (path === '/guests' && method === 'GET') return json(await guests(env));
     if (path === '/qa/notes' && method === 'GET') return json(await qaList(env));
+    if (path === '/qa/proposals' && method === 'GET') return json(await propList(env));
+    if (path === '/qa/proposal/state' && method === 'POST') return json(await propState(env, request, mail));
     if (path === '/qa/file' && method === 'GET') {
       const k = new URL(request.url).searchParams.get('k') || '';
       if (!env.MSGS || !/^qaf:\w+:\d$/.test(k)) return json({ error: 'No such file.' }, 404);

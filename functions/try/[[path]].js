@@ -26,7 +26,7 @@ export async function onRequest({ request, env, params }) {
   // 4. the editor itself, in tester mode
   const r = await env.ASSETS.fetch(new URL('/admin/', u.origin));
   let html = await r.text();
-  html = html.replace(/(<script id="data" type="application\/json">\{)/, '$1"guest":' + JSON.stringify({ email: g.email, until: g.exp, focus: g.focus || '' }).replace(/</g, '\\u003c') + ',')
+  html = html.replace(/(<script id="data" type="application\/json">\{)/, '$1"guest":' + JSON.stringify({ email: g.email, until: g.exp, focus: g.focus || '', owner: g.by || '' }).replace(/</g, '\\u003c') + ',')
              .replace(/(["'(])\/admin\//g, '$1/try/a/');
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer' } });
 }

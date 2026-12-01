@@ -164,6 +164,15 @@ html[data-look=light] .prow .h{color:#7a818b}
 .ic-qa .tick{stroke-dasharray:12;stroke-dashoffset:0}:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-qa .tick{animation:qatick .7s ease}@keyframes qatick{from{stroke-dashoffset:12}}
 /* tester (view-only) mode: private screens are not shown */
 html.guest :is(#h,#i,#pb,#kw,#m1,#m6,[data-m=problems],[data-m=reviews],[data-m=chat],[data-m=messages]){display:none!important}
+.onl{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2e9e5b;box-shadow:0 0 0 3px color-mix(in srgb,#2e9e5b 25%,transparent);margin-right:7px;vertical-align:1px;animation:pubpulse 2s ease-in-out infinite}
+.onchip{position:fixed;left:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:29;border:0;border-radius:999px;padding:7px 12px;background:var(--sheet,#fff);color:var(--sheet-ink);box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:13px;cursor:pointer}
+.card .field :is(input:not([type=checkbox]):not([type=file]),select,textarea){background:var(--sheet-2,#fff);color:var(--sheet-ink);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit;width:100%;box-sizing:border-box}
+.pc{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:10px 0}.pc .b{flex:1;min-width:0;overflow-wrap:anywhere}.pc small{color:var(--sheet-mute);line-height:1.5}.pc input{margin-top:4px;width:18px;height:18px;flex:none}
+.pto{color:#2e9e5b}.pcrit{display:flex;gap:8px;align-items:center;margin:6px 0 10px;padding:10px;border-radius:10px;background:color-mix(in srgb,#e5484d 10%,transparent)}
+.pr{border:1px solid var(--line);border-left:5px solid #3b7bea;border-radius:10px;padding:10px 12px;margin:10px 0}.pr.crit{border-left-color:#e5484d;background:color-mix(in srgb,#e5484d 6%,transparent)}.pr.st-applied{border-left-color:#2e9e5b}.pr.st-declined{border-left-color:#9aa3ae;opacity:.75}
+.prh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.prh b{flex:1}.pr small{color:var(--sheet-mute)}.pwhy{margin:6px 0;font-size:14px}
+.pcb{font-size:12px;font-weight:700;color:#fff;background:#e5484d;border-radius:4px;padding:1px 6px}
+.pst{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}.ps-waiting{background:color-mix(in srgb,#f5a524 20%,transparent);color:#b26b00}.ps-applied{background:color-mix(in srgb,#2e9e5b 18%,transparent);color:#1f7a45}.ps-declined{background:color-mix(in srgb,#9aa3ae 25%,transparent);color:var(--sheet-mute)}
 .qa-drop{display:block;border:2px dashed var(--line);border-radius:10px;padding:14px;text-align:center;cursor:pointer;color:var(--sheet-mute)}.qa-drop.on{border-color:var(--blue,#3b7bea);background:color-mix(in srgb,#3b7bea 8%,transparent)}
 .qa-files{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.qa-files>span,.qa-files>a{display:inline-flex;gap:6px;align-items:center;background:var(--sheet-2,#f0f2f6);border-radius:8px;padding:4px 8px;font-size:13px;color:var(--sheet-ink);text-decoration:none}.qa-files button{border:0;background:none;color:var(--sheet-mute);cursor:pointer}
 .qa-note{border-left:4px solid #9aa3ae;padding-left:10px}.qa-note.qk-bug{border-left-color:#e5484d}.qa-note.qk-idea{border-left-color:#f5a524}.qa-note.qk-like{border-left-color:#2e9e5b}.qa-note.qk-dislike{border-left-color:#a855f7}
@@ -2057,7 +2066,7 @@ function api(p,body){return fetch((D.guest?'/try/api':'/api')+p,body===undefined
 function uniq(p){if(!LIVE)return p;let q=p,i=2;const used=JSON.stringify(SERVER)+JSON.stringify(C);while(used.includes('"'+q+'"')||UP[q])q=p.replace(/(\.\w+)$/,'-'+(i++)+'$1');return q}
 function full(img){const c=document.createElement('canvas');const s=Math.min(1,2400/Math.max(img.width,img.height));c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.88).split(',')[1]}
 function setSt(s){const e=document.querySelector('.dtop .st');if(e)e.textContent=s}
-function sync(msg){if(D.guest){qaSavedHint();return}SAVING=SAVING.then(async()=>{
+function sync(msg){if(D.guest){propCapture(msg);return}SAVING=SAVING.then(async()=>{
   const files={},sent={};for(const k of Object.keys(C)){if(k.endsWith('.published.json'))continue;const s=JSON.stringify(C[k]);if(SERVER[k]!==s){files[k]=JSON.parse(s);sent[k]=s}}
   for(const k of Object.keys(SERVER))if(!(k in C))files[k]=null;
   const all=JSON.stringify(C),ups={};for(const p of Object.keys(UP))if(all.includes(p))ups[p]=UP[p];
@@ -2439,7 +2448,12 @@ let PEND_T=0,PEND_SHOWN=0;
 function pendNudge(){if(WATCH.why==='pending')updBarHide();if(!pending||PUB.on||WATCH.bar||document.querySelector('.tour-card'))return;
   updBar('pending',`<b>${pending} saved change${pending>1?'s are':' is'} waiting to go live.</b> Only you see ${pending>1?'them':'it'} until you Publish.`,'Publish now');PEND_SHOWN=pending}
 function pendLater(){clearTimeout(PEND_T);if(WATCH.why==='pending')updBarHide();PEND_T=setTimeout(async()=>{if(LIVE&&!D.guest){await SAVING;await refreshStatus()}if(!pending)return;if(!document.querySelector('.mgr[data-dirty],.veil'))pendNudge();else pendLater()},60e3)}   /* one quiet minute after the last save */
-async function qaNews(){if(D.guest||!LIVE)return;try{const ns=await api('/qa/notes');let seen=0;try{seen=+localStorage.getItem('rge-qa-seen')||0}catch(e){}
+async function qaOnline(){if(D.guest||!LIVE)return;try{const gs=await api('/guests');const on=(Array.isArray(gs)?gs:[]).filter(g=>g.seen&&Date.now()-g.seen<150e3);let c=document.querySelector('.onchip');
+  if(!on.length){if(c)c.remove();return}if(!c){c=document.createElement('button');c.className='onchip';c.onclick=qaOwner;document.body.append(c)}
+  c.innerHTML=`<span class="onl"></span>${on.length} tester${on.length>1?'s':''} using the editor`;c.title=on.map(g=>g.email+(g.where?' – '+g.where:'')).join('\n')}catch(e){}}
+async function qaNews(){if(D.guest||!LIVE)return;try{const prs=await api('/qa/proposals').catch(()=>[]);const wait=(Array.isArray(prs)?prs:[]).filter(p=>p.state==='waiting');
+  if(wait.length&&!WATCH.bar){const cr=wait.filter(p=>p.critical).length;updBar('qa',`<b>${cr?'🚨 ':'🧪 '}${wait.length} proposal${wait.length>1?'s':''} from testers waiting</b>${cr?` – <span style="color:#ff8a80">${cr} critical</span>`:''}. Nothing is live until you apply and Publish.`,'Review');const u=WATCH.bar&&WATCH.bar.querySelector('[data-u]');if(u)u.onclick=()=>{updBarHide();qaOwner()};return}
+  const ns=await api('/qa/notes');let seen=0;try{seen=+localStorage.getItem('rge-qa-seen')||0}catch(e){}
   const nw=(Array.isArray(ns)?ns:[]).filter(n=>n.when>seen);if(!nw.length||WATCH.bar)return;const bugs=nw.filter(n=>n.kind==='bug'||n.ok===false).length;
   updBar('qa',`<b>🧪 ${nw.length} new note${nw.length>1?'s':''} from testers</b>${bugs?` – <span style="color:#ff8a80">${bugs} problem${bugs>1?'s':''}</span>`:''}.`,'Open QA');
   const u=WATCH.bar&&WATCH.bar.querySelector('[data-u]');if(u)u.onclick=()=>{updBarHide();qaOwner()}}catch(e){}}
@@ -2532,14 +2546,15 @@ function qaTester(){mgr('QA checklist & notes',async body=>{let mine=[];try{mine
     ${QA_TPL.map(([id,q],i)=>`<div class="qa-item"><p><b>${i+1}.</b> ${q}</p><div class="qa-row"><button class="btn ghost ok ${ans[id]===true?'on':''}" data-ok="${id}">✓ Works</button><button class="btn ghost bad ${ans[id]===false?'on':''}" data-bad="${id}">✗ Problem</button><button class="btn link" data-n="${id}">Add a note</button></div></div>`).join('')}
     <div class="acts" style="margin-top:10px;flex-wrap:wrap;justify-content:flex-start"><button class="btn green" data-free>✎ Write your own note</button><button class="btn ghost" data-up>📎 Send a file or document</button><button class="btn ghost" data-of>📘 What the site offers</button></div>
     <p class="hint">Your notes and files go straight to Gregory and Olga. You can download <b>What the site offers</b> as a document, write your changes in it, and send it back here with <b>📎 Send a file</b>.</p></div></div>`;
-    $('[data-up]',body).onclick=()=>qaNoteSheet(null);$('[data-of]',body).onclick=offerScreen;
+    $('[data-up]',body).onclick=()=>qaNoteSheet(null);$('[data-of]',body).onclick=offerScreen;propSection(body);
     body.querySelectorAll('[data-ok]').forEach(b=>b.onclick=async()=>{if(await qaSend({kind:'check',item:b.dataset.ok,ok:true,text:''})){ans[b.dataset.ok]=true;draw()}});
     body.querySelectorAll('[data-bad]').forEach(b=>b.onclick=()=>{ans[b.dataset.bad]=false;draw();qaNoteSheet(b.dataset.bad)});
     body.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>qaNoteSheet(b.dataset.n));
     $('[data-free]',body).onclick=()=>qaNoteSheet(null)};draw()})}
 function qaOwner(){mgr('QA – testers & notes',async body=>{
   const DUR=[[40,'40 minutes'],[60,'1 hour'],[180,'3 hours'],[1440,'1 day'],[10080,'1 week']];
-  const left=t=>{const m=Math.round((t-Date.now())/60e3);return m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' days'};
+  const ago=t=>{const m=Math.round((Date.now()-t)/60e3);return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+  const left=t=>{const m=Math.round((t-Date.now())/60e3),d=Math.round(m/1440);return m<60?m+' min':m<1440?Math.round(m/60)+' h':d+(d===1?' day':' days')};
   const draw=async()=>{body.innerHTML='<p class="hint">Loading…</p>';let gs=[],ns=[];try{[gs,ns]=await Promise.all([api('/guests'),api('/qa/notes')])}catch(e){body.innerHTML='<p>'+esc(e.message)+'</p>';return}if(!Array.isArray(gs))gs=[];if(!Array.isArray(ns))ns=[];
     const by=k=>ns.filter(n=>n.kind===k).length,checks=ns.filter(n=>n.kind==='check');
     const byItem=QA_TPL.map(([id,q],i)=>{const c=checks.filter(n=>n.item===id);return [i+1,q,c.filter(n=>n.ok).length,c.filter(n=>n.ok===false).length]}).filter(x=>x[2]||x[3]);
@@ -2548,13 +2563,13 @@ function qaOwner(){mgr('QA – testers & notes',async body=>{
       <div class="field"><label>For how long</label><select id="gd">${DUR.map(([m,t])=>`<option value="${m}" ${m===60?'selected':''}>${t}</option>`).join('')}<option value="c">Other (minutes)…</option></select><input id="gm" type="number" min="10" placeholder="minutes" style="display:none;margin-top:6px"></div>
       <div class="field"><label>What should they test this time? <small>(optional – they see it first; e.g. “the new Files view”, or “compare Glass and Soft sounds”)</small></label><textarea id="gf" rows="2" style="width:100%" placeholder="Leave empty for the usual checklist"></textarea></div>
       <div class="acts" style="justify-content:flex-start"><button class="btn green" id="gadd">Make a tester link</button></div><div id="gnew"></div>
-      ${gs.length?gs.map(g=>`<div class="gl"><div class="b"><b>${esc(g.email)}</b><br><small>${left(g.exp)} left · made by ${esc((g.by||'').split('@')[0])}${g.focus?' · tests: '+esc(g.focus.slice(0,80)):''}</small></div><button class="btn ghost" data-rm="${g.id}">Remove now</button></div>`).join(''):'<p class="hint">No tester links right now.</p>'}</div></div>
+      ${gs.length?gs.map(g=>`<div class="gl"><div class="b"><b>${g.seen&&Date.now()-g.seen<150e3?'<span class="onl" title="Using the editor now"></span>':''}${esc(g.email)}</b><br><small>${g.seen?(Date.now()-g.seen<150e3?'<b style="color:#2e9e5b">online now</b>'+(g.where?' · on '+esc(g.where):''):'last seen '+ago(g.seen))+(g.device?' · '+esc(g.device):'')+' · ':'not opened yet · '}${left(g.exp)} left${g.by?' · made by '+esc(g.by.split('@')[0]):''}${g.focus?' · tests: '+esc(g.focus.slice(0,80)):''}</small></div><button class="btn ghost" data-rm="${g.id}">Remove now</button></div>`).join(''):'<p class="hint">No tester links right now.</p>'}</div></div>
      <div class="card"><h3>What testers said</h3><div class="in"><div class="acts" style="justify-content:flex-start;margin:0 0 8px"><button class="btn ghost" data-of>📘 What the site offers (document for testers)</button></div>
       <div class="qa-sum"><div><b>${by('bug')+checks.filter(n=>n.ok===false).length}</b><span>🐞 problems</span></div><div><b>${by('idea')}</b><span>💡 ideas</span></div><div><b>${by('like')}</b><span>👍 liked</span></div><div><b>${by('dislike')}</b><span>👎 did not like</span></div><div><b>${checks.filter(n=>n.ok).length}</b><span>✓ checks passed</span></div></div>
       ${byItem.length?`<p style="margin:0 0 6px"><b>Checklist</b></p>${byItem.map(([n,q,ok,bad])=>`<div class="gl"><div class="b">${n}. ${esc(q)}</div><small>✓ ${ok} · ✗ ${bad}</small></div>`).join('')}`:''}
       <p style="margin:12px 0 0"><b>All notes</b> (newest first)</p>
       ${ns.filter(n=>n.text||(n.files||[]).length).map(n=>{const it=QA_TPL.find(x=>x[0]===n.item);return `<div class="qa-note qk-${n.kind==='check'?'bug':n.kind}"><span class="k">${n.kind==='check'?'🐞':(QA_K[n.kind]||['💬'])[0]}</span><div class="b">${esc(n.text)}<br><small>${esc(n.who)} · ${new Date(n.when).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${esc(n.where||'')} · ${esc(n.device||'')}${it?' · checklist: '+esc(it[1].slice(0,40))+'…':''}</small>${(n.files||[]).length?`<div class="qa-files">${n.files.map(f=>`<a href="/api/qa/file?k=${encodeURIComponent(f.k)}" target="_blank" rel="noopener">${/^image/.test(f.type)?'🖼':'📄'} ${esc(f.name)}</a>`).join('')}</div>`:''}</div><button class="btn link" data-del="${n.id}" title="Remove this note">✕</button></div>`}).join('')||'<p class="hint">No notes yet.</p>'}</div></div>`;
-    $('[data-of]',body).onclick=offerScreen;
+    $('[data-of]',body).onclick=offerScreen;propOwner(body);
     $('#gd',body).onchange=e=>{$('#gm',body).style.display=e.target.value==='c'?'block':'none'};
     $('#gadd',body).onclick=async()=>{const email=$('#ge',body).value.trim(),d=$('#gd',body).value,minutes=d==='c'?+$('#gm',body).value:+d,focus=$('#gf',body).value.trim();
       try{const g=await api('/guests',{email,minutes,focus});const box=$('#gnew',body);
@@ -2575,6 +2590,59 @@ function guestWelcome(){const g=D.guest,t=new Date(g.until).toLocaleTimeString('
    <div class="acts"><button class="btn link" data-l>Open the checklist</button><button class="btn green" data-t>Start the tour</button></div>`,(s,c)=>{$('[data-t]',s).onclick=()=>{c();tour(0)};$('[data-l]',s).onclick=()=>{c();qaTester()}})}
 /* testers never open the owners' outside accounts (ElevenLabs, Cloudflare, GitHub, Google, YouTube Studio, PayPal…):
    any link or window that leads outside the site is stopped, with a message saying who to ask */
+/* ---------- Tester sandbox: every Save of a tester becomes a small 'commit' kept only on their device (their own staging copy).
+   They send the commits as a proposal; the owners choose which to apply (cherry-pick) – nothing reaches the site without them. ---------- */
+const flatJ=(o,pre=[],out={})=>{if(o&&typeof o==='object'){const ks=Object.keys(o);if(!ks.length)out[JSON.stringify(pre)]=Array.isArray(o)?[]:{};ks.forEach(k=>flatJ(o[k],pre.concat(Array.isArray(o)?+k:k),out))}else out[JSON.stringify(pre)]=o;return out};
+function diffC(a,b){const ch=[];const ps=new Set([...Object.keys(a),...Object.keys(b)]);
+  ps.forEach(p=>{if(!/^content\//.test(p))return;const A=a[p]===undefined?{}:flatJ(a[p]),B=b[p]===undefined?{}:flatJ(b[p]);new Set([...Object.keys(A),...Object.keys(B)]).forEach(k=>{if(JSON.stringify(A[k])!==JSON.stringify(B[k]))ch.push({path:p,key:k,from:A[k]===undefined?null:A[k],to:B[k]===undefined?null:B[k]})})});return ch}
+function setAtJ(root,path,keyJ,val){const ks=JSON.parse(keyJ);if(!ks.length){root[path]=val;return}let o=root[path]=root[path]&&typeof root[path]==='object'?root[path]:(typeof ks[0]==='number'?[]:{});
+  for(let i=0;i<ks.length-1;i++){const k=ks[i];if(!o[k]||typeof o[k]!=='object')o[k]=typeof ks[i+1]==='number'?[]:{};o=o[k]}const last=ks[ks.length-1];if(val===null&&!Array.isArray(o))delete o[last];else o[last]=val}
+function getAtJ(root,path,keyJ){let o=root[path];for(const k of JSON.parse(keyJ)){if(o==null)return null;o=o[k]}return o===undefined?null:o}
+const propKey=()=>'rge-prop:'+(D.guest&&D.guest.email||'');
+let PROP=[],GSNAP=null;
+function propLoad(){try{PROP=JSON.parse(localStorage.getItem(propKey())||'[]')}catch(e){PROP=[]}PROP.forEach(c=>c.changes.forEach(x=>setAtJ(C,x.path,x.key,x.to)));GSNAP=JSON.parse(JSON.stringify(C))}
+function propStore(){try{localStorage.setItem(propKey(),JSON.stringify(PROP))}catch(e){toast('Your device is full – send your proposal now so nothing is lost.')}}
+function propCapture(msg){if(!GSNAP)GSNAP=JSON.parse(JSON.stringify(BASE||C));const ch=diffC(GSNAP,C);GSNAP=JSON.parse(JSON.stringify(C));if(!ch.length)return;
+  PROP.push({msg:String(msg||('Changed: '+qaWhere())).replace(/\s*Press Publish.*$/i,''),changes:ch,when:Date.now()});propStore();
+  toast(PROP.length===1?'Saved in your sandbox – only you see it. Send it to Gregory from the QA list → My proposal.':'Saved in your sandbox ('+PROP.length+' changes).');SFX.quiet=0;const b=document.querySelector('.gbar [data-l]');if(b)b.textContent='QA list · '+PROP.length}
+function propUndo(i){const c=PROP[i];if(!c)return;[...c.changes].reverse().forEach(x=>setAtJ(C,x.path,x.key,x.from));PROP.splice(i,1);propStore();GSNAP=JSON.parse(JSON.stringify(C));try{refresh()}catch(e){}}
+const propLabel=x=>{const f=x.path.replace(/^content\//,'').replace(/\.json$/,'').replace(/^sections\//,'').replace(/^shop\//,'Store › ').replace(/^gallery\//,'Gallery › ').replace(/^pages\//,'Page › ').replace(/_/g,' ');
+  const ks=JSON.parse(x.key).filter(k=>!['texts','items'].includes(k)).join(' › ');const v=y=>y===null?'(nothing)':typeof y==='object'?JSON.stringify(y).slice(0,40):String(y).replace(/<[^>]+>/g,'').slice(0,60);
+  return `<b>${esc(f)}</b>${ks?' › '+esc(ks):''}: <s>${esc(v(x.from))}</s> → <b class="pto">${esc(v(x.to))}</b>`};
+function propSection(body){const box=document.createElement('div');box.className='card';body.prepend(box);
+  const draw=async()=>{let mine=[];try{mine=await api('/qa/proposals/mine')}catch(e){}if(!Array.isArray(mine))mine=[];
+    box.innerHTML=`<h3>My proposal <small style="font-weight:400">(your sandbox – only you see it)</small></h3><div class="in">
+     ${PROP.length?`<p class="hint" style="margin-top:0">Every <b>Save</b> you made is kept here as a small change. Remove the ones you don't want, then send them to Gregory – he chooses what goes to the real site.</p>
+      ${PROP.map((c,i)=>`<div class="pc"><div class="b">${impDot(impOf(c.msg,''))}<b>${esc(c.msg)}</b><br><small>${c.changes.slice(0,3).map(propLabel).join('<br>')}${c.changes.length>3?'<br>…and '+(c.changes.length-3)+' more':''}</small></div><button class="btn link" data-un="${i}" title="Remove this change">✕</button></div>`).join('')}
+      <div class="field"><label>Name of your proposal</label><input id="pt" placeholder="e.g. Clearer prices in the Store"></div>
+      <div class="field"><label>Why? <small>(what it fixes or makes better)</small></label><textarea id="pw" rows="3" style="width:100%"></textarea></div>
+      <label class="pcrit"><input type="checkbox" id="pc"> <span><b>Critical</b> – please ask Gregory to publish this soon</span></label>
+      <div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn green" data-send>Send to Gregory (${PROP.length} change${PROP.length>1?'s':''})</button></div>`
+     :`<p class="hint" style="margin-top:0">Change anything you think should be better – a text, a price, an order – and press <b>Save</b>. It stays in your sandbox (the real site never changes) and appears here, so you can send it to Gregory as a proposal.</p>`}
+     ${mine.length?`<p style="margin:12px 0 4px"><b>Sent</b></p>${mine.map(m=>`<div class="gl"><div class="b">${esc(m.title)}<br><small>${new Date(m.when).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${m.n} change${m.n>1?'s':''}</small></div><span class="pst ps-${m.state}">${m.state==='applied'?(m.picked&&m.picked.length<m.n?'Partly accepted ('+m.picked.length+' of '+m.n+')':'Accepted ✓'):m.state==='declined'?'Not taken':'Waiting'}</span></div>`).join('')}`:''}</div>`;
+    box.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{propUndo(+b.dataset.un);draw()});
+    const sb=$('[data-send]',box);if(sb)sb.onclick=async()=>{const title=$('#pt',box).value.trim()||PROP[0].msg,why=$('#pw',box).value.trim(),critical=$('#pc',box).checked;sb.disabled=true;sb.textContent='Sending…';
+      try{await api('/qa/proposal',{title,why,critical,commits:PROP.map(c=>({msg:c.msg,changes:c.changes}))});SFX.play('publish');
+        const owner=D.guest.owner;PROP=[];propStore();GSNAP=JSON.parse(JSON.stringify(C));
+        alertSheet(critical?'Sent – marked critical 🚨':'Sent ✓',`Gregory sees it in his editor${critical?' right away, marked critical':''}. Your sandbox keeps showing your changes until you reload.${owner?`<br><br><a class="btn ghost" href="mailto:${esc(owner)}?subject=${encodeURIComponent((critical?'CRITICAL – ':'')+'Tester proposal: '+title)}&body=${encodeURIComponent('Hi Gregory,\n\nI sent a proposal from the tester view: "'+title+'".\n'+(why?'\nWhy: '+why+'\n':'')+'\nYou can review it in the editor: Settings → QA → Proposals.\n')}">Also tell Gregory by email</a>`:''}`);draw()}
+      catch(e){sb.disabled=false;sb.textContent='Send to Gregory';toast(e.message)}}};
+  draw()}
+function propOwner(body){const box=document.createElement('div');box.className='card';const at=body.querySelector('.card:nth-of-type(2)');at?at.before(box):body.append(box);
+  const draw=async()=>{let ps=[];try{ps=await api('/qa/proposals')}catch(e){}if(!Array.isArray(ps))ps=[];ps.sort((a,b)=>(b.state==='waiting')-(a.state==='waiting')||(b.critical-a.critical)||(b.when-a.when));
+    box.innerHTML=`<h3>Proposals from testers <small style="font-weight:400">(like pull requests)</small></h3><div class="in">${ps.length?`<p class="hint" style="margin-top:0">A tester's changes from their sandbox. Tick the changes you want (each one is like a commit) and press <b>Apply</b>: they become your own saved changes – look at them in the Preview, undo with ↶ if you like, and <b>Publish</b> when you are happy. Nothing goes live by itself.</p>`:'<p class="hint">No proposals yet.</p>'}
+     ${ps.map(p=>`<div class="pr ${p.critical?'crit':''} st-${p.state}" data-id="${p.id}"><div class="prh">${p.critical?'<span class="pcb">🚨 Critical</span>':''}<b>${esc(p.title)}</b><span class="pst ps-${p.state}">${p.state==='applied'?'Applied':p.state==='declined'?'Declined':'Waiting'}</span></div>
+       <small>${esc(p.who)} · ${new Date(p.when).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${p.commits.length} change${p.commits.length>1?'s':''}</small>${p.why?`<p class="pwhy">${esc(p.why)}</p>`:''}
+       ${p.state==='waiting'?`${p.commits.map((c,i)=>`<label class="pc"><input type="checkbox" data-c="${i}" checked><div class="b">${impDot(impOf(c.msg,''))}<b>${esc(c.msg)}</b><br><small>${c.changes.slice(0,4).map(propLabel).join('<br>')}${c.changes.length>4?'<br>…and '+(c.changes.length-4)+' more':''}</small></div></label>`).join('')}
+        <div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn green" data-ap>Apply the ticked changes</button><button class="btn link" data-de>Decline</button></div>`:''}</div>`).join('')}</div>`;
+    box.querySelectorAll('.pr').forEach(el=>{const p=ps.find(x=>x.id===el.dataset.id);const ap=$('[data-ap]',el),de=$('[data-de]',el);
+      if(ap)ap.onclick=()=>{const picked=[...el.querySelectorAll('[data-c]:checked')].map(x=>+x.dataset.c);if(!picked.length)return toast('Tick at least one change');
+        let conflicts=0;picked.forEach(i=>p.commits[i].changes.forEach(x=>{if(JSON.stringify(getAtJ(C,x.path,x.key))!==JSON.stringify(x.from))conflicts++}));
+        confirmSheet(`Apply ${picked.length} of ${p.commits.length} change${p.commits.length>1?'s':''}?`,`They become your saved changes (not live yet).${conflicts?` <b>${conflicts} place${conflicts>1?'s were':' was'} changed since the tester looked</b> – their version will replace it; you can undo with ↶.`:''} Then check the Preview and press Publish.`,'Apply',async()=>{
+          picked.forEach(i=>p.commits[i].changes.forEach(x=>setAtJ(C,x.path,x.key,x.to)));
+          saved(`From tester ${p.who.split('@')[0]}: ${p.title} (${picked.length} of ${p.commits.length} change${p.commits.length>1?'s':''})`);
+          await api('/qa/proposal/state',{id:p.id,state:'applied',picked}).catch(()=>{});try{refresh()}catch(e){}draw()})};
+      if(de)de.onclick=()=>confirmSheet('Decline this proposal?','Nothing changes on the site. The tester sees “Not taken”.','Decline',async()=>{await api('/qa/proposal/state',{id:p.id,state:'declined'});draw()})})};
+  draw()}
 function siteOffer(){const T=k=>{const x=C['content/sections/'+k+'.json'];return (x&&x.texts)||{}},X=k=>C['content/sections/'+k+'.json']||{},cl=v=>String(v||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
   const home=C['content/pages/home.json']||{},NM={banner:'Top banner (big video or photo with the name)',statement:'Artist statement',gallery:'Gallery',shop:'Shop (Order)',custom:'Custom pieces',reviews:'Kind words from clients',experience:'About Olga (education & experience)',contact:'Contact'};
   const pages=Object.keys(C).filter(k=>/^content\/pages\//.test(k)),gal=Object.keys(C).filter(k=>/^content\/gallery\//.test(k)),shop=Object.keys(C).filter(k=>/^content\/shop\//.test(k)).map(k=>C[k]);
@@ -2613,7 +2681,7 @@ function guestOutside(u){try{const h=new URL(u,location.href).hostname;if(!h||h=
   const N=[[/elevenlabs/,'ElevenLabs (the voice and chat assistant – a paid account)'],[/cloudflare/,'Cloudflare (where the site lives)'],[/github/,'GitHub (where the site’s files are kept)'],[/analytics\.google|search\.google|google\.com/,'Google (analytics and search tools)'],[/youtube/,'YouTube'],[/paypal/,'PayPal'],[/telegram|t\.me/,'Telegram'],[/instagram/,'Instagram'],[/facebook/,'Facebook'],[/wa\.me|whatsapp/,'WhatsApp']];
   return (N.find(x=>x[0].test(h))||[0,h])[1]}catch(e){return ''}}
 function guestStop(name){alertSheet('Not open in the tester view',`This would open ${name}. Testers can’t open outside accounts, so nothing is used or paid by mistake. If you need it for testing, ask Gregory (the admin) – and write it in a note.`)}
-function guestStart(){document.documentElement.classList.add('guest');
+function guestStart(){document.documentElement.classList.add('guest');const ping=()=>{if(!document.hidden)api('/qa/ping',{where:qaWhere(),device:qaDevice()}).catch(()=>{})};ping();setInterval(ping,60e3);document.addEventListener('visibilitychange',ping);propLoad();if(PROP.length){try{refresh()}catch(e){}}
   document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const n=guestOutside(a.getAttribute('href'));if(n){e.preventDefault();e.stopPropagation();guestStop(n)}},true);
   const wo=window.open;window.open=(u,...r)=>{const n=u&&guestOutside(u);if(n){guestStop(n);return null}return wo.call(window,u,...r)};const g=D.guest,until=new Date(g.until);setTimeout(guestWelcome,600);
   const b=document.createElement('div');b.className='gbar';b.innerHTML=`<span>👀 Tester view · until ${until.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} · nothing is saved</span><button data-q>✎ Note</button><button data-l>QA list</button>`;document.body.append(b);
@@ -2623,7 +2691,7 @@ async function boot(){
   if(!LIVE){go(HOME);renderDesk();drawTop();updPub();setTimeout(occNews,2500);return}
   $('#stage').innerHTML='<p style="color:var(--ink-2);padding:30px 0;text-align:center">Opening the editor…</p>';
   try{await load()}catch(e){$('#stage').innerHTML=`<div style="padding:30px 0;text-align:center"><p style="font-size:17px">The editor could not open.</p><p style="color:var(--ink-2)">${esc(e.message)}</p><button class="btn green" onclick="location.reload()">Try again</button></div>`;return}
-  edVersion().then(v=>EDV=v);setInterval(watchTick,45000);setTimeout(tourFirst,2200);if(!D.guest){setTimeout(()=>{if(!document.querySelector('.tour-card'))pendNudge()},5000);setTimeout(qaNews,9000);setInterval(qaNews,5*60e3)}document.addEventListener('visibilitychange',()=>{if(!document.hidden)watchTick()});go(HOME);renderDesk();drawTop();updPub();refreshStatus();if(!D.guest){setTimeout(voiceReminder,4000);setTimeout(occNews,2500);loadProblems();setInterval(loadProblems,5*60e3)}
+  edVersion().then(v=>EDV=v);setInterval(watchTick,45000);setTimeout(tourFirst,2200);if(!D.guest){setTimeout(()=>{if(!document.querySelector('.tour-card'))pendNudge()},5000);setTimeout(qaNews,9000);setInterval(qaNews,5*60e3);setTimeout(qaOnline,4000);setInterval(qaOnline,60e3)}document.addEventListener('visibilitychange',()=>{if(!document.hidden)watchTick()});go(HOME);renderDesk();drawTop();updPub();refreshStatus();if(!D.guest){setTimeout(voiceReminder,4000);setTimeout(occNews,2500);loadProblems();setInterval(loadProblems,5*60e3)}
   if(D.guest){guestStart();return}   /* testers: no messages, no reminders to publish */
   api('/messages?sync=1').then(m=>{MSGS=m.map(x=>({...x,when:new Date(x.when).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),phone:/\d{6}/.test(x.contact),email:/@/.test(x.contact)}));messages.loaded=1;drawTop();if(stack.length===1)draw()}).catch(()=>{});
   window.addEventListener('beforeunload',e=>{if(Object.keys(UP).length){e.preventDefault();e.returnValue=''}});
