@@ -1279,9 +1279,9 @@ $('#bPub').onclick=()=>{if(LIVE)return livePublish();
   if(!pending){sheet(`<h3>Nothing new to publish</h3><p>Everything you saved is already live.</p><div class="acts"><button class="btn green" data-c>OK</button></div>`,(s,c)=>$('[data-c]',s).onclick=c);return}
   sheet(`<h3>Publish ${pending} change${pending>1?'s':''}?</h3><p>Your saved changes go live on the site. Hebrew and Russian are translated on the way.</p><div class="acts"><button class="btn link" data-c>Not yet</button><button class="btn green" data-y>Publish</button></div>`,(s,close)=>{
     $('[data-c]',s).onclick=close;
-    $('[data-y]',s).onclick=()=>{s.innerHTML=`<div class="grab"></div><h3>Publishing…</h3><div class="prog"><i></i></div><p id="ps">Translating and preparing photos</p>${siteLink()}`;
+    $('[data-y]',s).onclick=()=>{s.innerHTML=`<div class="grab"></div><h3>Publishing…</h3><div class="prog"><i></i></div><p id="ps">Translating and preparing photos</p><p class="hint" data-pub-studio aria-hidden="true">${PUB_STUDIO[0]}</p>${siteLink()}`;
       const bar=$('.prog i',s);let t=0;const steps=['Translating and preparing photos','Building the pages','Putting it online','Teaching the chat assistant what changed'];
-      const iv=setInterval(()=>{t+=4;bar.style.width=Math.min(100,t)+'%';$('#ps',s).textContent=steps[Math.min(3,Math.floor(t/25))];
+      const iv=setInterval(()=>{t+=4;bar.style.width=Math.min(100,t)+'%';$('#ps',s).textContent=steps[Math.min(3,Math.floor(t/25))];$('[data-pub-studio]',s).textContent=PUB_STUDIO[Math.min(PUB_STUDIO.length-1,Math.floor(t/20))];
         if(t>=100){clearInterval(iv);pending=0;$('#nPub').classList.add('hide');s.innerHTML=`<div class="grab"></div><h3>Live <span class="pub-success-check" aria-hidden="true">✓</span></h3><p>Demo only: in the real editor your site is now updated, and the chat assistant knows about the changes. Refresh the site to see them.</p><div class="acts"><button class="btn green" data-c>Done</button></div>`;$('[data-c]',s).onclick=close}},90)};
   });
 };
@@ -1377,20 +1377,71 @@ function openMenu(){
 function help(){sheet(`<h3>${T('Help')}</h3><p><b>Save</b> keeps a change. Nothing reaches the site until you press <b>Publish</b>.</p><p><b>Made a mistake?</b> Press ↶ Undo, or Settings → Earlier versions to bring back the site as it was on any day.</p><p><b>Photos:</b> phone photos are fine, they are made smaller automatically. The first photo of a piece is its main photo.</p><p><b>Languages:</b> write in English. Hebrew and Russian are translated when you publish; correct them in Settings → Languages.</p><div class="acts"><button class="btn green" data-c>OK</button></div>`,(s,c)=>$('[data-c]',s).onclick=c)}
 
 /* ---------- Messages: call-back requests, contact form, chat, cart ---------- */
-let MSGS=D.messages||[];
+let MSGS=D.messages||[], messageCursor=null, messageLoad=null, messagesReady=false, messageError='';
 function unread(){return MSGS.filter(m=>!m.read).length}
-function messages(){if(LIVE&&!messages.loaded){messages.loaded=1;api('/messages?sync=1').then(m=>{MSGS=m.map(x=>({...x,when:new Date(x.when).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),phone:/\d{6}/.test(x.contact),email:/@/.test(x.contact)}));document.querySelectorAll('.mgr').forEach(x=>x.remove());messages();drawTop()}).catch(()=>{});}
-  mgr(T('Messages'),body=>{
-    const draw=()=>{body.innerHTML=`<p class="hint" style="margin:0 0 14px">Everything visitors send from the site, newest first.${LIVE?'':' <b>Example messages</b> in this demo.'}${LIVE&&!MSGS.length?'<br><br>No messages yet.':''}</p>
-     ${MSGS.map((m,i)=>`<div class="msg ${m.read?'':'unread'}"><div class="mh"><span><span class="kind k-${m.kind}">${({call:'Call me back',form:'Contact form',chat:'From the chat',cart:'Order'})[m.kind]}</span>${esc(m.when)}</span></div>
-       <b>${esc(m.name)}</b> <span style="color:var(--sheet-mute);font-size:13px">${esc(m.contact)}</span><p>${esc(m.text)}</p>
-       <div class="acts">${m.phone?`<button class="btn green" data-wa="${i}">WhatsApp</button><button class="btn ghost" data-call="${i}">Call</button>`:''}${m.email?`<button class="btn blue" data-mail="${i}">Reply by email</button>`:''}<button class="btn link" data-rd="${i}">${m.read?'Mark as unread':'Mark as read'}</button></div></div>`).join('')}`;
-     finder(body,{key:'messages',items:'.msg',at:'.msg',ph:'Search by name, phone, email or words'});
-     body.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{const m=MSGS[+b.dataset.rd];m.read=!m.read;if(LIVE)api('/messages/read',{id:m.id,read:m.read});draw();drawTop();if(stack.length===1)draw0()});
-     body.querySelectorAll('[data-wa],[data-call],[data-mail]').forEach(b=>b.onclick=()=>{const m=MSGS[+(b.dataset.wa||b.dataset.call||b.dataset.mail)];const num=(m.contact.match(/[\d+][\d\s\-]{6,}/)||[''])[0].replace(/\D/g,'').replace(/^0/,'972');const mail=(m.contact.match(/\S+@\S+/)||[''])[0];if(!LIVE)return toast('Opens WhatsApp / the phone / email with this person.');if(b.dataset.wa)open('https://wa.me/'+num,'_blank');else if(b.dataset.call)location.href='tel:+'+num;else location.href='mailto:'+mail});
-    };draw();
-  });
+function fetchMessages(cursor=null,sync=false){
+  if(messageLoad)return messageLoad;
+  const query='/messages?history=1'+(cursor?'&cursor='+encodeURIComponent(cursor):'')+(sync?'&sync=1':'');
+  messageLoad=api(query).then(result=>{
+    if(!Array.isArray(result.messages))throw new Error('The message history response was incomplete.');
+    const rows=result.messages.map(m=>{const when=new Date(m.when);return {...m,day:Number.isFinite(+when)?new Date(+when-when.getTimezoneOffset()*60000).toISOString().slice(0,10):'',
+      when:when.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),phone:/\d{6}/.test(m.contact),email:/@/.test(m.contact)}});
+    MSGS=cursor?[...new Map([...MSGS,...rows].map(m=>[m.id,m])).values()]:rows;
+    messageCursor=result.next||null;messagesReady=true;messageError='';drawTop();
+  }).catch(e=>{messageError=e.message;throw e}).finally(()=>{messageLoad=null});
+  return messageLoad;
 }
+function messages(){mgr(T('Messages'),body=>{
+  body.innerHTML=`<p class="hint">Messages sent from the site, newest first.${LIVE?'':' <b>Example messages</b> in this demo.'}</p>
+    <div class="field"><label for="msg-search">Search by name, contact or words</label><input id="msg-search" type="search"></div>
+    ${LIVE?`<div class="field"><label for="msg-from">From date</label><input id="msg-from" type="date"><label for="msg-to">To date</label><input id="msg-to" type="date"></div>
+    <div class="acts" style="flex-wrap:wrap;justify-content:flex-start"><button class="btn ghost" data-reload>Refresh</button><button class="btn ghost" data-sync>Sync chat history</button><button class="btn ghost" data-older>Load older</button><button class="btn link" data-remove-matching>Remove matching messages</button></div>`:''}
+    <p class="hint" role="status" id="msg-state"></p><div id="msg-rows"></div>`;
+  const rows=$('#msg-rows',body), state=$('#msg-state',body);
+  const filter=()=>{const words=$('#msg-search',body).value.trim().toLowerCase(),from=$('#msg-from',body)?.value,to=$('#msg-to',body)?.value;
+    return MSGS.filter(m=>(!words||[m.name,m.contact,m.text].some(v=>String(v||'').toLowerCase().includes(words)))&&(!from||m.day>=from)&&(!to||m.day<=to))};
+  let busy=false;
+  const draw=()=>{
+    const found=filter();
+    state.textContent=busy?'Loading messages…':messageError?messageError:found.length?'Showing '+found.length+' message'+(found.length===1?'':'s')+(messageCursor?' (more available)':''):MSGS.length?'No messages match these filters.':'No messages yet.';
+    if(LIVE){$('[data-older]',body).disabled=busy||!messageCursor;$('[data-reload]',body).disabled=busy;$('[data-sync]',body).disabled=busy;$('[data-remove-matching]',body).disabled=busy||!messagesReady||!MSGS.length;
+      $('[data-remove-matching]',body).textContent=$('#msg-search',body).value||$('#msg-from',body).value||$('#msg-to',body).value?'Remove matching messages':'Remove all messages'}
+    rows.innerHTML=found.map((m,i)=>`<div class="msg ${m.read?'':'unread'}"><div class="mh"><span><span class="kind">${({call:'Call me back',form:'Contact form',chat:'From the chat',cart:'Order'})[m.kind]||'Message'}</span>${esc(m.when)}</span></div>
+       <b>${esc(m.name||'')}</b> <span style="color:var(--sheet-mute);font-size:13px">${esc(m.contact||'')}</span><p>${esc(m.text)}</p>
+       <div class="acts" style="flex-wrap:wrap">${m.phone?`<button class="btn green" data-message-action="wa" data-i="${i}">WhatsApp</button><button class="btn ghost" data-message-action="call" data-i="${i}">Call</button>`:''}${m.email?`<button class="btn blue" data-message-action="mail" data-i="${i}">Reply by email</button>`:''}<button class="btn link" data-message-action="read" data-i="${i}">${m.read?'Mark as unread':'Mark as read'}</button>${LIVE?`<button class="btn link" data-message-action="remove" data-i="${i}">Remove</button>`:''}</div></div>`).join('');
+    rows.querySelectorAll('[data-message-action]').forEach(b=>b.onclick=async()=>{
+      const m=found[+b.dataset.i],action=b.dataset.messageAction;
+      if(action==='remove')return confirmRemove([m.id]);
+      if(action==='read'){try{if(LIVE)await api('/messages/read',{id:m.id,read:!m.read});m.read=!m.read;drawTop();draw();if(stack.length===1)draw0()}catch(e){toast(e.message)}return}
+      if(!LIVE)return toast('Opens WhatsApp, phone or email with this person.');
+      const num=(m.contact.match(/[\d+][\d\s-]{6,}/)||[''])[0].replace(/\D/g,'').replace(/^0/,'972');
+      const mail=(m.contact.match(/\S+@\S+/)||[''])[0];
+      if(action==='wa')open('https://wa.me/'+num,'_blank');else if(action==='call')location.href='tel:+'+num;else location.href='mailto:'+mail;
+    });
+  };
+  const load=async(fn)=>{busy=true;draw();try{await fn();return true}catch(e){return false}finally{busy=false;draw()}};
+  const confirmRemove=ids=>confirmSheet('Remove '+ids.length+' message'+(ids.length===1?'?':'s?'),'This permanently deletes the selected copies from the dashboard.','Remove',async()=>{
+    busy=true;draw();let removed=0;
+    try{for(let i=0;i<ids.length;i+=100){
+      const result=await api('/messages/remove',{ids:ids.slice(i,i+100)});const done=new Set(result.removed);
+      MSGS=MSGS.filter(m=>!done.has(m.id));removed+=done.size;
+      if(result.failed)throw new Error('Some messages could not be removed. Try again when storage is available.');
+    }toast('Removed '+removed+' message'+(removed===1?'':'s'))}
+    catch(e){toast((removed?'Removed '+removed+' so far. ':'')+e.message)}finally{busy=false;drawTop();draw()}
+  });
+  body.querySelectorAll('input').forEach(input=>input.oninput=draw);
+  if(LIVE){
+    $('[data-reload]',body).onclick=()=>load(()=>fetchMessages());
+    $('[data-sync]',body).onclick=()=>load(()=>fetchMessages(null,true));
+    $('[data-older]',body).onclick=()=>load(()=>fetchMessages(messageCursor));
+    $('[data-remove-matching]',body).onclick=async()=>{
+      if(messageCursor&&!(await load(async()=>{while(messageCursor)await fetchMessages(messageCursor)})))return;
+      const ids=filter().map(m=>m.id);if(ids.length)confirmRemove(ids);else toast('No messages match these filters.');
+    };
+    if(!messagesReady)load(()=>fetchMessages());
+  }
+  draw();
+})}
 function draw0(){draw()}
 
 /* ---------- Google & sharing: how the site shows on Google, WhatsApp, Facebook... The title is built from the banner's own
@@ -2095,6 +2146,10 @@ function api(p,body){return fetch((D.guest?'/try/api':'/api')+p,body===undefined
     if(r.status===401)throw new Error(D.guest?'Your tester link has ended. Ask the admin for a new one.':'Your sign-in has ended. Reload the page and sign in again with the email code.');
     if(r.status===403&&D.guest)throw new Error(j.error||'This part is not open in the tester view. If you need it, ask the admin.');
     if(r.status===503)throw new Error((j.error||'The editor’s server is not fully set up.')+' Tell the admin.');
+    if(/KV list\(\) limit exceeded/i.test(j.error||'')){
+      const reset=new Date();reset.setUTCHours(24,0,0,0);
+      throw new Error('The editor reached its daily storage listing limit. Try again after '+reset.toLocaleString([], {weekday:'long',hour:'numeric',minute:'2-digit'})+' or contact the admin.');
+    }
     if(r.status>=500)throw new Error('The editor’s server had a problem'+(j.error?': '+j.error:'')+'. Try again in a minute; if it keeps happening, tell the admin.');
     throw new Error(j.error||('Something did not work ('+r.status+'). Try again; if it keeps happening, tell the admin.'))})}
 function uniq(p){if(!LIVE)return p;let q=p,i=2;const used=JSON.stringify(SERVER)+JSON.stringify(C);while(used.includes('"'+q+'"')||UP[q])q=p.replace(/(\.\w+)$/,'-'+(i++)+'$1');return q}
@@ -2147,6 +2202,7 @@ async function publishExtras(){
    The Publish button shows the progress; when it is live a window tells you. It can also be stopped. ---------- */
 const PUB={on:false,t0:0,pct:0,step:'',res:null,stop:false,iv:0,sh:null};
 const PSTEPS=['Translating and preparing photos','Building the pages','Putting it online','Teaching the chat assistant what changed'];
+const PUB_STUDIO=['Gathering molten glass…','Warming the glass again…','Shaping it on the bench…','Opening the rim…','Cooling in the annealer…','Checking the finish…'];
 /* how much a change matters to visitors – a colored mark like the Visitors heat map:
    red = visitors notice it right away (deleted, prices, banner, contact, site fixes), amber = what they read or see (texts, photos, design),
    grey = small or behind the scenes (order, editor-only updates, sounds) */
@@ -2159,7 +2215,7 @@ const IMPN={3:'Visitors notice it right away',2:'What visitors read or see',1:'S
 const impDot=i=>`<span class="imp imp${i}" title="${IMPN[i]}"></span>`;
 const impLegend=()=>`<div class="implegend">${[3,2,1].map(i=>`<span>${impDot(i)}${IMPN[i]}</span>`).join('')}</div>`;
 function pubPaint(){const s=PUB.sh;updPub();if(!s||!s.isConnected){PUB.sh=null;return}
-  if(PUB.on){const b=$('.prog i',s);if(b)b.style.width=PUB.pct+'%';const ps=$('#ps',s);if(ps)ps.textContent=PUB.stop?'Stopping…':PUB.step;const sb=$('[data-stop]',s);if(sb)sb.disabled=PUB.stop;return}
+  if(PUB.on){const b=$('.prog i',s);if(b)b.style.width=PUB.pct+'%';const ps=$('#ps',s);if(ps)ps.textContent=PUB.stop?'Stopping…':PUB.step;const studio=$('[data-pub-studio]',s);if(studio){studio.hidden=PUB.stop;if(!PUB.stop){const words=PUB_STUDIO[Math.floor((Date.now()-PUB.t0)/7000)%PUB_STUDIO.length];if(studio.textContent!==words)studio.textContent=words}}const sb=$('[data-stop]',s);if(sb)sb.disabled=PUB.stop;return}
   const r=PUB.res;if(!r)return;
   if(r==='success'){s.innerHTML=`<div class="grab"></div><h3>Live <span class="pub-success-check" aria-hidden="true">✓</span></h3><p>Your site is updated. <b>Open the site</b> shows the new version; a page of the site you already have open needs a refresh.${pending?` <b>${pending} newer change${pending>1?'s':''}</b> you saved meanwhile ${pending>1?'are':'is'} waiting for the next Publish.`:''}</p><div class="acts"><button class="btn ghost" data-o>Open the site</button><button class="btn green" data-c>Done</button></div>`;$('[data-o]',s).onclick=()=>open(siteUrl(),'_blank')}
   else if(r==='cancelled')s.innerHTML=`<div class="grab"></div><h3>Publish stopped</h3><p>The site stays as it was. Your saved changes are all kept; press Publish again whenever you like.</p><div class="acts"><button class="btn green" data-c>OK</button></div>`;
@@ -2185,7 +2241,7 @@ async function afterPublish(){
   el.querySelector('[data-rl]').onclick=()=>location.reload();
   if(s){const a=s.querySelector('.acts');a?a.before(el):s.append(el)}else{toast('The editor got an update – reload it to use it.')}}
 function pubSheet(){if(PUB.sh&&PUB.sh.isConnected)return;
-  const v=sheet(`<h3>Publishing…</h3><div class="prog"><i style="width:${PUB.pct}%"></i></div><p id="ps">${esc(PUB.step||'Starting')}</p><p class="hint">Tap outside to close this and keep working; Publish goes on, and a window tells you when it is live.</p><div class="acts"><button class="btn link" data-stop>Stop publishing</button><button class="btn green" data-k>Keep working</button></div>${siteLink()}`,(s,close)=>{
+  const v=sheet(`<h3>Publishing…</h3><div class="prog"><i style="width:${PUB.pct}%"></i></div><p id="ps">${esc(PUB.step||'Starting')}</p><p class="hint" data-pub-studio aria-hidden="true">${PUB_STUDIO[0]}</p><p class="hint">Tap outside to close this and keep working; Publish goes on, and a window tells you when it is live.</p><div class="acts"><button class="btn link" data-stop>Stop publishing</button><button class="btn green" data-k>Keep working</button></div>${siteLink()}`,(s,close)=>{
     PUB.sh=s;$('[data-k]',s).onclick=close;
     $('[data-stop]',s).onclick=()=>confirmSheet('Stop publishing?','The site stays as it is now. Nothing you saved is lost; you can press Publish again later. (If it is already being put online, the new version may still appear.)','Stop publishing',async()=>{PUB.stop=true;pubPaint();try{const r=await api('/publish/stop',{});if(r&&r.why==='done')toast('It had already finished.')}catch(e){PUB.stop=false;toast('Could not stop it: '+e.message);pubPaint()}})});
   pubPaint();return v}
@@ -2484,10 +2540,11 @@ let PEND_T=0,PEND_SHOWN=0;
 function pendNudge(){updBarHide('pending');if(!pending||PUB.on||document.querySelector('.tour-card'))return;
   updBar('pending',`<b>${pending} saved change${pending>1?'s are':' is'} waiting to go live.</b> Only you see ${pending>1?'them':'it'} until you Publish.${WATCH.qaPend?` <span class="qatag">🧪 ${WATCH.qaPend} from QA – review first</span>`:''}`,'Review &amp; Publish');PEND_SHOWN=pending}
 function pendLater(){clearTimeout(PEND_T);updBarHide('pending');PEND_T=setTimeout(async()=>{if(LIVE&&!D.guest){await SAVING;await refreshStatus()}if(!pending)return;if(!document.querySelector('.mgr[data-dirty],.veil'))pendNudge();else pendLater()},60e3)}   /* one quiet minute after the last save */
-async function qaOnline(){if(D.guest||!LIVE)return;try{const gs=await api('/guests');const on=(Array.isArray(gs)?gs:[]).filter(g=>g.seen&&Date.now()-g.seen<150e3);let c=document.querySelector('.onchip');
+let qaPresenceTimer;
+function qaOnline(gs){clearTimeout(qaPresenceTimer);const on=gs.filter(g=>g.seen&&Date.now()-g.seen<150e3);let c=document.querySelector('.onchip');
   if(!on.length){if(c)c.remove();return}if(!c){c=document.createElement('button');c.className='onchip';c.onclick=qaOwner;document.body.append(c)}
-  c.innerHTML=`<span class="onl"></span>${on.length} tester${on.length>1?'s':''} using the editor`;c.title=on.map(g=>g.email+(g.where?' – '+g.where:'')).join('\n')}catch(e){}}
-async function qaNews(){if(D.guest||!LIVE)return;try{const gsx=await api('/guests').catch(()=>[]);const asks=(Array.isArray(gsx)?gsx:[]).filter(g=>g.ask);
+  c.innerHTML=`<span class="onl"></span>${on.length} tester${on.length>1?'s':''} using the editor`;c.title=on.map(g=>g.email+(g.where?' – '+g.where:'')).join('\n');qaPresenceTimer=setTimeout(()=>qaOnline(gs),Math.max(100,Math.min(...on.map(g=>g.seen+150e3-Date.now()))))}
+async function qaNews(){if(D.guest||!LIVE||document.hidden||hasBar('qa'))return;try{const result=await api('/guests');const gs=Array.isArray(result)?result:[];qaOnline(gs);const asks=gs.filter(g=>g.ask);
   if(asks.length&&!hasBar('qa')){updBar('qa',`<b>⏳ ${asks.map(g=>esc(g.email.split('@')[0])).join(', ')} ${asks.length>1?'ask':'asks'} for more tester time.</b>`,'Decide');const u=hasBar('qa')&&WATCH.bars.qa.querySelector('[data-u]');if(u)u.onclick=()=>{updBarHide('qa');qaOwner()};return}
   const prs=await api('/qa/proposals').catch(()=>[]);const wait=(Array.isArray(prs)?prs:[]).filter(p=>p.state==='waiting');
   if(wait.length&&!hasBar('qa')){const cr=wait.filter(p=>p.critical).length;updBar('qa',`<b>${cr?'🚨 ':'🧪 '}${wait.length} proposal${wait.length>1?'s':''} from testers waiting</b>${cr?` – <span style="color:#ff8a80">${cr} critical</span>`:''}. Nothing is live until you apply and Publish.`,'Review');const u=hasBar('qa')&&WATCH.bars.qa.querySelector('[data-u]');if(u)u.onclick=()=>{updBarHide('qa');qaOwner()};return}
@@ -2566,8 +2623,8 @@ function qaWhere(){const m=[...document.querySelectorAll('.mgr .mhead h2')].pop(
 function qaDevice(){return (matchMedia('(pointer:coarse)').matches?'phone/tablet':'computer')+' '+innerWidth+'px'}
 let QA_HINTED=0;function qaSavedHint(){toast(QA_HINTED++?'Tester view: not saved.':'Tester view: this change is not kept – that’s fine. Tell us what you think in QA ✓');SFX.quiet=0}
 async function qaSend(n){try{await api('/qa/note',{...n,where:n.where||qaWhere(),device:qaDevice()});SFX.play('save');return true}catch(e){toast('Could not send: '+e.message);return false}}
-function qaNoteSheet(item){let kind=item?'bug':'idea';const where=qaWhere();
-  sheet(`<h3>${item?'What went wrong?':'Write a note'}</h3><p class="hint" style="margin-top:-4px">In your own words. We add where you are (<b>${esc(where)}</b>) and your device by ourselves.</p>
+function qaNoteSheet(item,task,onSent){let kind=item?'bug':'idea';const where=qaWhere();
+  sheet(`<h3>${task?'Report findings':item?'What went wrong?':'Write a note'}</h3>${task?`<p><b>${esc(task.title)}</b></p>`:''}<p class="hint" style="margin-top:-4px">In your own words. We add where you are (<b>${esc(where)}</b>) and your device by ourselves.</p>
    ${item?'':`<div class="qa-kinds">${Object.entries(QA_K).map(([k,v])=>`<button data-k="${k}" class="${k===kind?'on':''}">${v[0]} ${v[1]}</button>`).join('')}</div>`}
    <div class="field"><textarea id="qt" rows="4" style="width:100%" placeholder="${item?'What happened? What did you expect?':'Tell us anything – what confused you, what you liked…'}"></textarea></div>
    <div class="field"><label>Add files <small>(optional – screenshots, a photo of the screen, your own document or checklist; up to 5 files, 8 MB each)</small></label><label class="qa-drop"><input type="file" id="qf" multiple accept="image/*,.pdf,.doc,.docx,.txt,.md,.xls,.xlsx,.csv,video/*" hidden><span>📎 Choose files – or drop them here</span></label><div id="qfl" class="qa-files"></div></div>
@@ -2580,23 +2637,58 @@ function qaNoteSheet(item){let kind=item?'bug':'idea';const where=qaWhere();
     s.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;s.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x===b))});
     $('[data-c]',s).onclick=close;$('#qt',s).focus();
     $('[data-y]',s).onclick=async e=>{const t=$('#qt',s).value.trim();if(!t&&!files.length)return $('#qt',s).focus();const b=e.currentTarget;b.disabled=true;b.textContent=files.length?'Sending files…':'Sending…';
-      const fs=await s._files();if(await qaSend({kind:item?'check':kind,item:item||'',ok:item?false:null,text:t,where,files:fs})){delete s.parentNode.dataset.dirty;close();toast('Thank you – note sent ✓'+(fs.length?' with '+fs.length+' file'+(fs.length>1?'s':''):''))}else{b.disabled=false;b.textContent='Send note'}}})}
-function qaTester(){mgr('QA checklist & notes',async body=>{let mine=[];try{mine=await api('/qa/mine')}catch(e){}if(!Array.isArray(mine))mine=[];
+      const fs=await s._files();
+      if(await qaSend({kind:item?'check':kind,item:item||'',ok:item?false:null,text:t,where,files:fs,task:task?.id})){
+        delete s.parentNode.dataset.dirty;close();toast('Thank you – note sent ✓');onSent?.();
+      }else{b.disabled=false;b.textContent='Send note'}
+    }})}
+function qaTester(){mgr('QA checklist & notes',async body=>{
+  let [mine,tasks]=await Promise.all([api('/qa/mine').catch(()=>[]),api('/qa/tasks').catch(()=>[])]);
+  if(!Array.isArray(mine))mine=[];if(!Array.isArray(tasks))tasks=[];
   const ans={};mine.filter(n=>n.item).forEach(n=>{if(!(n.item in ans))ans[n.item]=n.ok});
-  const draw=()=>{body.innerHTML=`<div class="card"><h3>Thank you for testing 🙏</h3><div class="in">${voiceCard()}<p class="hint" style="margin-top:0">You are in a <b>view-only</b> copy of the Rozin Glass Editor: look around freely – nothing you change is kept or published. Go through the list, and write a note any time with <b>✎ Note</b> on the purple bar.</p>
+  const refreshNotes=async()=>{try{const notes=await api('/qa/mine');if(Array.isArray(notes))mine=notes;draw()}catch(e){toast(e.message)}};
+  const draw=()=>{body.innerHTML=`<div class="card"><h3>My QA requests</h3><div class="in">${tasks.map(task=>`<div class="qa-item"><p><b>${esc(task.title)}</b> · ${mine.some(n=>n.task===task.id)?'Findings sent':'To test'}</p>${task.details?`<p style="white-space:pre-wrap">${esc(task.details)}</p>`:''}<button class="btn ghost" data-qa-report="${esc(task.id)}">Report findings</button></div>`).join('')||'<p class="hint">No requests assigned to you yet.</p>'}</div></div>
+    <div class="card"><h3>My submitted findings</h3><div class="in"><button class="btn green" data-qa-finding>Add findings</button>${mine.filter(n=>n.text||(n.files||[]).length).map(n=>`<div class="qa-item"><p><b>${esc(n.taskTitle||QA_K[n.kind]?.[1]||'Finding')}</b></p><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.text)}${n.files?.length?` <small>(${n.files.length} attached)</small>`:''}</p></div>`).join('')||'<p class="hint">No findings sent yet.</p>'}</div></div>
+    <div class="card"><h3>Thank you for testing 🙏</h3><div class="in">${voiceCard()}<p class="hint" style="margin-top:0">You are in a <b>view-only</b> copy of the Rozin Glass Editor: look around freely – nothing you change is kept or published. Go through the list, and write a note any time with <b>✎ Note</b> on the purple bar.</p>
     ${QA_TPL.map(([id,q],i)=>`<div class="qa-item"><p><b>${i+1}.</b> ${q}</p><div class="qa-row"><button class="btn ghost ok ${ans[id]===true?'on':''}" data-ok="${id}">✓ Works</button><button class="btn ghost bad ${ans[id]===false?'on':''}" data-bad="${id}">✗ Problem</button><button class="btn link" data-n="${id}">Add a note</button></div></div>`).join('')}
     <div class="acts" style="margin-top:10px;flex-wrap:wrap;justify-content:flex-start"><button class="btn green" data-free>✎ Write your own note</button><button class="btn ghost" data-up>📎 Send a file or document</button><button class="btn ghost" data-of>📘 What the site offers</button></div>
     <p class="hint">Your notes and files go straight to the admin. You can download <b>What the site offers</b> as a document, write your changes in it, and send it back here with <b>📎 Send a file</b>.</p></div></div>`;
-    $('[data-up]',body).onclick=()=>qaNoteSheet(null);$('[data-of]',body).onclick=offerScreen;propSection(body);
+    $('[data-up]',body).onclick=()=>qaNoteSheet(null,null,refreshNotes);$('[data-of]',body).onclick=offerScreen;propSection(body);
+    $('[data-qa-finding]',body).onclick=()=>qaNoteSheet(null,null,refreshNotes);
+    body.querySelectorAll('[data-qa-report]').forEach(b=>b.onclick=()=>qaNoteSheet(null,tasks.find(task=>task.id===b.dataset.qaReport),refreshNotes));
     body.querySelectorAll('[data-ok]').forEach(b=>b.onclick=async()=>{if(await qaSend({kind:'check',item:b.dataset.ok,ok:true,text:''})){ans[b.dataset.ok]=true;draw()}});
     body.querySelectorAll('[data-bad]').forEach(b=>b.onclick=()=>{ans[b.dataset.bad]=false;draw();qaNoteSheet(b.dataset.bad)});
     body.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>qaNoteSheet(b.dataset.n));
-    $('[data-free]',body).onclick=()=>qaNoteSheet(null)};draw()})}
+    $('[data-free]',body).onclick=()=>qaNoteSheet(null,null,refreshNotes)};draw()})}
+function qaAssignments(body,testers,tasks,notes,refresh){
+  const emails=[...new Set(testers.map(t=>t.email.trim().toLowerCase()))];
+  body.insertAdjacentHTML('afterbegin',`<div class="card" id="qa-assignments"><h3>QA requests</h3><div class="in">
+    <form>
+      <div class="field"><label for="qat-title">What should they test?</label><input id="qat-title" type="text" maxlength="120" required></div>
+      <div class="field"><label for="qat-details">Instructions <small>optional</small></label><textarea id="qat-details" rows="3" maxlength="2000" style="width:100%"></textarea></div>
+      <div class="field"><label for="qat-scope">Assign to</label><select id="qat-scope"><option value="all">All active testers</option><option value="specific">Specific testers</option></select></div>
+      <div id="qat-recipients" hidden>${emails.map(email=>`<div><label><input type="checkbox" name="qa-recipient" value="${esc(email)}"> ${esc(email)}</label></div>`).join('')}</div>
+      <div class="acts" style="justify-content:flex-start"><button type="submit" class="btn green" ${emails.length?'':'disabled'}>Assign request</button></div>
+      ${emails.length?'':'<p class="hint">Create a tester link to assign a request.</p>'}
+    </form>
+    ${tasks.map(task=>{const replies=new Set(notes.filter(n=>n.task===task.id).map(n=>n.who.toLowerCase()));return `<div class="qa-item"><p><b>${esc(task.title)}</b> · ${task.recipients.filter(email=>replies.has(email)).length}/${task.recipients.length} findings received</p><p class="hint">${task.recipients.map(esc).join(', ')}</p></div>`}).join('')}
+    </div></div>`);
+  const card=$('#qa-assignments',body),scope=$('#qat-scope',card),form=$('form',card);
+  scope.onchange=()=>{$('#qat-recipients',card).hidden=scope.value!=='specific'};
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const recipients=[...form.querySelectorAll('[name=qa-recipient]:checked')].map(input=>input.value);
+    if(scope.value==='specific'&&!recipients.length){toast('Choose at least one active tester');return}
+    const button=$('button[type=submit]',form);button.disabled=true;
+    try{await api('/qa/tasks',{title:$('#qat-title',card).value,details:$('#qat-details',card).value,all:scope.value==='all',recipients});toast('QA request assigned');await refresh()}
+    catch(err){toast(err.message);button.disabled=false}
+  };
+}
 function qaOwner(){mgr('QA – testers & notes',async body=>{
   const DUR=[[40,'40 minutes'],[60,'1 hour'],[180,'3 hours'],[1440,'1 day'],[10080,'1 week']];
   const ago=t=>{const m=Math.round((Date.now()-t)/60e3);return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
   const left=t=>{const m=Math.round((t-Date.now())/60e3),d=Math.round(m/1440);return m<60?m+' min':m<1440?Math.round(m/60)+' h':d+(d===1?' day':' days')};
-  const draw=async()=>{body.innerHTML='<p class="hint">Loading…</p>';let gs=[],ns=[];try{[gs,ns]=await Promise.all([api('/guests'),api('/qa/notes')])}catch(e){body.innerHTML='<p>'+esc(e.message)+'</p>';return}if(!Array.isArray(gs))gs=[];if(!Array.isArray(ns))ns=[];
+  const draw=async()=>{body.innerHTML='<p class="hint">Loading…</p>';let gs=[],ns=[],tasks=[];try{[gs,ns,tasks]=await Promise.all([api('/guests'),api('/qa/notes'),api('/qa/tasks')])}catch(e){body.innerHTML='<p>'+esc(e.message)+'</p>';return}if(!Array.isArray(gs))gs=[];if(!Array.isArray(ns))ns=[];if(!Array.isArray(tasks))tasks=[];
     const by=k=>ns.filter(n=>n.kind===k).length,checks=ns.filter(n=>n.kind==='check');
     const byItem=QA_TPL.map(([id,q],i)=>{const c=checks.filter(n=>n.item===id);return [i+1,q,c.filter(n=>n.ok).length,c.filter(n=>n.ok===false).length]}).filter(x=>x[2]||x[3]);
     body.innerHTML=`<div class="card"><h3>Testers (view only)</h3><div class="in"><p class="hint" style="margin-top:0">A tester gets a private link for a set time. They see the editor as it is and the Guided tour, can write notes – but can never save, publish, or see messages and visitors. The link stops by itself when the time is up.</p>
@@ -2611,6 +2703,8 @@ function qaOwner(){mgr('QA – testers & notes',async body=>{
       ${byItem.length?`<p style="margin:0 0 6px"><b>Checklist</b></p>${byItem.map(([n,q,ok,bad])=>`<div class="gl"><div class="b">${n}. ${esc(q)}</div><small>✓ ${ok} · ✗ ${bad}</small></div>`).join('')}`:''}
       <p style="margin:12px 0 0"><b>All notes</b> (newest first)</p>
       ${ns.filter(n=>n.text||(n.files||[]).length).map(n=>{const it=QA_TPL.find(x=>x[0]===n.item);return `<div class="qa-note qk-${n.kind==='check'?'bug':n.kind}"><span class="k">${n.kind==='check'?'🐞':(QA_K[n.kind]||['💬'])[0]}</span><div class="b">${esc(n.text)}<br><small>${esc(n.who)} · ${new Date(n.when).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${esc(n.where||'')} · ${esc(n.device||'')}${it?' · checklist: '+esc(it[1].slice(0,40))+'…':''}</small>${(n.files||[]).length?`<div class="qa-files">${n.files.map(f=>`<a href="/api/qa/file?k=${encodeURIComponent(f.k)}" target="_blank" rel="noopener">${/^image/.test(f.type)?'🖼':'📄'} ${esc(f.name)}</a>`).join('')}</div>`:''}</div><button class="btn link" data-del="${n.id}" title="Remove this note">✕</button></div>`}).join('')||'<p class="hint">No notes yet.</p>'}</div></div>`;
+    qaOnline(gs);
+    qaAssignments(body,gs,tasks,ns,draw);
     $('[data-of]',body).onclick=offerScreen;propOwner(body);
     $('#gd',body).onchange=e=>{$('#gm',body).style.display=e.target.value==='c'?'block':'none'};
     $('#gadd',body).onclick=async()=>{const email=$('#ge',body).value.trim(),d=$('#gd',body).value,minutes=d==='c'?+$('#gm',body).value:+d,focus=$('#gf',body).value.trim(),voice=+$('#gv',body).value;
@@ -2780,9 +2874,9 @@ async function boot(){
   if(!LIVE){go(HOME);renderDesk();drawTop();updPub();setTimeout(occNews,2500);return}
   $('#stage').innerHTML='<p style="color:var(--ink-2);padding:30px 0;text-align:center">Opening the editor…</p>';
   try{await load()}catch(e){$('#stage').innerHTML=`<div style="padding:30px 0;text-align:center"><p style="font-size:17px">The editor could not open.</p><p style="color:var(--ink-2)">${esc(e.message)}</p><button class="btn green" onclick="location.reload()">Try again</button></div>`;return}
-  edVersion().then(v=>EDV=v);setInterval(watchTick,45000);setTimeout(tourFirst,2200);if(!D.guest){setTimeout(()=>{if(!document.querySelector('.tour-card'))pendNudge()},5000);setTimeout(qaNews,9000);setInterval(qaNews,5*60e3);setTimeout(qaOnline,4000);setInterval(qaOnline,60e3)}document.addEventListener('visibilitychange',()=>{if(!document.hidden)watchTick()});go(HOME);renderDesk();drawTop();updPub();refreshStatus();if(!D.guest){setTimeout(voiceReminder,4000);setTimeout(occNews,2500);loadProblems();setInterval(loadProblems,5*60e3)}
+  edVersion().then(v=>EDV=v);setInterval(watchTick,45000);setTimeout(tourFirst,2200);if(!D.guest){setTimeout(()=>{if(!document.querySelector('.tour-card'))pendNudge()},5000);setTimeout(qaNews,9000);setInterval(qaNews,30*60e3)}document.addEventListener('visibilitychange',()=>{if(!document.hidden)watchTick()});go(HOME);renderDesk();drawTop();updPub();refreshStatus();if(!D.guest){setTimeout(voiceReminder,4000);setTimeout(occNews,2500);loadProblems();setInterval(()=>{if(!document.hidden)loadProblems()},30*60e3)}
   if(D.guest){guestStart();return}   /* testers: no messages, no reminders to publish */
-  api('/messages?sync=1').then(m=>{MSGS=m.map(x=>({...x,when:new Date(x.when).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),phone:/\d{6}/.test(x.contact),email:/@/.test(x.contact)}));messages.loaded=1;drawTop();if(stack.length===1)draw()}).catch(()=>{});
+  fetchMessages().then(()=>{if(stack.length===1)draw()}).catch(()=>{});
   window.addEventListener('beforeunload',e=>{if(Object.keys(UP).length){e.preventDefault();e.returnValue=''}});
 }
 boot();

@@ -292,12 +292,13 @@ async function chats(env, id) {
    read back from ElevenLabs' conversation history and added to Messages once. A few per visit to the
    editor (Cloudflare allows only so many requests at a time); each conversation is checked once. */
 async function syncChatMessages(env) {
-  if (!env.ELEVENLABS_API_KEY || !env.MSGS) return 0;
+  if (!env.ELEVENLABS_API_KEY) throw new Error('Chat history sync is not connected to ElevenLabs.');
+  if (!env.MSGS) throw new Error('The message store is not connected.');
   const h = { headers: { 'xi-api-key': String(env.ELEVENLABS_API_KEY).trim() } }, E = 'https://api.elevenlabs.io/v1/convai/conversations';
   let added = 0, opened = 0, cursor = '';
   for (let page = 0; page < 4 && opened < 35; page++) {
     const r = await fetch(E + '?agent_id=' + AGENT_ID + '&page_size=100' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''), h);
-    if (!r.ok) break;
+    if (!r.ok) throw new Error('ElevenLabs could not load the chat history (HTTP ' + r.status + ').');
     const j = await r.json(), list = (j.conversations || []).filter(c => (c.user_message_count || c.message_count || 0) > 0);
     for (const c of list) {
       if (opened >= 35) break;
@@ -336,10 +337,20 @@ async function music(q, nc) {
   const j = await r.json();
   return { items: (j.results || []).filter(x => x.url && !/\.(mid|midi)$/i.test(x.url)).map(x => ({ title: x.title || 'Untitled', creator: x.creator || '', license: x.license || '', url: x.url, page: x.foreign_landing_url || '', dur: x.duration ? x.duration / 1000 : 0, attribution: x.attribution || '' })) };
 }
-async function listMessages(env) {
-  if (!env.MSGS) return [];
-  const l = await env.MSGS.list({ prefix: 'm:', limit: 200 });
-  return (await Promise.all(l.keys.map(async k => ({ id: k.name, ...JSON.parse(await env.MSGS.get(k.name) || '{}') })))).filter(m => m.text);
+async function listMessages(env, cursor) {
+  if (!env.MSGS) throw new Error('The message store is not connected.');
+  const page = await env.MSGS.list({ prefix: 'm:', limit: 200, cursor });
+  const messages = (await Promise.all(page.keys.map(async k => ({ id: k.name, ...JSON.parse(await env.MSGS.get(k.name) || '{}') })))).filter(m => m.text);
+  return { messages, next: page.list_complete ? null : page.cursor || null };
+}
+async function removeMessages(env, request) {
+  if (!env.MSGS) throw new Error('The message store is not connected.');
+  const { ids } = await request.json();
+  if (!Array.isArray(ids) || !ids.length || ids.length > 100 || ids.some(id => typeof id !== 'string' || !/^m:\w+$/.test(id))) {
+    return json({ error: 'Choose up to 100 saved messages at a time.' }, 400);
+  }
+  const results = await Promise.allSettled([...new Set(ids)].map(async id => { await env.MSGS.delete(id); return id; }));
+  return json({ removed: results.filter(r => r.status === 'fulfilled').map(r => r.value), failed: results.some(r => r.status === 'rejected') });
 }
 
 /* ---------- visitor counts (no cookies, nothing personal) ----------
@@ -424,11 +435,58 @@ async function guestAdd(env, req, mail, origin) {
   return { link: origin + '/try/?k=' + token, ...g };
 }
 /* QA notes from testers: a checklist answer or a free note (bug, idea, liked, did not like), with where they were */
+const qaEmail = email => String(email || '').trim().toLowerCase();
+const qaTaskKey = id => 'qat:' + id;
+async function qaTaskFor(env, id, who) {
+  if (!env.MSGS || !/^[a-f0-9-]{36}$/.test(id)) return null;
+  const task = await env.MSGS.get(qaTaskKey(id), 'json');
+  return task && task.recipients.includes(qaEmail(who)) ? task : null;
+}
+async function qaAssign(env, request) {
+  if (!env.MSGS) throw new Error('QA requests need the MSGS storage.');
+  const body = await request.json();
+  const title = String(body.title || '').trim().slice(0, 120);
+  const details = String(body.details || '').trim().slice(0, 2000);
+  if (!title) throw new Error('Write a task title.');
+  const page = await env.MSGS.list({ prefix: 'gt:', limit: 200 });
+  const active = new Set(page.keys.filter(k => k.metadata?.exp > Date.now()).map(k => qaEmail(k.metadata.email)).filter(Boolean));
+  const selected = body.all === true ? [...active] : (Array.isArray(body.recipients) ? body.recipients.slice(0, 200).map(qaEmail) : []);
+  const recipients = [...new Set(selected.filter(email => active.has(email)))];
+  if (!recipients.length) throw new Error('Choose at least one tester with an active link.');
+  const task = { id: crypto.randomUUID(), title, details, recipients, when: Date.now() };
+  await env.MSGS.put(qaTaskKey(task.id), JSON.stringify(task), { expirationTtl: 90 * 86400 });
+  return task;
+}
+async function qaTasks(env, who) {
+  if (!env.MSGS) return [];
+  const tasks = [];
+  let cursor;
+  do {
+    const page = await env.MSGS.list({ prefix: 'qat:', cursor, limit: 100 });
+    const entries = await Promise.all(page.keys.map(k => env.MSGS.get(k.name, 'json')));
+    for (const task of entries) {
+      if (!task) continue;
+      if (!who) tasks.push(task);
+      else if (task.recipients.includes(qaEmail(who))) {
+        const { id, title, details, when } = task;
+        tasks.push({ id, title, details, when });
+      }
+    }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return tasks.sort((a, b) => b.when - a.when);
+}
 async function qaAdd(env, req, who) {
   if (!env.MSGS) throw new Error('No storage.');
   const b = await req.json().catch(() => ({}));
   const n = { who, kind: ['bug', 'idea', 'like', 'dislike', 'check'].includes(b.kind) ? b.kind : 'idea', item: String(b.item || '').slice(0, 40), ok: b.ok === true ? true : b.ok === false ? false : null,
     text: String(b.text || '').slice(0, 2000), where: String(b.where || '').slice(0, 120), device: String(b.device || '').slice(0, 40), when: Date.now() };
+  if (b.task) {
+    const task = await qaTaskFor(env, String(b.task), who);
+    if (!task) throw new Error('That QA request is unavailable for your tester link.');
+    n.task = task.id;
+    n.taskTitle = task.title;
+  }
   const files = (Array.isArray(b.files) ? b.files : []).slice(0, 5);
   if (!n.text && n.ok === null && !files.length) throw new Error('Write a few words or add a file first.');
   const key = 'qa:' + (9e15 - n.when).toString(36) + Math.random().toString(36).slice(2, 6);
@@ -506,6 +564,7 @@ export async function guestApi(request, env, path, g) {
     return json({ ok: true });
   }
   if (path === '/qa/note' && request.method === 'POST') return json(await qaAdd(env, request, g.email));
+  if (path === '/qa/tasks' && request.method === 'GET') return json(await qaTasks(env, g.email));
   if (path === '/qa/proposal' && request.method === 'POST') return json(await propAdd(env, request, g));
   if (path === '/qa/proposals/mine') return json((await propList(env)).filter(p => p.who === g.email).map(p => ({ id: p.id, title: p.title, when: p.when, state: p.state, n: p.commits.length, picked: p.picked })));
   if (request.method !== 'GET') return json({ error: 'This is a view-only tester pass: nothing can be saved or published.' }, 403);
@@ -518,7 +577,7 @@ export async function guestApi(request, env, path, g) {
   if (path === '/status') { const st = await status(G); return json(st); }
   if (path === '/reviews/meta') return json({});
   if (path === '/visits') return json(await listVisits(env, Math.max(1, Math.min(VISIT_DAYS, +(new URL(request.url).searchParams.get('days')) || 30))));
-  if (path === '/qa/mine') return json((await qaList(env)).filter(n => n.who === g.email));
+  if (path === '/qa/mine') return json((await qaList(env)).filter(n => qaEmail(n.who) === qaEmail(g.email)));
   return json({ error: 'Not part of the tester view.' }, 403);
 }
 
@@ -541,6 +600,8 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === '/me') return json({ email: mail, name: nameOf(env, mail) });
     if (path === '/guests' && method === 'GET') return json(await guests(env));
     if (path === '/qa/notes' && method === 'GET') return json(await qaList(env));
+    if (path === '/qa/tasks' && method === 'GET') return json(await qaTasks(env));
+    if (path === '/qa/tasks' && method === 'POST') return json(await qaAssign(env, request));
     if (path === '/qa/proposals' && method === 'GET') return json(await propList(env));
     if (path === '/qa/proposal/state' && method === 'POST') return json(await propState(env, request, mail));
     if (path === '/qa/file' && method === 'GET') {
@@ -587,7 +648,15 @@ export async function onRequest({ request, env, params, waitUntil }) {
       return json({ ok: true });
     }
     if (path === '/publish' && method === 'POST') { await G('/actions/workflows/deploy.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: BRANCH }) }); return json({ ok: true }); }
-    if (path === '/messages' && method === 'GET') { if (new URL(request.url).searchParams.get('sync')) { try { await syncChatMessages(env); } catch (e) { await report(env, 'chat', 'Could not read the chat history from ElevenLabs: ' + e.message); } } return json(await listMessages(env)); }
+    if (path === '/messages' && method === 'GET') {
+      const query = new URL(request.url).searchParams;
+      const page = await listMessages(env, query.get('cursor') || undefined);
+      if (!query.get('sync')) return json(query.has('history') ? page : page.messages);
+      await syncChatMessages(env);
+      const updated = await listMessages(env);
+      return json(query.has('history') ? updated : updated.messages);
+    }
+    if (path === '/messages/remove' && method === 'POST') return removeMessages(env, request);
     if (path === '/music' && method === 'GET') { const sp = new URL(request.url).searchParams; return json(await music(sp.get('q'), sp.get('nc'))); }
     if (path === '/problems' && method === 'GET') return json(await listProblems(env));
     if (path === '/problems/clear' && method === 'POST') { const { ids } = await request.json().catch(() => ({})); if (env.MSGS) await Promise.all((ids || []).filter(i => /^p:[\w:-]+$/.test(i)).map(i => env.MSGS.delete(i))); return json({ ok: true }); }
