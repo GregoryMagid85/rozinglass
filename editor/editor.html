@@ -2143,7 +2143,16 @@ function translationPreview(file,draft,body){
   const draw=()=>{
     if(!body.isConnected)return;
     const previous=C[file];C[file]=draft;
-    try{pvTools();document.querySelectorAll('.pvbox').forEach(box=>pvMount(box,!box.closest('.pvwrap')))}
+    try{pvTools();document.querySelectorAll('.pvbox').forEach(box=>{
+      const ctl=!box.closest('.pvwrap'),frame=box.querySelector('iframe.on'),live=frame?.contentDocument;
+      const html=pvHTML(ctl),next=new DOMParser().parseFromString(html,'text/html');
+      if(live&&live.documentElement.lang===next.documentElement.lang&&frame.dataset.translationPage===PV.slug){
+        const selector='[data-t],.prose,.sec-text h2';
+        const before=live.querySelectorAll(selector),after=next.querySelectorAll(selector);
+        if(before.length===after.length){before.forEach((el,i)=>{if(el.innerHTML!==after[i].innerHTML)el.innerHTML=after[i].innerHTML});box._last=html;return}
+      }
+      pvMount(box,ctl);const pending=box.querySelector('iframe:not(.on)');if(pending)pending.dataset.translationPage=PV.slug;
+    })}
     finally{if(previous===undefined)delete C[file];else C[file]=previous}
   };
   const observer=new MutationObserver(()=>{
@@ -2157,7 +2166,7 @@ function translationPreview(file,draft,body){
     PV.lang=language;
     const page=/^content\/translations\/pages--(.+)\.json$/.exec(file);
     PV.slug=page?page[1]:'home';
-    clearTimeout(timer);timer=setTimeout(draw,100);
+    clearTimeout(timer);draw();
   };
 }
 function translatePreviewText(key){
@@ -2492,6 +2501,13 @@ function linkSheet(o){
     <div id="lv"></div>
     ${o.sec!=null?'<button class="row red" id="lrm">Remove the link (keep the words)</button>':''}
     <div class="acts"><button class="btn link" data-c>Cancel</button><button class="btn green" data-y>Save</button></div>`,(s,close)=>{
+    if(o.key&&['he','ru'].includes(language)){
+      const source=textOwner(o.key);
+      if(source){const file='content/translations/'+source.replace(/^content\//,'').replace(/\.json$/,'').replace(/\//g,'--')+'.json',draft=deep(C[file]||{of:source,items:[]});
+        let row=draft.items.find(item=>item.id===o.key);if(!row){row={id:o.key,en:RGE.textOf(o.key)||''};draft.items.push(row)}
+        const preview=translationPreview(file,draft,s);$('#lw',s).oninput=e=>{row[language]=e.target.value;preview(language)};
+      }
+    }
     const paint=()=>{const v=$('#lv',s);
       v.innerHTML=type==='chat'?`<div class="field"><label>Question the chat starts with <small>optional</small></label><input type="text" id="lx" value="${esc(val)}" placeholder="e.g. Can I order a custom piece?"></div>`
        :type==='section'?`<div class="field"><label>Part of the site</label><select id="lx" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:4px;font:inherit;background:#fff;color:var(--sheet-ink)">${SECTIONS.map(([k,n])=>`<option value="${k}" ${k===val?'selected':''}>${n}</option>`).join('')}</select></div>`
