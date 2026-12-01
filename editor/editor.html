@@ -31,7 +31,7 @@ input,textarea,select{font:inherit}
 .tile{background:var(--tile);border-radius:4px;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;letter-spacing:.12em;text-transform:uppercase;font-size:15px;transition:background .15s,transform .1s}
 .tile:hover{background:var(--tile-h)} .tile:active{transform:scale(.98)}
 .tile.small{text-transform:none;letter-spacing:0;font-size:16px;min-height:100px}
-.tile svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:1.5}
+.tile svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:1.5}
 .bottom{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;z-index:6;max-width:560px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--green)}
 @media (min-width:1000px){.bottom{position:sticky;max-width:none}}
 .bottom button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px 14px;font-size:20px;letter-spacing:.04em}
@@ -178,10 +178,13 @@ input,textarea,select{font:inherit}
 .dtop .ur button{width:34px;height:34px;border-radius:4px;color:#d7dbe0;font-size:18px}
 .dtop .ur button:disabled{opacity:.3}
 .dtop .st{color:#8d939b;font-size:13px;margin:0 12px}
+.dtop .lkb{display:inline-flex;align-items:center;gap:7px}.dn{width:18px;height:18px;overflow:visible;transform:rotate(-20deg);transition:transform .6s ease}.dn-o{fill:currentColor;r:8.5px;transition:r .6s ease}.dn-c{cx:17.5px;cy:9px;transition:cx .6s ease,cy .6s ease}.dn-r{stroke:currentColor;stroke-width:2;stroke-linecap:round;opacity:0;transform:scale(.5) rotate(45deg);transform-origin:12px 12px;transition:opacity .4s ease,transform .6s ease}
+html[data-look=light] .dn{transform:none}html[data-look=light] .dn-o{r:5.2px}html[data-look=light] .dn-c{cx:24px;cy:2px}html[data-look=light] .dn-r{opacity:1;transform:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.6s;animation-timing-function:ease}
 .dtop .elb{color:#fff;background:rgba(255,255,255,.1);border-radius:4px;padding:8px 10px;margin-right:8px;font-weight:600}.dtop .elb:hover{background:rgba(255,255,255,.2)}
 .elg{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.elg .row{padding:11px 4px}
 .ccode{width:100%;min-height:160px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:#0f1419;color:#e6edf3;box-sizing:border-box;tab-size:2;white-space:pre}
-html.lk-anim,html.lk-anim *{transition:background-color .5s ease,color .5s ease,border-color .5s ease!important}
+html.lk-anim,html.lk-anim *:not(.dn):not(.dn *){transition:background-color .5s ease,color .5s ease,border-color .5s ease,box-shadow .5s ease!important}
 .dtop .pub{background:var(--green);color:#fff;padding:9px 18px;border-radius:4px;font-weight:600;display:flex;align-items:center;gap:6px}
 .burger{width:38px;height:38px;border-radius:6px;display:grid;place-items:center;color:#fff;background:var(--blue);position:relative}
 .burger .dotn{position:absolute;right:-5px;top:-5px;background:var(--red);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center}
@@ -283,7 +286,7 @@ html[data-look=light] .tile{box-shadow:0 1px 3px rgba(0,0,0,.08)}
 html[data-look=night]{--panel:#15181c;--panel-2:#1d2126;--tile:#22262c;--tile-h:#2a2f36;--bar:#0e1013;--ink:#d9dce1;--ink-2:#8d949e;--sheet:#1e2228;--sheet-2:#262b32;--sheet-ink:#e3e6ea;--sheet-mute:#9aa1ab;--line:#353b44}
 html[data-look=night] .card,html[data-look=night] .gcard,html[data-look=night] .rvc,html[data-look=night] .vnums div,html[data-look=night] .mgr,html[data-look=night] .mbody,html[data-look=night] .sheet{background:var(--sheet)!important;color:var(--sheet-ink)}
 html[data-look=night] input,html[data-look=night] textarea,html[data-look=night] select{background:#15181c!important;color:var(--sheet-ink)!important;border-color:var(--line)!important}
-html[data-look=night] .pvbox iframe{filter:brightness(.82)}
+
 html[data-look=night] .vtips{background:#2b2418;border-color:#5a4526}
 html[data-look=night] .btn.ghost,html[data-look=night] .btn.link{background:#2a2f36!important;color:var(--sheet-ink)!important;border-color:var(--line)!important}
 html[data-look=night] .pvbar,html[data-look=night] .pvtop{background:#1d2126!important;color:var(--ink)!important}
@@ -908,7 +911,7 @@ function drawTop(){
    <span class="sp"></span>${LIVE?'':'<span class="demo">Demo · nothing is saved</span>'}
    <div class="ur"><button ${canU?'':'disabled'} onclick="undo()" title="Undo">↶</button><button ${canR?'':'disabled'} onclick="redo()" title="Redo">↷</button></div>
    <span class="st">${pending?'Saved, not live yet':'All live'}</span>
-   <button class="elb lkb" onclick="lookCycle()" title="Look of the editor: ${({dark:'Dark',light:'Light',night:'Night'})[LOOK()]} (click to change)">${LKI[LOOK()]} ${({dark:'Dark',light:'Light',night:'Night'})[LOOK()]}</button>
+   <button class="elb lkb" onclick="lookCycle()" aria-pressed="${LOOK()!=='light'}" title="Day or night look of the editor (only for you)"><svg class="dn" viewBox="0 0 24 24" aria-hidden="true"><mask id="dnm"><rect width="24" height="24" fill="#fff"/><circle class="dn-c" cx="24" cy="2" r="7" fill="#000"/></mask><circle class="dn-o" cx="12" cy="12" r="5.2" mask="url(#dnm)"/><g class="dn-r"><path d="M12 1.5v2.2M12 20.3v2.2M1.5 12h2.2M20.3 12h2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></g></svg>${LOOK()==='light'?'Day':'Night'}</button>
    <button class="elb notranslate" onclick="editorLangSheet()" title="Editor language">🌐 ${LANG.split('-')[0].toUpperCase()}</button>
    <button class="pub" onclick="$('#bPub').click()">📣 ${T('Publish')}<span class="badge ${pending?'':'hide'}" id="dPubN">${pending}</span></button>`;
   d.querySelectorAll('.dm>button').forEach(b=>b.onclick=e=>{e.stopPropagation();const o=b.parentNode.classList.contains('open');d.querySelectorAll('.dm').forEach(x=>x.classList.remove('open'));if(!o)b.parentNode.classList.add('open')});
@@ -932,7 +935,8 @@ function renderDeskMock(){
 
 /* ---------- ☰ menu ---------- */
 const LKI={dark:'<svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-3px"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>',light:'<svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-3px"><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',night:'<svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-3px"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor"/></svg>'};
-function lookCycle(){const o=['dark','light','night'],n=o[(o.indexOf(LOOK())+1)%3];document.documentElement.classList.add('lk-anim');setLook(n);drawTop();setTimeout(()=>document.documentElement.classList.remove('lk-anim'),700);toast('Editor look: '+({dark:'Dark',light:'Light',night:'Night'})[n]+'. Only for you; the website does not change.')}
+function lookCycle(){const n=LOOK()==='light'?'night':'light',H=document.documentElement,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!still)H.classList.add('lk-anim');setLook(n);document.querySelectorAll('.lkb').forEach(b=>{b.setAttribute('aria-pressed',String(n!=='light'));b.lastChild.textContent=n==='light'?'Day':'Night'});setTimeout(()=>H.classList.remove('lk-anim'),700)}
 function LOOK(){try{return localStorage.getItem('rge-look')||'dark'}catch(e){return 'dark'}}
 function setLook(v){try{localStorage.setItem('rge-look',v)}catch(e){}document.documentElement.dataset.look=v}
 setLook(LOOK());
@@ -985,7 +989,7 @@ function themeScreen(){const K='content/settings.json',d=deep((C[K]||{}).theme||
       <div class="sw"><span>Show the light / dark button</span><button class="toggle ${on()?'on':''}" id="tt"></button></div>
       <div class="field"><label>How the site opens${on()?' <small>until the visitor chooses</small>':''}</label><div class="chips">${[['light','Light'],['dark','Dark'],['auto','Like the visitor\'s phone or computer']].map(([v,n])=>`<button class="btn ${def()===v?'blue':'ghost'}" data-df="${v}">${n}</button>`).join(' ')}</div></div>
       <div class="acts" style="justify-content:flex-start;gap:8px"><button class="btn ghost" data-try="light">See it light</button><button class="btn ghost" data-try="dark">See it dark</button></div></div></div>
-     <div class="card"><h3>The editor itself</h3><div class="in"><p class="hint" style="margin:0">The editor has its own look, only for you: the <b>Dark / Light / Night</b> button in the top bar, next to 🌐 (on the phone: ☰ → Look).</p></div></div>`;
+     <div class="card"><h3>The editor itself</h3><div class="in"><p class="hint" style="margin:0">The editor has its own look, only for you: the <b>Day / Night</b> button (sun / moon) in the top bar, next to 🌐. The in-between look (dark side panels, white windows) is under ☰ → Look (on the phone: ☰ → Look).</p></div></div>`;
     $('#tt',body).onclick=()=>{if(d.toggle===false)delete d.toggle;else d.toggle=false;draw();paint(def())};
     body.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{if(b.dataset.df==='light')delete d.default;else d.default=b.dataset.df;draw();paint(def())});
     body.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>paint(b.dataset.try))};draw();pvRevertOnClose()},
