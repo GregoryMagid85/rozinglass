@@ -20,6 +20,6 @@
   "chat": {
     "auto_update": true,
     "voice_icon": "mic",
-    "icon_color": "dark"
+    "icon_color": "light"
   }
 }
