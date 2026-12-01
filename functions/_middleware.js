@@ -6,6 +6,11 @@
 //    so Google only ever shows www.rozinglass.com.
 export async function onRequest(ctx) {
   const u = new URL(ctx.request.url), host = u.hostname;
+  if ((host === 'rozinglass.com' || host === 'www.rozinglass.com') && /^\/order\/fine-art-glass\/?$/.test(u.pathname)) {
+    const gallery = new URL('https://www.rozinglass.com/#gallery');
+    gallery.search = u.search;
+    return Response.redirect(gallery, 301);
+  }
   if (host === 'rozinglass.com') { u.hostname = 'www.rozinglass.com'; u.protocol = 'https:'; return Response.redirect(u.toString(), 301); }
   if (host === 'www.rozinglass.com' && /^\/admin(\/|$)/.test(u.pathname)) return Response.redirect('https://rozinglass.pages.dev' + u.pathname + u.search, 302);
   const res = await ctx.next();
