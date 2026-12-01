@@ -513,7 +513,7 @@ const SFX={on(){try{return localStorage.getItem('rge-sound')!=='off'}catch(e){re
   ctx:null,last:0,
   /* recorded sounds (Kenney Interface Sounds, CC0: sfx/ on the site); the made-up ones below are only a fallback */
   buf:{},load(k){const A=SFX.ctx;if(!A||k in SFX.buf)return;SFX.buf[k]=null;fetch('/sfx/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>A.decodeAudioData(b)).then(d=>{SFX.buf[k]=d}).catch(()=>{})},
-  VOL:{tap:.35,nav:.45,chip:.4,pop:.45,toggle:.45,slide:.25,x:.45,back:.45,in:.35,out:.3,del:.45,save:.5,publish:.55,err:.4,note:.4},
+  VOL:{tap:.35,nav:.45,chip:.4,pop:.45,toggle:.45,slide:.25,x:.45,back:.22,in:.35,out:.3,del:.45,save:.5,publish:.55,err:.4,note:.4},
   play(kind){if(!SFX.on())return;const now=performance.now();if((kind==='tap'||kind==='slide')&&now-SFX.last<60)return;SFX.last=now;
     try{const A0=SFX.ctx||(SFX.ctx=new (window.AudioContext||window.webkitAudioContext)());if(A0.state==='suspended')A0.resume();
       if(!SFX.loaded){SFX.loaded=1;Object.keys(SFX.VOL).forEach(SFX.load)}
