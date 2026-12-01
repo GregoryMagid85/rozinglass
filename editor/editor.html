@@ -195,91 +195,91 @@ html[data-look=light] .dn{transform:none}html[data-look=light] .dn-o{r:5.2px}htm
 /* ---------- little icon animations on hover (like the day / night button): each icon does its own thing, and stops when you leave ---------- */
 .ic{transform-box:fill-box;overflow:visible}
 .ic *{transform-box:fill-box}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-home{animation:ic-hop .55s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-home{animation:ic-hop .55s ease}
 @keyframes ic-hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-4px) scale(1.04)}65%{transform:translateY(1px) scaleY(.96)}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-pages path{stroke-dasharray:40;animation:ic-draw .7s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-pages path{stroke-dasharray:40;animation:ic-draw .7s ease}
 @keyframes ic-draw{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-gallery circle{animation:ic-sun .8s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-gallery circle{animation:ic-sun .8s ease}
 @keyframes ic-sun{0%,100%{transform:translateY(0)}45%{transform:translateY(-3px) scale(1.25)}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-store{animation:ic-cart .7s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-store{animation:ic-cart .7s ease}
 @keyframes ic-cart{0%,100%{transform:translateX(0)}30%{transform:translateX(4px) rotate(-4deg)}60%{transform:translateX(-2px) rotate(1deg)}}
 .ic-design .paint{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
 .ic-design .brush{transform-origin:20% 90%}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-design .brush{animation:ic-brush .9s ease-in-out}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-design .paint{opacity:1;animation:ic-paint .9s ease-in-out forwards}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-design .brush{animation:ic-brush .9s ease-in-out}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-design .paint{opacity:1;animation:ic-paint .9s ease-in-out forwards}
 @keyframes ic-brush{0%,100%{transform:rotate(0)}30%{transform:rotate(-14deg) translateX(-1px)}70%{transform:rotate(8deg) translateX(2px)}}
 @keyframes ic-paint{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 /* the cogs turn while you hover and stop where they are when you leave */
 .ic-settings,.ic-gear{animation:ic-spin 3s linear infinite;animation-play-state:paused}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>:is(.ic-settings,.ic-gear){animation-play-state:running}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>:is(.ic-settings,.ic-gear){animation-play-state:running}
 @keyframes ic-spin{to{transform:rotate(360deg)}}
 .ic-stats :is(.b1,.b2,.b3){transform-origin:50% 100%}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-stats .b1{animation:ic-bar .6s ease}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-stats .b2{animation:ic-bar .6s .1s ease both}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-stats .b3{animation:ic-bar .6s .2s ease both}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-stats .b1{animation:ic-bar .6s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-stats .b2{animation:ic-bar .6s .1s ease both}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-stats .b3{animation:ic-bar .6s .2s ease both}
 @keyframes ic-bar{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-star{animation:ic-star .7s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-star{animation:ic-star .7s ease}
 @keyframes ic-star{50%{transform:rotate(72deg) scale(1.2)}100%{transform:rotate(144deg)}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>:is(.ic-eye,.ic-eyeoff){animation:ic-blink .5s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>:is(.ic-eye,.ic-eyeoff){animation:ic-blink .5s ease}
 @keyframes ic-blink{40%{transform:scaleY(.15)}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-pen{animation:ic-write .7s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-pen{animation:ic-write .7s ease}
 @keyframes ic-write{25%{transform:translate(-2px,1px) rotate(-6deg)}50%{transform:translate(1px,-1px)}75%{transform:translate(-1px,1px) rotate(-3deg)}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-trash{animation:ic-shake .45s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-trash{animation:ic-shake .45s ease}
 @keyframes ic-shake{20%,60%{transform:rotate(-8deg)}40%,80%{transform:rotate(8deg)}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-copy rect{animation:ic-copy .5s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-copy rect{animation:ic-copy .5s ease}
 @keyframes ic-copy{50%{transform:translate(-2px,-2px)}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-move{animation:ic-pulse .6s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-move{animation:ic-pulse .6s ease}
 @keyframes ic-pulse{50%{transform:scale(1.18)}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-menu{animation:ic-menu .5s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-menu{animation:ic-menu .5s ease}
 @keyframes ic-menu{50%{transform:scaleX(.8)}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-back{animation:ic-back .5s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-back{animation:ic-back .5s ease}
 @keyframes ic-back{50%{transform:translateX(-3px)}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-sound .w1{animation:ic-wave .9s ease}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-sound .w2{animation:ic-wave .9s .12s ease both}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-sound .w3{animation:ic-wave .9s .24s ease both}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-sound .w1{animation:ic-wave .9s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-sound .w2{animation:ic-wave .9s .12s ease both}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-sound .w3{animation:ic-wave .9s .24s ease both}
 @keyframes ic-wave{0%{opacity:0;transform:translateX(-2px)}40%{opacity:1;transform:none}100%{opacity:1}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-mute{animation:ic-shake .45s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-mute{animation:ic-shake .45s ease}
 .ic-globe .mer{transform-origin:50% 50%}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-globe .mer{animation:ic-turn 1.4s ease-in-out}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-globe{animation:ic-tilt 1.4s ease-in-out}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-globe .mer{animation:ic-turn 1.4s ease-in-out}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-globe{animation:ic-tilt 1.4s ease-in-out}
 @keyframes ic-turn{0%,100%{transform:scaleX(1)}25%{transform:scaleX(.15)}50%{transform:scaleX(-1)}75%{transform:scaleX(-.15)}}
 @keyframes ic-tilt{50%{transform:rotate(-12deg)}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-megaphone{animation:ic-shout .6s ease}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-megaphone .w1{animation:ic-wave .6s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-megaphone{animation:ic-shout .6s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-megaphone .w1{animation:ic-wave .6s ease}
 @keyframes ic-shout{25%{transform:rotate(-10deg) scale(1.08)}50%{transform:rotate(6deg)}75%{transform:rotate(-3deg)}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-film .pl{animation:ic-pulse .6s ease;transform-origin:50% 50%}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-logo{animation:ic-spin 1.2s ease}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-colors .c1{animation:ic-c1 .8s ease}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-colors .c2{animation:ic-c2 .8s ease}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-colors .c3{animation:ic-c3 .8s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-film .pl{animation:ic-pulse .6s ease;transform-origin:50% 50%}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-logo{animation:ic-spin 1.2s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-colors .c1{animation:ic-c1 .8s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-colors .c2{animation:ic-c2 .8s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-colors .c3{animation:ic-c3 .8s ease}
 @keyframes ic-c1{50%{transform:translate(-2px,-2px)}}@keyframes ic-c2{50%{transform:translate(2px,-2px)}}@keyframes ic-c3{50%{transform:translateY(2px)}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>:is(.ic-fonts,.ic-lang) .aa{animation:ic-pulse .6s ease}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-daynight{animation:ic-tilt .9s ease}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>:is(.ic-daynight,.ic-sparkle) .sp{animation:ic-twinkle .8s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>:is(.ic-fonts,.ic-lang) .aa{animation:ic-pulse .6s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-daynight{animation:ic-tilt .9s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>:is(.ic-daynight,.ic-sparkle) .sp{animation:ic-twinkle .8s ease}
 @keyframes ic-twinkle{0%,100%{opacity:1;transform:scale(1)}40%{opacity:.2;transform:scale(.6)}70%{opacity:1;transform:scale(1.25)}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-contact{animation:ic-ring .6s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-contact{animation:ic-ring .6s ease}
 @keyframes ic-ring{20%,60%{transform:rotate(-12deg)}40%,80%{transform:rotate(12deg)}}
 .ic-words .cur{animation:none}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-words .cur{animation:ic-blinkc .5s steps(1) 3}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-words .cur{animation:ic-blinkc .5s steps(1) 3}
 @keyframes ic-blinkc{50%{opacity:0}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-cartw{animation:ic-cart .7s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-cartw{animation:ic-cart .7s ease}
 .ic-history .hand{transform-origin:0% 100%}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-history{animation:ic-back-spin .8s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-history{animation:ic-back-spin .8s ease}
 @keyframes ic-back-spin{to{transform:rotate(-360deg)}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-chat .bub{animation:ic-hop .55s ease}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-chat .dots{animation:ic-blinkc .4s steps(1) 3}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-mail .flap{animation:ic-flap .6s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-chat .bub{animation:ic-hop .55s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-chat .dots{animation:ic-blinkc .4s steps(1) 3}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-mail .flap{animation:ic-flap .6s ease}
 @keyframes ic-flap{50%{transform:translateY(3px) scaleY(.6)}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-heart{animation:ic-beat .7s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-heart{animation:ic-beat .7s ease}
 @keyframes ic-beat{20%{transform:scale(1.2)}40%{transform:scale(.95)}60%{transform:scale(1.12)}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-a11y .arms{animation:ic-wave2 .7s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-a11y .arms{animation:ic-wave2 .7s ease}
 @keyframes ic-wave2{50%{transform:translateY(-2.5px)}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-video .lens{animation:ic-pulse .6s ease}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-alert{animation:ic-shake .45s ease}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-share .ln{stroke-dasharray:10;animation:ic-draw2 .7s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-video .lens{animation:ic-pulse .6s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-alert{animation:ic-shake .45s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-share .ln{stroke-dasharray:10;animation:ic-draw2 .7s ease}
 @keyframes ic-draw2{from{stroke-dashoffset:10}to{stroke-dashoffset:0}}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-code .lb{animation:ic-l .6s ease}
-:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-code .rb{animation:ic-r .6s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-code .lb{animation:ic-l .6s ease}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-code .rb{animation:ic-r .6s ease}
 @keyframes ic-l{50%{transform:translateX(-2.5px)}}@keyframes ic-r{50%{transform:translateX(2.5px)}}
 @media (prefers-reduced-motion:reduce){.ic,.ic *{animation:none!important}.ic-design .paint{opacity:0}}
 html.lk-anim,html.lk-anim *:not(.dn):not(.dn *){transition:background-color .5s ease,color .5s ease,border-color .5s ease,box-shadow .5s ease!important}
@@ -401,6 +401,10 @@ html.lk-anim,html.lk-anim *:not(.dn):not(.dn *){transition:background-color .5s 
 .site .g span{display:block;font-size:12px;margin-top:4px}
 .site .btnx{display:inline-block;background:var(--accent);color:#fff;padding:9px 14px;font-size:13px;margin-top:12px}
 .site ::selection{background:transparent;color:var(--hl)}
+/* selected text in the editor works like on the site: no box, the letters turn glowing-glass orange (a bit deeper in the Day look so it reads on white) */
+:root{--ehl:#ff8a3d}html[data-look=light]{--ehl:#d2580c}
+::selection{background:transparent;color:var(--ehl)}::-moz-selection{background:transparent;color:var(--ehl)}
+:is(input,textarea)::selection{background:transparent;color:var(--ehl)}
 .vchips{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.vnums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.vnums div{background:var(--sheet-bg,#fff);border:1px solid rgba(0,0,0,.08);border-radius:8px;padding:12px}.vnums b{display:block;font-size:24px;line-height:1.1}.vnums small{color:var(--sheet-mute,#667)}.vbar{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto auto;gap:8px;align-items:center;margin:6px 0;font-size:14px}.vbar .vl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vbar .vt{height:10px;background:rgba(0,0,0,.06);border-radius:5px;overflow:hidden}.vbar .vt i{display:block;height:100%;background:#3a83e6;border-radius:5px}.vbar small{color:var(--sheet-mute,#667);min-width:34px;text-align:right}.vday{display:flex;align-items:flex-end;gap:2px;height:90px}.vday span{flex:1;height:100%;display:flex;align-items:flex-end}.vday i{display:block;width:100%;min-height:2px;background:#3a83e6;border-radius:2px 2px 0 0}.vdl{display:flex;justify-content:space-between;color:var(--sheet-mute,#667);margin-top:4px}.vheat{border-radius:6px;padding:10px 12px;margin:6px 0;color:#1d2333}.vheat b{display:block}.vheat span{font-size:13px}
 .rvst{display:inline-flex;gap:2px}.rvst button{border:0;background:none;font-size:20px;line-height:1;color:#d5d9e0;cursor:pointer;padding:2px}.rvst button.on{color:#f0a03c}.rvc{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:4px;padding:10px;margin-bottom:10px;position:relative}.rvc.off{opacity:.6}.rvc .mv{cursor:grab;color:#8a909c;flex:none}.rvc .ph{width:64px;height:64px;flex:none;background-size:cover;background-position:center;border-radius:3px}.rvc .tx{flex:1;min-width:0}.rvc .q,.rvp .q{margin:0;font-size:14.5px;line-height:1.45}.rvc .ic{display:flex;flex-direction:column;gap:2px}.rvc .ic button{width:30px;height:30px;display:grid;place-items:center;border-radius:6px;color:#8a909c;border:0;background:none;cursor:pointer}.rvc .ic button.on{color:#f0a03c}.rvp{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.rvp img{width:64px;height:64px;object-fit:cover;flex:none;border-radius:3px}
 .vtips{background:#fff8ef;border:1px solid #f3d7b5;border-radius:8px;padding:12px 14px 6px;margin-bottom:14px}.vtips h4{margin:0 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#b45309}.vtip{margin-bottom:10px}.vtip b{display:block;font-size:15px}.vtip span{font-size:13.5px;color:var(--sheet-mute,#667)}.vact{margin-top:6px;padding:6px 12px;font-size:13.5px}
@@ -594,7 +598,14 @@ SFX.kind=b=>{const t=(b.textContent||'').trim(),L=(b.getAttribute('aria-label')|
   if(b.closest('.chips,.vchips')||b.dataset.sh||b.dataset.f)return 'chip';
   if(b.classList.contains('green'))return 'save_soft';
   return 'tap'};
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,a.btn,[role=button],.tile,.row');if(!b||b.disabled)return;const k=SFX.kind(b);if(k!=='save_soft')SFX.play(k)},true);
+/* button sounds: with a mouse they play the moment you press; on a phone only on a real tap, so touching the screen to scroll stays silent */
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest('button,a.btn,[role=button],.tile,.row');if(!b||b.disabled)return;const k=SFX.kind(b);if(k!=='save_soft')SFX.play(k)},true);
+document.addEventListener('click',e=>{if(SFX.lastPt==='mouse'&&e.detail)return;const b=e.target.closest('button,a.btn,[role=button],.tile,.row');if(!b||b.disabled)return;const k=SFX.kind(b);if(k!=='save_soft')SFX.play(k)},true);
+/* icon animations: they run while the mouse is over a button, and replay on every touch on a phone */
+document.addEventListener('pointerdown',e=>{SFX.lastPt=e.pointerType;if(e.pointerType==='mouse')return;const b=e.target.closest('.tile,.row,button,a');if(!b||!b.querySelector(':scope>.ic'))return;
+  clearTimeout(b._hv);b.classList.remove('hv');void b.offsetWidth;b.classList.add('hv');b._hv=setTimeout(()=>b.classList.remove('hv'),1600)},true);
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest('.tile,.row,button,a');if(b)b.classList.add('hv')},true);
+document.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest('.tile,.row,button,a');if(b&&!(e.relatedTarget&&b.contains(e.relatedTarget)))b.classList.remove('hv')},true);
 /* sliders: tiny grains while moving */
 document.addEventListener('input',e=>{if(e.target.type!=='range')return;const n=performance.now();if(n-(SFX.sl||0)<70)return;SFX.sl=n;SFX.play('slide')},true);
 /* every window that slides in or away: a swoosh */
