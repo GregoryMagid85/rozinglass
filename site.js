@@ -620,16 +620,16 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
   }
   window.rgCling = cling;
 
-  /* phone header: the ••• button slides WhatsApp, language and light/dark out to its left; tapping elsewhere, Esc or scrolling puts them away */
+  /* phone header: the ••• button slides WhatsApp, language and light/dark out to its left; they stay until the ✕, even after changing language or opening WhatsApp */
   (function () {
     var tog = document.getElementById('tray-tog'), bar = tog && tog.closest('.bar'), tray = document.getElementById('bar-tray');
     if (!tog || !bar || !tray) return;
-    var open = function (on) { bar.classList.toggle('tray-open', on); tog.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+    var open = function (on) { bar.classList.toggle('tray-open', on); tog.setAttribute('aria-expanded', on ? 'true' : 'false'); try { sessionStorage.setItem('rg-tray', on ? '1' : ''); } catch (e) {} };
+    try { if (sessionStorage.getItem('rg-tray') && matchMedia('(max-width: 599px)').matches) { bar.classList.add('tray-now'); open(true); setTimeout(function () { bar.classList.remove('tray-now'); }, 50); } } catch (e) {}
     tog.addEventListener('click', function () { open(!bar.classList.contains('tray-open')); });
-    document.addEventListener('click', function (e) { if (bar.classList.contains('tray-open') && !e.target.closest('#bar-tray,#tray-tog')) open(false); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && bar.classList.contains('tray-open')) { open(false); tog.focus(); } });
-    var y0 = 0; window.addEventListener('scroll', function () { if (!bar.classList.contains('tray-open')) { y0 = scrollY; return; } if (Math.abs(scrollY - y0) > 80) open(false); }, { passive: true });
-    tray.addEventListener('click', function (e) { if (e.target.closest('.lang-btn,.wa')) setTimeout(function () { open(false); }, 150); });
+    /* the tray stays open until the ✕ (or Esc) – so WhatsApp, language and light/dark wait there for another go */
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && bar.classList.contains('tray-open') && !document.querySelector('.ov:not([hidden]),.cart:not([hidden])')) { open(false); tog.focus(); } });
+    tray.addEventListener('click', function (e) { var b = e.target.closest('.wa,.lang-btn'); if (!b) return; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); setTimeout(function () { b.classList.remove('pop'); }, 700); });
   })();
 
   /* light / dark: the button next to the cart. The site changes smoothly; the choice is kept on this device */
