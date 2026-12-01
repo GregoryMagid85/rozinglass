@@ -1099,6 +1099,16 @@
   "he": "חזרה למעלה",
   "ru": "Наверх"
  },
+ "content/sections/seo.json|seo_desc": {
+  "en": "Hand-blown and hot-sculpted art glass by Olga Rozin, Bezalel-trained glass artist. One-of-a-kind pieces and custom commissions from her studio in Ramat Gan, Israel.",
+  "he": "אמנות זכוכית בניפוח ובפיסול חם מאת אולגה רוזין, בוגרת בצלאל. עבודות יחידות במינן והזמנות אישיות – מתנות, יודאיקה, תאורה – מהסטודיו ברמת גן.",
+  "ru": "Художественное выдувное стекло и горячая скульптура Ольги Розин, выпускницы «Бецалеля». Уникальные работы и изделия на заказ из студии в Рамат-Гане, Израиль."
+ },
+ "content/sections/seo.json|seo_tag": {
+  "en": "Hand-blown glass, Ramat Gan",
+  "he": "זכוכית מנופחת בעבודת יד, רמת גן",
+  "ru": "Выдувное стекло ручной работы, Рамат-Ган"
+ },
  "content/sections/shop.json|add": {
   "en": "Add to cart",
   "he": "הוספה לסל",
@@ -1181,7 +1191,7 @@
  },
  "content/sections/top_banner.json|hero_name": {
   "en": "<i><b>Olga Rozin</b></i>",
-  "he": "<i><b>אולגה רוז'ין</b></i>",
+  "he": "<i><b>אולגה רוזין</b></i>",
   "ru": "<i><b>Ольга Розин</b></i>"
  },
  "content/sections/top_banner.json|hero_title": {
