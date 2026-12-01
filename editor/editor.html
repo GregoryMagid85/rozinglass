@@ -630,8 +630,8 @@ const SFX={on(){try{return localStorage.getItem('rge-sound')!=='off'}catch(e){re
         back:()=>air(1500,650,.13,.2),                                                    /* back arrow: a short soft puff of air */
         del:()=>{tone(300,0,.12,'sawtooth',.08,120);air(2400,500,.2,.25)},                /* delete / remove */
         slide:()=>tone(2200,0,.018,'sine',.12),                                           /* a slider moving: tiny grains */
-        in:()=>air(500,3000,.26,.3),                                                      /* a window opens: a gentle swoosh up */
-        out:()=>air(2600,450,.22,.26),                                                    /* a window closes: a gentle swoosh down */
+        in:()=>air(500,3200,.26,.7),                                                      /* a window opens: the original swoosh up, a little stronger */
+        out:()=>air(2800,420,.22,.55),                                                    /* a window closes: the original swoosh down, a little stronger */
         on:()=>{tone(880,0,.06,'sine',.35);tone(1320,.05,.07,'sine',.3)},                /* switch on */
         off:()=>{tone(1320,0,.06,'sine',.3);tone(880,.05,.07,'sine',.3)},               /* switch off */
         hide:()=>tone(700,0,.06,'triangle',.3,500),show:()=>tone(500,0,.06,'triangle',.3,700),
