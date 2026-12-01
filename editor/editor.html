@@ -314,6 +314,10 @@ html.lk-anim,html.lk-anim *:not(.dn):not(.dn *){transition:background-color .5s 
 .kind{display:inline-block;font-size:11px;font-weight:600;border-radius:10px;padding:1px 8px;color:#fff;margin-right:6px}
 .k-call{background:var(--orange)} .k-form{background:var(--blue)} .k-chat{background:#7c4dbd} .k-cart{background:var(--green)}
 .ver{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #eceef2}
+.vtag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:color-mix(in srgb,#3b7bea 16%,transparent);color:#3b7bea}
+.vwait{color:#c76a12;font-weight:600}.ver.is-site .what{color:var(--sheet-mute)}
+.vpub{margin:10px 0 0;padding:6px 10px;border-radius:8px;background:color-mix(in srgb,#3ecf8e 16%,transparent);color:#1f8a5b;font-size:12.5px;font-weight:600}
+.vmore summary{cursor:pointer;font-size:12px;color:var(--blue);margin-top:4px}.vmore div{font-size:12.5px;color:var(--sheet-mute);margin-top:4px}
 .ver:first-child{border-top:0}
 .ver .when{width:92px;flex:none;font-size:13px;color:var(--sheet-mute)}
 .ver .what{flex:1;font-size:14px}
@@ -2109,8 +2113,10 @@ async function livePublish(){
   });
 }
 function liveVersions(){mgr(T('Earlier versions'),async body=>{body.innerHTML='<p class="hint">Loading…</p>';let list=[];try{list=await api('/history')}catch(e){body.innerHTML='<p>'+esc(e.message)+'</p>';return}
-  body.innerHTML=`<div class="card"><h3>Every save is kept</h3><div class="in"><p class="hint" style="margin-top:0">Press <b>Bring back</b> to return all texts, pieces and pages to how they were right after that change. It becomes a new save, so you can undo it the same way. Then press Publish.</p>
-  ${list.map((v,i)=>{const d=new Date(v.when);return `<div class="ver"><span class="when">${d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}<br>${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span><span class="what">${esc(v.what)}${v.by?`<br><small style="color:var(--sheet-mute)">${esc(v.by)}</small>`:''}</span>${i?`<button class="btn ghost" data-v="${v.sha}">Bring back</button>`:'<small style="color:var(--sheet-mute)">now</small>'}</div>`}).join('')}</div></div>`;
+  const dt=w=>{const d=new Date(w);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
+  let firstContent=list.findIndex(v=>v.kind!=='site');
+  body.innerHTML=`<div class="card"><h3>Every change is kept</h3><div class="in"><p class="hint" style="margin-top:0">Newest first – like a list of commits. <b>Bring back</b> returns all texts, pieces and pages to how they were right after that change (it becomes a new save, so it can be undone the same way; then press Publish). <span class="vtag">Site update</span> lines are changes to how the site and editor work – they are listed so you can read them; ask Gregory or Claude to undo one.</p>
+  ${list.map((v,i)=>`${v.publishedAt?`<div class="vpub">✓ Published ${dt(v.publishedAt)} – everything below this line is on the site</div>`:''}<div class="ver ${v.kind==='site'?'is-site':''}" data-q="${esc(v.more||'')}"><span class="when">${dt(v.when).replace(/ (?=\d\d:)/,'<br>')}</span><span class="what">${esc(v.what)}<br><small style="color:var(--sheet-mute)">${v.kind==='site'?'<span class="vtag">Site update</span> ':''}${v.by&&v.kind!=='site'?esc(v.by)+' · ':''}${v.live?'live':'<b class="vwait">waiting for Publish</b>'}</small>${v.more?`<details class="vmore"><summary>More</summary><div>${esc(v.more).replace(/\n/g,'<br>')}</div></details>`:''}</span>${v.kind==='site'?'':i===firstContent?'<small style="color:var(--sheet-mute)">now</small>':`<button class="btn ghost" data-v="${v.sha}">Bring back</button>`}</div>`).join('')}</div></div>`;
   finder(body,{key:'versions',items:'.ver',at:'.ver',ph:'Search changes, e.g. gallery or a piece name'});
   body.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>confirmSheet('Bring back this version?','All texts, pieces and pages go back to how they were after this change. Press Publish afterwards to put it live.','Bring back',async()=>{await SAVING;try{await api('/restore',{sha:b.dataset.v});await load();toast('Brought back. Press Publish to put it live.');refresh()}catch(e){alertSheet('Could not bring it back',e.message)}}))})}
 /* ---------- the real website as the preview (built in the browser from the same layout as Publish) ---------- */

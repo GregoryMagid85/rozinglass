@@ -153,8 +153,24 @@ async function restore(G, env, sha, mail) {
 }
 
 async function history(G) {
-  const list = await G(`/commits?sha=${BRANCH}&path=content&per_page=40`);
-  return list.filter(c => !/^Automatic translations/.test(c.commit.message)).map(c => { const m = /Saved by (.+?) in the Rozin Glass Editor/.exec(c.commit.message); return { sha: c.sha, when: c.commit.author.date, what: c.commit.message.split('\n')[0], by: m ? m[1] : (/Pages CMS/.test(c.commit.message) ? 'old panel' : '') }; });
+  /* every change, newest first: editor saves (can be brought back) and site updates (code), with where each Publish happened */
+  const [all, content, runs, pub] = await Promise.all([
+    G(`/commits?sha=${BRANCH}&per_page=80`),
+    G(`/commits?sha=${BRANCH}&path=content&per_page=100`),
+    G('/actions/workflows/deploy.yml/runs?per_page=30').catch(() => ({ workflow_runs: [] })),
+    G(`/git/ref/heads/published`).catch(() => null)]);
+  const isContent = new Set(content.map(c => c.sha));
+  const published = new Map();
+  for (const r of runs.workflow_runs || []) if (r.conclusion === 'success' && !published.has(r.head_sha)) published.set(r.head_sha, r.updated_at);
+  const liveSha = pub && pub.object && pub.object.sha;
+  let live = false;
+  return all.filter(c => !/^Automatic translations/.test(c.commit.message)).map(c => {
+    if (c.sha === liveSha) live = true;
+    const m = /Saved by (.+?) in the Rozin Glass Editor/.exec(c.commit.message), name = (c.commit.author && c.commit.author.name) || '';
+    const lines = c.commit.message.split('\n'), more = lines.slice(1).filter(x => x.trim() && !/^(Co-Authored-By|Claude-Session|Saved by)/i.test(x)).join('\n').slice(0, 600);
+    return { sha: c.sha, when: c.commit.author.date, what: lines[0], more, by: m ? m[1] : (/Pages CMS/.test(c.commit.message) ? 'old panel' : (/claude/i.test(name) ? 'Site update' : name)),
+      kind: isContent.has(c.sha) ? 'content' : 'site', live: live || c.sha === liveSha, publishedAt: published.get(c.sha) || null };
+  });
 }
 
 async function status(G) {
