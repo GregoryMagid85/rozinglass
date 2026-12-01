@@ -96,6 +96,12 @@
       "en": "Light or dark mode",
       "he": "מצב בהיר או כהה",
       "ru": "Светлый или темный режим"
+    },
+    {
+      "id": "more",
+      "en": "More: WhatsApp, language, light or dark",
+      "he": "עוד: וואטסאפ, שפה, מצב בהיר או כהה",
+      "ru": "Ещё: WhatsApp, язык, светлый или тёмный режим"
     }
   ]
 }

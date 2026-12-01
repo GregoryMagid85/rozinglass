@@ -620,6 +620,18 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
   }
   window.rgCling = cling;
 
+  /* phone header: the ••• button slides WhatsApp, language and light/dark out to its left; tapping elsewhere, Esc or scrolling puts them away */
+  (function () {
+    var tog = document.getElementById('tray-tog'), bar = tog && tog.closest('.bar'), tray = document.getElementById('bar-tray');
+    if (!tog || !bar || !tray) return;
+    var open = function (on) { bar.classList.toggle('tray-open', on); tog.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+    tog.addEventListener('click', function () { open(!bar.classList.contains('tray-open')); });
+    document.addEventListener('click', function (e) { if (bar.classList.contains('tray-open') && !e.target.closest('#bar-tray,#tray-tog')) open(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && bar.classList.contains('tray-open')) { open(false); tog.focus(); } });
+    var y0 = 0; window.addEventListener('scroll', function () { if (!bar.classList.contains('tray-open')) { y0 = scrollY; return; } if (Math.abs(scrollY - y0) > 80) open(false); }, { passive: true });
+    tray.addEventListener('click', function (e) { if (e.target.closest('.lang-btn,.wa')) setTimeout(function () { open(false); }, 150); });
+  })();
+
   /* light / dark: the button next to the cart. The site changes smoothly; the choice is kept on this device */
   (function () {
     var tb = document.getElementById('theme-btn'), H = document.documentElement, cfg = window.RG_THEME || { t: 1, d: 'light' };
