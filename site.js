@@ -542,7 +542,7 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
     var badge = $('#cart-count'); badge.textContent = items.length; badge.hidden = !items.length;
     var box = $('#cart-items');
     if (!items.length) { box.innerHTML = '<p class="empty">' + esc(tr('cart_empty')) + '</p>'; $('#cart-foot').hidden = true; return; }
-    box.innerHTML = items.map(function (p, k) { return '<div class="row">' + (p.image ? '<img src="images/' + esc(p.image) + '-sm.jpg" alt="">' : '<span></span>') + '<div><div>' + esc(title(p)) + '</div><small>' + money(p.price) + '</small></div><button type="button" aria-label="' + esc(tr('remove')) + ' ' + esc(p.title) + '" data-rm="' + k + '">×</button></div>'; }).join('');
+    box.innerHTML = items.map(function (p, k) { return '<div class="row">' + (p.image ? '<img src="images/' + esc(p.image) + '-sm.jpg" alt="">' : '<span></span>') + '<div><div>' + esc(title(p)) + '</div><small>' + money(p.price) + '</small></div><button type="button" aria-label="' + esc(tr('remove')) + ' ' + esc(p.title) + '" data-rm="' + esc(p.id) + '">×</button></div>'; }).join('');
     var total = items.reduce(function (s, p) { return s + p.price; }, 0);
     $('#cart-total').textContent = money(total); $('#cart-foot').hidden = false;
     var lines = items.map(function (p) { return '- ' + p.title + ' (' + money(p.price) + ')'; }).join('\n');
@@ -567,7 +567,7 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-add]'); if (a && !a.disabled) { cart.push(a.dataset.add); saveCart(); drawCart(); toast(tr('added')); cling(); }
-    var r = e.target.closest('[data-rm]'); if (r) { cart.splice(+r.dataset.rm, 1); saveCart(); drawCart(); }
+    var r = e.target.closest('[data-rm]'); if (r) { var index = cart.indexOf(r.dataset.rm); if (index >= 0) cart.splice(index, 1); saveCart(); drawCart(); }
   });
   /* closing the cart with pieces in it, without starting the order, offers help */
   var ordering = false;

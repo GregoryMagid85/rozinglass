@@ -2078,6 +2078,7 @@ let SERVER={},UP={},HEAD=null,SAVING=Promise.resolve(),REMOVE=[];
 function api(p,body){return fetch((D.guest?'/try/api':'/api')+p,body===undefined?{credentials:'include'}:{method:'POST',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
   .catch(()=>{throw new Error('No connection to the editor’s server. Check the internet connection and try again in a moment.')})
   .then(async r=>{const j=await r.json().catch(()=>({}));if(r.ok)return j;
+    if(r.status===409)throw Object.assign(new Error(j.error||'Another change was saved. Compare with the latest version before saving.'),{status:409});
     if(r.status===401)throw new Error(D.guest?'Your tester link has ended. Ask the admin for a new one.':'Your sign-in has ended. Reload the page and sign in again with the email code.');
     if(r.status===403&&D.guest)throw new Error(j.error||'This part is not open in the tester view. If you need it, ask the admin.');
     if(r.status===503)throw new Error((j.error||'The editor’s server is not fully set up.')+' Tell the admin.');
@@ -2098,13 +2099,13 @@ function sync(msg){if(D.guest){propCapture(msg);return}SAVING=SAVING.then(async(
   const big=Object.keys(ups).filter(p=>ups[p].length>2e6);
   if(big.length&&(Object.keys(ups).length>1||Object.keys(files).length)){
     for(let i=0;i<big.length;i++){const p=big[i];setSt(`Saving ${/\.(mp3|m4a|wav|ogg|aac)$/i.test(p)?'music':/\.gif$/i.test(p)?'GIF':'video'} ${i+1} of ${big.length}…`);
-      let ok=false,err=null;for(let t=0;t<2&&!ok;t++){try{const r1=await api('/save',{files:{},uploads:{[p]:ups[p]},remove:[],message:'Added '+p.split('/').pop(),base:HEAD});HEAD=r1.head;ok=true}catch(e){err=e;await new Promise(r=>setTimeout(r,1500))}}
+      let ok=false,err=null;for(let t=0;t<2&&!ok;t++){try{const r1=await api('/save',{files:{},uploads:{[p]:ups[p]},remove:[],message:'Added '+p.split('/').pop(),base:HEAD});HEAD=r1.head;ok=true}catch(e){if(e.status===409)throw e;err=e;await new Promise(r=>setTimeout(r,1500))}}
       if(!ok)throw new Error((err&&err.message||'error')+' (while storing '+p.split('/').pop()+', '+Math.round(ups[p].length*0.75/1048576)+' MB)');
       delete UP[p];delete ups[p]}
     if(!Object.keys(files).length&&!Object.keys(ups).length&&!rm.length){await refreshStatus();return}
     setSt('Saving…')}
   let r;try{r=await api('/save',{files,uploads:ups,remove:rm,message:rm.length&&!Object.keys(files).length?'Deleted '+rm.map(x=>x.split('/').pop()).join(', '):describe(files,msg),base:HEAD})}
-  catch(e){await new Promise(r=>setTimeout(r,1500));r=await api('/save',{files,uploads:ups,remove:rm,message:describe(files,msg),base:HEAD})}   // once more: the site may have published meanwhile
+  catch(e){if(e.status===409)throw e;await new Promise(r=>setTimeout(r,1500));r=await api('/save',{files,uploads:ups,remove:rm,message:describe(files,msg),base:HEAD})}   // once more: the site may have published meanwhile
   HEAD=r.head;WATCH.mine=r.head;WATCH.chead=r.head;for(const k in files){if(files[k]===null)delete SERVER[k];else SERVER[k]=sent[k]}for(const p in ups)delete UP[p];
   /* a change made while this was being stored is stored right after it */
   if(Object.keys(C).some(k=>!k.endsWith('.published.json')&&SERVER[k]!==JSON.stringify(C[k])))sync();

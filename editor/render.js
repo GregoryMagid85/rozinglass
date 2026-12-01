@@ -112,7 +112,7 @@
         mo: L.main_off ? 1 : 0, pl: L.playlist ? 1 : 0, snd: L.sound === false ? 0 : 1 };
     }
     tb = JSON.parse(JSON.stringify(tb)); tb.video = vres(tb.video);
-    S.design.hero_image = tb.photo; S.design.hero_video = String(tb.video_check || '').indexOf('⚠') === 0 ? null : tb.video;
+    S.design.hero_image = tb.photo; S.design.hero_video = tb.video && (String(tb.video).indexOf('http') === 0 || String(tb.video_check || '').indexOf('⚠') !== 0) ? tb.video : null;
     S.design.statement_image = vres((SEC.artist_statement || {}).photo) || null;
     S.gallery = { first_count: (SEC.gallery || {}).first_count, carousel_seconds: (SEC.gallery || {}).carousel_seconds, new_badges: (SEC.gallery || {}).new_badges };
     function num(v) { return typeof v === 'number' ? v : 999; }

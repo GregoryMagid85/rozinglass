@@ -77,7 +77,7 @@ def vlist(k):
     # m: main (list off) | random | order | fixed;  mo: the main video is left out of the shuffle;  pl: one after another;  snd: with sound (chat)
     return {'m': L.get('mode') if L.get('mode') in ('random', 'order', 'fixed') else 'main', 'x': str(L.get('fixed') or ''), 'items': items, 'rules': rules,
             'mo': 1 if L.get('main_off') else 0, 'pl': 1 if L.get('playlist') else 0, 'snd': 0 if L.get('sound') is False else 1}
-S['design'].update(hero_image=_tb.get('photo'), hero_video=_tb.get('video') if (_tb.get('video') and (str(_tb['video']).startswith('http') or os.path.exists(R + str(_tb['video']).lstrip('/')) or not str(_tb.get('video_check', '')).startswith('⚠'))) else None, statement_image=vres(SEC.get('artist_statement', {}).get('photo')) or None)
+S['design'].update(hero_image=_tb.get('photo'), hero_video=_tb.get('video') if (_tb.get('video') and (str(_tb['video']).startswith('http') or not str(_tb.get('video_check', '')).startswith('⚠'))) else None, statement_image=vres(SEC.get('artist_statement', {}).get('photo')) or None)
 S['sections'] = {'statement': show('artist_statement'), 'gallery': show('gallery'), 'shop': show('shop'), 'custom': show('custom_pieces'), 'experience': show('education_and_experience'), 'contact': show('contact')}
 S['gallery'] = {'first_count': SEC.get('gallery', {}).get('first_count'), 'carousel_seconds': SEC.get('gallery', {}).get('carousel_seconds'), 'new_badges': SEC.get('gallery', {}).get('new_badges')}
 def coll(folder):

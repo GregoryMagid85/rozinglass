@@ -125,16 +125,17 @@ async function save(G, Q, env, { files = {}, uploads = {}, remove = [], message,
   if (!additions.length && !deletions.length) return { head: base, unchanged: true };
   const name = nameOf(env, mail);
   const headline = String(message || 'Changes from the editor').slice(0, 200);
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const h = await Q(`query($o:String!,$n:String!){ repository(owner:$o,name:$n){ ref(qualifiedName:"refs/heads/${BRANCH}"){ target{ oid } } } }`, { o: OWNER, n: NAME });
-    const head = h.repository.ref.target.oid;
-    try {
-      const r = await Q(`mutation($i:CreateCommitOnBranchInput!){ createCommitOnBranch(input:$i){ commit{ oid } } }`, { i: {
-        branch: { repositoryNameWithOwner: REPO, branchName: BRANCH }, expectedHeadOid: head,
-        message: { headline, body: 'Saved by ' + name + ' in the Rozin Glass Editor' },
-        fileChanges: { additions, deletions } } });
-      return { head: r.createCommitOnBranch.commit.oid, conflict: !!(base && base !== head) };
-    } catch (e) { if (attempt || !/expected|head/i.test(e.message)) throw e; }   // the site published meanwhile: try once more
+  // The editor's snapshot is the lease. Never replace it with the current head.
+  if (!/^[0-9a-f]{40}$/.test(base || '')) throw Object.assign(new Error('Reload the editor before saving; the base version is missing.'), { status: 409 });
+  try {
+    const r = await Q(`mutation($i:CreateCommitOnBranchInput!){ createCommitOnBranch(input:$i){ commit{ oid } } }`, { i: {
+      branch: { repositoryNameWithOwner: REPO, branchName: BRANCH }, expectedHeadOid: base,
+      message: { headline, body: 'Saved by ' + name + ' in the Rozin Glass Editor' },
+      fileChanges: { additions, deletions } } });
+    return { head: r.createCommitOnBranch.commit.oid };
+  } catch (e) {
+    if (/expected|head|stale/i.test(e.message)) throw Object.assign(new Error('Another change was saved. Your edits remain on this screen. Compare them with the latest version before saving.'), { status: 409 });
+    throw e;
   }
 }
 
@@ -610,6 +611,6 @@ export async function onRequest({ request, env, params, waitUntil }) {
     }
     return json({ error: 'not found' }, 404);
   } catch (e) {
-    return json({ error: String(e.message || e) }, 500);
+    return json({ error: String(e.message || e) }, e.status || 500);
   }
 }
