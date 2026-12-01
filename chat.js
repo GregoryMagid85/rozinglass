@@ -84,6 +84,28 @@ async function gtx(text, to) {
   const out = { text: (j[0] || []).map(x => x && x[0] ? x[0] : '').join(''), src: String(j[2] || '').replace('iw', 'he') };
   trCache[key] = out; return out;
 }
+/* the assistant is a woman: machine translation of her earlier messages often comes out masculine in Russian and Hebrew
+   ("я понял", "אני שמח"), so her own words are put back in the feminine. Visitors' messages are never changed. */
+function fem(t, l) {
+  if (l === 'ru') {
+    return t
+      .replace(/(^|[^А-Яа-яЁё])(помощник)(ом|а|у|е)?(?=[^А-Яа-яЁё]|$)/g, (m, a, w, e) => a + 'помощниц' + ({ 'ом': 'ей', 'а': 'ы', 'у': 'е', 'е': 'е' }[e] || 'а'))
+      .replace(/(^|[^А-Яа-яЁё])([Яя])(\s+(?:бы|уже|не|тоже|так|вам|вас))?\s+(смог|помог|мог|пришёл|нашёл|шёл|принёс|отнёс)(?=[^А-Яа-яЁё]|$)/g,
+        (m, a, ya, mid, w) => a + ya + (mid || '') + ' ' + ({ 'смог': 'смогла', 'помог': 'помогла', 'мог': 'могла', 'пришёл': 'пришла', 'нашёл': 'нашла', 'шёл': 'шла', 'принёс': 'принесла', 'отнёс': 'отнесла' }[w]))
+      .replace(/(^|[^А-Яа-яЁё])([Яя])(\s+(?:бы|уже|не|тоже|очень|так|вас|вам|его|её|ее|это|сейчас|сразу|с радостью)){0,3}\s+([а-яё]+?)(л)(ся|сь)?(?=[^А-Яа-яЁё]|$)/g,
+        (m, a, ya, mid, stem, l2, refl) => a + ya + (mid || '') + ' ' + stem + 'ла' + (refl ? 'сь' : ''))
+      .replace(/(^|[^А-Яа-яЁё])([Яя])(\s+(?:бы|уже|не|тоже|очень|так|буду|всегда))?\s+(рад|готов|уверен|должен|согласен|благодарен|счастлив|обязан|свободен|занят)(?=[^А-Яа-яЁё]|$)/g,
+        (m, a, ya, mid, w) => a + ya + (mid || '') + ' ' + ({ 'должен': 'должна', 'согласен': 'согласна', 'благодарен': 'благодарна', 'свободен': 'свободна', 'занят': 'занята' }[w] || w + 'а'))
+      .replace(/(^|[^А-Яа-яЁё])(Рад|Готов)(\s+(?:помочь|ответить|рассказать|подсказать|вас))/g, (m, a, w, rest) => a + w + 'а' + rest);
+  }
+  if (l === 'he') {
+    const W = { 'עוזר': 'עוזרת', 'שמח': 'שמחה', 'מקשיב': 'מקשיבה', 'יכול': 'יכולה', 'מוכן': 'מוכנה', 'צריך': 'צריכה', 'יודע': 'יודעת', 'מבין': 'מבינה', 'בטוח': 'בטוחה', 'מעביר': 'מעבירה', 'שולח': 'שולחת', 'ממליץ': 'ממליצה', 'מצטער': 'מצטערת', 'זמין': 'זמינה', 'כאן': 'כאן', 'רוצה': 'רוצה', 'אוהב': 'אוהבת', 'חושב': 'חושבת', 'מציע': 'מציעה', 'עונה': 'עונה', 'נציג': 'נציגה' };
+    return t.replace(/(^|[^֐-׿])(אני)(\s+(?:לא|גם|מאוד|כבר|תמיד|פשוט|רק))?\s+([֐-׿]+)/g, (m, a, ani, mid, w) => a + ani + (mid || '') + ' ' + (W[w] || w))
+      .replace(/(^|[^֐-׿])(ה?עוזר)(\s+(?:של|הדיגיטלי|האישי|הווירטואלי))/g, (m, a, w, rest) => a + w + 'ת' + rest.replace('הדיגיטלי', 'הדיגיטלית').replace('האישי', 'האישית').replace('הווירטואלי', 'הווירטואלית'))
+      .replace(/(^|[^֐-׿])(אשמח|אעזור|אעביר)/g, '$1$2');
+  }
+  return t;
+}
 async function trBubble(d, l) {
   if (!d._orig) return;
   d._want = l;
@@ -92,7 +114,7 @@ async function trBubble(d, l) {
     const o = await gtx(d._orig, l);
     d._src = o.src;
     if (d._want !== l) return;
-    d.innerHTML = linkify(o.src === l || !o.text ? d._orig : o.text);
+    d.innerHTML = linkify(o.src === l || !o.text ? d._orig : (d.classList.contains('rg-ai') ? fem(o.text, l) : o.text));
   } catch (e) { /* no translation available: keep the original words */ }
 }
 function translateChat(l) { msgs.querySelectorAll('.rg-msg').forEach(d => trBubble(d, l)); }
