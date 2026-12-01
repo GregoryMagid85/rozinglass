@@ -2714,7 +2714,16 @@ function guestOutside(u){try{const h=new URL(u,location.href).hostname;if(!h||h=
   const N=[[/elevenlabs/,'ElevenLabs (the voice and chat assistant – a paid account)'],[/cloudflare/,'Cloudflare (where the site lives)'],[/github/,'GitHub (where the site’s files are kept)'],[/analytics\.google|search\.google|google\.com/,'Google (analytics and search tools)'],[/youtube/,'YouTube'],[/paypal/,'PayPal'],[/telegram|t\.me/,'Telegram'],[/instagram/,'Instagram'],[/facebook/,'Facebook'],[/wa\.me|whatsapp/,'WhatsApp']];
   return (N.find(x=>x[0].test(h))||[0,h])[1]}catch(e){return ''}}
 function guestStop(name){alertSheet('Not open in the tester view',`This would open ${name}. Testers can’t open outside accounts, so nothing is used or paid by mistake. If you need it for testing, ask Gregory (the admin) – and write it in a note.`)}
-function guestStart(){document.documentElement.classList.add('guest');const ping=()=>{if(!document.hidden)api('/qa/ping',{where:qaWhere(),device:qaDevice()}).catch(()=>{})};ping();setInterval(ping,60e3);document.addEventListener('visibilitychange',ping);propLoad();if(PROP.length){try{refresh()}catch(e){}}
+/* the tester's sandbox follows the real site: after 5 minutes without using the editor, it takes the newest saved version
+   (with Gregory's and Olga's latest changes) and puts the tester's own sandbox changes back on top */
+let G_ACT=Date.now();
+async function guestFresh(force){if(!D.guest||document.querySelector('.mgr[data-dirty],.veil[data-dirty]'))return;if(!force&&Date.now()-G_ACT<5*60e3)return;
+  try{const st=await api('/status');if(!st||!st.head||st.head===HEAD)return;
+    const keep=document.querySelectorAll('.mgr').length;await load();propLoad();try{if(!keep)refresh();else pvTry()}catch(e){}
+    toast('Updated to the newest version of the site'+(PROP.length?' – your sandbox changes are kept':'')+' ✓')}catch(e){}}
+function guestStart(){document.documentElement.classList.add('guest');
+  ['pointerdown','keydown','wheel','touchstart'].forEach(t=>document.addEventListener(t,()=>{G_ACT=Date.now()},{passive:true,capture:true}));
+  setInterval(()=>guestFresh(false),30e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-G_ACT>=5*60e3)guestFresh(true)});const ping=()=>{if(!document.hidden)api('/qa/ping',{where:qaWhere(),device:qaDevice()}).catch(()=>{})};ping();setInterval(ping,60e3);document.addEventListener('visibilitychange',ping);propLoad();if(PROP.length){try{refresh()}catch(e){}}
   document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const n=guestOutside(a.getAttribute('href'));if(n){e.preventDefault();e.stopPropagation();guestStop(n)}},true);
   const wo=window.open;window.open=(u,...r)=>{const n=u&&guestOutside(u);if(n){guestStop(n);return null}return wo.call(window,u,...r)};const g=D.guest,until=new Date(g.until);setTimeout(guestWelcome,600);
   const b=document.createElement('div');b.className='gbar';b.innerHTML=`<span>👀 Tester view · until ${until.toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})} · nothing is saved</span><button data-q>✎ Note</button><button data-l>QA list</button><button data-t title="Ask Gregory for more time">⏳</button>`;
