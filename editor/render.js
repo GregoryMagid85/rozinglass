@@ -195,6 +195,10 @@
     if (d.hero_video) tpl = rep(tpl, 'images/hero.mp4', e(media(d.hero_video)));
     else tpl = tpl.replace(/<video [^>]*>[\s\S]*?<\/video>/, '');
     if (d.statement_image) tpl = rep(tpl, 'images/olga-at-work.jpg', e(media(d.statement_image)));
+    var statementFeather = String((SEC.artist_statement || {}).photo_feather || 0);
+    if (/^[0-9]{1,3}$/.test(statementFeather) && +statementFeather) {
+      tpl = rep(tpl, '<figure class="rv rv-img">', '<figure class="rv rv-img feathered" style="--statement-feather:' + Math.min(24, +statementFeather) + '%">');
+    }
     /* the statement picture can also be a video: it plays silently, in a loop */
     if (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(String(d.statement_image || ''))) tpl = tpl.replace(/<img src="([^"]*)" data-t-alt="st_img" alt="([^"]*)" loading="lazy">/, function (m, a, b) { return '<video src="' + a + '" data-t-alt="st_img" alt="' + b + '" role="img" aria-label="' + b + '" autoplay muted loop playsinline preload="metadata"></video>'; });
     /* a list of banner videos is on: the site picks the video first (no first frame of the main video) */

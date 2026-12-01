@@ -234,6 +234,9 @@ tpl = tpl.replace('images/hero.jpg', e(hero_img))
 if d.get('hero_video'): tpl = tpl.replace('images/hero.mp4', e(d['hero_video'].lstrip('/')))
 else: tpl = re.sub(r'<video [^>]*>.*?</video>', '', tpl, count=1, flags=re.S)
 if d.get('statement_image'): tpl = tpl.replace('images/olga-at-work.jpg', e(d['statement_image'].lstrip('/')))
+statement_feather = str(SEC.get('artist_statement', {}).get('photo_feather', 0))
+if re.fullmatch(r'[0-9]{1,3}', statement_feather) and int(statement_feather):
+    tpl = tpl.replace('<figure class="rv rv-img">', '<figure class="rv rv-img feathered" style="--statement-feather:%d%%">' % min(24, int(statement_feather)), 1)
 # the statement picture can also be a video (an upload, a link or an edited video): it plays silently, in a loop
 if re.search(r'\.(mp4|webm|mov|m4v)(\?|$)', str(d.get('statement_image') or ''), re.I):
     tpl = re.sub(r'<img src="([^"]*)" data-t-alt="st_img" alt="([^"]*)" loading="lazy">', lambda m: '<video src="%s" data-t-alt="st_img" alt="%s" role="img" aria-label="%s" autoplay muted loop playsinline preload="metadata"></video>' % (m.group(1), m.group(2), m.group(2)), tpl, count=1)

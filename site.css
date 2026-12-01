@@ -117,6 +117,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .statement p { margin: 0 0 1em; max-width: 62ch; }
 .statement figure { margin: 0; }
 .statement figure img, .statement figure video { width: 100%; border-radius: 2px; display: block; }
+.statement figure.feathered img {
+  mask-image: linear-gradient(to right, transparent, #000 var(--statement-feather), #000 calc(100% - var(--statement-feather)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--statement-feather), #000 calc(100% - var(--statement-feather)), transparent);
+  mask-composite: intersect;
+}
 @media (max-width: 760px) { .statement { grid-template-columns: 1fr; } }
 
 /* featured carousel: endless loop (clones on both ends) */
