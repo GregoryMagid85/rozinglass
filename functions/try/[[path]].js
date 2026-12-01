@@ -28,5 +28,7 @@ export async function onRequest({ request, env, params }) {
   let html = await r.text();
   html = html.replace(/(<script id="data" type="application\/json">\{)/, '$1"guest":' + JSON.stringify({ email: g.email, until: g.exp, focus: g.focus || '', owner: g.by || '' }).replace(/</g, '\\u003c') + ',')
              .replace(/(["'(])\/admin\//g, '$1/try/a/');
-  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer' } });
+  // the cookie follows the link's time (it may have been extended by the owners)
+  const ck = `rgk=${cookieOf(request)}; Path=/try; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.max(60, Math.round((g.exp - Date.now()) / 1000))}`;
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer', 'set-cookie': ck } });
 }

@@ -404,8 +404,9 @@ export async function guestCheck(env, token) {
 async function guests(env) {
   if (!env.MSGS) return [];
   const l = await env.MSGS.list({ prefix: 'gt:', limit: 200 });
+  const asks = {}; try { for (const k of (await env.MSGS.list({ prefix: 'gx:', limit: 200 })).keys) asks[k.name.slice(3)] = JSON.parse(await env.MSGS.get(k.name) || 'null'); } catch (e) {}
   const pres = {}; try { (await env.MSGS.list({ prefix: 'gs:', limit: 200 })).keys.forEach(k => pres[k.name.slice(3)] = k.metadata || {}); } catch (e) {}
-  return l.keys.map(k => ({ id: k.name.slice(3), ...(k.metadata || {}) })).filter(g => g.exp > Date.now()).map(g => ({ ...g, seen: (pres[(g.email || '').toLowerCase()] || {}).seen || 0, where: (pres[(g.email || '').toLowerCase()] || {}).where || '', device: (pres[(g.email || '').toLowerCase()] || {}).device || '' })).sort((a, b) => b.seen - a.seen || a.exp - b.exp);
+  return l.keys.map(k => ({ id: k.name.slice(3), ...(k.metadata || {}) })).filter(g => g.exp > Date.now()).map(g => ({ ...g, ask: asks[(g.email || '').toLowerCase()] || null, seen: (pres[(g.email || '').toLowerCase()] || {}).seen || 0, where: (pres[(g.email || '').toLowerCase()] || {}).where || '', device: (pres[(g.email || '').toLowerCase()] || {}).device || '' })).sort((a, b) => b.seen - a.seen || a.exp - b.exp);
 }
 async function guestAdd(env, req, mail, origin) {
   if (!env.MSGS) throw new Error('Tester passes need the MSGS storage.');
@@ -484,6 +485,13 @@ export async function guestApi(request, env, path, g) {
     if (env.MSGS) await env.MSGS.put('gs:' + g.email.toLowerCase(), '', { expirationTtl: 60 * 60 * 24 * 7, metadata: { seen: Date.now(), where: String(b.where || '').slice(0, 80), device: String(b.device || '').slice(0, 40) } });
     return json({ ok: true });
   }
+  if (path === '/qa/more-time' && request.method === 'POST') {   /* the tester asks for more time; the owners decide */
+    const b = await request.json().catch(() => ({}));
+    const days = Math.max(1, Math.min(30, Math.round(+b.days || 1)));
+    if (env.MSGS) await env.MSGS.put('gx:' + g.email.toLowerCase(), JSON.stringify({ email: g.email, days, why: String(b.why || '').slice(0, 600), when: Date.now() }), { expirationTtl: 60 * 60 * 24 * 14 });
+    if (env.TELEGRAM_BOT && env.TELEGRAM_CHAT) { try { await fetch('https://api.telegram.org/bot' + String(env.TELEGRAM_BOT).trim().replace(/^bot/, '') + '/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: String(env.TELEGRAM_CHAT).trim(), text: `⏳ ${g.email} asks for ${days} more day(s) as a tester.${b.why ? '\n' + String(b.why).slice(0, 600) : ''}\nDecide in the editor: Settings → QA` }) }); } catch (e) {} }
+    return json({ ok: true });
+  }
   if (path === '/qa/note' && request.method === 'POST') return json(await qaAdd(env, request, g.email));
   if (path === '/qa/proposal' && request.method === 'POST') return json(await propAdd(env, request, g));
   if (path === '/qa/proposals/mine') return json((await propList(env)).filter(p => p.who === g.email).map(p => ({ id: p.id, title: p.title, when: p.when, state: p.state, n: p.commits.length, picked: p.picked })));
@@ -531,6 +539,16 @@ export async function onRequest({ request, env, params, waitUntil }) {
     }
     if (path === '/qa/notes/remove' && method === 'POST') { const { id } = await request.json().catch(() => ({})); if (env.MSGS && /^qa:\w+$/.test(id || '')) { await env.MSGS.delete(id); for (let i = 0; i < 5; i++) await env.MSGS.delete('qaf:' + id.slice(3) + ':' + i); } return json({ ok: true }); }
     if (path === '/guests' && method === 'POST') return json(await guestAdd(env, request, mail, new URL(request.url).origin));
+    if (path === '/guests/extend' && method === 'POST') {   /* give a tester more time (from now, or from the current end if later) */
+      const { id, minutes } = await request.json().catch(() => ({}));
+      if (!env.MSGS || !/^[0-9a-f]{64}$/.test(id || '')) return json({ error: 'Unknown tester.' }, 400);
+      const v = await env.MSGS.get('gt:' + id); if (!v) return json({ error: 'This tester link has already ended – make a new one.' }, 404);
+      const g = JSON.parse(v), add = Math.max(10, Math.min(60 * 24 * 30, Math.round(+minutes || 1440)));
+      g.exp = Math.max(g.exp, Date.now()) + add * 60e3;
+      await env.MSGS.put('gt:' + id, JSON.stringify(g), { expirationTtl: Math.max(60, Math.round((g.exp - Date.now()) / 1000)), metadata: g });
+      await env.MSGS.delete('gx:' + String(g.email || '').toLowerCase());
+      return json({ ok: true, exp: g.exp });
+    }
     if (path === '/guests/remove' && method === 'POST') { const { id } = await request.json().catch(() => ({})); if (env.MSGS && /^[0-9a-f]{64}$/.test(id || '')) await env.MSGS.delete('gt:' + id); return json({ ok: true }); }
     if (path === '/content' && method === 'GET') return json(await readContent(Q));
     if (path === '/files' && method === 'GET') return json(await listFiles(Q));
