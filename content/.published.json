@@ -1044,6 +1044,11 @@
   "he": "תפריט",
   "ru": "Меню"
  },
+ "content/sections/menu_and_footer.json|more": {
+  "en": "More: WhatsApp, language, light or dark",
+  "he": "עוד: וואטסאפ, שפה, מצב בהיר או כהה",
+  "ru": "Ещё: WhatsApp, язык, светлый или тёмный режим"
+ },
  "content/sections/menu_and_footer.json|nav_contact": {
   "en": "Contact",
   "he": "צור קשר",
