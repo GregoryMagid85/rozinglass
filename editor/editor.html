@@ -480,7 +480,11 @@ html.lk-anim,html.lk-anim *:not(.dn):not(.dn *){transition:background-color .5s 
 .pub-success-check{color:#20783a}
 html[data-look=night] .pub-success-check{color:#76db88}
 .sheet [data-pub-studio]{color:#a94408;font-weight:600;font-size:14px}
-.sheet [data-pub-studio]::before{content:'';display:inline-block;width:26px;height:34px;vertical-align:middle;margin-inline-end:10px;background:currentColor;mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2064%22%3E%3Cpath%20d%3D%22M24%203C14%203%209%209%2011%2018l5%2015-7%2026c-.5%202%201%203%203%203l3-1%208-28-6-17c-1-4%201-7%207-7s8%203%207%207l-6%2017%208%2028%203%201c2%200%203.5-1%203-3l-7-26%205-15C39%209%2034%203%2024%203Z%22%2F%3E%3C%2Fsvg%3E");mask-size:contain;mask-position:center;mask-repeat:no-repeat;transform-origin:50% 30%;animation:glass-shape 2.4s ease-in-out infinite}
+/* A straight blowpipe stays still while the glass bubble inflates at its tip. */
+.sheet [data-pub-studio]{position:relative;padding-inline-start:90px;min-height:40px;display:flex;align-items:center}
+.sheet [data-pub-studio]::before{content:'';position:absolute;left:0;top:19px;width:56px;height:3px;background:currentColor;border-radius:2px}
+.sheet [data-pub-studio]::after{content:'';position:absolute;left:55px;top:7px;width:26px;height:26px;border:2px solid currentColor;border-radius:48% 52% 50% 50%;background:color-mix(in srgb,currentColor 12%,transparent);box-shadow:inset -4px -2px 0 color-mix(in srgb,currentColor 15%,transparent);transform-origin:left center;animation:glass-bubble 2.8s ease-in-out infinite;animation-name:var(--bubble-play,glass-bubble)}
+@keyframes glass-bubble{0%,100%{transform:scale(.25)}65%,80%{transform:scale(1)}}
 .pub-cheers{display:inline-block;width:84px;height:56px;vertical-align:middle;margin-inline-start:10px;color:#a94408}
 .pub-cheers svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pub-cheers .glass-left{transform-origin:23px 54px;animation:glass-toast-left 1.1s ease-in-out both}
@@ -488,10 +492,10 @@ html[data-look=night] .pub-success-check{color:#76db88}
 .pub-cheers .clink-rays{transform-origin:48px 7px;animation:glass-toast-spark 1.1s ease-in-out both}
 html[data-look=night] .pub-cheers{color:#ffad66}
 @keyframes glass-shape{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
-@keyframes glass-toast-left{0%,100%{transform:translateX(-2px) rotate(-5deg)}35%,48%{transform:translateX(6px) rotate(12deg)}}
-@keyframes glass-toast-right{0%,100%{transform:translateX(2px) rotate(5deg)}35%,48%{transform:translateX(-6px) rotate(-12deg)}}
+@keyframes glass-toast-left{0%,100%{transform:translateX(-2px) rotate(-5deg)}35%,48%{transform:translateX(14px)}}
+@keyframes glass-toast-right{0%,100%{transform:translateX(2px) rotate(5deg)}35%,48%{transform:translateX(-14px)}}
 @keyframes glass-toast-spark{0%,28%,70%,100%{opacity:0}35%,48%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.sheet [data-pub-studio]::before,.pub-cheers .glass-left,.pub-cheers .glass-right,.pub-cheers .clink-rays{animation:none}.pub-cheers .clink-rays{display:none}}
+@media(prefers-reduced-motion:reduce){.sheet [data-pub-studio]::after,.pub-cheers .glass-left,.pub-cheers .glass-right,.pub-cheers .clink-rays{animation:none}.pub-cheers .clink-rays{display:none}}
 html[data-look=night] .sheet [data-pub-studio]{color:#ffad66}
 .statement-feather-thumb .pic {
   mask-image: linear-gradient(to right, transparent, #000 var(--statement-feather,0%), #000 calc(100% - var(--statement-feather,0%)), transparent),
@@ -2318,7 +2322,7 @@ const IMPN={3:'Visitors notice it right away',2:'What visitors read or see',1:'S
 const impDot=i=>`<span class="imp imp${i}" title="${IMPN[i]}"></span>`;
 const impLegend=()=>`<div class="implegend">${[3,2,1].map(i=>`<span>${impDot(i)}${IMPN[i]}</span>`).join('')}</div>`;
 function pubPaint(){const s=PUB.sh;updPub();if(!s||!s.isConnected){PUB.sh=null;return}
-  if(PUB.on){const b=$('.prog i',s);if(b)b.style.width=PUB.pct+'%';const ps=$('#ps',s);if(ps)ps.textContent=PUB.stop?'Stopping…':PUB.step;const studio=$('[data-pub-studio]',s);if(studio){studio.hidden=PUB.stop;if(!PUB.stop){const words=PUB_STUDIO[Math.floor((Date.now()-PUB.t0)/7000)%PUB_STUDIO.length];if(studio.textContent!==words)studio.textContent=words}}const sb=$('[data-stop]',s);if(sb)sb.disabled=PUB.stop;return}
+  if(PUB.on){const b=$('.prog i',s);if(b)b.style.width=PUB.pct+'%';const ps=$('#ps',s);if(ps)ps.textContent=PUB.stop?'Stopping…':PUB.step;const studio=$('[data-pub-studio]',s);if(studio){studio.hidden=PUB.stop;if(!PUB.stop){const words=PUB_STUDIO[Math.floor((Date.now()-PUB.t0)/7000)%PUB_STUDIO.length];if(studio.dataset.words!==words||studio.dataset.step!==PUB.step){studio.textContent=words;studio.dataset.words=words;studio.dataset.step=PUB.step;studio.style.animation="none";studio.classList.remove("bubble-restart");studio.style.setProperty("--bubble-play","none");void studio.offsetWidth;studio.style.removeProperty("--bubble-play")}}}const sb=$('[data-stop]',s);if(sb)sb.disabled=PUB.stop;return}
   const r=PUB.res;if(!r)return;
   if(r==='success'){s.innerHTML=`<div class="grab"></div><h3>Live <span class="pub-success-check" aria-hidden="true">✓</span><span class="pub-cheers" aria-hidden="true"><svg viewBox="0 0 96 64" aria-hidden="true"><g class="glass-left"><path d="M12 7h22l-2 17c-1 7-4 10-9 10s-8-3-9-10Z"/><path d="M23 34v20m-9 0h18M15 22h16"/></g><g class="glass-right"><path d="M62 7h22l-2 17c-1 7-4 10-9 10s-8-3-9-10Z"/><path d="M73 34v20m-9 0h18M65 22h16"/></g><g class="clink-rays"><path d="M48 2v4m-7-2 2 3m12-3-2 3"/></g></svg></span></h3><p>Your site is updated. <b>Open the site</b> shows the new version; a page of the site you already have open needs a refresh.${pending?` <b>${pending} newer change${pending>1?'s':''}</b> you saved meanwhile ${pending>1?'are':'is'} waiting for the next Publish.`:''}</p><div class="acts"><button class="btn ghost" data-o>Open the site</button><button class="btn green" data-c>Done</button></div>`;$('[data-o]',s).onclick=()=>open(siteUrl(),'_blank')}
   else if(r==='cancelled')s.innerHTML=`<div class="grab"></div><h3>Publish stopped</h3><p>The site stays as it was. Your saved changes are all kept; press Publish again whenever you like.</p><div class="acts"><button class="btn green" data-c>OK</button></div>`;
