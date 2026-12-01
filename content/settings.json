@@ -8,7 +8,8 @@
       "text": "blur",
       "hover": "zoom"
     },
-    "icon_speed": "fast"
+    "icon_speed": "fast",
+    "accent_dark": "images/media/swatches/palette/gold--b08d3c.png"
   },
   "translation": {
     "automatic": true
