@@ -91,7 +91,7 @@
       ]
     },
     "chat": {
-      "mode": "main",
+      "mode": "random",
       "items": [],
       "rules": []
     }
