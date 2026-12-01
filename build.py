@@ -368,7 +368,12 @@ def home_meta(l):
     banner title shows up everywhere by itself (name – banner title | the line from Settings > Google & sharing)"""
     t = TX[l]; clean = lambda x: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', str(x or ''))).strip()
     name, art, tag = clean(t.get('hero_name')) or 'Olga Rozin', clean(t.get('hero_title')), clean(t.get('seo_tag'))
-    return name + (' – ' + art if art else '') + (' | ' + tag if tag else ''), clean(t.get('seo_desc')) or META[l][1], art
+    # the description: the words from Settings > Google & sharing; left empty, it is written by itself at every Publish
+    # from the artist statement (about 155 letters, ending on a whole word)
+    auto = clean(' '.join(str(t.get(k) or '') for k in ('st_p1a', 'st_link', 'st_p1b', 'st_p2')))
+    if len(auto) > 158: auto = auto[:155].rsplit(' ', 1)[0].rstrip(',;:–-') + '…'
+    return name + (' – ' + art if art else '') + (' | ' + tag if tag else ''), clean(t.get('seo_desc')) or auto or META[l][1], art
+OG_IMG = (S['design'].get('hero_image') or '') if re.search(r'\.(jpe?g|png|webp)$', str(S['design'].get('hero_image') or ''), re.I) else ''
 def path(l, slug=''): return ('' if l == 'en' else l + '/') + (slug + '/' if slug else '')
 def url(l, slug=''): return SITE + path(l, slug)
 person = {"@context": "https://schema.org", "@type": "Person", "name": "Olga Rozin", "alternateName": ["אולגה רוזין", "Ольга Розин"], "jobTitle": "Glass artist", "url": SITE,
@@ -376,7 +381,8 @@ person = {"@context": "https://schema.org", "@type": "Person", "name": "Olga Roz
           "worksFor": {"@type": "LocalBusiness", "name": "Olga Rozin Glass"}, "sameAs": [c['instagram'], c['facebook']] + ([c['youtube']] if re.search(r'youtube\.com/(@|channel/)', c.get('youtube') or '') else [])}
 # Hidden from Google and other search engines until launch day (content/settings.json -> launch.visible_to_search_engines)
 LAUNCHED = bool(json.load(open(R + 'content/settings.json', encoding='utf8')).get('launch', {}).get('visible_to_search_engines'))
-NOINDEX = ('' if LAUNCHED else '<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">\n') + '<script>if(!/(^|\\.)rozinglass\\.com$/.test(location.hostname)){var m=document.createElement("meta");m.name="robots";m.content="noindex";document.head.appendChild(m)}</script>\n'
+# a big picture next to the result in Google, when the site is open to it
+NOINDEX = ('<meta name="robots" content="max-image-preview:large">\n' if LAUNCHED else '<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">\n') + '<script>if(!/(^|\\.)rozinglass\\.com$/.test(location.hostname)){var m=document.createElement("meta");m.name="robots";m.content="noindex";document.head.appendChild(m)}</script>\n'
 
 # ---------- pages are built from blocks ----------
 # the sections of the layout, cut out of the template so a page can use them in any order
@@ -510,6 +516,26 @@ def page(p, l):
             '<meta property="og:type" content="website">\n<meta property="og:locale" content="%s">\n<meta property="og:title" content="%s">\n<meta property="og:description" content="%s">\n<meta property="og:url" content="%s">\n' % (META[l][2], e(title), e(desc), url(l, slug)))
     s = re.sub(r'<title>.*?<meta property="og:url"[^>]*>\n', lambda m: head, s, count=1, flags=re.S)
     s = s.replace('</head>', '<script type="application/ld+json">%s</script>\n</head>' % json.dumps(person, ensure_ascii=False), 1)
+    # How the site looks in Google, made fresh at every Publish from what is on the site:
+    # the site's name and logo (WebSite + LocalBusiness), and the pieces for sale with price and stock (Product).
+    if p is HOME:
+        _t, _d, _art = home_meta(l)
+        _logo = SITE + 'images/favicon-512.png'
+        _img = SITE + (OG_IMG or 'images/roger-no5.jpg').lstrip('/')
+        ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": _t.split(' | ')[0], "alternateName": ["Rozin Glass", "Olga Rozin Glass"], "url": url(l), "inLanguage": l},
+              {"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Olga Rozin Glass", "url": SITE, "logo": _logo, "image": _img, "description": _d,
+               "telephone": c.get('phone') or None, "address": {"@type": "PostalAddress", "addressLocality": "Ramat Gan", "addressCountry": "IL"},
+               "sameAs": [x for x in [c.get('instagram'), c.get('facebook'), c.get('youtube')] if x]}]
+        for q in products:
+            if not q['price'] or q['status'] not in ('available', 'sold') or not q['image']: continue
+            ld.append({"@context": "https://schema.org", "@type": "Product", "name": q['title'] or 'Hand-blown glass piece', "image": SITE + q['image'].lstrip('/'),
+                       "description": (q['desc'][LANGS.index(l)] if q['desc'] else '') or _d, "brand": {"@type": "Brand", "name": "Olga Rozin Glass"},
+                       "offers": {"@type": "Offer", "price": q['price'], "priceCurrency": "ILS", "url": url(l) + '#shop',
+                                  "availability": "https://schema.org/" + ('InStock' if q['status'] == 'available' else 'SoldOut')}})
+        ld[1] = {k: v for k, v in ld[1].items() if v is not None}
+        s = s.replace('</head>', '<script type="application/ld+json">%s</script>\n</head>' % json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), 1)
+    # the picture Google and chat apps show: the banner's own picture when there is one
+    if OG_IMG: s = re.sub(r'<meta property="og:image" content="[^"]*">', '<meta property="og:image" content="%s">' % (SITE + OG_IMG.lstrip('/')), s, count=1)
     # the banner and chat videos, described for Google (the words come from the editor, in this page's language)
     if p is HOME:
         vids = []

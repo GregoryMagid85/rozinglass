@@ -71,7 +71,7 @@ input,textarea,select{font:inherit}
 .gcard.dragging{box-shadow:0 12px 30px rgba(0,0,0,.25);transform:scale(1.03);z-index:3}
 .gcard .ph{aspect-ratio:4/3;background:#e7e9ee center/cover no-repeat;position:relative}
 .gcard.hidden .ph{opacity:.35}
-.gcard .mv{position:absolute;left:8px;top:8px;width:36px;height:36px;border-radius:6px;background:rgba(40,44,50,.85);display:grid;place-items:center;touch-action:none;cursor:grab}
+.gcard .mv{position:absolute;z-index:2;left:8px;top:8px;width:36px;height:36px;border-radius:6px;background:rgba(40,44,50,.85);display:grid;place-items:center;touch-action:none;cursor:grab}
 .gcard .mv svg{width:20px;height:20px;fill:#fff}
 .gcard .cnt{position:absolute;right:8px;top:8px;background:rgba(40,44,50,.85);color:#fff;font-size:12px;border-radius:12px;padding:2px 8px}
 .gcard .nm{padding:8px 10px 2px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -712,17 +712,19 @@ function finder(root,o){const list=o.list?$(o.list,root):null,items=()=>[...root
   if(o.sizes&&list){view(v);list.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const i=FVIEW.indexOf(v),j=Math.max(0,Math.min(3,i+(e.deltaY<0?1:-1)));if(j!==i){view(FVIEW[j]);SFX.play('chip')}},{passive:false})}
   filter();lazyBg(root);return bar}
 function sortable(list,itemSel,handleSel,onDone){
+  /* drag by the handle; moving the card in the page can drop the browser's pointer capture, so the move and the
+     release are followed on the whole page */
   list.querySelectorAll(handleSel).forEach(h=>{
     h.onpointerdown=e=>{
-      e.preventDefault();const item=h.closest(itemSel);item.classList.add('dragging');h.setPointerCapture(e.pointerId);
-      h.onpointermove=ev=>{
+      if(e.button>0)return;e.preventDefault();const item=h.closest(itemSel);item.classList.add('dragging');try{h.setPointerCapture(e.pointerId)}catch(x){}
+      const mv=ev=>{if(ev.pointerId!==e.pointerId)return;
         item.style.visibility='hidden';const under=document.elementFromPoint(ev.clientX,ev.clientY);item.style.visibility='';
         const t=under&&under.closest(itemSel);if(!t||t===item||t.parentNode!==list)return;
         const items=[...list.children];const a=items.indexOf(item),b=items.indexOf(t);
-        list.insertBefore(item,a<b?t.nextSibling:t);
-      };
-      h.onpointerup=h.onpointercancel=()=>{h.onpointermove=null;item.classList.remove('dragging');onDone([...list.querySelectorAll(itemSel)].map(x=>x.dataset.k))};
-    };
+        list.insertBefore(item,a<b?t.nextSibling:t)};
+      const up=ev=>{if(ev.pointerId!==e.pointerId)return;document.removeEventListener('pointermove',mv,true);document.removeEventListener('pointerup',up,true);document.removeEventListener('pointercancel',up,true);
+        item.classList.remove('dragging');onDone([...list.querySelectorAll(itemSel)].map(x=>x.dataset.k))};
+      document.addEventListener('pointermove',mv,true);document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true)};
   });
 }
 
@@ -758,7 +760,7 @@ const HOMEPAGE={title:'Homepage',render(el){
   $('#t2').onclick=bannerMedia;
   $('#t3').onclick=logoScreen;
 }};
-const LABEL={seo_tag:'Line after the title (what and where)',seo_desc:'Description (Google shows it under the title; up to about 155 letters)',theme:'Light / dark button (read aloud)',a11y_btn:'Button name (read aloud)',a11y_title:'Menu title',a11y_bigger:'Bigger text',a11y_smaller:'Smaller text',a11y_contrast:'High contrast',a11y_gray:'Black and white',a11y_links:'Highlight links',a11y_font:'Readable font',a11y_spacing:'More space between lines',a11y_still:'Stop animations',a11y_cursor:'Big cursor',a11y_reset:'Reset',a11y_statement:'Link to the statement',ch_vid_desc:'What is in the chat video (for the chat and Google)',hero_vid_desc:'What is in the banner video (for Google)',nav_home:'Menu · Home',nav_statement:'Menu · Artist statement',nav_gallery:'Menu · Gallery',nav_shop:'Menu · Shop',nav_exp:'Menu · Education & experience',nav_contact:'Menu · Contact',lang_code:'Language button (2 letters)',lang:'"Language" word',menu:'"Menu" button (phone)',close:'"Close" button',share:'"Share this site" button',copied:'After sharing: "Link copied"',phone_line:'Line in the footer',top:'"Back to top" button',rights:'Copyright line',cart:'Cart title',cart_empty:'Empty cart',total:'"Total" word',pay_pp:'PayPal button',send_wa:'WhatsApp order button',keep:'"Continue shopping" button',remove:'"Remove" button',f_h:'Contact form · title',f_p:'Contact form · line under the title',f_name:'Contact form · name box',f_mail:'Contact form · email box',f_desc:'Contact form · message box',f_send:'Contact form · send button',f_err:'Contact form · when something is missing',f_sending:'Contact form · while sending',f_ok:'Contact form · thank you',f_prev:'Contact form · note in the preview only',ch_title:'Chat title',ch_hi:'Greeting',ch_ph:'Typing box hint',ch_q1:'Question button 1',ch_q2:'Question button 2',ch_q3:'Question button 3',ch_q4:'Question button 4',ch_q5:'Question button 5',ch_q6:'Question button 6',ch_q7:'Question button 7 (empty = hidden)',ch_vhi:'Voice greeting (written)',ch_sorry:'When the assistant is not available',ch_vid:'Video button',ch_vidtxt:'Text under the video',ch_ex_t:'"Before you go" title',ch_ex_p:'"Before you go" text',ch_ex_voice:'"Before you go" · voice button',ch_ex_chat:'"Before you go" · new pieces button',ch_ex_new:'Message sent by the new pieces button',ch_ex_cb:'"Before you go" · call-back button',ch_ex_cb_ph:'Call-back · phone box hint',ch_ex_cb_send:'Call-back · send button',ch_ex_cb_ok:'Call-back · thank you',ch_ex_call:'"Call Olga now" button',ch_ex_no:'"No thanks" button',ch_ex_cart_t:'Leaving the cart · title',ch_ex_cart_p:'Leaving the cart · text',hero_title:'Title 1',hero_name:'Title 2',st_title:'Heading',st_p1a:'First words (shown as a link)',st_link:'Link words',st_p1b:'Rest of the first paragraph',st_p2:'Second paragraph',st_p3:'Third paragraph',st_sig:'Signature',st_img:'Photo description (for blind visitors and Google)',ga_title:'Heading',more:'"Show all" button',less:'"Show fewer" button',sh_title:'Heading',sh_sub:'Line under the heading',cu_title:'Heading',cu_text:'Text',cu_btn:'Button',cu_msg:'Message the button starts in the chat',co_title:'Heading',co_studio:'"Studio" label',co_studio_t:'Studio address and visits',co_hours:'"Hours" label',co_hours_t:'Opening hours',phone_line:'Line in the footer',rights:'Copyright line'};
+const LABEL={seo_tag:'Line after the title (what and where)',seo_desc:'Description (Google shows it under the title; up to about 155 letters). Leave it empty and it is written by itself from the artist statement at every Publish',theme:'Light / dark button (read aloud)',a11y_btn:'Button name (read aloud)',a11y_title:'Menu title',a11y_bigger:'Bigger text',a11y_smaller:'Smaller text',a11y_contrast:'High contrast',a11y_gray:'Black and white',a11y_links:'Highlight links',a11y_font:'Readable font',a11y_spacing:'More space between lines',a11y_still:'Stop animations',a11y_cursor:'Big cursor',a11y_reset:'Reset',a11y_statement:'Link to the statement',ch_vid_desc:'What is in the chat video (for the chat and Google)',hero_vid_desc:'What is in the banner video (for Google)',nav_home:'Menu · Home',nav_statement:'Menu · Artist statement',nav_gallery:'Menu · Gallery',nav_shop:'Menu · Shop',nav_exp:'Menu · Education & experience',nav_contact:'Menu · Contact',lang_code:'Language button (2 letters)',lang:'"Language" word',menu:'"Menu" button (phone)',close:'"Close" button',share:'"Share this site" button',copied:'After sharing: "Link copied"',phone_line:'Line in the footer',top:'"Back to top" button',rights:'Copyright line',cart:'Cart title',cart_empty:'Empty cart',total:'"Total" word',pay_pp:'PayPal button',send_wa:'WhatsApp order button',keep:'"Continue shopping" button',remove:'"Remove" button',f_h:'Contact form · title',f_p:'Contact form · line under the title',f_name:'Contact form · name box',f_mail:'Contact form · email box',f_desc:'Contact form · message box',f_send:'Contact form · send button',f_err:'Contact form · when something is missing',f_sending:'Contact form · while sending',f_ok:'Contact form · thank you',f_prev:'Contact form · note in the preview only',ch_title:'Chat title',ch_hi:'Greeting',ch_ph:'Typing box hint',ch_q1:'Question button 1',ch_q2:'Question button 2',ch_q3:'Question button 3',ch_q4:'Question button 4',ch_q5:'Question button 5',ch_q6:'Question button 6',ch_q7:'Question button 7 (empty = hidden)',ch_vhi:'Voice greeting (written)',ch_sorry:'When the assistant is not available',ch_vid:'Video button',ch_vidtxt:'Text under the video',ch_ex_t:'"Before you go" title',ch_ex_p:'"Before you go" text',ch_ex_voice:'"Before you go" · voice button',ch_ex_chat:'"Before you go" · new pieces button',ch_ex_new:'Message sent by the new pieces button',ch_ex_cb:'"Before you go" · call-back button',ch_ex_cb_ph:'Call-back · phone box hint',ch_ex_cb_send:'Call-back · send button',ch_ex_cb_ok:'Call-back · thank you',ch_ex_call:'"Call Olga now" button',ch_ex_no:'"No thanks" button',ch_ex_cart_t:'Leaving the cart · title',ch_ex_cart_p:'Leaving the cart · text',hero_title:'Title 1',hero_name:'Title 2',st_title:'Heading',st_p1a:'First words (shown as a link)',st_link:'Link words',st_p1b:'Rest of the first paragraph',st_p2:'Second paragraph',st_p3:'Third paragraph',st_sig:'Signature',st_img:'Photo description (for blind visitors and Google)',ga_title:'Heading',more:'"Show all" button',less:'"Show fewer" button',sh_title:'Heading',sh_sub:'Line under the heading',cu_title:'Heading',cu_text:'Text',cu_btn:'Button',cu_msg:'Message the button starts in the chat',co_title:'Heading',co_studio:'"Studio" label',co_studio_t:'Studio address and visits',co_hours:'"Hours" label',co_hours_t:'Opening hours',phone_line:'Line in the footer',rights:'Copyright line'};
 function formScreen(title,sec,keys,extra){
   const d=deep(SEC(sec));
   mgr(title,body=>{
@@ -995,7 +997,11 @@ function editPiece(k,redraw,shop){
 /* ---------- Store ---------- */
 function openShop(){
   mgr('Store',body=>{
-    const draw=()=>{const items=Object.keys(C).filter(k=>k.startsWith('content/shop/'));
+    /* the order Olga chose by dragging (the site uses the same order) */
+    const shopOrder=()=>{const o=(C['content/order.json']||{}).shop||[],pos={};o.forEach((e,i)=>{const p=String(e&&e.piece||e||'').toLowerCase();if(!(p in pos))pos[p]=i});
+      return Object.keys(C).filter(k=>k.startsWith('content/shop/')).sort((a,b)=>{const ka=a.toLowerCase(),kb=b.toLowerCase(),ta=(C[a].title_en||'').toLowerCase(),tb=(C[b].title_en||'').toLowerCase();
+        const pa=ka in pos?pos[ka]:ta in pos?pos[ta]:1e4,pb=kb in pos?pos[kb]:tb in pos?pos[tb]:1e4;return pa-pb||((+C[a].order||999)-(+C[b].order||999))})};
+    const draw=()=>{const items=shopOrder();
       const SK='content/sections/shop.json',sh=C[SK]=C[SK]||{texts:{}},buy=items.some(k=>!C[k].hidden&&C[k].status==='available'&&C[k].price),soonN=items.filter(k=>!C[k].hidden&&!(C[k].status==='available'&&C[k].price)&&C[k].status!=='sold').length;
       body.innerHTML=`<div class="card"><h3>Shop settings</h3><div class="in">
         <div class="sw"><span>Show the shop on the site<br><small style="color:var(--sheet-mute)">Off: the shop part, its menu link and the cart icon are hidden.</small></span><button class="toggle ${sh.show!==false?'on':''}" data-sw="show"></button></div>
@@ -1004,10 +1010,12 @@ function openShop(){
         <div class="field" style="margin-top:10px"><label>PayPal, to pay for the whole cart at once <small>Olga's PayPal email, or her PayPal.me name</small></label><input type="text" id="ppay" value="${esc(sh.paypal||'')}" placeholder="e.g. paypal.me/olgarozin" autocomplete="off" spellcheck="false"><p class="hint" style="margin:4px 0 0">Empty: only a piece with its own PayPal link can be paid alone; the whole cart is sent to Olga on WhatsApp.</p></div>
         <p class="hint" style="margin-bottom:0">To hide one piece, press its eye below.</p></div></div>
       <div class="tool"><button class="btn blue" id="add">+ Add piece for sale</button><button class="btn blue" id="set" style="padding:11px 14px" aria-label="Store texts">${ICON.gear.replace('<svg','<svg width="20" height="20" fill="#fff"')}</button></div>
-      <div class="grid">${items.map(k=>{const p=C[k];return `<div class="gcard ${p.hidden?'hidden':''}" data-k="${k}" data-q="${esc([p.title_he,p.title_ru,p.price].filter(Boolean).join(' '))}"><div class="ph" data-lbg="${esc(bg((p.images||[])[0]))}">${(p.images||[]).length?'':'<span style="position:absolute;inset:0;display:grid;place-items:center;color:#8a909c;font-size:13px">No photo yet</span>'}</div>
+      <div class="grid">${items.map(k=>{const p=C[k];return `<div class="gcard ${p.hidden?'hidden':''}" data-k="${k}" data-q="${esc([p.title_he,p.title_ru,p.price].filter(Boolean).join(' '))}"><div class="ph" data-lbg="${esc(bg((p.images||[])[0]))}">${items.length>1?`<span class="mv" title="Drag to change the order">${ICON.move}</span>`:''}${(p.images||[]).length?'':'<span style="position:absolute;inset:0;display:grid;place-items:center;color:#8a909c;font-size:13px">No photo yet</span>'}</div>
        <div class="nm">${esc(p.title_en||'New piece')}</div><div class="meta"><span class="status st-${p.status}">${({available:'Available',sold:'Sold',soon:'Coming soon'})[p.status]}</span> ${p.price?'₪'+p.price:''}</div>
        <div class="ic"><span></span><button data-a="hide">${p.hidden?ICON.eyeoff:ICON.eye}</button><button data-a="edit">${ICON.pen}</button><button data-a="del">${ICON.trash}</button></div></div>`}).join('')}</div>`;
       finder(body,{key:'store',items:'.gcard',list:'.grid',sizes:1,def:'m',ph:'Search pieces by name or price'});
+      sortable($('.grid',body),'.gcard','.mv',()=>{const keys=[...body.querySelectorAll('.grid .gcard')].map(c=>c.dataset.k);const o=C['content/order.json']=C['content/order.json']||{};
+        o.shop=keys.map(k=>({piece:k}));saved('New order of the Store saved.');draw()});
       $('#add',body).onclick=()=>editPiece(null,draw,true);
       $('#set',body).onclick=()=>formScreen('Store · texts','shop');
       body.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const k=b.dataset.sw;if(sh[k]===false)delete sh[k];else sh[k]=false;saved();draw()});
@@ -2146,7 +2154,7 @@ function pvSrc(p){if(BLOB[p])return BLOB[p];if(UP[p]&&!/\.mp4$/i.test(p))return 
 function pvFile(){return 'content/pages/'+(PV.slug||'home')+'.json'}
 function pvPage(){return C[pvFile()]||C['content/pages/home.json']}
 function pvFrame(){const f=document.querySelector('.pvbox iframe.on');return f&&f.contentWindow}
-function pvHTML(ctl){return rgRender(C,{lang:PV.lang,slug:PV.slug==='home'?'':PV.slug,tpl:RGE_TPL.tpl,chat:RGE_TPL.chat,origin:location.origin,src:pvSrc,ctl,tail:`<script>window.RGE_CTL=${ctl?1:0};window.RGE_EDIT=${ctl&&PV.lang==='en'?1:0};<\/script><script src="/admin/preview.js"><\/script>`})}
+function pvHTML(ctl){return rgRender(C,{lang:PV.lang,slug:PV.slug==='home'?'':PV.slug,tpl:RGE_TPL.tpl,chat:RGE_TPL.chat,origin:location.origin,src:pvSrc,ctl,tail:`<script>window.RGE_CTL=${ctl?1:0};window.RGE_EDIT=${ctl&&PV.lang==='en'?1:0};<\/script>${D.guest?'<style>#rg-fab,#rg-panel{display:none!important}</style>':''}<script src="/admin/preview.js"><\/script>`})}
 function pvMount(box,ctl){
   if(!C['content/settings.json'])return;
   let html;try{html=pvHTML(ctl)}catch(e){console.error(e);return}
@@ -2395,11 +2403,11 @@ function updBar(why,text,btn){if(WATCH.bar&&WATCH.why===why)return;updBarHide();
     if(why==='editor')return location.reload();
     try{u.disabled=true;await SAVING;await load();refresh();updBarHide();toast('Updated – you now see the newest version.');refreshStatus()}catch(e){u.disabled=false;toast('Could not update: '+e.message)}}}
 function updBarHide(){if(WATCH.bar)WATCH.bar.remove();WATCH.bar=null;WATCH.why=''}
-/* reminder: saved changes waiting for Publish – when the editor opens, and a few minutes after the last save */
+/* reminder: saved changes waiting for Publish – when the editor opens, and one quiet minute after the last save */
 let PEND_T=0,PEND_SHOWN=0;
-function pendNudge(){if(!pending||PUB.on||WATCH.bar||document.querySelector('.tour-card'))return;
+function pendNudge(){if(WATCH.why==='pending')updBarHide();if(!pending||PUB.on||WATCH.bar||document.querySelector('.tour-card'))return;
   updBar('pending',`<b>${pending} saved change${pending>1?'s are':' is'} waiting to go live.</b> Only you see ${pending>1?'them':'it'} until you Publish.`,'Publish now');PEND_SHOWN=pending}
-function pendLater(){clearTimeout(PEND_T);PEND_T=setTimeout(()=>{if(pending&&pending!==PEND_SHOWN)pendNudge()},4*60e3)}
+function pendLater(){clearTimeout(PEND_T);if(WATCH.why==='pending')updBarHide();PEND_T=setTimeout(async()=>{if(LIVE&&!D.guest){await SAVING;await refreshStatus()}if(!pending)return;if(!document.querySelector('.mgr[data-dirty],.veil'))pendNudge();else pendLater()},60e3)}   /* one quiet minute after the last save */
 async function watchTick(){if(!LIVE||document.hidden||PUB.on)return;
   try{await SAVING;const st=await api('/status');await SAVING;if(!st)return;
     pending=Math.max(0,st.pending);updPub();
@@ -2516,7 +2524,15 @@ function guestWelcome(){const g=D.guest,t=new Date(g.until).toLocaleTimeString('
    <p style="margin-bottom:4px"><b>You cannot</b></p><p class="hint" style="margin-top:0">✗ save or publish anything – the real site never changes<br>✗ see private things: messages from visitors and chats (the Visitors numbers you can see)</p>
    <p style="margin-bottom:4px"><b>What we need from you</b></p><p class="hint" style="margin-top:0">1. Take the short tour (about a minute).<br>2. Go through the <b>QA checklist</b> (10 short checks, about 15 minutes): press ✓ Works or ✗ Problem.<br>3. Tell us anything that confused you, or that you liked – honestly. That is the most helpful part.</p>
    <div class="acts"><button class="btn link" data-l>Open the checklist</button><button class="btn green" data-t>Start the tour</button></div>`,(s,c)=>{$('[data-t]',s).onclick=()=>{c();tour(0)};$('[data-l]',s).onclick=()=>{c();qaTester()}})}
-function guestStart(){document.documentElement.classList.add('guest');const g=D.guest,until=new Date(g.until);setTimeout(guestWelcome,600);
+/* testers never open the owners' outside accounts (ElevenLabs, Cloudflare, GitHub, Google, YouTube Studio, PayPal…):
+   any link or window that leads outside the site is stopped, with a message saying who to ask */
+function guestOutside(u){try{const h=new URL(u,location.href).hostname;if(!h||h===location.hostname||/(^|\.)rozinglass\.(com|pages\.dev)$/.test(h)||/raw\.githubusercontent\.com$/.test(h))return '';
+  const N=[[/elevenlabs/,'ElevenLabs (the voice and chat assistant – a paid account)'],[/cloudflare/,'Cloudflare (where the site lives)'],[/github/,'GitHub (where the site’s files are kept)'],[/analytics\.google|search\.google|google\.com/,'Google (analytics and search tools)'],[/youtube/,'YouTube'],[/paypal/,'PayPal'],[/telegram|t\.me/,'Telegram'],[/instagram/,'Instagram'],[/facebook/,'Facebook'],[/wa\.me|whatsapp/,'WhatsApp']];
+  return (N.find(x=>x[0].test(h))||[0,h])[1]}catch(e){return ''}}
+function guestStop(name){alertSheet('Not open in the tester view',`This would open ${name}. Testers can’t open outside accounts, so nothing is used or paid by mistake. If you need it for testing, ask Gregory (the admin) – and write it in a note.`)}
+function guestStart(){document.documentElement.classList.add('guest');
+  document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const n=guestOutside(a.getAttribute('href'));if(n){e.preventDefault();e.stopPropagation();guestStop(n)}},true);
+  const wo=window.open;window.open=(u,...r)=>{const n=u&&guestOutside(u);if(n){guestStop(n);return null}return wo.call(window,u,...r)};const g=D.guest,until=new Date(g.until);setTimeout(guestWelcome,600);
   const b=document.createElement('div');b.className='gbar';b.innerHTML=`<span>👀 Tester view · until ${until.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} · nothing is saved</span><button data-q>✎ Note</button><button data-l>QA list</button>`;document.body.append(b);
   $('[data-q]',b).onclick=()=>qaNoteSheet(null);$('[data-l]',b).onclick=qaTester;
   setTimeout(()=>{alertSheet('This tester link has ended','Thank you for testing! Your notes were sent.');setTimeout(()=>location.reload(),4000)},Math.max(1000,g.until-Date.now()))}
