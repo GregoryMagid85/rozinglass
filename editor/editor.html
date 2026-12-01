@@ -819,7 +819,7 @@ function formScreen(title,sec,keys,extra){
 let VU=null;
 function voiceUsage(){return VU?Promise.resolve(VU):api('/voice-usage').then(u=>VU=u).catch(e=>({connected:false,error:e.message}))}
 function voiceCard(u){
-  if(!u||!u.connected)return `<p class="hint" style="margin:0 0 8px">Not connected yet${u&&u.error?' ('+esc(u.error)+')':''}. To see the credits here, Gregory adds a read-only ElevenLabs key to the site's settings (Cloudflare → rozinglass → Settings → Variables and secrets → <b>ELEVENLABS_API_KEY</b>).</p><a class="btn ghost" href="https://elevenlabs.io/app/subscription" target="_blank" rel="noopener">Open ElevenLabs</a>`;
+  if(!u||!u.connected)return `<p class="hint" style="margin:0 0 8px">Not connected yet${u&&u.error?' ('+esc(u.error)+')':''}. To see the credits here, the admin adds a read-only ElevenLabs key to the site's settings (Cloudflare → rozinglass → Settings → Variables and secrets → <b>ELEVENLABS_API_KEY</b>).</p><a class="btn ghost" href="https://elevenlabs.io/app/subscription" target="_blank" rel="noopener">Open ElevenLabs</a>`;
   const pct=u.limit?Math.min(100,Math.round(u.used/u.limit*100)):0,left=Math.max(0,u.limit-u.used),col=pct>=90?'var(--red)':pct>=75?'var(--orange)':'var(--green)';
   const reset=u.reset?new Date(u.reset).toLocaleDateString('en-GB',{day:'numeric',month:'long'}):'';const days=u.reset?Math.max(0,Math.ceil((u.reset-Date.now())/864e5)):null;
   return `<div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px"><b>${pct}% used</b><span>${left.toLocaleString('en-GB')} credits left of ${u.limit.toLocaleString('en-GB')}</span></div>
@@ -1802,7 +1802,7 @@ function problemsScreen(o={}){let tab=o.tab||'problems',CH=null,chErr='';
          <div class="acts">${p.kind==='delivery'?'<button class="btn blue" data-msgs>Open Messages</button>':''}<button class="btn link" data-clr="${esc(p.id)}">Solved, remove</button></div></div>`}).join('')+'<div class="acts"><button class="btn ghost" id="clrall">Remove all</button></div>'
        :'<div class="card"><div class="in"><p style="margin:0">✓ No problems found. Everything works.</p></div></div>'}`
       :`<p class="hint" style="margin:0 0 12px">What visitors said to the chat assistant, newest first, read from ElevenLabs. ✉ = left a message for Olga · ⚠ = something failed in that conversation.</p>
-       ${CH===null?'<p class="hint">Loading…</p>':!CH.connected?`<div class="card"><div class="in"><p style="margin:0">${esc(chErr||CH.error||'The conversations show here once the ElevenLabs key is added to the site (ELEVENLABS_API_KEY in Cloudflare). Ask Gregory.')}</p></div></div>`
+       ${CH===null?'<p class="hint">Loading…</p>':!CH.connected?`<div class="card"><div class="in"><p style="margin:0">${esc(chErr||CH.error||'The conversations show here once the ElevenLabs key is added to the site (ELEVENLABS_API_KEY in Cloudflare). Ask the admin.')}</p></div></div>`
        :CH.items.length?CH.items.map((c,i)=>`<button class="msg" data-c="${i}" style="display:block;width:100%;text-align:left;cursor:pointer"><div class="mh"><span>${c.errs?'<span class="kind" style="background:#c0392b;color:#fff">⚠ Problem</span>':''}${c.msg?'<span class="kind k-chat">✉ Message</span>':''}${esc(fmtWhen(c.when))} · ${Math.round((c.secs||0)/60)||'<1'} min · ${esc((c.lang||'').toUpperCase())}</span></div><b>${esc(c.title||'Conversation')}</b></button>`).join(''):'<p>No conversations yet.</p>'}`);
       const q=sel=>body.querySelectorAll(sel);
       q('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;if(tab==='chats'&&CH===null)loadChats();draw()});
@@ -2075,11 +2075,11 @@ let SERVER={},UP={},HEAD=null,SAVING=Promise.resolve(),REMOVE=[];
 function api(p,body){return fetch((D.guest?'/try/api':'/api')+p,body===undefined?{credentials:'include'}:{method:'POST',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
   .catch(()=>{throw new Error('No connection to the editor’s server. Check the internet connection and try again in a moment.')})
   .then(async r=>{const j=await r.json().catch(()=>({}));if(r.ok)return j;
-    if(r.status===401)throw new Error(D.guest?'Your tester link has ended. Ask Gregory for a new one.':'Your sign-in has ended. Reload the page and sign in again with the email code.');
-    if(r.status===403&&D.guest)throw new Error(j.error||'This part is not open in the tester view. If you need it, ask Gregory (the admin).');
-    if(r.status===503)throw new Error((j.error||'The editor’s server is not fully set up.')+' Tell Gregory (the admin).');
-    if(r.status>=500)throw new Error('The editor’s server had a problem'+(j.error?': '+j.error:'')+'. Try again in a minute; if it keeps happening, tell Gregory.');
-    throw new Error(j.error||('Something did not work ('+r.status+'). Try again; if it keeps happening, tell Gregory.'))})}
+    if(r.status===401)throw new Error(D.guest?'Your tester link has ended. Ask the admin for a new one.':'Your sign-in has ended. Reload the page and sign in again with the email code.');
+    if(r.status===403&&D.guest)throw new Error(j.error||'This part is not open in the tester view. If you need it, ask the admin.');
+    if(r.status===503)throw new Error((j.error||'The editor’s server is not fully set up.')+' Tell the admin.');
+    if(r.status>=500)throw new Error('The editor’s server had a problem'+(j.error?': '+j.error:'')+'. Try again in a minute; if it keeps happening, tell the admin.');
+    throw new Error(j.error||('Something did not work ('+r.status+'). Try again; if it keeps happening, tell the admin.'))})}
 function uniq(p){if(!LIVE)return p;let q=p,i=2;const used=JSON.stringify(SERVER)+JSON.stringify(C);while(used.includes('"'+q+'"')||UP[q])q=p.replace(/(\.\w+)$/,'-'+(i++)+'$1');return q}
 function full(img){const c=document.createElement('canvas');const s=Math.min(1,2400/Math.max(img.width,img.height));c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.88).split(',')[1]}
 function setSt(s){const e=document.querySelector('.dtop .st');if(e)e.textContent=s}
@@ -2146,7 +2146,7 @@ function pubPaint(){const s=PUB.sh;updPub();if(!s||!s.isConnected){PUB.sh=null;r
   const r=PUB.res;if(!r)return;
   if(r==='success'){s.innerHTML=`<div class="grab"></div><h3>Live ✓</h3><p>Your site is updated. <b>Open the site</b> shows the new version; a page of the site you already have open needs a refresh.${pending?` <b>${pending} newer change${pending>1?'s':''}</b> you saved meanwhile ${pending>1?'are':'is'} waiting for the next Publish.`:''}</p><div class="acts"><button class="btn ghost" data-o>Open the site</button><button class="btn green" data-c>Done</button></div>`;$('[data-o]',s).onclick=()=>open(siteUrl(),'_blank')}
   else if(r==='cancelled')s.innerHTML=`<div class="grab"></div><h3>Publish stopped</h3><p>The site stays as it was. Your saved changes are all kept; press Publish again whenever you like.</p><div class="acts"><button class="btn green" data-c>OK</button></div>`;
-  else s.innerHTML=`<div class="grab"></div><h3>Publishing did not finish</h3><p>Nothing on the site was broken. Try Publish again in a minute; if it fails again, tell Gregory.</p><div class="acts"><button class="btn green" data-c>OK</button></div>`;
+  else s.innerHTML=`<div class="grab"></div><h3>Publishing did not finish</h3><p>Nothing on the site was broken. Try Publish again in a minute; if it fails again, tell the admin.</p><div class="acts"><button class="btn green" data-c>OK</button></div>`;
   $('[data-c]',s).onclick=()=>{s.parentNode&&s.parentNode.remove();PUB.res=null;updPub()}}
 /* a small burst of glass-colored confetti from the middle of the screen when Publish is done */
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=document.createElement('canvas'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
@@ -2182,7 +2182,7 @@ async function pubStart(){PUB.on=true;PUB.t0=Date.now();PUB.pct=2;PUB.step='Star
       if(PUB.res==='success'){confetti();afterPublish()}}
     if(el>600){clearInterval(PUB.iv);PUB.on=false;PUB.res='fail';pubSheet();pubPaint()}},1000)}
 async function livePublish(){
-  if(D.guest)return alertSheet('Publishing is for Gregory and Olga','In the tester view you can look at everything, but nothing goes live. Please tell us in a note what you would publish, or what you think.');
+  if(D.guest)return alertSheet('Publishing is for the site’s admins','In the tester view you can look at everything, but nothing goes live. Please tell us in a note what you would publish, or what you think.');
   if(PUB.on)return pubSheet();   /* already publishing: just show the progress again */
   await SAVING;
   if(!pending)return alertSheet('Nothing new to publish','Everything you saved is already live.');
@@ -2201,7 +2201,7 @@ async function livePublish(){
 function liveVersions(){mgr(T('Earlier versions'),async body=>{body.innerHTML='<p class="hint">Loading…</p>';let list=[];try{list=await api('/history')}catch(e){body.innerHTML='<p>'+esc(e.message)+'</p>';return}
   const dt=w=>{const d=new Date(w);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
   let firstContent=list.findIndex(v=>v.kind!=='site');
-  body.innerHTML=`<div class="card"><h3>Every change is kept</h3><div class="in">${impLegend()}<p class="hint" style="margin-top:0">Newest first – like a list of commits. <b>Bring back</b> returns all texts, pieces and pages to how they were right after that change (it becomes a new save, so it can be undone the same way; then press Publish). <span class="vtag">Site update</span> lines are changes to how the site and editor work – they are listed so you can read them; ask Gregory or Claude to undo one.</p>
+  body.innerHTML=`<div class="card"><h3>Every change is kept</h3><div class="in">${impLegend()}<p class="hint" style="margin-top:0">Newest first – like a list of commits. <b>Bring back</b> returns all texts, pieces and pages to how they were right after that change (it becomes a new save, so it can be undone the same way; then press Publish). <span class="vtag">Site update</span> lines are changes to how the site and editor work – they are listed so you can read them; ask the admin to undo one.</p>
   ${list.map((v,i)=>`${v.publishedAt?`<div class="vpub">✓ Published ${dt(v.publishedAt)} – everything below this line is on the site</div>`:''}<div class="ver ${v.kind==='site'?'is-site':''}" data-q="${esc(v.more||'')}"><span class="when">${dt(v.when).replace(/ (?=\d\d:)/,'<br>')}</span><span class="what">${impDot(impOf(v.what,v.by))}${/^From tester /i.test(v.what)?'<span class="qatag">🧪 From QA</span> ':''}${esc(v.what.replace(/^From tester /i,''))}<br><small style="color:var(--sheet-mute)">${v.kind==='site'?'<span class="vtag">Site update</span> ':''}${v.by&&v.kind!=='site'?esc(v.by)+' · ':''}${v.live?'live':'<b class="vwait">waiting for Publish</b>'}</small>${v.more?`<details class="vmore"><summary>More</summary><div>${esc(v.more).replace(/\n/g,'<br>')}</div></details>`:''}</span>${v.kind==='site'?'':i===firstContent?'<small style="color:var(--sheet-mute)">now</small>':`<button class="btn ghost" data-v="${v.sha}">Bring back</button>`}</div>`).join('')}</div></div>`;
   finder(body,{key:'versions',items:'.ver',at:'.ver',ph:'Search changes, e.g. gallery or a piece name'});
   body.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>confirmSheet('Bring back this version?','All texts, pieces and pages go back to how they were after this change. Press Publish afterwards to put it live.','Bring back',async()=>{await SAVING;try{await api('/restore',{sha:b.dataset.v});await load();toast('Brought back. Press Publish to put it live.');refresh()}catch(e){alertSheet('Could not bring it back',e.message)}}))})}
@@ -2435,7 +2435,7 @@ function filesScreen(){mgr('Files',async body=>{
     body.querySelectorAll('[data-hero]').forEach(b=>b.onclick=()=>{const tb=C['content/sections/top_banner.json'];tb.video=b.dataset.hero;tb.video_check='✓ Chosen from Files';saved('Banner video changed.');paint()});
     body.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const a=b.dataset.del,u=usedIn(a);
       if(u.length)return alertSheet('This file is in use','It is used in: '+u.join(', ')+'. Replace it there (or press Replace here) before deleting it.');
-      confirmSheet('Delete '+a.split('/').pop()+'?','It is removed from the site\'s storage. If you need it again, Gregory can bring it back.','Delete',()=>{REMOVE.push(a);const lib=C['content/library.json'];if(lib&&lib.files)lib.files=lib.files.filter(x=>x!==a);list=list.filter(x=>x.path!==a);saved('File deleted.');paint()})});
+      confirmSheet('Delete '+a.split('/').pop()+'?','It is removed from the site\'s storage. If you need it again, the admin can bring it back.','Delete',()=>{REMOVE.push(a);const lib=C['content/library.json'];if(lib&&lib.files)lib.files=lib.files.filter(x=>x!==a);list=list.filter(x=>x.path!==a);saved('File deleted.');paint()})});
     body.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{const a=b.dataset.rep;
       const done=(p)=>{replaceEverywhere(a,p);saved('Replaced everywhere it was used.');list.unshift({path:p,size:(UP[p]||'').length*.75});paint()};
       if(kind(a)==='video')pickVideo((url,check,name)=>{const p='images/media/'+name;BLOB[p]=url;if(/^⚠/.test(check))return alertSheet('Not a video',check);done(p)});else pick(done)});
@@ -2507,7 +2507,7 @@ const TOUR_ALL=[
  {s:['.dtop .pub','#bPub'],t:'Save, then Publish',p:'<b>Save</b> keeps a change – only you see it. <b>Publish</b> puts all saved changes on the real site; the number shows how many wait, and the list shows each one with a color: <b style="color:#e5484d">red</b> visitors notice at once, <b style="color:#c47f00">amber</b> what they read or see, <b style="color:#7a828c">grey</b> small. You can keep working while it publishes.'+EX('change three prices, Save each, then one Publish for all.'),g:'Testers never publish – the real site cannot change from here. Owners use this button to put their changes live.'},
  {s:['.gbar'],guest:1,t:'Your QA panel',p:'This purple bar stays with you: <b>✎ Note</b> to write what you think (with screenshots or a document), <b>QA list</b> for the checklist, and the time your link ends.'+EX('a button did not react – press ✎ Note, write “the Store button did nothing”, add a screenshot, Send.')},
  {s:['.dtop .dm:nth-of-type(2)>button','#stage .tile:nth-child(6)'],t:'Feeling lost? Come back here',p:'This tour lives in <b>Settings → Guided tour</b> (on the phone also in ☰). Open it whenever you like – nothing changes on the site while you look around.'},
- {t:'You’re ready ✓',p:'Try it: change something small, press Save, look at the Preview, then Publish. If something goes wrong, <b>Settings → Earlier versions</b> brings anything back.',g:'Thank you! Now open the <b>QA list</b> on the purple bar and go through it. Everything you write – and every file you add – goes straight to Gregory and Olga.'}];
+ {t:'You’re ready ✓',p:'Try it: change something small, press Save, look at the Preview, then Publish. If something goes wrong, <b>Settings → Earlier versions</b> brings anything back.',g:'Thank you! Now open the <b>QA list</b> on the purple bar and go through it. Everything you write – and every file you add – goes straight to the admin.'}];
 let TOUR=TOUR_ALL;
 function tour(i){TOUR=TOUR_ALL.filter(x=>!x.guest||D.guest);const dt=document.querySelector('.dtop'),isPhone=!dt||getComputedStyle(dt).display==='none';
   document.querySelectorAll('.tour-hole,.tour-card').forEach(e=>e.remove());if(i==null||i>=TOUR.length){tourEnd(true);return}
@@ -2569,7 +2569,7 @@ function qaTester(){mgr('QA checklist & notes',async body=>{let mine=[];try{mine
   const draw=()=>{body.innerHTML=`<div class="card"><h3>Thank you for testing 🙏</h3><div class="in"><p class="hint" style="margin-top:0">You are in a <b>view-only</b> copy of the Rozin Glass Editor: look around freely – nothing you change is kept or published. Go through the list, and write a note any time with <b>✎ Note</b> on the purple bar.</p>
     ${QA_TPL.map(([id,q],i)=>`<div class="qa-item"><p><b>${i+1}.</b> ${q}</p><div class="qa-row"><button class="btn ghost ok ${ans[id]===true?'on':''}" data-ok="${id}">✓ Works</button><button class="btn ghost bad ${ans[id]===false?'on':''}" data-bad="${id}">✗ Problem</button><button class="btn link" data-n="${id}">Add a note</button></div></div>`).join('')}
     <div class="acts" style="margin-top:10px;flex-wrap:wrap;justify-content:flex-start"><button class="btn green" data-free>✎ Write your own note</button><button class="btn ghost" data-up>📎 Send a file or document</button><button class="btn ghost" data-of>📘 What the site offers</button></div>
-    <p class="hint">Your notes and files go straight to Gregory and Olga. You can download <b>What the site offers</b> as a document, write your changes in it, and send it back here with <b>📎 Send a file</b>.</p></div></div>`;
+    <p class="hint">Your notes and files go straight to the admin. You can download <b>What the site offers</b> as a document, write your changes in it, and send it back here with <b>📎 Send a file</b>.</p></div></div>`;
     $('[data-up]',body).onclick=()=>qaNoteSheet(null);$('[data-of]',body).onclick=offerScreen;propSection(body);
     body.querySelectorAll('[data-ok]').forEach(b=>b.onclick=async()=>{if(await qaSend({kind:'check',item:b.dataset.ok,ok:true,text:''})){ans[b.dataset.ok]=true;draw()}});
     body.querySelectorAll('[data-bad]').forEach(b=>b.onclick=()=>{ans[b.dataset.bad]=false;draw();qaNoteSheet(b.dataset.bad)});
@@ -2607,20 +2607,21 @@ function qaOwner(){mgr('QA – testers & notes',async body=>{
     finder(body,{key:'qanotes',items:'.qa-note',at:'.qa-note',ph:'Search notes'});
     try{localStorage.setItem('rge-qa-seen',String(Math.max(0,...ns.map(n=>n.when||0))))}catch(e){}updBarHide('qa')};
   draw()})}
-function askMoreTime(){sheet(`<h3>Ask for more time ⏳</h3><p class="hint" style="margin-top:-4px">Your link works until <b>${new Date(D.guest.until).toLocaleString('en-GB',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b>. Gregory decides.</p>
+function askMoreTime(){sheet(`<h3>Ask for more time ⏳</h3><p class="hint" style="margin-top:-4px">Your link works until <b>${new Date(D.guest.until).toLocaleString('en-GB',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b>. the admin decides.</p>
   <div class="qa-kinds">${[1,2,3,7].map(d=>`<button data-d="${d}" class="${d===1?'on':''}">${d} day${d>1?'s':''}</button>`).join('')}</div>
   <div class="field"><label>Why? <small>(optional)</small></label><textarea id="mw" rows="2" style="width:100%" placeholder="e.g. I want to test it on my phone tomorrow"></textarea></div>
-  <div class="acts"><button class="btn link" data-c>Cancel</button><button class="btn green" data-y>Ask Gregory</button></div>`,(s,close)=>{let d=1;
+  <div class="acts"><button class="btn link" data-c>Cancel</button><button class="btn green" data-y>Ask the admin</button></div>`,(s,close)=>{let d=1;
   s.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{d=+b.dataset.d;s.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('on',x===b))});$('[data-c]',s).onclick=close;
-  $('[data-y]',s).onclick=async()=>{try{await api('/qa/more-time',{days:d,why:$('#mw',s).value.trim()});close();SFX.play('save');toast('Asked ✓ – Gregory gets a message. Reload later to see the new time.')}catch(e){toast(e.message)}}})}
+  $('[data-y]',s).onclick=async()=>{try{await api('/qa/more-time',{days:d,why:$('#mw',s).value.trim()});close();SFX.play('save');toast('Asked ✓ – the admin gets a message. Reload later to see the new time.')}catch(e){toast(e.message)}}})}
 function guestWelcome(){const g=D.guest,t=new Date(g.until).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-  sheet(`<h3>Welcome, tester 👋</h3><p>You are testing the <b>Rozin Glass Editor</b> – the place where Olga and Gregory change their website. Your link works until <b>${t}</b>.</p>
+  sheet(`<h3>Welcome, tester 👋</h3><p>You are testing the <b>Rozin Glass Editor</b> – the place where the site’s owners change their website. Your link works until <b>${t}</b>.</p>
    ${g.focus?`<div class="card" style="margin:8px 0;border:2px solid #6b3df0"><div class="in"><b>This time, please test:</b><br>${esc(g.focus).replace(/\n/g,'<br>')}</div></div>`:''}
    <p style="margin-bottom:4px"><b>You can</b></p><p class="hint" style="margin-top:0">✓ open every screen and press every button<br>✓ change things to see how they work – <b>nothing you change is kept</b>, so you cannot break anything<br>✓ write notes in your own words, any time (✎ Note on the purple bar)</p>
    <p style="margin-bottom:4px"><b>You cannot</b></p><p class="hint" style="margin-top:0">✗ save or publish anything – the real site never changes<br>✗ see private things: messages from visitors and chats (the Visitors numbers you can see)</p>
    <p style="margin-bottom:4px"><b>What we need from you</b></p><p class="hint" style="margin-top:0">1. Take the short tour (about a minute).<br>2. Go through the <b>QA checklist</b> (10 short checks, about 15 minutes): press ✓ Works or ✗ Problem.<br>3. Tell us anything that confused you, or that you liked – honestly. That is the most helpful part.</p>
-   <p class="hint">Need more time? Press <b>⏳</b> on the purple bar and ask Gregory.</p>
-   <div class="acts"><button class="btn link" data-l>Open the checklist</button><button class="btn green" data-t>Start the tour</button></div>`,(s,c)=>{$('[data-t]',s).onclick=()=>{c();tour(0)};$('[data-l]',s).onclick=()=>{c();qaTester()}})}
+   <p class="hint">Need more time? Press <b>⏳</b> on the purple bar and ask the admin.</p>
+   ${g.owner?`<p class="hint">Questions? Write to the admin: <b class="adm">${esc(g.owner)}</b> <button class="btn link" data-cpm style="padding:2px 6px">Copy</button></p>`:''}
+   <div class="acts"><button class="btn link" data-l>Open the checklist</button><button class="btn green" data-t>Start the tour</button></div>`,(s,c)=>{$('[data-t]',s).onclick=()=>{c();tour(0)};$('[data-l]',s).onclick=()=>{c();qaTester()};const cm=$('[data-cpm]',s);if(cm)cm.onclick=()=>navigator.clipboard.writeText(g.owner).then(()=>toast('Copied')).catch(()=>{})})}
 /* testers never open the owners' outside accounts (ElevenLabs, Cloudflare, GitHub, Google, YouTube Studio, PayPal…):
    any link or window that leads outside the site is stopped, with a message saying who to ask */
 /* ---------- Tester sandbox: every Save of a tester becomes a small 'commit' kept only on their device (their own staging copy).
@@ -2637,7 +2638,7 @@ function propLoad(){try{PROP=JSON.parse(localStorage.getItem(propKey())||'[]')}c
 function propStore(){try{localStorage.setItem(propKey(),JSON.stringify(PROP))}catch(e){toast('Your device is full – send your proposal now so nothing is lost.')}}
 function propCapture(msg){if(!GSNAP)GSNAP=JSON.parse(JSON.stringify(BASE||C));const ch=diffC(GSNAP,C);GSNAP=JSON.parse(JSON.stringify(C));if(!ch.length)return;
   PROP.push({msg:String(msg||('Changed: '+qaWhere())).replace(/\s*Press Publish.*$/i,''),changes:ch,when:Date.now()});propStore();
-  toast(PROP.length===1?'Saved in your sandbox – only you see it. Send it to Gregory from the QA list → My proposal.':'Saved in your sandbox ('+PROP.length+' changes).');SFX.quiet=0;const b=document.querySelector('.gbar [data-l]');if(b)b.textContent='QA list · '+PROP.length}
+  toast(PROP.length===1?'Saved in your sandbox – only you see it. Send it to the admin from the QA list → My proposal.':'Saved in your sandbox ('+PROP.length+' changes).');SFX.quiet=0;const b=document.querySelector('.gbar [data-l]');if(b)b.textContent='QA list · '+PROP.length}
 function propUndo(i){const c=PROP[i];if(!c)return;[...c.changes].reverse().forEach(x=>setAtJ(C,x.path,x.key,x.from));PROP.splice(i,1);propStore();GSNAP=JSON.parse(JSON.stringify(C));try{refresh()}catch(e){}}
 const propLabel=x=>{const f=x.path.replace(/^content\//,'').replace(/\.json$/,'').replace(/^sections\//,'').replace(/^shop\//,'Store › ').replace(/^gallery\//,'Gallery › ').replace(/^pages\//,'Page › ').replace(/_/g,' ');
   const ks=JSON.parse(x.key).filter(k=>!['texts','items'].includes(k)).join(' › ');const v=y=>y===null?'(nothing)':typeof y==='object'?JSON.stringify(y).slice(0,40):String(y).replace(/<[^>]+>/g,'').slice(0,60);
@@ -2645,20 +2646,20 @@ const propLabel=x=>{const f=x.path.replace(/^content\//,'').replace(/\.json$/,''
 function propSection(body){const box=document.createElement('div');box.className='card';body.prepend(box);
   const draw=async()=>{let mine=[];try{mine=await api('/qa/proposals/mine')}catch(e){}if(!Array.isArray(mine))mine=[];
     box.innerHTML=`<h3>My proposal <small style="font-weight:400">(your sandbox – only you see it)</small></h3><div class="in">
-     ${PROP.length?`<p class="hint" style="margin-top:0">Every <b>Save</b> you made is kept here as a small change. Remove the ones you don't want, then send them to Gregory – he chooses what goes to the real site.</p>
+     ${PROP.length?`<p class="hint" style="margin-top:0">Every <b>Save</b> you made is kept here as a small change. Remove the ones you don't want, then send them to the admin, who chooses what goes to the real site.</p>
       ${PROP.map((c,i)=>`<div class="pc"><div class="b">${impDot(impOf(c.msg,''))}<b>${esc(c.msg)}</b><br><small>${c.changes.slice(0,3).map(propLabel).join('<br>')}${c.changes.length>3?'<br>…and '+(c.changes.length-3)+' more':''}</small></div><button class="btn link" data-un="${i}" title="Remove this change">✕</button></div>`).join('')}
       <div class="field"><label>Name of your proposal</label><input id="pt" placeholder="e.g. Clearer prices in the Store"></div>
       <div class="field"><label>Why? <small>(what it fixes or makes better)</small></label><textarea id="pw" rows="3" style="width:100%"></textarea></div>
-      <label class="pcrit"><input type="checkbox" id="pc"> <span><b>Critical</b> – please ask Gregory to publish this soon</span></label>
-      <div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn green" data-send>Send to Gregory (${PROP.length} change${PROP.length>1?'s':''})</button></div>`
-     :`<p class="hint" style="margin-top:0">Change anything you think should be better – a text, a price, an order – and press <b>Save</b>. It stays in your sandbox (the real site never changes) and appears here, so you can send it to Gregory as a proposal.</p>`}
+      <label class="pcrit"><input type="checkbox" id="pc"> <span><b>Critical</b> – please ask the admin to publish this soon</span></label>
+      <div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn green" data-send>Send to the admin (${PROP.length} change${PROP.length>1?'s':''})</button></div>`
+     :`<p class="hint" style="margin-top:0">Change anything you think should be better – a text, a price, an order – and press <b>Save</b>. It stays in your sandbox (the real site never changes) and appears here, so you can send it to the admin as a proposal.</p>`}
      ${mine.length?`<p style="margin:12px 0 4px"><b>Sent</b></p>${mine.map(m=>`<div class="gl"><div class="b">${esc(m.title)}<br><small>${new Date(m.when).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${m.n} change${m.n>1?'s':''}</small></div><span class="pst ps-${m.state}">${m.state==='applied'?(m.picked&&m.picked.length<m.n?'Partly accepted ('+m.picked.length+' of '+m.n+')':'Accepted ✓'):m.state==='declined'?'Not taken':'Waiting'}</span></div>`).join('')}`:''}</div>`;
     box.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{propUndo(+b.dataset.un);draw()});
     const sb=$('[data-send]',box);if(sb)sb.onclick=async()=>{const title=$('#pt',box).value.trim()||PROP[0].msg,why=$('#pw',box).value.trim(),critical=$('#pc',box).checked;sb.disabled=true;sb.textContent='Sending…';
       try{await api('/qa/proposal',{title,why,critical,commits:PROP.map(c=>({msg:c.msg,changes:c.changes}))});SFX.play('publish');
         const owner=D.guest.owner;PROP=[];propStore();GSNAP=JSON.parse(JSON.stringify(C));
-        alertSheet(critical?'Sent – marked critical 🚨':'Sent ✓',`Gregory sees it in his editor${critical?' right away, marked critical':''}. Your sandbox keeps showing your changes until you reload.${owner?`<br><br><a class="btn ghost" href="mailto:${esc(owner)}?subject=${encodeURIComponent((critical?'CRITICAL – ':'')+'Tester proposal: '+title)}&body=${encodeURIComponent('Hi Gregory,\n\nI sent a proposal from the tester view: "'+title+'".\n'+(why?'\nWhy: '+why+'\n':'')+'\nYou can review it in the editor: Settings → QA → Proposals.\n')}">Also tell Gregory by email</a>`:''}`);draw()}
-      catch(e){sb.disabled=false;sb.textContent='Send to Gregory';toast(e.message)}}};
+        alertSheet(critical?'Sent – marked critical 🚨':'Sent ✓',`The admin sees it in the editor${critical?' right away, marked critical':''}. Your sandbox keeps showing your changes until you reload.${owner?`<br><br><a class="btn ghost" href="mailto:${esc(owner)}?subject=${encodeURIComponent((critical?'CRITICAL – ':'')+'Tester proposal: '+title)}&body=${encodeURIComponent('Hello,\n\nI sent a proposal from the tester view: "'+title+'".\n'+(why?'\nWhy: '+why+'\n':'')+'\nYou can review it in the editor: Settings → QA → Proposals.\n')}">Also tell the admin by email</a>`:''}`);draw()}
+      catch(e){sb.disabled=false;sb.textContent='Send to the admin';toast(e.message)}}};
   draw()}
 /* Review a tester's proposal against the site as it is now (your own saved changes included):
    ✓ ready – nothing changed there since the tester looked · = already the same – you (or someone) already made it · ⚠ conflict – you changed the same place.
@@ -2731,7 +2732,7 @@ function offerScreen(){mgr('What the site offers',body=>{
 function guestOutside(u){try{const h=new URL(u,location.href).hostname;if(!h||h===location.hostname||/(^|\.)rozinglass\.(com|pages\.dev)$/.test(h)||/raw\.githubusercontent\.com$/.test(h))return '';
   const N=[[/elevenlabs/,'ElevenLabs (the voice and chat assistant – a paid account)'],[/cloudflare/,'Cloudflare (where the site lives)'],[/github/,'GitHub (where the site’s files are kept)'],[/analytics\.google|search\.google|google\.com/,'Google (analytics and search tools)'],[/youtube/,'YouTube'],[/paypal/,'PayPal'],[/telegram|t\.me/,'Telegram'],[/instagram/,'Instagram'],[/facebook/,'Facebook'],[/wa\.me|whatsapp/,'WhatsApp']];
   return (N.find(x=>x[0].test(h))||[0,h])[1]}catch(e){return ''}}
-function guestStop(name){alertSheet('Not open in the tester view',`This would open ${name}. Testers can’t open outside accounts, so nothing is used or paid by mistake. If you need it for testing, ask Gregory (the admin) – and write it in a note.`)}
+function guestStop(name){alertSheet('Not open in the tester view',`This would open ${name}. Testers can’t open outside accounts, so nothing is used or paid by mistake. If you need it for testing, ask the admin – and write it in a note.`)}
 /* the tester's sandbox follows the real site: after 5 minutes without using the editor, it takes the newest saved version
    (with Gregory's and Olga's latest changes) and puts the tester's own sandbox changes back on top */
 let G_ACT=Date.now();
@@ -2744,7 +2745,7 @@ function guestStart(){document.documentElement.classList.add('guest');
   setInterval(()=>guestFresh(false),30e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-G_ACT>=5*60e3)guestFresh(true)});const ping=()=>{if(!document.hidden)api('/qa/ping',{where:qaWhere(),device:qaDevice()}).catch(()=>{})};ping();setInterval(ping,60e3);document.addEventListener('visibilitychange',ping);propLoad();if(PROP.length){try{refresh()}catch(e){}}
   document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const n=guestOutside(a.getAttribute('href'));if(n){e.preventDefault();e.stopPropagation();guestStop(n)}},true);
   const wo=window.open;window.open=(u,...r)=>{const n=u&&guestOutside(u);if(n){guestStop(n);return null}return wo.call(window,u,...r)};const g=D.guest,until=new Date(g.until);setTimeout(guestWelcome,600);
-  const b=document.createElement('div');b.className='gbar';b.innerHTML=`<span>👀 Tester view · until ${until.toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})} · nothing is saved</span><button data-q>✎ Note</button><button data-l>QA list</button><button data-t title="Ask Gregory for more time">⏳</button>`;
+  const b=document.createElement('div');b.className='gbar';b.innerHTML=`<span>👀 Tester view · until ${until.toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})} · nothing is saved</span><button data-q>✎ Note</button><button data-l>QA list</button><button data-t title="Ask the admin for more time">⏳</button>`;
   b.querySelector('[data-t]').onclick=askMoreTime;document.body.append(b);
   $('[data-q]',b).onclick=()=>qaNoteSheet(null);$('[data-l]',b).onclick=qaTester;
   setTimeout(()=>{alertSheet('This tester link has ended','Thank you for testing! Your notes were sent.');setTimeout(()=>location.reload(),4000)},Math.max(1000,g.until-Date.now()))}
