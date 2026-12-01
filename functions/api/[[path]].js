@@ -158,11 +158,16 @@ async function history(G) {
 }
 
 async function status(G) {
-  let pending = 0;
-  try { pending = (await G(`/compare/published...${BRANCH}`)).commits.filter(c => !/^Automatic translations/.test(c.commit.message)).length; } catch (e) { pending = -1; }
+  let pending = 0, changes = [];
+  try {
+    const cs = (await G(`/compare/published...${BRANCH}`)).commits.filter(c => !/^Automatic translations/.test(c.commit.message));
+    pending = cs.length;
+    /* what the next Publish will put live, newest first (like a list of commits) */
+    changes = cs.slice(-80).reverse().map(c => ({ what: c.commit.message.split('\n')[0].slice(0, 200), by: (c.commit.author && c.commit.author.name) || '', when: c.commit.author && c.commit.author.date }));
+  } catch (e) { pending = -1; }
   const runs = await G('/actions/workflows/deploy.yml/runs?per_page=1');
   const r = runs.workflow_runs[0];
-  return { pending, run: r ? { id: r.id, status: r.status, conclusion: r.conclusion, started: r.run_started_at, updated: r.updated_at } : null };
+  return { pending, changes, run: r ? { id: r.id, status: r.status, conclusion: r.conclusion, started: r.run_started_at, updated: r.updated_at } : null };
 }
 
 /* ---------- messages from visitors (call-back, contact form, chat, cart) ---------- */
