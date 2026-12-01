@@ -393,6 +393,62 @@ async function reviewMeta(env) {
   return out;
 }
 
+/* ---------- testers: view-only passes for a set time (Settings → Testers). The pass is a secret link; only its
+   fingerprint is stored, and it disappears by itself when the time is up. Testers can look, never save or publish. ---------- */
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
+export async function guestCheck(env, token) {
+  if (!env.MSGS || !token || !/^[A-Za-z0-9_-]{30,80}$/.test(token)) return null;
+  const v = await env.MSGS.get('gt:' + await sha(token)); if (!v) return null;
+  const g = JSON.parse(v); return g.exp > Date.now() ? g : null;
+}
+async function guests(env) {
+  if (!env.MSGS) return [];
+  const l = await env.MSGS.list({ prefix: 'gt:', limit: 200 });
+  return l.keys.map(k => ({ id: k.name.slice(3), ...(k.metadata || {}) })).filter(g => g.exp > Date.now()).sort((a, b) => a.exp - b.exp);
+}
+async function guestAdd(env, req, mail, origin) {
+  if (!env.MSGS) throw new Error('Tester passes need the MSGS storage.');
+  const b = await req.json().catch(() => ({}));
+  const email = String(b.email || '').trim().slice(0, 160), minutes = Math.max(10, Math.min(60 * 24 * 30, Math.round(+b.minutes || 60)));
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Please write the tester’s email.');
+  const raw = crypto.getRandomValues(new Uint8Array(32)), token = btoa(String.fromCharCode(...raw)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const g = { email, exp: Date.now() + minutes * 60e3, by: mail, made: Date.now(), focus: String(b.focus || '').slice(0, 600) };
+  await env.MSGS.put('gt:' + await sha(token), JSON.stringify(g), { expirationTtl: Math.max(60, minutes * 60), metadata: g });
+  return { link: origin + '/try/?k=' + token, ...g };
+}
+/* QA notes from testers: a checklist answer or a free note (bug, idea, liked, did not like), with where they were */
+async function qaAdd(env, req, who) {
+  if (!env.MSGS) throw new Error('No storage.');
+  const b = await req.json().catch(() => ({}));
+  const n = { who, kind: ['bug', 'idea', 'like', 'dislike', 'check'].includes(b.kind) ? b.kind : 'idea', item: String(b.item || '').slice(0, 40), ok: b.ok === true ? true : b.ok === false ? false : null,
+    text: String(b.text || '').slice(0, 2000), where: String(b.where || '').slice(0, 120), device: String(b.device || '').slice(0, 40), when: Date.now() };
+  if (!n.text && n.ok === null) throw new Error('Write a few words first.');
+  const key = 'qa:' + (9e15 - n.when).toString(36) + Math.random().toString(36).slice(2, 6);
+  await env.MSGS.put(key, JSON.stringify(n), { expirationTtl: 60 * 60 * 24 * 365 });
+  return { ok: true };
+}
+async function qaList(env) {
+  if (!env.MSGS) return [];
+  const l = await env.MSGS.list({ prefix: 'qa:', limit: 500 });
+  return (await Promise.all(l.keys.map(async k => ({ id: k.name, ...JSON.parse(await env.MSGS.get(k.name) || '{}') })))).filter(n => n.when);
+}
+/* what a tester may read: the same content and lists the editor shows, nothing private (no messages, visitors, chats) */
+export async function guestApi(request, env, path, g) {
+  if (path === '/qa/note' && request.method === 'POST') return json(await qaAdd(env, request, g.email));
+  if (request.method !== 'GET') return json({ error: 'This is a view-only tester pass: nothing can be saved or published.' }, 403);
+  if (!env.GITHUB_TOKEN) return json({ error: 'Not connected.' }, 503);
+  const G = gh(env), Q = gql(env);
+  if (path === '/me') return json({ email: g.email, name: 'Tester', guest: true, until: g.exp });
+  if (path === '/content') return json(await readContent(Q));
+  if (path === '/files') return json(await listFiles(Q));
+  if (path === '/history') return json(await history(G));
+  if (path === '/status') { const st = await status(G); return json(st); }
+  if (path === '/reviews/meta') return json({});
+  if (path === '/visits') return json(await listVisits(env, Math.max(1, Math.min(VISIT_DAYS, +(new URL(request.url).searchParams.get('days')) || 30))));
+  if (path === '/qa/mine') return json((await qaList(env)).filter(n => n.who === g.email));
+  return json({ error: 'Not part of the tester view.' }, 403);
+}
+
 export async function onRequest({ request, env, params, waitUntil }) {
   const path = '/' + [].concat(params.path || []).join('/'), method = request.method;
   try {
@@ -410,6 +466,11 @@ export async function onRequest({ request, env, params, waitUntil }) {
     const G = gh(env), Q = gql(env);
 
     if (path === '/me') return json({ email: mail, name: nameOf(env, mail) });
+    if (path === '/guests' && method === 'GET') return json(await guests(env));
+    if (path === '/qa/notes' && method === 'GET') return json(await qaList(env));
+    if (path === '/qa/notes/remove' && method === 'POST') { const { id } = await request.json().catch(() => ({})); if (env.MSGS && /^qa:\w+$/.test(id || '')) await env.MSGS.delete(id); return json({ ok: true }); }
+    if (path === '/guests' && method === 'POST') return json(await guestAdd(env, request, mail, new URL(request.url).origin));
+    if (path === '/guests/remove' && method === 'POST') { const { id } = await request.json().catch(() => ({})); if (env.MSGS && /^[0-9a-f]{64}$/.test(id || '')) await env.MSGS.delete('gt:' + id); return json({ ok: true }); }
     if (path === '/content' && method === 'GET') return json(await readContent(Q));
     if (path === '/files' && method === 'GET') return json(await listFiles(Q));
     if (path === '/voice-usage' && method === 'GET') return json(await voiceUsage(env));
