@@ -510,15 +510,19 @@ html.a11y-cursor, html.a11y-cursor * { cursor: url("data:image/svg+xml,%3Csvg xm
 @media print { .a11y { display: none; } }
 
 /* ---------- dark mode: the visitor's choice (the sun / moon button next to the cart) ---------- */
-html[data-theme=dark] { color-scheme: dark; --ink: #e4e4e4; --muted: #a9a9a9; --line: #353535; --soft: #181818; --teal: #7fbad6; --teal-dark: #a3cfe3; background-color: #0f0f0f; }
-html[data-theme=dark] body { background: #0f0f0f; color: var(--ink); }
+html[data-theme=dark] { color-scheme: dark; --ink: #e6e6e6; --muted: #9c9c9c; --line: #232323; --soft: #0a0a0a; --teal: #8cc3dc; --teal-dark: #b0d6e8; background-color: var(--black, #000); }
+/* deep black like the menu bar; sections are told apart by a hairline, not by grey bands */
+html[data-theme=dark] body { background: var(--black, #000); color: var(--ink); }
+html[data-theme=dark] .bar { box-shadow: 0 1px 0 #1c1c1c; }
+html[data-theme=dark] .sec.alt { background: var(--soft); border-block: 1px solid #141414; }
+html[data-theme=dark] footer { background: var(--black, #000); border-top: 1px solid #1c1c1c; }
 html[data-theme=dark] .title h2, html[data-theme=dark] .acc .h b, html[data-theme=dark] .prose h2, html[data-theme=dark] .prose h3, html[data-theme=dark] .prose .rge-quote p { color: #f2f2f2; }
-html[data-theme=dark] .tile, html[data-theme=dark] .acc, html[data-theme=dark] .rv-card, html[data-theme=dark] .sec.alt .rv-card, html[data-theme=dark] .cart { background: #1a1a1a; }
-html[data-theme=dark] .rv-card { border-color: #333; }
+html[data-theme=dark] .tile, html[data-theme=dark] .acc, html[data-theme=dark] .rv-card, html[data-theme=dark] .sec.alt .rv-card, html[data-theme=dark] .cart { background: #0e0e0e; }
+html[data-theme=dark] .rv-card, html[data-theme=dark] .acc { border-color: #222; }
 html[data-theme=dark] .filters button, html[data-theme=dark] .product .add, html[data-theme=dark] .btn-line { background: transparent; }
-html[data-theme=dark] .rv-shot { background: #222; }
-html[data-theme=dark] .form input, html[data-theme=dark] .form textarea { background: #1d1d1d; color: #eee; }
-html[data-theme=dark] img:not(.hero-wm):not([src$=".svg"]) { filter: brightness(.92); }
+html[data-theme=dark] .rv-shot { background: #161616; }
+html[data-theme=dark] .form input, html[data-theme=dark] .form textarea { background: #111; color: #eee; box-shadow: inset 0 0 0 1px #2a2a2a; }
+html[data-theme=dark] img:not(.hero-wm):not([src$=".svg"]) { filter: brightness(.94); }
 /* the switch to the other mode is smooth (and instant for visitors who asked for less motion) */
 html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transition: background-color .6s ease, color .6s ease, border-color .6s ease, fill .6s ease, filter .6s ease !important; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .6s; animation-timing-function: ease; }
