@@ -2537,7 +2537,7 @@ function updBarHide(why){WATCH.bars=WATCH.bars||{};const ks=why?[why]:Object.key
 const hasBar=k=>!!(WATCH.bars&&WATCH.bars[k]);
 /* reminder: saved changes waiting for Publish – when the editor opens, and one quiet minute after the last save */
 let PEND_T=0,PEND_SHOWN=0;
-function pendNudge(){updBarHide('pending');if(!pending||PUB.on||document.querySelector('.tour-card'))return;
+function pendNudge(){if(D.guest)return;if(!pending||PUB.on){updBarHide('pending');PEND_SHOWN=0;return}if(document.querySelector('.tour-card')||(hasBar('pending')&&PEND_SHOWN===pending))return;
   updBar('pending',`<b>${pending} saved change${pending>1?'s are':' is'} waiting to go live.</b> Only you see ${pending>1?'them':'it'} until you Publish.${WATCH.qaPend?` <span class="qatag">🧪 ${WATCH.qaPend} from QA – review first</span>`:''}`,'Review &amp; Publish');PEND_SHOWN=pending}
 function pendLater(){clearTimeout(PEND_T);updBarHide('pending');PEND_T=setTimeout(async()=>{if(LIVE&&!D.guest){await SAVING;await refreshStatus()}if(!pending)return;if(!document.querySelector('.mgr[data-dirty],.veil'))pendNudge();else pendLater()},60e3)}   /* one quiet minute after the last save */
 let qaPresenceTimer;
@@ -2559,6 +2559,7 @@ async function watchTick(){if(!LIVE||document.hidden||PUB.on)return;
     if(running&&!WATCH.run&&WATCH.later!=='pub')updBar('pub','A Publish is running right now (started from another place). You can keep working; nothing you do is lost.');
     if(!running&&WATCH.run){updBarHide('pub');const v=await edVersion();if(v&&EDV&&v!==EDV&&WATCH.later!=='editor'){updBar('editor','That Publish brought a newer editor. Update when you are ready – finish and save what you are doing first.','Update the editor');return}}
     WATCH.run=!!running;
+    if(!running)pendNudge();else updBarHide('pending');
     /* someone else saved (another device, Gregory, Claude): offer their newer version */
     WATCH.lastHead=st.head;WATCH.lastC=st.chead;if(st.chead&&!WATCH.chead)WATCH.chead=st.chead;
     if(st.chead&&WATCH.chead&&st.chead!==WATCH.chead&&st.chead!==WATCH.mine){if(++WATCH.miss>=2&&WATCH.later!==st.head){const who=(st.changes&&st.changes[0]&&st.changes[0].by)||'';updBar('content',st.pending?`Newer changes were saved from another place${who?' ('+esc(/claude/i.test(who)?'a site update':who.split(' ')[0])+')':''}. Update to see them – your open work stays until you choose.`:'The Hebrew and Russian texts from the last Publish are ready. Update to see them – your open work stays until you choose.','Update');WATCH.later=null}}
