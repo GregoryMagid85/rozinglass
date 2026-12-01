@@ -103,7 +103,11 @@ def arrange(items, folder):
     return sorted(items, key=lambda d: (pos.get(fl(d, 'title', 'en').lower(), pos.get(d['_slug'], 10000)), d.get('order') if isinstance(d.get('order'), (int, float)) else 999))
 GALLERY, SHOP, PAGES = arrange(coll('gallery'), 'gallery'), arrange(coll('shop'), 'shop'), arrange(coll('pages'), 'pages')
 TX = {l: {} for l in LANGS}
+_seen = {}
 for name, sec in SEC.items():
+    for k in (sec.get('texts') or {}):
+        if k in _seen: print('WARNING: text "%s" is in both %s and %s - one hides the other on the site; rename one' % (k, _seen[k], name))
+        _seen.setdefault(k, name)
     for k, en in (sec.get('texts') or {}).items():
         en = en.get('en', '') if isinstance(en, dict) else (en or '')
         TX['en'][k] = en
