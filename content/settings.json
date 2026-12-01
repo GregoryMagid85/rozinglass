@@ -19,7 +19,6 @@
   },
   "chat": {
     "auto_update": true,
-    "icon_color": "light",
     "voice_icon": "mic"
   }
 }
