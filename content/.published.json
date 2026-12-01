@@ -1089,6 +1089,11 @@
   "he": "שיתוף האתר",
   "ru": "Поделиться сайтом"
  },
+ "content/sections/menu_and_footer.json|theme": {
+  "en": "Light or dark mode",
+  "he": "מצב בהיר או כהה",
+  "ru": "Светлый или темный режим"
+ },
  "content/sections/menu_and_footer.json|top": {
   "en": "Back to top",
   "he": "חזרה למעלה",
