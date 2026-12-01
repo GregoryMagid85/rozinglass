@@ -152,6 +152,8 @@ html[data-look=light] .prow .h{color:#7a818b}
 .rte .bar button{min-width:34px;height:32px;border-radius:4px;color:#3b4252;font-weight:600}
 .rte .bar button:hover{background:#eef1f6}
 .rte .ed{padding:12px;min-height:140px;outline:none;color:var(--sheet-ink)}
+.updbar{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:35;width:min(520px,calc(100vw - 24px));display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#1d2333;color:#fff;padding:12px 14px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px;line-height:1.4;animation:up .25s}
+.updbar>span{flex:1 1 220px}.updbar .btn{padding:8px 14px;font-size:14px}.updbar .btn.link{color:#c9d3e6}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1d2333;color:#fff;padding:12px 20px;border-radius:24px;z-index:60;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:up .2s}
 .prog{height:8px;border-radius:4px;background:#e4e8ee;overflow:hidden;margin:16px 0 8px}
 .prog i{display:block;height:100%;width:0;background:var(--green);transition:width .3s linear}
@@ -823,12 +825,18 @@ function mgr(title,render,onSave,opts={}){
   w.innerHTML=`<div class="mhead"><h2>${esc(title)}</h2><button aria-label="Close">${ICON.x}</button></div><div class="mbody"></div>${onSave?`<div class="mfoot"><button class="btn green">${T('Save')}</button><button class="btn link">${T('Cancel')}</button></div>`:''}`;
   document.body.append(w);
   const close=()=>w.remove();
-  $('.mhead button',w).onclick=close;
+  /* a screen with a Save button remembers when something was changed; closing it with ✕ then asks before throwing the change away */
+  if(onSave){const mark=e=>{if(e.isTrusted)w.dataset.dirty=1};w.addEventListener('input',mark);w.addEventListener('change',mark)}
+  $('.mhead button',w).onclick=()=>{if(onSave&&w.dataset.dirty)return unsavedAsk(()=>$('.mfoot .green',w).click(),close);close()};
   render($('.mbody',w),close);
-  if(onSave){$('.mfoot .green',w).onclick=()=>{if(onSave()===false)return;close();opts.after&&opts.after()};$('.mfoot .link',w).onclick=close}
+  if(onSave){$('.mfoot .green',w).onclick=()=>{if(onSave()===false)return;delete w.dataset.dirty;close();opts.after&&opts.after()};$('.mfoot .link',w).onclick=close}
   return w;
 }
-function sheet(html,bind){const v=document.createElement('div');v.className='veil';v.innerHTML=`<div class="sheet"><div class="grab"></div>${html}</div>`;v.onclick=e=>{if(e.target===v)v.remove()};document.body.append(v);bind&&bind(v.firstChild,()=>v.remove());return v}
+function unsavedAsk(save,discard){sheet(`<h3>Save your changes?</h3><p>You changed something here and did not press Save yet.</p><div class="acts"><button class="btn link" data-n>Don't save</button><button class="btn green" data-y>Save</button></div>`,(s,c)=>{$('[data-n]',s).onclick=()=>{c();discard()};$('[data-y]',s).onclick=()=>{c();save()}})}
+function sheet(html,bind){const v=document.createElement('div');v.className='veil';v.innerHTML=`<div class="sheet"><div class="grab"></div>${html}</div>`;
+  /* a window with text boxes and a Save-type button asks before closing on a tap outside, if something was typed */
+  const mark=e=>{if(e.isTrusted&&e.target.matches('input:not([type=search]),textarea,select'))v.dataset.dirty=1};v.addEventListener('input',mark);v.addEventListener('change',mark);
+  v.onclick=e=>{if(e.target!==v)return;const sv=v.dataset.dirty&&v.querySelector('.sheet .btn.green');if(sv)return unsavedAsk(()=>sv.click(),()=>v.remove());v.remove()};document.body.append(v);bind&&bind(v.firstChild,()=>v.remove());return v}
 function confirmSheet(title,text,btn,fn){sheet(`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="acts"><button class="btn link" data-c>Cancel</button><button class="btn danger" data-y>${esc(btn)}</button></div>`,(s,close)=>{$('[data-c]',s).onclick=close;$('[data-y]',s).onclick=()=>{close();fn()}})}
 
 /* ---------- Pages ---------- */
@@ -2017,7 +2025,7 @@ function describe(files,msg){const names=Object.keys(files).map(k=>{const v=C[k]
 function alertSheet(h,p){sheet(`<h3>${esc(h)}</h3><p>${esc(p)}</p><div class="acts"><button class="btn green" data-c>OK</button></div>`,(s,c)=>$('[data-c]',s).onclick=c)}
 async function refreshStatus(){try{const s=await api('/status');pending=Math.max(0,s.pending);updPub();drawTop();setSt(pending?'Saved, not live yet':'All live');return s}catch(e){}}
 /* the real website, in the language shown in the preview */
-function siteUrl(){return 'https://www.rozinglass.com/'+(PV.lang&&PV.lang!=='en'?PV.lang+'/':'')}
+function siteUrl(){return 'https://www.rozinglass.com/'+(PV.lang&&PV.lang!=='en'?PV.lang+'/':'')+(PUB.res==='success'?'?v='+Date.now().toString(36):'')}   /* right after Publish: a fresh copy, never an old one from the browser's memory */
 function siteLink(){return `<p style="margin:14px 0 0"><a href="${siteUrl()}" target="_blank" rel="noopener" style="color:inherit;font-weight:600">Open the site ↗</a></p>`}
 /* what makes this Publish longer than usual (compared with what is live now) */
 async function publishExtras(){
@@ -2039,10 +2047,21 @@ const PSTEPS=['Translating and preparing photos','Building the pages','Putting i
 function pubPaint(){const s=PUB.sh;updPub();if(!s||!s.isConnected){PUB.sh=null;return}
   if(PUB.on){const b=$('.prog i',s);if(b)b.style.width=PUB.pct+'%';const ps=$('#ps',s);if(ps)ps.textContent=PUB.stop?'Stopping…':PUB.step;const sb=$('[data-stop]',s);if(sb)sb.disabled=PUB.stop;return}
   const r=PUB.res;if(!r)return;
-  if(r==='success'){s.innerHTML=`<div class="grab"></div><h3>Live ✓</h3><p>Your site is updated. Refresh it to see the changes.${pending?` <b>${pending} newer change${pending>1?'s':''}</b> you saved meanwhile ${pending>1?'are':'is'} waiting for the next Publish.`:''}</p><div class="acts"><button class="btn ghost" data-o>Open the site</button><button class="btn green" data-c>Done</button></div>`;$('[data-o]',s).onclick=()=>open(siteUrl(),'_blank')}
+  if(r==='success'){s.innerHTML=`<div class="grab"></div><h3>Live ✓</h3><p>Your site is updated. <b>Open the site</b> shows the new version; a page of the site you already have open needs a refresh.${pending?` <b>${pending} newer change${pending>1?'s':''}</b> you saved meanwhile ${pending>1?'are':'is'} waiting for the next Publish.`:''}</p><div class="acts"><button class="btn ghost" data-o>Open the site</button><button class="btn green" data-c>Done</button></div>`;$('[data-o]',s).onclick=()=>open(siteUrl(),'_blank')}
   else if(r==='cancelled')s.innerHTML=`<div class="grab"></div><h3>Publish stopped</h3><p>The site stays as it was. Your saved changes are all kept; press Publish again whenever you like.</p><div class="acts"><button class="btn green" data-c>OK</button></div>`;
   else s.innerHTML=`<div class="grab"></div><h3>Publishing did not finish</h3><p>Nothing on the site was broken. Try Publish again in a minute; if it fails again, tell Gregory.</p><div class="acts"><button class="btn green" data-c>OK</button></div>`;
   $('[data-c]',s).onclick=()=>{s.parentNode&&s.parentNode.remove();PUB.res=null;updPub()}}
+/* after it is live: bring the editor up to date by itself (the new translations, the preview), and if the editor got new features, reload it */
+async function afterPublish(){
+  if(!document.querySelector('.mgr')){try{await load();refresh()}catch(e){}}else{try{pvTry&&pvTry()}catch(e){}}
+  const v=await edVersion();if(!v||!EDV||v===EDV)return;
+  const s=PUB.sh&&PUB.sh.isConnected?PUB.sh:null,el=document.createElement('p');el.className='hint edupd';
+  if(document.querySelector('.mgr[data-dirty],.veil[data-dirty]')){el.innerHTML='The editor itself got an update. <button class="btn ghost" data-rl>Reload the editor</button> when you finish what you are doing.';}
+  else{let n=6;el.innerHTML='The editor itself got an update; it reloads in <b data-n>'+n+'</b> s. <button class="btn link" data-st>Stay</button> <button class="btn ghost" data-rl>Reload now</button>';
+    const t=setInterval(()=>{n--;const b=el.querySelector('[data-n]');if(b)b.textContent=n;if(n<=0){clearInterval(t);if(!document.querySelector('.mgr[data-dirty],.veil[data-dirty]'))location.reload()}},1000);
+    el.addEventListener('click',e=>{if(e.target.closest('[data-st]')){clearInterval(t);el.innerHTML='The editor itself got an update. <button class="btn ghost" data-rl>Reload the editor</button> when you like.';el.querySelector('[data-rl]').onclick=()=>location.reload()}})}
+  el.querySelector('[data-rl]').onclick=()=>location.reload();
+  if(s){const a=s.querySelector('.acts');a?a.before(el):s.append(el)}else{toast('The editor got an update – reload it to use it.')}}
 function pubSheet(){if(PUB.sh&&PUB.sh.isConnected)return;
   const v=sheet(`<h3>Publishing…</h3><div class="prog"><i style="width:${PUB.pct}%"></i></div><p id="ps">${esc(PUB.step||'Starting')}</p><p class="hint">Tap outside to close this and keep working; Publish goes on, and a window tells you when it is live.</p><div class="acts"><button class="btn link" data-stop>Stop publishing</button><button class="btn green" data-k>Keep working</button></div>${siteLink()}`,(s,close)=>{
     PUB.sh=s;$('[data-k]',s).onclick=close;
@@ -2054,7 +2073,8 @@ async function pubStart(){PUB.on=true;PUB.t0=Date.now();PUB.pct=2;PUB.step='Star
   PUB.iv=setInterval(async()=>{const el=(Date.now()-PUB.t0)/1000;PUB.pct=Math.min(95,el/0.9);PUB.step=PSTEPS[Math.min(3,Math.floor(el/25))];pubPaint();
     if(busy||el%6>=1.1)return;busy=1;const st=await refreshStatus();busy=0;const run=st&&st.run;
     if(run&&run.status==='completed'&&new Date(run.started).getTime()>PUB.t0-20000){clearInterval(PUB.iv);PUB.on=false;PUB.pct=100;PUB.res=run.conclusion==='success'?'success':run.conclusion==='cancelled'?'cancelled':'fail';
-      SFX.play(PUB.res==='success'?'publish':PUB.res==='cancelled'?'note':'err');if(!PUB.sh||!PUB.sh.isConnected)pubSheet();pubPaint()}
+      SFX.play(PUB.res==='success'?'publish':PUB.res==='cancelled'?'note':'err');if(!PUB.sh||!PUB.sh.isConnected)pubSheet();pubPaint();
+      if(PUB.res==='success')afterPublish()}
     if(el>600){clearInterval(PUB.iv);PUB.on=false;PUB.res='fail';pubSheet();pubPaint()}},1000)}
 async function livePublish(){
   if(PUB.on)return pubSheet();   /* already publishing: just show the progress again */
@@ -2318,11 +2338,35 @@ async function load(){
   Object.keys(C).forEach(k=>delete C[k]);for(const k in r.content){if(k.endsWith('.published.json'))continue;C[k]=r.content[k]}
   SERVER={};for(const k in C)SERVER[k]=JSON.stringify(C[k]);BASE=snap();HIST=null;HI=0;
 }
+window.addEventListener('beforeunload',e=>{if(document.querySelector('.mgr[data-dirty],.veil[data-dirty]')){e.preventDefault();e.returnValue=''}});
+/* the editor's own version, to notice when a Publish brought a newer editor */
+let EDV='';const edHash=t=>{let h=0;for(let i=0;i<t.length;i+=7)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h};
+function edVersion(){return fetch(location.pathname,{cache:'no-store',credentials:'same-origin'}).then(r=>r.ok?r.text():'').then(edHash).catch(()=>'')}
+/* ---------- while you work: notice what happens elsewhere (another device, Gregory, Claude) and offer to update, never losing what you are doing ---------- */
+const WATCH={head:0,miss:0,run:false,bar:null,why:''};
+function updBar(why,text,btn){if(WATCH.bar&&WATCH.why===why)return;updBarHide();WATCH.why=why;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');
+  b.innerHTML=`<span>${text}</span>${btn?`<button class="btn green" data-u>${btn}</button>`:''}<button class="btn link" data-l>Later</button>`;document.body.append(b);WATCH.bar=b;
+  $('[data-l]',b).onclick=()=>{updBarHide();WATCH.later=why==='content'?WATCH.lastHead:why};
+  const u=$('[data-u]',b);if(u)u.onclick=async()=>{if(document.querySelector('.mgr[data-dirty],.veil[data-dirty]')){$('span',b).innerHTML='<b>First press Save</b> (or close) where you are editing, then Update – so nothing you typed is lost.';SFX.play('note');return}
+    if(why==='editor')return location.reload();
+    try{u.disabled=true;await SAVING;await load();refresh();updBarHide();toast('Updated – you now see the newest version.');refreshStatus()}catch(e){u.disabled=false;toast('Could not update: '+e.message)}}}
+function updBarHide(){if(WATCH.bar)WATCH.bar.remove();WATCH.bar=null;WATCH.why=''}
+async function watchTick(){if(!LIVE||document.hidden||PUB.on)return;
+  try{await SAVING;const st=await api('/status');await SAVING;if(!st)return;
+    pending=Math.max(0,st.pending);updPub();
+    const run=st.run,running=run&&run.status!=='completed';
+    if(running&&!WATCH.run&&WATCH.later!=='pub')updBar('pub','A Publish is running right now (started from another place). You can keep working; nothing you do is lost.');
+    if(!running&&WATCH.run){if(WATCH.why==='pub')updBarHide();const v=await edVersion();if(v&&EDV&&v!==EDV&&WATCH.later!=='editor'){updBar('editor','That Publish brought a newer editor. Update when you are ready – finish and save what you are doing first.','Update the editor');return}}
+    WATCH.run=!!running;
+    /* someone else saved (another device, Gregory, Claude): offer their newer version */
+    WATCH.lastHead=st.head;if(st.head&&HEAD&&st.head!==HEAD){if(++WATCH.miss>=2&&WATCH.later!==st.head){const who=(st.changes&&st.changes[0]&&st.changes[0].by)||'';updBar('content',st.pending?`Newer changes were saved from another place${who?' ('+esc(/claude/i.test(who)?'a site update':who.split(' ')[0])+')':''}. Update to see them – your open work stays until you choose.`:'The Hebrew and Russian texts from the last Publish are ready. Update to see them – your open work stays until you choose.','Update');WATCH.later=null}}
+    else{WATCH.miss=0;if(WATCH.why==='content')updBarHide()}
+  }catch(e){}}
 async function boot(){
   if(!LIVE){go(HOME);renderDesk();drawTop();updPub();setTimeout(occNews,2500);return}
   $('#stage').innerHTML='<p style="color:var(--ink-2);padding:30px 0;text-align:center">Opening the editor…</p>';
   try{await load()}catch(e){$('#stage').innerHTML=`<div style="padding:30px 0;text-align:center"><p style="font-size:17px">The editor could not open.</p><p style="color:var(--ink-2)">${esc(e.message)}</p><button class="btn green" onclick="location.reload()">Try again</button></div>`;return}
-  go(HOME);renderDesk();drawTop();updPub();refreshStatus();setTimeout(voiceReminder,4000);setTimeout(occNews,2500);loadProblems();setInterval(loadProblems,5*60e3);
+  edVersion().then(v=>EDV=v);setInterval(watchTick,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)watchTick()});go(HOME);renderDesk();drawTop();updPub();refreshStatus();setTimeout(voiceReminder,4000);setTimeout(occNews,2500);loadProblems();setInterval(loadProblems,5*60e3);
   api('/messages?sync=1').then(m=>{MSGS=m.map(x=>({...x,when:new Date(x.when).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),phone:/\d{6}/.test(x.contact),email:/@/.test(x.contact)}));messages.loaded=1;drawTop();if(stack.length===1)draw()}).catch(()=>{});
   window.addEventListener('beforeunload',e=>{if(Object.keys(UP).length){e.preventDefault();e.returnValue=''}});
 }
