@@ -56,6 +56,16 @@ const VICONS = {
 let Conversation = null, conv = null, mode = null, connecting = null, typing = null, voiceBusy = false, unmuteTimer = null, agentSpeaking = false;
 const sessions = new Set();
 const history = [];
+const VB = window.RG_VOICE_BUDGET;
+const voiceLimits = {
+  en: { available: 'Voice availability is limited. You can also type your message.', test: n => 'Tester voice time left: ' + n + ' sec. You can continue in writing.' },
+  he: { available: 'הזמינות של הצ׳אט הקולי מוגבלת. אפשר גם לכתוב הודעה.', test: n => 'נותרו ' + n + ' שניות של קול לבדיקה. אפשר להמשיך בכתב.' },
+  ru: { available: 'Голосовой чат доступен с ограничениями. Можно также написать сообщение.', test: n => 'Осталось ' + n + ' сек. голосового теста. Можно продолжить письменно.' }
+};
+function showVoiceLimit() {
+  const notice = $('rg-voice-limit');
+  if (notice) notice.textContent = VB ? voiceLimits[LANG].test(Math.max(0, VB.left)) : voiceLimits[LANG].available;
+}
 
 function esc(s) { return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function linkify(s) {
@@ -158,6 +168,7 @@ function applyLang(l) {
   $('rg-code').textContent = t.code;
   input.placeholder = t.ph;
   mic.setAttribute('aria-label', t.vbtn); mic.title = t.vbtn;
+  showVoiceLimit();
   hiEl.textContent = t.hi;
   chips.innerHTML = '';
   { const v = document.createElement('button'); v.type = 'button'; v.className = 'vid'; v.innerHTML = '<svg class="rg-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'; const sp = document.createElement('span'); sp.textContent = t.vid; v.appendChild(sp); v.onclick = () => showVideo(); chips.appendChild(v); }
@@ -226,7 +237,10 @@ function showVideo(which) {
   setTimeout(() => { msgs.scrollTop = msgs.scrollHeight; }, 50);
   if (conv) { try { conv.sendContextualUpdate('The visitor just watched the video in the chat.' + ((window.RG_T && window.RG_T.en && window.RG_T.en.ch_vid_desc) ? ' What the video shows: ' + window.RG_T.en.ch_vid_desc : '')); } catch (e) {} }
 }
-function langNote() { return 'The visitor\'s chosen language is ' + t.name + '. Answer in ' + t.name + ' unless they write in another language.'; }
+function langNote() {
+  const limit = VB ? 'This tester has ' + Math.max(0, VB.left) + ' seconds of voice time left at the start of this exchange. The timer shown in the interface is the up-to-date source.' : 'Voice availability can be limited.';
+  return 'The visitor\'s chosen language is ' + t.name + '. Answer in ' + t.name + ' unless they write in another language. ' + limit + ' Never say the voice chat is unlimited. Tell the visitor they can switch to written chat.';
+}
 
 async function lib() { if (!Conversation) Conversation = (await import(SDK)).Conversation; return Conversation; }
 function onMessage(m) {
@@ -278,7 +292,7 @@ async function endAll() {
   for (const c of list) { try { await c.endSession(); } catch (e) {} }
 }
 /* tester view only: voice time is limited by the admin (window.RG_VOICE_BUDGET = { left: seconds, msg }); the public site has no budget */
-const VB = window.RG_VOICE_BUDGET; let vbT = null;
+let vbT = null;
 const vbStop = () => { clearInterval(vbT); vbT = null; };
 async function toggleVoice() {
   if (voiceBusy) return;
@@ -308,7 +322,7 @@ async function toggleVoice() {
     if (agentSpeaking) { try { c.setMicMuted(true); } catch (e) {} }
     if (!panel.classList.contains('open')) { await endAll(); return; }
     conv = c; mode = 'voice'; if (!agentSpeaking) setStatus(t.listen, 'mic');
-    if (VB) { vbStop(); vbT = setInterval(() => { if (mode !== 'voice') return vbStop(); VB.left--; try { parent.postMessage({ rgVoiceSec: 1 }, '*'); } catch (e) {}
+    if (VB) { vbStop(); vbT = setInterval(() => { if (mode !== 'voice') return vbStop(); VB.left--; showVoiceLimit(); try { parent.postMessage({ rgVoiceSec: 1 }, '*'); } catch (e) {}
       if (VB.left <= 0) { vbStop(); endAll().then(() => setStatus(VB.msg || 'The voice test time is used up.')); } }, 1000); }
     panel.classList.add('rg-voice');
     const tick = () => {

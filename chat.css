@@ -24,6 +24,7 @@
 .rg-vid iframe{width:100%;height:100%;border:0;display:block}
 #rg-status{padding:0 16px;color:#c25a12;font-size:13px;min-height:0;display:flex;align-items:center;gap:6px}
 #rg-status .rg-i{width:16px;height:16px}
+#rg-voice-limit{margin:0;padding:4px 16px;color:#495361;font-size:12px}
 #rg-form{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid #eee;align-items:center}
 #rg-in{flex:1;min-width:0;border:1px solid #d9d9de;border-radius:20px;padding:10px 14px;font:inherit;font-size:16px;outline:none}
 #rg-mic,#rg-send{width:42px;height:42px;border-radius:50%;border:none;cursor:pointer;flex:none;font-size:18px}
