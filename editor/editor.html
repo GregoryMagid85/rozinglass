@@ -184,6 +184,49 @@ html[data-look=light] .dn{transform:none}html[data-look=light] .dn-o{r:5.2px}htm
 .dtop .elb{color:#fff;background:rgba(255,255,255,.1);border-radius:4px;padding:8px 10px;margin-right:8px;font-weight:600}.dtop .elb:hover{background:rgba(255,255,255,.2)}
 .elg{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.elg .row{padding:11px 4px}
 .ccode{width:100%;min-height:160px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:#0f1419;color:#e6edf3;box-sizing:border-box;tab-size:2;white-space:pre}
+/* ---------- little icon animations on hover (like the day / night button): each icon does its own thing, and stops when you leave ---------- */
+.ic{transform-box:fill-box;overflow:visible}
+.ic *{transform-box:fill-box}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-home{animation:ic-hop .55s ease}
+@keyframes ic-hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-4px) scale(1.04)}65%{transform:translateY(1px) scaleY(.96)}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-pages path{stroke-dasharray:40;animation:ic-draw .7s ease}
+@keyframes ic-draw{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-gallery circle{animation:ic-sun .8s ease}
+@keyframes ic-sun{0%,100%{transform:translateY(0)}45%{transform:translateY(-3px) scale(1.25)}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-store{animation:ic-cart .7s ease}
+@keyframes ic-cart{0%,100%{transform:translateX(0)}30%{transform:translateX(4px) rotate(-4deg)}60%{transform:translateX(-2px) rotate(1deg)}}
+.ic-design .paint{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+.ic-design .brush{transform-origin:20% 90%}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-design .brush{animation:ic-brush .9s ease-in-out}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-design .paint{opacity:1;animation:ic-paint .9s ease-in-out forwards}
+@keyframes ic-brush{0%,100%{transform:rotate(0)}30%{transform:rotate(-14deg) translateX(-1px)}70%{transform:rotate(8deg) translateX(2px)}}
+@keyframes ic-paint{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+/* the cogs turn while you hover and stop where they are when you leave */
+.ic-settings,.ic-gear{animation:ic-spin 3s linear infinite;animation-play-state:paused}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>:is(.ic-settings,.ic-gear){animation-play-state:running}
+@keyframes ic-spin{to{transform:rotate(360deg)}}
+.ic-stats :is(.b1,.b2,.b3){transform-origin:50% 100%}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-stats .b1{animation:ic-bar .6s ease}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-stats .b2{animation:ic-bar .6s .1s ease both}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-stats .b3{animation:ic-bar .6s .2s ease both}
+@keyframes ic-bar{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-star{animation:ic-star .7s ease}
+@keyframes ic-star{50%{transform:rotate(72deg) scale(1.2)}100%{transform:rotate(144deg)}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>:is(.ic-eye,.ic-eyeoff){animation:ic-blink .5s ease}
+@keyframes ic-blink{40%{transform:scaleY(.15)}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-pen{animation:ic-write .7s ease}
+@keyframes ic-write{25%{transform:translate(-2px,1px) rotate(-6deg)}50%{transform:translate(1px,-1px)}75%{transform:translate(-1px,1px) rotate(-3deg)}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-trash{animation:ic-shake .45s ease}
+@keyframes ic-shake{20%,60%{transform:rotate(-8deg)}40%,80%{transform:rotate(8deg)}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-copy rect{animation:ic-copy .5s ease}
+@keyframes ic-copy{50%{transform:translate(-2px,-2px)}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-move{animation:ic-pulse .6s ease}
+@keyframes ic-pulse{50%{transform:scale(1.18)}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-menu{animation:ic-menu .5s ease}
+@keyframes ic-menu{50%{transform:scaleX(.8)}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-back{animation:ic-back .5s ease}
+@keyframes ic-back{50%{transform:translateX(-3px)}}
+@media (prefers-reduced-motion:reduce){.ic,.ic *{animation:none!important}.ic-design .paint{opacity:0}}
 html.lk-anim,html.lk-anim *:not(.dn):not(.dn *){transition:background-color .5s ease,color .5s ease,border-color .5s ease,box-shadow .5s ease!important}
 .dtop .pub{background:var(--green);color:#fff;padding:9px 18px;border-radius:4px;font-weight:600;display:flex;align-items:center;gap:6px}
 .burger{width:38px;height:38px;border-radius:6px;display:grid;place-items:center;color:#fff;background:var(--blue);position:relative}
@@ -373,9 +416,9 @@ const ICON={
  pages:'<svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3.5 6l1.2 1.2L6.8 5M3.5 12l1.2 1.2 2.1-2.2M3.5 18l1.2 1.2 2.1-2.2"/></svg>',
  gallery:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>',
  store:'<svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>',
- design:'<svg viewBox="0 0 24 24"><path d="M19 3c-4 1-9 6-10.5 9.5L11.5 15C15 13.5 20 8.5 21 4.5 21 3.7 20 3 19 3zM8 14c-2.5 0-4 2-4 4 0 1-1 2-2 2 2 1.5 7 1.5 8-2.5"/></svg>',
+ design:'<svg viewBox="0 0 24 24"><g class="brush"><path d="M19 3c-4 1-9 6-10.5 9.5L11.5 15C15 13.5 20 8.5 21 4.5 21 3.7 20 3 19 3zM8 14c-2.5 0-4 2-4 4 0 1-1 2-2 2 2 1.5 7 1.5 8-2.5"/></g><path class="paint" d="M12 21.5c2.5-1.6 5 1.2 9-.4" pathLength="1"/></svg>',
  settings:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
- stats:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+ stats:'<svg viewBox="0 0 24 24"><path class="b1" d="M4 20V10"/><path class="b2" d="M10 20V4"/><path class="b3" d="M16 20v-7"/><path d="M22 20H2"/></svg>',
  back:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12H4m6-6l-6 6 6 6"/></svg>',
  x:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5l14 14M19 5L5 19"/></svg>',
  move:'<svg viewBox="0 0 24 24"><path d="M12 2l3 3h-2v6h6V9l3 3-3 3v-2h-6v6h2l-3 3-3-3h2v-6H5v2l-3-3 3-3v2h6V5H9z"/></svg>',
@@ -968,6 +1011,7 @@ function renderDeskMock(){
 const LKI={dark:'<svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-3px"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>',light:'<svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-3px"><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',night:'<svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-3px"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor"/></svg>'};
 function lookCycle(){const n=LOOK()==='light'?'night':'light',H=document.documentElement,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!still)H.classList.add('lk-anim');setLook(n);document.querySelectorAll('.lkb').forEach(b=>{b.setAttribute('aria-pressed',String(n!=='light'));b.lastChild.textContent=n==='light'?'Day':'Night'});setTimeout(()=>H.classList.remove('lk-anim'),700)}
+Object.keys(ICON).forEach(k=>{ICON[k]=ICON[k].replace('<svg','<svg class="ic ic-'+k+'"')});
 function LOOK(){try{return localStorage.getItem('rge-look')||'dark'}catch(e){return 'dark'}}
 function setLook(v){try{localStorage.setItem('rge-look',v)}catch(e){}document.documentElement.dataset.look=v}
 setLook(LOOK());
