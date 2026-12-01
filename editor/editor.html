@@ -442,15 +442,42 @@ const SFX={on(){try{return localStorage.getItem('rge-sound')!=='off'}catch(e){re
     try{const A=SFX.ctx||(SFX.ctx=new (window.AudioContext||window.webkitAudioContext)());if(A.state==='suspended')A.resume();const t=A.currentTime,out=A.createGain();out.gain.value=.22;out.connect(A.destination);
       const tone=(f,at,dur,type='sine',vol=.5,to)=>{const o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t+at);if(to)o.frequency.exponentialRampToValueAtTime(to,t+at+dur);
         g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(vol,t+at+.008);g.gain.exponentialRampToValueAtTime(.0008,t+at+dur);o.connect(g);g.connect(out);o.start(t+at);o.stop(t+at+dur+.02)};
+      /* air: filtered noise that sweeps up (a window slides in) or down (it slides away) */
+      const air=(f0,f1,dur,vol=.55)=>{if(!SFX.nb){const n=A.createBuffer(1,A.sampleRate*.6,A.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SFX.nb=n}
+        const src=A.createBufferSource(),bp=A.createBiquadFilter(),g=A.createGain();src.buffer=SFX.nb;bp.type='bandpass';bp.Q.value=1.4;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+dur);
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+dur*.35);g.gain.exponentialRampToValueAtTime(.0008,t+dur);src.connect(bp);bp.connect(g);g.connect(out);src.start(t);src.stop(t+dur+.02)};
       ({tap:()=>tone(1500,0,.045,'triangle',.25,1100),                                   /* a soft tick */
+        nav:()=>{tone(330,0,.09,'triangle',.35,300);tone(660,0,.05,'sine',.12)},          /* big squares and menus: a soft wooden knock */
+        chip:()=>tone(1046,0,.07,'sine',.3,1244),                                         /* choosing one option */
+        pop:()=>tone(600,0,.09,'sine',.4,1400),                                           /* a colour dot: a bubble */
+        x:()=>{tone(1250,0,.03,'square',.07);tone(820,.045,.05,'triangle',.25,600)},      /* closing with ✕: a double tick going down */
+        back:()=>tone(900,0,.08,'triangle',.25,560),                                      /* back arrow */
+        del:()=>{tone(300,0,.12,'sawtooth',.08,120);air(2400,500,.2,.25)},                /* delete / remove */
+        slide:()=>tone(2200,0,.018,'sine',.12),                                           /* a slider moving: tiny grains */
+        in:()=>air(500,3200,.26),                                                         /* a window opens: swoosh up */
+        out:()=>air(2800,420,.22,.45),                                                    /* a window closes: swoosh down */
         toggle:()=>{tone(880,0,.06,'sine',.35);tone(1320,.05,.07,'sine',.3)},            /* switch on / off */
-        open:()=>tone(520,0,.12,'sine',.28,780),                                         /* a screen slides in */
         save:()=>{tone(784,0,.12,'sine',.4);tone(1175,.09,.18,'sine',.35)},             /* saved: two bright notes */
         publish:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.35,'sine',.3))},   /* live: a little chord */
         err:()=>{tone(220,0,.16,'square',.12,170);tone(180,.13,.2,'square',.1,140)},     /* not allowed: a low double buzz */
         note:()=>tone(988,0,.1,'sine',.25)})[kind]()}catch(e){}}};
 /* every click on a button gives a tick; switches give their own sound */
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,a.btn,[role=button],.tile,.row');if(!b||b.disabled)return;SFX.play(b.classList.contains('toggle')?'toggle':'tap')},true);
+SFX.kind=b=>{const t=(b.textContent||'').trim(),L=(b.getAttribute('aria-label')||'')+' '+(b.title||'');
+  if(b.classList.contains('toggle'))return 'toggle';
+  if(/^close/i.test(L.trim())||b.classList.contains('x')||/^[✕×]$/.test(t)||(b.closest('.mhead')&&b.querySelector('.ic-x')))return 'x';
+  if(b.classList.contains('back')||b.querySelector('.ic-back')||/^←/.test(t))return 'back';
+  if(b.classList.contains('dot'))return 'pop';
+  if(b.classList.contains('danger')||/^(delete|remove|take it off)/i.test(t)||/delete|remove/i.test(L))return 'del';
+  if(b.classList.contains('tile')||b.closest('.dtop,.menu,.dm'))return 'nav';
+  if(b.closest('.chips,.vchips')||b.dataset.sh||b.dataset.f)return 'chip';
+  if(b.classList.contains('green'))return 'save_soft';
+  return 'tap'};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,a.btn,[role=button],.tile,.row');if(!b||b.disabled)return;const k=SFX.kind(b);if(k!=='save_soft')SFX.play(k)},true);
+/* sliders: tiny grains while moving */
+document.addEventListener('input',e=>{if(e.target.type!=='range')return;const n=performance.now();if(n-(SFX.sl||0)<70)return;SFX.sl=n;SFX.play('slide')},true);
+/* every window that slides in or away: a swoosh */
+new MutationObserver(ms=>{let a=0,r=0;ms.forEach(m=>{m.addedNodes.forEach(n=>{if(n.nodeType===1&&n.matches('.mgr,.veil'))a++});m.removedNodes.forEach(n=>{if(n.nodeType===1&&n.matches('.mgr,.veil'))r++})});
+  if(a)setTimeout(()=>SFX.play('in'),0);else if(r)setTimeout(()=>SFX.play('out'),40)}).observe(document.body,{childList:true});
 function toast(t){if(SFX.quiet)SFX.quiet=0;else if(/can.t|could not|not allowed|not possible|error|fail|too big|missing|first choose|choose the/i.test(t))SFX.play('err');else if(!/^Saved|saved\./i.test(t))SFX.play('note');const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2200)}
 let HIST=null,HI=0;
 function snap(){return JSON.stringify(C)}
@@ -605,7 +632,7 @@ function logoScreen(){
 }
 
 /* ---------- white manager screen with blue header + Save / Cancel ---------- */
-function mgr(title,render,onSave,opts={}){SFX.play('open');
+function mgr(title,render,onSave,opts={}){
   const w=document.createElement('div');w.className='mgr';
   w.innerHTML=`<div class="mhead"><h2>${esc(title)}</h2><button aria-label="Close">${ICON.x}</button></div><div class="mbody"></div>${onSave?`<div class="mfoot"><button class="btn green">${T('Save')}</button><button class="btn link">${T('Cancel')}</button></div>`:''}`;
   document.body.append(w);
@@ -931,7 +958,7 @@ function fontsScreen(){
 /* ---------- Settings ---------- */
 const SETTINGS={title:'Settings',render(el){
   el.innerHTML=`<div class="tiles"><button class="tile small" id="a">Contact details</button><button class="tile small" id="b">Menu &amp; footer words</button><button class="tile small" id="c">Cart &amp; form words</button><button class="tile small" id="d">Languages</button><button class="tile small" id="e">${ICON.stats}Visitors</button><button class="tile small" id="fl">Files</button><button class="tile small" id="g">Earlier versions</button><button class="tile small" id="h">Chat assistant</button><button class="tile small" id="i">Messages</button><button class="tile small" id="kw">Kind words (reviews)</button><button class="tile small" id="ax">Accessibility</button><button class="tile small" id="vdo">Videos</button><button class="tile small" id="pb">Problems &amp; chats</button><button class="tile small" id="seo">Google &amp; sharing</button><button class="tile small" id="cc">Custom code &amp; code review</button><button class="tile small" id="snd">🔊 Sounds</button><button class="tile small" id="el">🌐 Editor language</button></div>`;
-  $('#kw').onclick=reviewsScreen;$('#vdo').onclick=()=>videosScreen();$('#pb').onclick=()=>problemsScreen();$('#cc').onclick=customCodeScreen;$('#seo').onclick=seoSite;$('#el').onclick=editorLangSheet;$('#snd').onclick=()=>sheet(`<h3>Sounds</h3><p>Small sounds while you work: a tick on buttons, a chime when something is saved or published, a low buzz when something can't be done. Only for you, on this device.</p><div class="sw"><span>Sounds</span><button class="toggle ${SFX.on()?'on':''}" id="sw"></button></div><div class="acts" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">${['tap','toggle','save','publish','err'].map(k=>`<button class="btn ghost" data-try="${k}">${({tap:'Tap',toggle:'Switch',save:'Saved',publish:'Published',err:'Not allowed'})[k]}</button>`).join('')}</div>`,(sh)=>{sh.querySelector('#sw').onclick=e=>{SFX.set(!SFX.on());e.currentTarget.classList.toggle('on',SFX.on());SFX.play('toggle')};sh.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{const was=SFX.on();SFX.set(true);SFX.play(b.dataset.try);SFX.set(was)})});$('#ax').onclick=a11yScreen;$('#g').onclick=versions;$('#h').onclick=chatScreen;$('#i').onclick=messages;$('#fl').onclick=()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.');
+  $('#kw').onclick=reviewsScreen;$('#vdo').onclick=()=>videosScreen();$('#pb').onclick=()=>problemsScreen();$('#cc').onclick=customCodeScreen;$('#seo').onclick=seoSite;$('#el').onclick=editorLangSheet;$('#snd').onclick=()=>sheet(`<h3>Sounds</h3><p>Small sounds while you work: a tick on buttons, a chime when something is saved or published, a low buzz when something can't be done. Only for you, on this device.</p><div class="sw"><span>Sounds</span><button class="toggle ${SFX.on()?'on':''}" id="sw"></button></div><div class="acts" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">${['tap','nav','chip','pop','toggle','slide','x','back','in','out','del','save','publish','err'].map(k=>`<button class="btn ghost" data-try="${k}">${({tap:'Tap',nav:'Big squares & menus',chip:'Choosing an option',pop:'Color dot',toggle:'Switch',slide:'Slider',x:'Close ✕',back:'Back',in:'Window opens',out:'Window closes',del:'Delete',save:'Saved',publish:'Published',err:'Not allowed'})[k]}</button>`).join('')}</div>`,(sh)=>{sh.querySelector('#sw').onclick=e=>{SFX.set(!SFX.on());e.currentTarget.classList.toggle('on',SFX.on());SFX.play('toggle')};sh.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{const was=SFX.on();SFX.set(true);SFX.play(b.dataset.try);SFX.set(was)})});$('#ax').onclick=a11yScreen;$('#g').onclick=versions;$('#h').onclick=chatScreen;$('#i').onclick=messages;$('#fl').onclick=()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.');
   $('#a').onclick=contactScreen;$('#b').onclick=()=>formScreen('Menu & footer','menu_and_footer',null);$('#c').onclick=()=>formScreen('Cart & form','cart_and_form');
   $('#d').onclick=()=>{const s=C['content/settings.json'];sheet(`<h3>Languages</h3><p>You write in English. Hebrew and Russian are translated automatically when you publish. A word you correct by hand stays as you wrote it.</p><div class="sw"><span>Translate automatically</span><button class="toggle ${s.translation.automatic?'on':''}" id="t"></button></div><button class="row" id="fix">${ICON.pen}Check or correct a translation</button>`,(sh,close)=>{$('#t',sh).onclick=e=>{s.translation.automatic=!s.translation.automatic;e.target.classList.toggle('on');saved()};$('#fix',sh).onclick=()=>{close();translations()}})};
   $('#e').onclick=visitors;
