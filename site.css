@@ -590,3 +590,5 @@ html, body { overflow-x: clip; }
 /* quick taps near the edge must not make the browser jump-zoom and slide the page (it happens most in a phone's "desktop site" mode);
    pinch-to-zoom still works for anyone who needs bigger text */
 html { touch-action: manipulation; }
+/* language chooser: the ✕ shows on computers (mouse); on touch screens a tap outside or choosing a language closes it */
+@media (hover: none) and (pointer: coarse) { #ov-lang .x { display: none; } }
