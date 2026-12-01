@@ -53,15 +53,20 @@
         {
           "name": "Video 1",
           "src": "images/media/18125330809793277.mp4",
-          "focus": "lower"
+          "fx": 45,
+          "fy": 60
         },
         {
           "name": "Video 2",
-          "src": "images/media/18170209066375683.mp4"
+          "src": "images/media/18170209066375683.mp4",
+          "fy": 47,
+          "fx": 52
         },
         {
           "name": "Video 3",
-          "src": "images/media/18343983421273023.mp4"
+          "src": "images/media/18343983421273023.mp4",
+          "fy": 89,
+          "fx": 34
         },
         {
           "name": "Video 4",
