@@ -283,6 +283,8 @@ html.lk-anim,html.lk-anim *:not(.dn):not(.dn *){transition:background-color .5s 
 /* editor look: dark (default), light, night (☰ → Look) */
 html[data-look=light]{--panel:#eef0f4;--panel-2:#e2e5eb;--tile:#ffffff;--tile-h:#f4f6f9;--ink:#1d2333;--ink-2:#5d6575;color-scheme:light}
 html[data-look=light] .tile{box-shadow:0 1px 3px rgba(0,0,0,.08)}
+/* Day: icons in near-black, a little bolder, so they read on white */
+html[data-look=light] .tile svg,html[data-look=light] .sheet .row svg,html[data-look=light] .gcard .ic svg{stroke:#11151c;stroke-width:1.9}html[data-look=light] .tile{color:#11151c}
 html[data-look=night]{--panel:#15181c;--panel-2:#1d2126;--tile:#22262c;--tile-h:#2a2f36;--bar:#0e1013;--ink:#d9dce1;--ink-2:#8d949e;--sheet:#1e2228;--sheet-2:#262b32;--sheet-ink:#e3e6ea;--sheet-mute:#9aa1ab;--line:#353b44}
 html[data-look=night] .card,html[data-look=night] .gcard,html[data-look=night] .rvc,html[data-look=night] .vnums div,html[data-look=night] .mgr,html[data-look=night] .mbody,html[data-look=night] .sheet{background:var(--sheet)!important;color:var(--sheet-ink)}
 html[data-look=night] input,html[data-look=night] textarea,html[data-look=night] select{background:#15181c!important;color:var(--sheet-ink)!important;border-color:var(--line)!important}
