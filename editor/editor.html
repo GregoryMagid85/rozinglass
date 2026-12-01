@@ -481,10 +481,17 @@ html.lk-anim,html.lk-anim *:not(.dn):not(.dn *){transition:background-color .5s 
 html[data-look=night] .pub-success-check{color:#76db88}
 .sheet [data-pub-studio]{color:#a94408;font-weight:600;font-size:14px}
 .sheet [data-pub-studio]::before{content:'';display:inline-block;width:26px;height:34px;vertical-align:middle;margin-inline-end:10px;background:currentColor;mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2064%22%3E%3Cpath%20d%3D%22M24%203C14%203%209%209%2011%2018l5%2015-7%2026c-.5%202%201%203%203%203l3-1%208-28-6-17c-1-4%201-7%207-7s8%203%207%207l-6%2017%208%2028%203%201c2%200%203.5-1%203-3l-7-26%205-15C39%209%2034%203%2024%203Z%22%2F%3E%3C%2Fsvg%3E");mask-size:contain;mask-position:center;mask-repeat:no-repeat;transform-origin:50% 30%;animation:glass-shape 2.4s ease-in-out infinite}
-.pub-cheers{display:inline-block;font-size:30px;vertical-align:middle;margin-inline-start:10px;animation:glass-cheers .8s ease-in-out 2}
+.pub-cheers{display:inline-block;width:84px;height:56px;vertical-align:middle;margin-inline-start:10px;color:#a94408}
+.pub-cheers svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pub-cheers .glass-left{transform-origin:23px 54px;animation:glass-toast-left 1.1s ease-in-out both}
+.pub-cheers .glass-right{transform-origin:73px 54px;animation:glass-toast-right 1.1s ease-in-out both}
+.pub-cheers .clink-rays{transform-origin:48px 7px;animation:glass-toast-spark 1.1s ease-in-out both}
+html[data-look=night] .pub-cheers{color:#ffad66}
 @keyframes glass-shape{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
-@keyframes glass-cheers{0%,100%{transform:rotate(0) scale(1)}45%{transform:rotate(-10deg) scale(1.15)}65%{transform:rotate(8deg) scale(1.1)}}
-@media(prefers-reduced-motion:reduce){.sheet [data-pub-studio]::before,.pub-cheers{animation:none}}
+@keyframes glass-toast-left{0%,100%{transform:translateX(-2px) rotate(-5deg)}35%,48%{transform:translateX(6px) rotate(12deg)}}
+@keyframes glass-toast-right{0%,100%{transform:translateX(2px) rotate(5deg)}35%,48%{transform:translateX(-6px) rotate(-12deg)}}
+@keyframes glass-toast-spark{0%,28%,70%,100%{opacity:0}35%,48%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.sheet [data-pub-studio]::before,.pub-cheers .glass-left,.pub-cheers .glass-right,.pub-cheers .clink-rays{animation:none}.pub-cheers .clink-rays{display:none}}
 html[data-look=night] .sheet [data-pub-studio]{color:#ffad66}
 .statement-feather-thumb .pic {
   mask-image: linear-gradient(to right, transparent, #000 var(--statement-feather,0%), #000 calc(100% - var(--statement-feather,0%)), transparent),
@@ -677,7 +684,7 @@ const SFX={on(){try{return localStorage.getItem('rge-sound')!=='off'}catch(e){re
   PACKS:{glass:'Glass – bright and crystal-clear',soft:'Soft – round and warm',studio:'Studio – precise and calm',google:'Google – simple and familiar'},
   pack(){let p;try{p=localStorage.getItem('rge-pack')}catch(e){}return SFX.PACKS[p]?p:'glass'},
   setPack(p){try{localStorage.setItem('rge-pack',p)}catch(e){}SFX.buf={};SFX.loaded=0},
-  buf:{},load(k){const A=SFX.ctx;if(!A||k in SFX.buf)return;SFX.buf[k]=null;fetch('/sfx/'+SFX.pack()+'/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>A.decodeAudioData(b)).then(d=>{SFX.buf[k]=d}).catch(()=>{})},
+  buf:{},load(k){const A=SFX.ctx;if(!A||k in SFX.buf)return;SFX.buf[k]=null;fetch(k==='publish'?'/sfx/glass.mp3':'/sfx/'+SFX.pack()+'/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>A.decodeAudioData(b)).then(d=>{SFX.buf[k]=d}).catch(()=>{})},
   vol(){try{const v=parseFloat(localStorage.getItem('rge-vol'));return isNaN(v)?1:Math.max(0,Math.min(1.5,v))}catch(e){return 1}},setVol(v){try{localStorage.setItem('rge-vol',String(v))}catch(e){}},
   SYNTH:{in:1,out:1,back:1,slide:1},   /* these use the soft made-up swooshes and grains, not recordings */
   VOL:{tap:.3,nav:.38,chip:.32,pop:.34,on:.34,off:.3,slide:.25,x:.36,back:.22,in:.35,out:.3,del:.42,save:.36,publish:.4,err:.36,note:.26,hide:.4,show:.4,undo:.36,redo:.3},
@@ -2287,7 +2294,7 @@ const impLegend=()=>`<div class="implegend">${[3,2,1].map(i=>`<span>${impDot(i)}
 function pubPaint(){const s=PUB.sh;updPub();if(!s||!s.isConnected){PUB.sh=null;return}
   if(PUB.on){const b=$('.prog i',s);if(b)b.style.width=PUB.pct+'%';const ps=$('#ps',s);if(ps)ps.textContent=PUB.stop?'Stopping…':PUB.step;const studio=$('[data-pub-studio]',s);if(studio){studio.hidden=PUB.stop;if(!PUB.stop){const words=PUB_STUDIO[Math.floor((Date.now()-PUB.t0)/7000)%PUB_STUDIO.length];if(studio.textContent!==words)studio.textContent=words}}const sb=$('[data-stop]',s);if(sb)sb.disabled=PUB.stop;return}
   const r=PUB.res;if(!r)return;
-  if(r==='success'){s.innerHTML=`<div class="grab"></div><h3>Live <span class="pub-success-check" aria-hidden="true">✓</span><span class="pub-cheers" aria-hidden="true">🥂</span></h3><p>Your site is updated. <b>Open the site</b> shows the new version; a page of the site you already have open needs a refresh.${pending?` <b>${pending} newer change${pending>1?'s':''}</b> you saved meanwhile ${pending>1?'are':'is'} waiting for the next Publish.`:''}</p><div class="acts"><button class="btn ghost" data-o>Open the site</button><button class="btn green" data-c>Done</button></div>`;$('[data-o]',s).onclick=()=>open(siteUrl(),'_blank')}
+  if(r==='success'){s.innerHTML=`<div class="grab"></div><h3>Live <span class="pub-success-check" aria-hidden="true">✓</span><span class="pub-cheers" aria-hidden="true"><svg viewBox="0 0 96 64" aria-hidden="true"><g class="glass-left"><path d="M12 7h22l-2 17c-1 7-4 10-9 10s-8-3-9-10Z"/><path d="M23 34v20m-9 0h18M15 22h16"/></g><g class="glass-right"><path d="M62 7h22l-2 17c-1 7-4 10-9 10s-8-3-9-10Z"/><path d="M73 34v20m-9 0h18M65 22h16"/></g><g class="clink-rays"><path d="M48 2v4m-7-2 2 3m12-3-2 3"/></g></svg></span></h3><p>Your site is updated. <b>Open the site</b> shows the new version; a page of the site you already have open needs a refresh.${pending?` <b>${pending} newer change${pending>1?'s':''}</b> you saved meanwhile ${pending>1?'are':'is'} waiting for the next Publish.`:''}</p><div class="acts"><button class="btn ghost" data-o>Open the site</button><button class="btn green" data-c>Done</button></div>`;$('[data-o]',s).onclick=()=>open(siteUrl(),'_blank')}
   else if(r==='cancelled')s.innerHTML=`<div class="grab"></div><h3>Publish stopped</h3><p>The site stays as it was. Your saved changes are all kept; press Publish again whenever you like.</p><div class="acts"><button class="btn green" data-c>OK</button></div>`;
   else s.innerHTML=`<div class="grab"></div><h3>Publishing did not finish</h3><p>Nothing on the site was broken. Try Publish again in a minute; if it fails again, tell the admin.</p><div class="acts"><button class="btn green" data-c>OK</button></div>`;
   $('[data-c]',s).onclick=()=>{s.parentNode&&s.parentNode.remove();PUB.res=null;updPub()}}
@@ -2321,8 +2328,8 @@ async function pubStart(){PUB.on=true;PUB.t0=Date.now();PUB.pct=2;PUB.step='Star
   PUB.iv=setInterval(async()=>{const el=(Date.now()-PUB.t0)/1000;PUB.pct=Math.min(95,el/0.9);PUB.step=PSTEPS[Math.min(3,Math.floor(el/25))];pubPaint();
     if(busy||el%6>=1.1)return;busy=1;const st=await refreshStatus();busy=0;const run=st&&st.run;
     if(run&&run.status==='completed'&&new Date(run.started).getTime()>PUB.t0-20000){clearInterval(PUB.iv);PUB.on=false;PUB.pct=100;PUB.res=run.conclusion==='success'?'success':run.conclusion==='cancelled'?'cancelled':'fail';
-      SFX.play(PUB.res==='success'?'publish':PUB.res==='cancelled'?'note':'err');if(!PUB.sh||!PUB.sh.isConnected)pubSheet();pubPaint();
-      if(PUB.res==='success'){confetti();afterPublish()}}
+      if(PUB.res!=='success')SFX.play(PUB.res==='cancelled'?'note':'err');if(!PUB.sh||!PUB.sh.isConnected)pubSheet();pubPaint();
+      if(PUB.res==='success'){setTimeout(()=>{SFX.play('publish');confetti()},385);afterPublish()}}
     if(el>600){clearInterval(PUB.iv);PUB.on=false;PUB.res='fail';pubSheet();pubPaint()}},1000)}
 async function livePublish(){
   if(D.guest)return alertSheet('Publishing is for the site’s admins','In the tester view you can look at everything, but nothing goes live. Please tell us in a note what you would publish, or what you think.');
