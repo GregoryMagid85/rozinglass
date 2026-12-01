@@ -330,6 +330,12 @@ META = {
   'he': ('אולגה רוזין – אמנות בזכוכית | זכוכית מנופחת בעבודת יד, רמת גן', 'אמנות זכוכית בניפוח ובפיסול חם מאת אולגה רוזין, בוגרת בצלאל. עבודות יחידות במינן והזמנות אישיות – מתנות, יודאיקה, תאורה – מהסטודיו ברמת גן.', 'he_IL'),
   'ru': ('Ольга Розин – Искусство в стекле | Выдувное стекло ручной работы, Рамат-Ган', 'Художественное выдувное стекло и горячая скульптура Ольги Розин, выпускницы «Бецалеля». Уникальные работы и изделия на заказ из студии в Рамат-Гане, Израиль.', 'ru_RU'),
 }
+def home_meta(l):
+    """the home page's title and description for Google and for sharing: built from the banner's own words, so a new
+    banner title shows up everywhere by itself (name – banner title | the line from Settings > Google & sharing)"""
+    t = TX[l]; clean = lambda x: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', str(x or ''))).strip()
+    name, art, tag = clean(t.get('hero_name')) or 'Olga Rozin', clean(t.get('hero_title')), clean(t.get('seo_tag'))
+    return name + (' – ' + art if art else '') + (' | ' + tag if tag else ''), clean(t.get('seo_desc')) or META[l][1], art
 def path(l, slug=''): return ('' if l == 'en' else l + '/') + (slug + '/' if slug else '')
 def url(l, slug=''): return SITE + path(l, slug)
 person = {"@context": "https://schema.org", "@type": "Person", "name": "Olga Rozin", "alternateName": ["אולגה רוזין", "Ольга Розин"], "jobTitle": "Glass artist", "url": SITE,
@@ -452,12 +458,16 @@ def page(p, l):
     slug = slug_of(p)
     s, dt = tpl, TX[l]
     depth = (0 if l == 'en' else 1) + (1 if slug else 0)
-    title = META[l][0] if p is HOME else fl(p, 'title', l) + ' – ' + ('אולגה רוזין' if l == 'he' else 'Ольга Розин' if l == 'ru' else 'Olga Rozin')
+    title = home_meta(l)[0] if p is HOME else fl(p, 'title', l) + ' – ' + ('אולגה רוזין' if l == 'he' else 'Ольга Розин' if l == 'ru' else 'Olga Rozin')
+    seo = p.get('seo') if isinstance(p.get('seo'), dict) else {}
+    if p is not HOME and l == 'en' and str(seo.get('title') or '').strip(): title = str(seo['title']).strip()   # a page's own Google title (Pages > the page > Google)
     s = re.sub(r'<main id="top">.*?</main>', lambda m: assemble(p, l), s, count=1, flags=re.S)
     s = cv_lang(s, l)
     if 'data-motion' in s: s = s.replace('</head>', '<link rel="stylesheet" href="%s">\n</head>' % MOTION_CSS, 1)   # the motion library, only when used
     text = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', ''.join(fl(b, 'body', l) for b in p.get('sections') or []))).strip()
-    desc = META[l][1] if p is HOME or not text else text[:155]
+    desc = home_meta(l)[1] if p is HOME or not text else text[:155]
+    if p is not HOME and l == 'en' and str(seo.get('description') or '').strip(): desc = str(seo['description']).strip()
+    if home_meta(l)[2]: s = s.replace('aria-label="Art In Glass"', 'aria-label="%s"' % e(home_meta(l)[2]), 1)   # the banner, named by its title
     s = s.replace('<html lang="en" translate="no">', '<html lang="%s" dir="%s" translate="no">' % (l, 'rtl' if l == 'he' else 'ltr'), 1)
     head = ('<meta name="rg-pages" content="1">\n' + ('<meta name="rg-slug" content="%s">\n' % slug if slug else '') + NOINDEX +
             ('<base href="%s">\n' % ('../' * depth) if depth else '') +
@@ -470,7 +480,7 @@ def page(p, l):
     # the banner and chat videos, described for Google (the words come from the editor, in this page's language)
     if p is HOME:
         vids = []
-        for src, desc_k, name, thumb in [(d.get('hero_video'), 'hero_vid_desc', META[l][0], hero_img), (data.get('video'), 'ch_vid_desc', TX[l].get('ch_vid') or 'Olga at work', hero_img)]:
+        for src, desc_k, name, thumb in [(d.get('hero_video'), 'hero_vid_desc', home_meta(l)[0], hero_img), (data.get('video'), 'ch_vid_desc', TX[l].get('ch_vid') or 'Olga at work', hero_img)]:
             src = (src or '').strip(); desc = plain(TX[l].get(desc_k, '')).strip()
             if not src or not desc or not re.search(r'\.(mp4|webm|mov)$', src, re.I): continue
             vids.append({"@context": "https://schema.org", "@type": "VideoObject", "name": plain(name), "description": desc, "thumbnailUrl": SITE + thumb.lstrip('/'),

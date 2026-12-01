@@ -307,9 +307,13 @@
 
     var p = o.slug && o.slug !== 'home' ? PAGES.filter(function (q) { return q._slug === o.slug; })[0] || HOME : HOME;
     var slug = slugOf(p), dt = TX[l], s = tpl;
-    var title = p === HOME ? META[l] : fl(p, 'title', l) + ' – ' + (l === 'he' ? 'אולגה רוזין' : l === 'ru' ? 'Ольга Розин' : 'Olga Rozin');
+    var clean = function (x) { return String(x || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); };
+    var hName = clean(dt.hero_name) || 'Olga Rozin', hArt = clean(dt.hero_title), hTag = clean(dt.seo_tag);
+    var title = p === HOME ? hName + (hArt ? ' – ' + hArt : '') + (hTag ? ' | ' + hTag : '') : fl(p, 'title', l) + ' – ' + (l === 'he' ? 'אולגה רוזין' : l === 'ru' ? 'Ольга Розин' : 'Olga Rozin');
+    if (p !== HOME && l === 'en' && p.seo && String(p.seo.title || '').trim()) title = String(p.seo.title).trim();
     s = s.replace(/<main id="top">[\s\S]*?<\/main>/, function () { return assemble(p, l); });
     if (s.indexOf('data-motion') >= 0) s = s.replace('</head>', function () { return '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">\n</head>'; });
+    if (hArt) s = s.replace('aria-label="Art In Glass"', function () { return 'aria-label="' + e(hArt) + '"'; });
     s = s.replace('<html lang="en" translate="no">', '<html lang="' + l + '" dir="' + (l === 'he' ? 'rtl' : 'ltr') + '" translate="no">');
     s = s.replace(/<title>[\s\S]*?<meta property="og:url"[^>]*>\n/, function () { return '<title>' + e(title) + '</title>\n'; });
     s = relink(s, l);
