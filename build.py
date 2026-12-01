@@ -309,6 +309,10 @@ def darker(hx, f=.8):
     hx = hx.lstrip('#'); r, g, b = (int(hx[i:i + 2], 16) / 255 for i in (0, 2, 4))
     h, li, s = colorsys.rgb_to_hls(r, g, b); r, g, b = colorsys.hls_to_rgb(h, li * f, s)
     return '#%02x%02x%02x' % (int(r * 255), int(g * 255), int(b * 255))
+def lighter(hx, k=.45):   # the accent for dark mode: the same hue, lighter, so it reads on black
+    hx = hx.lstrip('#'); r, g, b = (int(hx[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    h, li, s = colorsys.rgb_to_hls(r, g, b); r, g, b = colorsys.hls_to_rgb(h, li + (1 - li) * k, s)
+    return '#%02x%02x%02x' % (int(r * 255), int(g * 255), int(b * 255))
 def color(v, dflt):
     """a #code, or a palette picture named like glass-teal--37718d.png"""
     m = re.search(r'#?([0-9a-fA-F]{6})(?:\.png)?$', v or '')
@@ -320,7 +324,8 @@ FONTS = {'Oswald': 'Oswald:wght@400;500;600', 'Playfair Display': 'Playfair+Disp
 hf, bf = d.get('heading_font') if d.get('heading_font') in FONTS else 'Oswald', d.get('body_font') if d.get('body_font') in FONTS else 'Open Sans'
 fonts = 'https://fonts.googleapis.com/css2?family=%s&family=%s&family=Heebo:wght@400;500;700&display=swap' % (FONTS[hf], FONTS[bf])
 tpl = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2\?[^"]*">', '<link rel="stylesheet" href="%s">' % fonts, tpl, count=1)
-style = ':root{--teal:%s;--teal-dark:%s;--hl:%s;--head:"%s","Arial Narrow",Arial,sans-serif;--body:"%s",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}' % (accent, darker(accent), hl, hf, bf)
+_night = color(d.get('accent_dark'), '') or lighter(accent)   # Design > Colors > accent in dark mode (or automatic)
+style = ':root{--teal:%s;--teal-dark:%s;--teal-night:%s;--hl:%s;--head:"%s","Arial Narrow",Arial,sans-serif;--body:"%s",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}' % (accent, darker(accent), _night, hl, hf, bf)
 if d.get('heading_line') is False: style += '.title h2::after{display:none}'
 style += icon_css(d.get('icon_anim'), d.get('icon_speed'))   # no short line under the section headings
 tpl = tpl.replace('<link rel="stylesheet" href="chat.css">', '<link rel="stylesheet" href="chat.css">\n<style id="rg-design">%s</style>' % style, 1)

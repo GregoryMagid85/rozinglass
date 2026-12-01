@@ -825,6 +825,8 @@ const DESIGN={title:'Design',render(el){
   el.innerHTML=`<div class="tiles"><button class="tile small" id="c">Colors</button><button class="tile small" id="f">Fonts</button><button class="tile small" id="l">Logo &amp; tab icon</button><button class="tile small" id="th">Light &amp; dark mode</button><button class="tile small" id="m">Animations &amp; lines</button></div>`;
   $('#c').onclick=colorsScreen;$('#th').onclick=themeScreen;$('#f').onclick=fontsScreen;$('#l').onclick=logoScreen;$('#m').onclick=()=>LIVE?motionScreen():toast('Animations for the whole site.');
 }};
+/* show the preview light or dark (the same as the sun / moon button on the site; it stays while you edit) */
+function pvTheme(m){try{localStorage.setItem('rg-theme',m)}catch(e){}document.querySelectorAll('.pvbox iframe').forEach(f=>{try{const h=f.contentDocument.documentElement;h.classList.add('theme-anim');h.setAttribute('data-theme',m);setTimeout(()=>h.classList.remove('theme-anim'),700)}catch(e){}})}
 function colorsScreen(){
   const s=deep(C['content/settings.json']);
   mgr('Colors',body=>{
@@ -832,9 +834,13 @@ function colorsScreen(){
     const draw=()=>{const a=hexOf(s.design.accent),h=hexOf(s.design.highlight);
      body.innerHTML=`<div class="card"><h3>How it looks</h3><div class="in"><div class="sample"><h4 style="font-family:'${s.design.heading_font}'">Gallery</h4><div class="ln" style="background:${a}"></div>Blown and hot-sculpted pieces. <span class="sel" style="color:${h}">Selected text looks like this.</span><br><span class="bt" style="background:${a}">Ask Olga</span></div></div></div>
      <div class="card"><h3>Main color <small style="font-weight:400;color:var(--sheet-mute)">lines and buttons</small></h3><div class="in"><div class="colors">${pal.map(p=>`<button class="dot ${p===s.design.accent?'on':''}" style="background:${hexOf(p)}" data-a="${p}" aria-label="${nameOf(p)}"></button>`).join('')}</div><div class="dotname">${esc(nameOf(s.design.accent))}</div></div></div>
+     <div class="card"><h3>Main color in dark mode <small style="font-weight:400;color:var(--sheet-mute)">for visitors who switch the site to dark</small></h3><div class="in"><div class="chips" style="margin-bottom:10px"><button class="btn ${s.design.accent_dark?'ghost':'blue'}" data-ad0>Automatic: a lighter main color</button> <button class="btn ghost" data-pvt="light">See it light</button> <button class="btn ghost" data-pvt="dark">See it dark</button></div><div class="colors">${pal.map(p=>`<button class="dot ${p===s.design.accent_dark?'on':''}" style="background:${hexOf(p)}" data-ad="${p}" aria-label="${nameOf(p)}"></button>`).join('')}</div><p class="hint" style="margin-bottom:0">On black, a lighter color reads better. Pick one here, or leave it automatic.</p></div></div>
      <div class="card"><h3>Highlight color <small style="font-weight:400;color:var(--sheet-mute)">selected text</small></h3><div class="in"><div class="colors">${pal.map(p=>`<button class="dot ${p===s.design.highlight?'on':''}" style="background:${hexOf(p)}" data-h="${p}" aria-label="${nameOf(p)}"></button>`).join('')}</div><div class="dotname">${esc(nameOf(s.design.highlight))}</div></div></div>`;
      body.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{s.design.accent=b.dataset.a;draw();pvTry(s)});
-     body.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{s.design.highlight=b.dataset.h;draw();pvTry(s)});};draw();pvRevertOnClose();
+     body.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{s.design.highlight=b.dataset.h;draw();pvTry(s)});
+     body.querySelectorAll('[data-ad]').forEach(b=>b.onclick=()=>{s.design.accent_dark=b.dataset.ad;draw();pvTheme('dark');pvTry(s)});
+     $('[data-ad0]',body).onclick=()=>{delete s.design.accent_dark;draw();pvTry(s)};
+     body.querySelectorAll('[data-pvt]').forEach(b=>b.onclick=()=>pvTheme(b.dataset.pvt));};draw();pvRevertOnClose();
   },()=>{C['content/settings.json']=s;saved()});
 }
 function fontsScreen(){

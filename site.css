@@ -510,7 +510,7 @@ html.a11y-cursor, html.a11y-cursor * { cursor: url("data:image/svg+xml,%3Csvg xm
 @media print { .a11y { display: none; } }
 
 /* ---------- dark mode: the visitor's choice (the sun / moon button next to the cart) ---------- */
-html[data-theme=dark] { color-scheme: dark; --ink: #e6e6e6; --muted: #9c9c9c; --line: #232323; --soft: #0a0a0a; --teal: #8cc3dc; --teal-dark: #b0d6e8; background-color: var(--black, #000); }
+html[data-theme=dark] { color-scheme: dark; --ink: #e6e6e6; --muted: #9c9c9c; --line: #232323; --soft: #0a0a0a; --teal: var(--teal-night, #8cc3dc); --teal-dark: var(--teal-night, #b0d6e8); background-color: var(--black, #000); }
 /* deep black like the menu bar; sections are told apart by a hairline, not by grey bands */
 html[data-theme=dark] body { background: var(--black, #000); color: var(--ink); }
 html[data-theme=dark] .bar { box-shadow: 0 1px 0 #1c1c1c; }

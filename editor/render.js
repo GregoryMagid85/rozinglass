@@ -39,6 +39,11 @@
   }
   function hv(m1, m2, h) { h = (h % 1 + 1) % 1; if (h < 1 / 6) return m1 + (m2 - m1) * h * 6; if (h < 0.5) return m2; if (h < 2 / 3) return m1 + (m2 - m1) * (2 / 3 - h) * 6; return m1; }
   function hls2rgb(h, l, s) { if (s === 0) return [l, l, l]; var m2 = l <= 0.5 ? l * (1 + s) : l + s - l * s, m1 = 2 * l - m2; return [hv(m1, m2, h + 1 / 3), hv(m1, m2, h), hv(m1, m2, h - 1 / 3)]; }
+  function lighter(hx, k) {   /* the accent for dark mode (as build.py) */
+    hx = hx.replace(/^#/, ''); var c = [0, 2, 4].map(function (i) { return parseInt(hx.substr(i, 2), 16) / 255; });
+    var hls = rgb2hls(c[0], c[1], c[2]); k = k || 0.45; c = hls2rgb(hls[0], hls[1] + (1 - hls[1]) * k, hls[2]);
+    return '#' + c.map(function (v) { return ('0' + Math.trunc(v * 255).toString(16)).slice(-2); }).join('');
+  }
   function darker(hx, f) {
     hx = hx.replace(/^#/, ''); var c = [0, 2, 4].map(function (i) { return parseInt(hx.substr(i, 2), 16) / 255; });
     var hls = rgb2hls(c[0], c[1], c[2]); c = hls2rgb(hls[0], hls[1] * (f || 0.8), hls[2]);
@@ -228,7 +233,8 @@
     var hf = FONTS[d.heading_font] ? d.heading_font : 'Oswald', bf = FONTS[d.body_font] ? d.body_font : 'Open Sans';
     var fonts = 'https://fonts.googleapis.com/css2?family=' + FONTS[hf] + '&family=' + FONTS[bf] + '&family=Heebo:wght@400;500;700&display=swap';
     tpl = tpl.replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]*">/, function () { return '<link rel="stylesheet" href="' + fonts + '">'; });
-    var style = ':root{--teal:' + accent + ';--teal-dark:' + darker(accent) + ';--hl:' + hl + ';--head:"' + hf + '","Arial Narrow",Arial,sans-serif;--body:"' + bf + '",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}';
+    var night = color(d.accent_dark, '') || lighter(accent);
+    var style = ':root{--teal:' + accent + ';--teal-dark:' + darker(accent) + ';--teal-night:' + night + ';--hl:' + hl + ';--head:"' + hf + '","Arial Narrow",Arial,sans-serif;--body:"' + bf + '",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}';
     if (d.heading_line === false) style += '.title h2::after{display:none}';
     style += iconCss(d.icon_anim, d.icon_speed);
     var cph = strip((SEC.chat_assistant || {}).photo);   /* the chat's round photo, when one was chosen */
