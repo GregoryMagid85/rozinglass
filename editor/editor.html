@@ -470,6 +470,11 @@ html.lk-anim,html.lk-anim *:not(.dn):not(.dn *){transition:background-color .5s 
 .pub-success-check{color:#20783a}
 html[data-look=night] .pub-success-check{color:#76db88}
 .sheet [data-pub-studio]{color:#a94408;font-weight:600;font-size:14px}
+.sheet [data-pub-studio]::before{content:'⚒';display:inline-block;font-size:22px;margin-inline-end:10px;transform-origin:75% 80%;animation:glass-shape 1.8s ease-in-out infinite}
+.pub-cheers{display:inline-block;font-size:30px;vertical-align:middle;margin-inline-start:10px;animation:glass-cheers .8s ease-in-out 2}
+@keyframes glass-shape{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(12deg)}}
+@keyframes glass-cheers{0%,100%{transform:rotate(0) scale(1)}45%{transform:rotate(-10deg) scale(1.15)}65%{transform:rotate(8deg) scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.sheet [data-pub-studio]::before,.pub-cheers{animation:none}}
 html[data-look=night] .sheet [data-pub-studio]{color:#ffad66}
 .statement-feather-thumb .pic {
   mask-image: linear-gradient(to right, transparent, #000 var(--statement-feather,0%), #000 calc(100% - var(--statement-feather,0%)), transparent),
@@ -684,7 +689,7 @@ const SFX={on(){try{return localStorage.getItem('rge-sound')!=='off'}catch(e){re
         hide:()=>tone(700,0,.06,'triangle',.3,500),show:()=>tone(500,0,.06,'triangle',.3,700),
         undo:()=>tone(900,0,.08,'sine',.3,600),redo:()=>tone(600,0,.08,'sine',.3,900),
         save:()=>{tone(784,0,.12,'sine',.4);tone(1175,.09,.18,'sine',.35)},             /* saved: two bright notes */
-        publish:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.35,'sine',.3))},   /* live: a little chord */
+        publish:()=>{[1760,3520,4700].forEach((f,i)=>tone(f,i*.012,.65,'sine',.16/(i+1)))},   /* a short glass clink */
         err:()=>{tone(220,0,.16,'square',.12,170);tone(180,.13,.2,'square',.1,140)},     /* not allowed: a low double buzz */
         note:()=>tone(988,0,.1,'sine',.25)})[kind]()}catch(e){}}};
 /* every click on a button gives a tick; switches give their own sound */
@@ -2233,7 +2238,7 @@ const impLegend=()=>`<div class="implegend">${[3,2,1].map(i=>`<span>${impDot(i)}
 function pubPaint(){const s=PUB.sh;updPub();if(!s||!s.isConnected){PUB.sh=null;return}
   if(PUB.on){const b=$('.prog i',s);if(b)b.style.width=PUB.pct+'%';const ps=$('#ps',s);if(ps)ps.textContent=PUB.stop?'Stopping…':PUB.step;const studio=$('[data-pub-studio]',s);if(studio){studio.hidden=PUB.stop;if(!PUB.stop){const words=PUB_STUDIO[Math.floor((Date.now()-PUB.t0)/7000)%PUB_STUDIO.length];if(studio.textContent!==words)studio.textContent=words}}const sb=$('[data-stop]',s);if(sb)sb.disabled=PUB.stop;return}
   const r=PUB.res;if(!r)return;
-  if(r==='success'){s.innerHTML=`<div class="grab"></div><h3>Live <span class="pub-success-check" aria-hidden="true">✓</span></h3><p>Your site is updated. <b>Open the site</b> shows the new version; a page of the site you already have open needs a refresh.${pending?` <b>${pending} newer change${pending>1?'s':''}</b> you saved meanwhile ${pending>1?'are':'is'} waiting for the next Publish.`:''}</p><div class="acts"><button class="btn ghost" data-o>Open the site</button><button class="btn green" data-c>Done</button></div>`;$('[data-o]',s).onclick=()=>open(siteUrl(),'_blank')}
+  if(r==='success'){s.innerHTML=`<div class="grab"></div><h3>Live <span class="pub-success-check" aria-hidden="true">✓</span><span class="pub-cheers" aria-hidden="true">🥂</span></h3><p>Your site is updated. <b>Open the site</b> shows the new version; a page of the site you already have open needs a refresh.${pending?` <b>${pending} newer change${pending>1?'s':''}</b> you saved meanwhile ${pending>1?'are':'is'} waiting for the next Publish.`:''}</p><div class="acts"><button class="btn ghost" data-o>Open the site</button><button class="btn green" data-c>Done</button></div>`;$('[data-o]',s).onclick=()=>open(siteUrl(),'_blank')}
   else if(r==='cancelled')s.innerHTML=`<div class="grab"></div><h3>Publish stopped</h3><p>The site stays as it was. Your saved changes are all kept; press Publish again whenever you like.</p><div class="acts"><button class="btn green" data-c>OK</button></div>`;
   else s.innerHTML=`<div class="grab"></div><h3>Publishing did not finish</h3><p>Nothing on the site was broken. Try Publish again in a minute; if it fails again, tell the admin.</p><div class="acts"><button class="btn green" data-c>OK</button></div>`;
   $('[data-c]',s).onclick=()=>{s.parentNode&&s.parentNode.remove();PUB.res=null;updPub()}}
