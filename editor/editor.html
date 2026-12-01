@@ -181,6 +181,8 @@ input,textarea,select{font:inherit}
 .dtop .lkb{display:inline-flex;align-items:center;gap:7px}.dn{width:18px;height:18px;overflow:visible;transform:rotate(-20deg);transition:transform .6s ease}.dn-o{fill:currentColor;r:8.5px;transition:r .6s ease}.dn-c{cx:17.5px;cy:9px;transition:cx .6s ease,cy .6s ease}.dn-r{stroke:currentColor;stroke-width:2;stroke-linecap:round;opacity:0;transform:scale(.5) rotate(45deg);transform-origin:12px 12px;transition:opacity .4s ease,transform .6s ease}
 html[data-look=light] .dn{transform:none}html[data-look=light] .dn-o{r:5.2px}html[data-look=light] .dn-c{cx:24px;cy:2px}html[data-look=light] .dn-r{opacity:1;transform:none}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.6s;animation-timing-function:ease}
+.dtop :is(.elb,.pub) .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:6px}.dtop .snb .ic{margin-right:0}.dtop .pub .ic path:first-child{fill:currentColor}
+.ic-sound path:first-child,.ic-mute path:first-child{fill:currentColor;fill-opacity:.15}
 .dtop .elb{color:#fff;background:rgba(255,255,255,.1);border-radius:4px;padding:8px 10px;margin-right:8px;font-weight:600}.dtop .elb:hover{background:rgba(255,255,255,.2)}
 .elg{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.elg .row{padding:11px 4px}
 .ccode{width:100%;min-height:160px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:#0f1419;color:#e6edf3;box-sizing:border-box;tab-size:2;white-space:pre}
@@ -226,6 +228,53 @@ html[data-look=light] .dn{transform:none}html[data-look=light] .dn-o{r:5.2px}htm
 @keyframes ic-menu{50%{transform:scaleX(.8)}}
 :is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-back{animation:ic-back .5s ease}
 @keyframes ic-back{50%{transform:translateX(-3px)}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-sound .w1{animation:ic-wave .9s ease}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-sound .w2{animation:ic-wave .9s .12s ease both}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-sound .w3{animation:ic-wave .9s .24s ease both}
+@keyframes ic-wave{0%{opacity:0;transform:translateX(-2px)}40%{opacity:1;transform:none}100%{opacity:1}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-mute{animation:ic-shake .45s ease}
+.ic-globe .mer{transform-origin:50% 50%}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-globe .mer{animation:ic-turn 1.4s ease-in-out}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-globe{animation:ic-tilt 1.4s ease-in-out}
+@keyframes ic-turn{0%,100%{transform:scaleX(1)}25%{transform:scaleX(.15)}50%{transform:scaleX(-1)}75%{transform:scaleX(-.15)}}
+@keyframes ic-tilt{50%{transform:rotate(-12deg)}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-megaphone{animation:ic-shout .6s ease}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-megaphone .w1{animation:ic-wave .6s ease}
+@keyframes ic-shout{25%{transform:rotate(-10deg) scale(1.08)}50%{transform:rotate(6deg)}75%{transform:rotate(-3deg)}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-film .pl{animation:ic-pulse .6s ease;transform-origin:50% 50%}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-logo{animation:ic-spin 1.2s ease}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-colors .c1{animation:ic-c1 .8s ease}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-colors .c2{animation:ic-c2 .8s ease}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-colors .c3{animation:ic-c3 .8s ease}
+@keyframes ic-c1{50%{transform:translate(-2px,-2px)}}@keyframes ic-c2{50%{transform:translate(2px,-2px)}}@keyframes ic-c3{50%{transform:translateY(2px)}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>:is(.ic-fonts,.ic-lang) .aa{animation:ic-pulse .6s ease}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-daynight{animation:ic-tilt .9s ease}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>:is(.ic-daynight,.ic-sparkle) .sp{animation:ic-twinkle .8s ease}
+@keyframes ic-twinkle{0%,100%{opacity:1;transform:scale(1)}40%{opacity:.2;transform:scale(.6)}70%{opacity:1;transform:scale(1.25)}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-contact{animation:ic-ring .6s ease}
+@keyframes ic-ring{20%,60%{transform:rotate(-12deg)}40%,80%{transform:rotate(12deg)}}
+.ic-words .cur{animation:none}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-words .cur{animation:ic-blinkc .5s steps(1) 3}
+@keyframes ic-blinkc{50%{opacity:0}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-cartw{animation:ic-cart .7s ease}
+.ic-history .hand{transform-origin:0% 100%}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-history{animation:ic-back-spin .8s ease}
+@keyframes ic-back-spin{to{transform:rotate(-360deg)}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-chat .bub{animation:ic-hop .55s ease}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-chat .dots{animation:ic-blinkc .4s steps(1) 3}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-mail .flap{animation:ic-flap .6s ease}
+@keyframes ic-flap{50%{transform:translateY(3px) scaleY(.6)}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-heart{animation:ic-beat .7s ease}
+@keyframes ic-beat{20%{transform:scale(1.2)}40%{transform:scale(.95)}60%{transform:scale(1.12)}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-a11y .arms{animation:ic-wave2 .7s ease}
+@keyframes ic-wave2{50%{transform:translateY(-2.5px)}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-video .lens{animation:ic-pulse .6s ease}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-alert{animation:ic-shake .45s ease}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-share .ln{stroke-dasharray:10;animation:ic-draw2 .7s ease}
+@keyframes ic-draw2{from{stroke-dashoffset:10}to{stroke-dashoffset:0}}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-code .lb{animation:ic-l .6s ease}
+:is(.tile,.row,button,a):is(:hover,:focus-visible)>.ic-code .rb{animation:ic-r .6s ease}
+@keyframes ic-l{50%{transform:translateX(-2.5px)}}@keyframes ic-r{50%{transform:translateX(2.5px)}}
 @media (prefers-reduced-motion:reduce){.ic,.ic *{animation:none!important}.ic-design .paint{opacity:0}}
 html.lk-anim,html.lk-anim *:not(.dn):not(.dn *){transition:background-color .5s ease,color .5s ease,border-color .5s ease,box-shadow .5s ease!important}
 .dtop .pub{background:var(--green);color:#fff;padding:9px 18px;border-radius:4px;font-weight:600;display:flex;align-items:center;gap:6px}
@@ -431,6 +480,30 @@ const ICON={
  trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-8 0l1 13h8l1-13"/></svg>',
  copy:'<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
  menu:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+ sound:'<svg viewBox="0 0 24 24"><path d="M3 9.5v5h3.5L11 18.5v-13L6.5 9.5z"/><path class="w1" d="M14.5 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M17 7a7 7 0 0 1 0 10"/><path class="w3" d="M19.5 4.5a10.5 10.5 0 0 1 0 15"/></svg>',
+ mute:'<svg viewBox="0 0 24 24"><path d="M3 9.5v5h3.5L11 18.5v-13L6.5 9.5z"/><path d="M15 9.5l5 5M20 9.5l-5 5"/></svg>',
+ globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path class="mer" d="M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg>',
+ megaphone:'<svg viewBox="0 0 24 24"><path d="M3 10v4h3l9 5V5L6 10z"/><path d="M6 14l1.5 5h2.5l-1-4.4"/><path class="w1" d="M18 9.5a3 3 0 0 1 0 5"/></svg>',
+ text:'<svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>',
+ film:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path class="pl" d="M10 9l5 3-5 3z"/></svg>',
+ logo:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path class="lg" d="M9 8.5a4.5 4.5 0 0 0 0 7M15 8.5a4.5 4.5 0 0 1 0 7"/></svg>',
+ colors:'<svg viewBox="0 0 24 24"><circle class="c1" cx="9" cy="9" r="5"/><circle class="c2" cx="15" cy="9" r="5"/><circle class="c3" cx="12" cy="15" r="5"/></svg>',
+ fonts:'<svg viewBox="0 0 24 24"><path d="M3 19L8.5 5h1L15 19M5.2 14h7.6"/><path class="aa" d="M16 13.5a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2zM18.6 13v6"/></svg>',
+ daynight:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/><path class="sp" d="M17.5 3.5v2M16.5 4.5h2"/></svg>',
+ sparkle:'<svg viewBox="0 0 24 24"><path class="sp" d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M5 18l.7 1.8L7.5 20.5l-1.8.7L5 23l-.7-1.8L2.5 20.5l1.8-.7z"/></svg>',
+ contact:'<svg viewBox="0 0 24 24"><path d="M5 4h4l1.5 4.5-2.3 1.4a11 11 0 0 0 5.9 5.9l1.4-2.3L20 15v4a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/></svg>',
+ words:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 10.5h16M4 15h10"/><path class="cur" d="M17 13v6"/></svg>',
+ cartw:'<svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>',
+ lang:'<svg viewBox="0 0 24 24"><path d="M3 5h10M8 3v2c0 4-2.5 7.5-5 8.5M5.5 8.5c1 2.5 3.5 4 6.5 4.8"/><path class="aa" d="M13 21l4-9 4 9M14.5 18h5"/></svg>',
+ history:'<svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5"/><path d="M3.5 4v4.5H8"/><path class="hand" d="M12 7.5V12l3 2"/></svg>',
+ chat:'<svg viewBox="0 0 24 24"><path class="bub" d="M4 5h16v11H10l-4 3.5V16H4z"/><path class="dots" d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>',
+ mail:'<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path class="flap" d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>',
+ heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>',
+ a11y:'<svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="1.8"/><path class="arms" d="M5 8.5c2.3.8 4.6 1.2 7 1.2s4.7-.4 7-1.2"/><path d="M12 9.7v4.3M12 14l-3 6.5M12 14l3 6.5"/></svg>',
+ video:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path class="lens" d="M16 10.5l5-3v9l-5-3z"/></svg>',
+ alert:'<svg viewBox="0 0 24 24"><path d="M12 3.5L2.5 20h19z"/><path class="ex" d="M12 10v4.5M12 17.3h.01"/></svg>',
+ share:'<svg viewBox="0 0 24 24"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path class="ln" d="M8.7 10.8l6.6-4M8.7 13.2l6.6 4"/></svg>',
+ code:'<svg viewBox="0 0 24 24"><path class="lb" d="M8 7l-5 5 5 5"/><path class="rb" d="M16 7l5 5-5 5"/><path d="M13.5 5l-3 14"/></svg>',
  palette:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1 0 1.6-.8 1.6-1.6 0-.9-.7-1.2-.7-2 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.9-4-8.8-9-8.8z" fill="#fff"/><circle cx="7.5" cy="11" r="1.4" fill="#1b1f22"/><circle cx="10" cy="7" r="1.4" fill="#1b1f22"/><circle cx="15" cy="7" r="1.4" fill="#1b1f22"/></svg>'
 };
 
@@ -547,7 +620,7 @@ const HOME={render(el){
 
 /* ---------- Homepage (top banner) ---------- */
 const HOMEPAGE={title:'Homepage',render(el){
-  el.innerHTML=`<div class="tiles"><button class="tile small" id="t1">Text</button><button class="tile small" id="t2">Banner video &amp; photo</button><button class="tile small" id="t3">Logo &amp; tab icon</button></div>`;
+  el.innerHTML=`<div class="tiles"><button class="tile small" id="t1">${ICON.text}Text</button><button class="tile small" id="t2">${ICON.film}Banner video &amp; photo</button><button class="tile small" id="t3">${ICON.logo}Logo &amp; tab icon</button></div>`;
   $('#t1').onclick=()=>formScreen('Top banner · Text','top_banner',['hero_title','hero_name'],nameLine());
   $('#t2').onclick=bannerMedia;
   $('#t3').onclick=logoScreen;
@@ -916,7 +989,7 @@ function contactScreen(){
 const FONTS_H=['Oswald','Playfair Display','Cormorant Garamond','Montserrat','Raleway','Josefin Sans'];
 const FONTS_B=['Open Sans','Lato','Nunito Sans','Source Sans 3','Lora'];
 const DESIGN={title:'Design',render(el){
-  el.innerHTML=`<div class="tiles"><button class="tile small" id="c">Colors</button><button class="tile small" id="f">Fonts</button><button class="tile small" id="l">Logo &amp; tab icon</button><button class="tile small" id="th">Light &amp; dark mode</button><button class="tile small" id="m">Animations &amp; lines</button></div>`;
+  el.innerHTML=`<div class="tiles"><button class="tile small" id="c">${ICON.colors}Colors</button><button class="tile small" id="f">${ICON.fonts}Fonts</button><button class="tile small" id="l">${ICON.logo}Logo &amp; tab icon</button><button class="tile small" id="th">${ICON.daynight}Light &amp; dark mode</button><button class="tile small" id="m">${ICON.sparkle}Animations &amp; lines</button></div>`;
   $('#c').onclick=colorsScreen;$('#th').onclick=themeScreen;$('#f').onclick=fontsScreen;$('#l').onclick=logoScreen;$('#m').onclick=()=>LIVE?motionScreen():toast('Animations for the whole site.');
 }};
 /* show the preview light or dark (the same as the sun / moon button on the site; it stays while you edit) */
@@ -964,7 +1037,7 @@ function fontsScreen(){
 
 /* ---------- Settings ---------- */
 const SETTINGS={title:'Settings',render(el){
-  el.innerHTML=`<div class="tiles"><button class="tile small" id="a">Contact details</button><button class="tile small" id="b">Menu &amp; footer words</button><button class="tile small" id="c">Cart &amp; form words</button><button class="tile small" id="d">Languages</button><button class="tile small" id="e">${ICON.stats}Visitors</button><button class="tile small" id="fl">Files</button><button class="tile small" id="g">Earlier versions</button><button class="tile small" id="h">Chat assistant</button><button class="tile small" id="i">Messages</button><button class="tile small" id="kw">Kind words (reviews)</button><button class="tile small" id="ax">Accessibility</button><button class="tile small" id="vdo">Videos</button><button class="tile small" id="pb">Problems &amp; chats</button><button class="tile small" id="seo">Google &amp; sharing</button><button class="tile small" id="cc">Custom code &amp; code review</button><button class="tile small" id="snd">🔊 Sounds</button><button class="tile small" id="el">🌐 Editor language</button></div>`;
+  el.innerHTML=`<div class="tiles"><button class="tile small" id="a">${ICON.contact}Contact details</button><button class="tile small" id="b">${ICON.words}Menu &amp; footer words</button><button class="tile small" id="c">${ICON.cartw}Cart &amp; form words</button><button class="tile small" id="d">${ICON.lang}Languages</button><button class="tile small" id="e">${ICON.stats}Visitors</button><button class="tile small" id="fl">${ICON.gallery}Files</button><button class="tile small" id="g">${ICON.history}Earlier versions</button><button class="tile small" id="h">${ICON.chat}Chat assistant</button><button class="tile small" id="i">${ICON.mail}Messages</button><button class="tile small" id="kw">${ICON.heart}Kind words (reviews)</button><button class="tile small" id="ax">${ICON.a11y}Accessibility</button><button class="tile small" id="vdo">${ICON.video}Videos</button><button class="tile small" id="pb">${ICON.alert}Problems &amp; chats</button><button class="tile small" id="seo">${ICON.share}Google &amp; sharing</button><button class="tile small" id="cc">${ICON.code}Custom code &amp; code review</button><button class="tile small" id="snd">${ICON.sound}Sounds</button><button class="tile small" id="el">${ICON.globe}Editor language</button></div>`;
   $('#kw').onclick=reviewsScreen;$('#vdo').onclick=()=>videosScreen();$('#pb').onclick=()=>problemsScreen();$('#cc').onclick=customCodeScreen;$('#seo').onclick=seoSite;$('#el').onclick=editorLangSheet;$('#snd').onclick=()=>sheet(`<h3>Sounds</h3><p>Small sounds while you work: a tick on buttons, a swoosh when a window opens or closes, a chime when something is saved or published, a low buzz when something can't be done. Only for you, on this device. Also the 🔊 button in the top bar.</p><div class="sw"><span>Editor sounds</span><button class="toggle ${SFX.on()?'on':''}" id="sw"></button></div><div class="acts" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">${['tap','nav','chip','pop','toggle','slide','x','back','in','out','del','save','publish','err'].map(k=>`<button class="btn ghost" data-try="${k}">${({tap:'Tap',nav:'Big squares & menus',chip:'Choosing an option',pop:'Color dot',toggle:'Switch',slide:'Slider',x:'Close ✕',back:'Back',in:'Window opens',out:'Window closes',del:'Delete',save:'Saved',publish:'Published',err:'Not allowed'})[k]}</button>`).join('')}</div>
   <div class="sw" style="margin-top:14px"><span>On the website: a glass "cling"<br><small style="color:var(--sheet-mute)">Plays once when a visitor adds a piece to the cart. For every visitor; goes live when you publish.</small></span><button class="toggle ${((C['content/settings.json']||{}).sounds||{}).site===false?'':'on'}" id="sws"></button></div><div class="acts" style="justify-content:flex-start"><button class="btn ghost" id="trycl">▶ Hear the cling</button></div>
   <p class="hint" style="margin-bottom:0">Sounds: Kenney "Interface Sounds", free for any use (CC0).</p>`,(sh)=>{sh.querySelector('#sw').onclick=e=>{SFX.set(!SFX.on());e.currentTarget.classList.toggle('on',SFX.on());SFX.play('toggle');drawTop()};sh.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{const was=SFX.on();SFX.set(true);SFX.play(b.dataset.try);SFX.set(was)});
@@ -1040,9 +1113,9 @@ function drawTop(){
    <div class="ur"><button ${canU?'':'disabled'} onclick="undo()" title="Undo">↶</button><button ${canR?'':'disabled'} onclick="redo()" title="Redo">↷</button></div>
    <span class="st">${pending?'Saved, not live yet':'All live'}</span>
    <button class="elb lkb" onclick="lookCycle()" aria-pressed="${LOOK()!=='light'}" title="Day or night look of the editor (only for you)"><svg class="dn" viewBox="0 0 24 24" aria-hidden="true"><mask id="dnm"><rect width="24" height="24" fill="#fff"/><circle class="dn-c" cx="24" cy="2" r="7" fill="#000"/></mask><circle class="dn-o" cx="12" cy="12" r="5.2" mask="url(#dnm)"/><g class="dn-r"><path d="M12 1.5v2.2M12 20.3v2.2M1.5 12h2.2M20.3 12h2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></g></svg>${LOOK()==='light'?'Day':'Night'}</button>
-   <button class="elb snb" onclick="sndToggle()" aria-pressed="${SFX.on()}" title="Interface sounds on / off (only for you)">${SFX.on()?'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>':'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6"/></svg>'}</button>
-   <button class="elb notranslate" onclick="editorLangSheet()" title="Editor language">🌐 ${LANG.split('-')[0].toUpperCase()}</button>
-   <button class="pub" onclick="$('#bPub').click()">📣 ${T('Publish')}<span class="badge ${pending?'':'hide'}" id="dPubN">${pending}</span></button>`;
+   <button class="elb snb" onclick="sndToggle()" aria-pressed="${SFX.on()}" title="Interface sounds on / off (only for you)">${SFX.on()?ICON.sound:ICON.mute}</button>
+   <button class="elb notranslate" onclick="editorLangSheet()" title="Editor language">${ICON.globe}${LANG.split('-')[0].toUpperCase()}</button>
+   <button class="pub" onclick="$('#bPub').click()">${ICON.megaphone}${T('Publish')}<span class="badge ${pending?'':'hide'}" id="dPubN">${pending}</span></button>`;
   d.querySelectorAll('.dm>button').forEach(b=>b.onclick=e=>{e.stopPropagation();const o=b.parentNode.classList.contains('open');d.querySelectorAll('.dm').forEach(x=>x.classList.remove('open'));if(!o)b.parentNode.classList.add('open')});
   d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{d.querySelectorAll('.dm').forEach(x=>x.classList.remove('open'));document.querySelectorAll('.mgr').forEach(m=>m.remove());
     ({pages:()=>{stack.length=1;go(PAGES)},gallery:openGallery,store:openShop,colors:colorsScreen,fonts:fontsScreen,logo:logoScreen,contact:contactScreen,menuwords:()=>formScreen('Menu & footer','menu_and_footer',null),cart:()=>formScreen('Cart & form','cart_and_form'),langs:translations,versions,chat:chatScreen,videos:()=>videosScreen(),problems:()=>problemsScreen(),code:customCodeScreen,seo:seoSite,theme:themeScreen,reviews:reviewsScreen,a11y:a11yScreen,motion:()=>LIVE?motionScreen():toast('Animations for the whole site.'),files:()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.')})[b.dataset.m]()});
@@ -1075,8 +1148,8 @@ function openMenu(){
   sheet(`<h3>Menu</h3>
    <button class="row" id="m1"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>${T('Messages')}${unread()?` <span class="badge" style="background:var(--blue);color:#fff">${unread()}</span>`:''}</button>
    <button class="row" id="m2">${ICON.stats.replace('<svg','<svg fill="none" stroke="currentColor"')}${T('Visitors')}</button>
-   <button class="row" id="m3"><svg viewBox="0 0 24 24"><path d="M3 5h12M9 3v2c0 5-3 9-6 10M6 9c1 3 4 5 8 6M13 21l4-9 4 9M14.5 18h5"/></svg>${T('Editor language')} · ${elangName(LANG)}</button>
-   <button class="row" id="msnd"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>Sounds · ${SFX.on()?'On':'Off'}</button>
+   <button class="row" id="m3">${ICON.globe}${T('Editor language')} · ${elangName(LANG)}</button>
+   <button class="row" id="msnd">${SFX.on()?ICON.sound:ICON.mute}Sounds · ${SFX.on()?'On':'Off'}</button>
    <button class="row" id="m7"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Look · ${({dark:'Dark',light:'Light',night:'Night'})[LOOK()]}</button>
    <button class="row" id="m4"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>${T('Open my site')}</button>
    <button class="row" id="m5"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>${T('Help')}</button>
