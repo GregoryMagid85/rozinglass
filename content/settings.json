@@ -20,8 +20,5 @@
   "chat": {
     "auto_update": true,
     "icon_color": "light"
-  },
-  "sounds": {
-    "site": false
   }
 }
