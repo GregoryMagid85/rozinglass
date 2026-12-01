@@ -483,8 +483,8 @@ html[data-look=night] .pub-success-check{color:#76db88}
 /* Glassblower silhouette: only the glass at the pipe tip grows. */
 .sheet [data-pub-studio]{position:relative;padding-inline-start:112px;min-height:76px;display:flex;align-items:center}
 .sheet [data-pub-studio]::before{content:'';position:absolute;left:0;top:2px;width:100px;height:72px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2072%22%3E%3Cg%20fill%3D%22black%22%3E%3Cpath%20d%3D%22M13%2072%2014%2057Q15%2049%2024%2047L28%2043%2028%2038Q20%2036%2020%2028Q19%2018%2029%2018Q39%2018%2040%2027L44%2031%2040%2034%2039%2039%2034%2040%2034%2045%2041%2049%2047%2044%2052%2031%2049%2024Q49%2020%2052%2020L57%2025Q59%2028%2057%2033L54%2049Q53%2053%2050%2055L40%2063%2039%2072Z%22%2F%3E%3Cpath%20d%3D%22M23%2021Q13%2017%2013%2027L15%2034Q10%2040%2012%2046Q14%2051%2022%2047L26%2043Q20%2038%2022%2032Z%22%2F%3E%3Cpath%20d%3D%22M29%2054%2038%2043%2047%2032%2046%2028Q47%2024%2050%2026L52%2031%2048%2038%2040%2052%2035%2059Z%22%2F%3E%3Cpath%20d%3D%22m39%2031%2041-24%202%203-41%2024Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat}
-.sheet [data-pub-studio]::after{content:'';position:absolute;left:79px;top:-8px;width:22px;height:28px;border:2px solid currentColor;border-radius:48% 52% 50% 50%;background:color-mix(in srgb,currentColor 18%,transparent);box-shadow:inset -4px -2px 0 color-mix(in srgb,currentColor 18%,transparent);transform-origin:0 70%;animation:glass-bubble 2.8s ease-in-out infinite;animation-name:var(--bubble-play,glass-bubble)}
-@keyframes glass-bubble{0%,100%{transform:rotate(-32deg) scale(.3)}65%,80%{transform:rotate(-32deg) scale(1)}}
+.sheet [data-pub-studio]::after{content:'';position:absolute;left:81px;top:-1px;width:28px;height:22px;border:2px solid currentColor;border-radius:48% 52% 50% 50%;background:color-mix(in srgb,currentColor 18%,transparent);box-shadow:inset -4px -2px 0 color-mix(in srgb,currentColor 18%,transparent);transform-origin:0 50%;animation:glass-bubble 2.8s ease-in-out infinite;animation-name:var(--bubble-play,glass-bubble)}
+@keyframes glass-bubble{0%,100%{transform:rotate(-30deg) scale(.3)}65%,80%{transform:rotate(-30deg) scale(1)}}
 .pub-cheers{display:inline-block;width:84px;height:56px;vertical-align:middle;margin-inline-start:10px;color:#a94408}
 .pub-cheers svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pub-cheers .glass-left{transform-origin:23px 54px;animation:glass-toast-left 1.1s ease-in-out both}
@@ -495,7 +495,7 @@ html[data-look=night] .pub-cheers{color:#ffad66}
 @keyframes glass-toast-left{0%,100%{transform:translateX(-2px) rotate(-5deg)}35%,48%{transform:translateX(14px)}}
 @keyframes glass-toast-right{0%,100%{transform:translateX(2px) rotate(5deg)}35%,48%{transform:translateX(-14px)}}
 @keyframes glass-toast-spark{0%,28%,70%,100%{opacity:0}35%,48%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.sheet [data-pub-studio]::after,.pub-cheers .glass-left,.pub-cheers .glass-right,.pub-cheers .clink-rays{animation:none}.pub-cheers .clink-rays{display:none}.sheet [data-pub-studio]::after{transform:rotate(-32deg)}}
+@media(prefers-reduced-motion:reduce){.sheet [data-pub-studio]::after,.pub-cheers .glass-left,.pub-cheers .glass-right,.pub-cheers .clink-rays{animation:none}.pub-cheers .clink-rays{display:none}.sheet [data-pub-studio]::after{transform:rotate(-30deg)}}
 html[data-look=night] .sheet [data-pub-studio]{color:#ffad66}
 .statement-feather-thumb .pic {
   mask-image: linear-gradient(to right, transparent, #000 var(--statement-feather,0%), #000 calc(100% - var(--statement-feather,0%)), transparent),
@@ -3033,4 +3033,3 @@ async function boot(){
 }
 boot();
 </script>
-
