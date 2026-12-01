@@ -2301,6 +2301,8 @@ function filesScreen(){mgr('Files',async body=>{
     $('#upv',body).onclick=()=>pickVideo((url,check,name)=>{const p='images/media/'+name;BLOB[p]=url;const lib=C['content/library.json']=C['content/library.json']||{files:[]};if(!lib.files.includes(p))lib.files.push(p);list.unshift({path:p,size:(UP[p]||'').length*.75});saved('Video uploaded.');paint()});
     body.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>open(pvSrc(b.dataset.open),'_blank'));
     body.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>sheet(`<h3>${esc(b.dataset.play.split('/').pop())}</h3><video class="vid" style="max-height:60vh" src="${esc(pvSrc(b.dataset.play))}" controls autoplay muted playsinline></video>`));
+    /* tapping a video's picture opens it, same as its Play button */
+    body.querySelectorAll('.fcard').forEach(cd=>{const pl=cd.querySelector('[data-play]'),pic=cd.querySelector('.fpic');if(pl&&pic){pic.style.cursor='pointer';pic.setAttribute('role','button');pic.setAttribute('aria-label','Play '+pl.dataset.play.split('/').pop());pic.onclick=()=>pl.click()}});
     body.querySelectorAll('[data-hero]').forEach(b=>b.onclick=()=>{const tb=C['content/sections/top_banner.json'];tb.video=b.dataset.hero;tb.video_check='✓ Chosen from Files';saved('Banner video changed.');paint()});
     body.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const a=b.dataset.del,u=usedIn(a);
       if(u.length)return alertSheet('This file is in use','It is used in: '+u.join(', ')+'. Replace it there (or press Replace here) before deleting it.');
