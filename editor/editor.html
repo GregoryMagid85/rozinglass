@@ -462,6 +462,15 @@ html[data-look=light]{--panel:#eef0f4;--panel-2:#e2e5eb;--tile:#ffffff;--tile-h:
 html[data-look=light] .tile{box-shadow:0 1px 3px rgba(0,0,0,.08)}
 /* Day: icons in near-black, a little bolder, so they read on white */
 html[data-look=light] .tile svg,html[data-look=light] .sheet .row svg,html[data-look=light] .gcard .ic svg{stroke:#11151c;stroke-width:1.9}html[data-look=light] .tile{color:#11151c}
+/* important Settings squares get their own soft color (works in the Day, Night and Dark looks):
+   Earlier versions blue · Visitors teal · Cart & form words green · Kind words rose · Messages amber */
+#stage #g{--kc:#4f8cff}#stage #e{--kc:#14b8a6}#stage #c{--kc:#34c06e}#stage #kw{--kc:#f0607a}#stage #i{--kc:#f5a524}
+#stage .tile:is(#g,#e,#c,#kw,#i){background:color-mix(in srgb,var(--kc) 16%,var(--tile));box-shadow:inset 0 3px 0 var(--kc)}
+#stage .tile:is(#g,#e,#c,#kw,#i) svg{stroke:var(--kc)}
+html[data-look=light] #stage .tile:is(#g,#e,#c,#kw,#i){background:color-mix(in srgb,var(--kc) 12%,var(--tile))}
+html[data-look=light] #stage .tile:is(#g,#e,#c,#kw,#i) svg{stroke:color-mix(in srgb,var(--kc) 75%,#000)}
+.dtop .menu [data-m=versions]{--kc:#4f8cff}.dtop .menu [data-m=cart]{--kc:#34c06e}.dtop .menu [data-m=reviews]{--kc:#f0607a}.dtop .menu [data-m=stats]{--kc:#14b8a6}
+.dtop .menu :is([data-m=versions],[data-m=cart],[data-m=reviews],[data-m=stats])::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--kc);margin-right:8px;vertical-align:1px}
 html[data-look=night]{--panel:#15181c;--panel-2:#1d2126;--tile:#22262c;--tile-h:#2a2f36;--bar:#0e1013;--ink:#d9dce1;--ink-2:#8d949e;--sheet:#1e2228;--sheet-2:#262b32;--sheet-ink:#e3e6ea;--sheet-mute:#9aa1ab;--line:#353b44}
 html[data-look=night] .card,html[data-look=night] .gcard,html[data-look=night] .rvc,html[data-look=night] .vnums div,html[data-look=night] .mgr,html[data-look=night] .mbody,html[data-look=night] .sheet{background:var(--sheet)!important;color:var(--sheet-ink)}
 /* Night: titles always readable (they had a light header band behind light text) */
