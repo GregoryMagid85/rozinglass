@@ -401,6 +401,11 @@ html.lk-anim,html.lk-anim *:not(.dn):not(.dn *){transition:background-color .5s 
 .site .g span{display:block;font-size:12px;margin-top:4px}
 .site .btnx{display:inline-block;background:var(--accent);color:#fff;padding:9px 14px;font-size:13px;margin-top:12px}
 .site ::selection{background:transparent;color:var(--hl)}
+/* Publish button while publishing: a progress line fills along its bottom and the badge shows the percent */
+#bPub.publishing,.dtop .pub.publishing{position:relative;overflow:hidden}
+#bPub.publishing::after,.dtop .pub.publishing::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:var(--pp,0%);background:#fff;opacity:.85;transition:width 1s linear}
+#bPub.publishing .badge,.dtop .pub.publishing .badge{background:#fff;color:#2e7d32;animation:pubpulse 1.6s ease-in-out infinite}
+@keyframes pubpulse{50%{opacity:.6}}
 /* selected text in the editor works like on the site: no box, the letters turn glowing-glass orange (a bit deeper in the Day look so it reads on white) */
 :root{--ehl:#ff8a3d}html[data-look=light]{--ehl:#d2580c}
 ::selection{background:transparent;color:var(--ehl)}::-moz-selection{background:transparent;color:var(--ehl)}
@@ -616,7 +621,9 @@ let HIST=null,HI=0;
 function snap(){return JSON.stringify(C)}
 function setC(s){const o=JSON.parse(s);Object.keys(C).forEach(k=>delete C[k]);Object.assign(C,o)}
 function saved(msg){SFX.play('save');SFX.quiet=1;if(LIVE)sync(msg);if(!HIST){HIST=[BASE];HI=0}HIST=HIST.slice(0,HI+1);HIST.push(snap());HI++;if(!LIVE)pending++;updPub();toast(msg||T('Saved. Press Publish to put it live.'));renderDesk();drawTop()}
-function updPub(){const n=$('#nPub');n.textContent=pending;n.classList.toggle('hide',!pending);const d=$('#dPubN');if(d){d.textContent=pending;d.classList.toggle('hide',!pending)}}
+function updPub(){const P=typeof PUB!=='undefined'&&PUB.on,n=$('#nPub'),d=$('#dPubN'),pc=P?Math.round(PUB.pct)+'%':pending;
+  n.textContent=pc;n.classList.toggle('hide',!P&&!pending);if(d){d.textContent=pc;d.classList.toggle('hide',!P&&!pending)}
+  document.querySelectorAll('#bPub,.dtop .pub').forEach(b=>{b.classList.toggle('publishing',!!P);b.style.setProperty('--pp',(P?PUB.pct:0)+'%');b.title=P?'Publishing… tap to see the progress':''})}
 function undo(){if(!HIST||HI===0)return;HI--;setC(HIST[HI]);if(LIVE)sync('Undo');else{pending=Math.max(0,pending-1)}updPub();toast('Undone.');refresh()}
 function redo(){if(!HIST||HI>=HIST.length-1)return;HI++;setC(HIST[HI]);if(LIVE)sync('Redo');else pending++;updPub();toast('Redone.');refresh()}
 function refresh(){document.querySelectorAll('.mgr').forEach(m=>m.remove());draw();renderDesk();drawTop()}
@@ -2005,21 +2012,38 @@ async function publishExtras(){
   const edNow=(C[VK]||{}).edits||{},edWas=(vd&&vd.edits)||{},chg=Object.keys(edNow).filter(k=>JSON.stringify(edNow[k])!==JSON.stringify(edWas[k]));if(chg.length)x.push([chg.length===1?'making the edited video':'making '+chg.length+' edited videos',0.6*chg.length+0.5]);
   return x;
 }
+/* ---------- Publish runs in the background: the window can be closed (tap outside) and you keep working.
+   The Publish button shows the progress; when it is live a window tells you. It can also be stopped. ---------- */
+const PUB={on:false,t0:0,pct:0,step:'',res:null,stop:false,iv:0,sh:null};
+const PSTEPS=['Translating and preparing photos','Building the pages','Putting it online','Teaching the chat assistant what changed'];
+function pubPaint(){const s=PUB.sh;updPub();if(!s||!s.isConnected){PUB.sh=null;return}
+  if(PUB.on){const b=$('.prog i',s);if(b)b.style.width=PUB.pct+'%';const ps=$('#ps',s);if(ps)ps.textContent=PUB.stop?'Stopping…':PUB.step;const sb=$('[data-stop]',s);if(sb)sb.disabled=PUB.stop;return}
+  const r=PUB.res;if(!r)return;
+  if(r==='success'){s.innerHTML=`<div class="grab"></div><h3>Live ✓</h3><p>Your site is updated. Refresh it to see the changes.${pending?` <b>${pending} newer change${pending>1?'s':''}</b> you saved meanwhile ${pending>1?'are':'is'} waiting for the next Publish.`:''}</p><div class="acts"><button class="btn ghost" data-o>Open the site</button><button class="btn green" data-c>Done</button></div>`;$('[data-o]',s).onclick=()=>open(siteUrl(),'_blank')}
+  else if(r==='cancelled')s.innerHTML=`<div class="grab"></div><h3>Publish stopped</h3><p>The site stays as it was. Your saved changes are all kept; press Publish again whenever you like.</p><div class="acts"><button class="btn green" data-c>OK</button></div>`;
+  else s.innerHTML=`<div class="grab"></div><h3>Publishing did not finish</h3><p>Nothing on the site was broken. Try Publish again in a minute; if it fails again, tell Gregory.</p><div class="acts"><button class="btn green" data-c>OK</button></div>`;
+  $('[data-c]',s).onclick=()=>{s.parentNode&&s.parentNode.remove();PUB.res=null;updPub()}}
+function pubSheet(){if(PUB.sh&&PUB.sh.isConnected)return;
+  const v=sheet(`<h3>Publishing…</h3><div class="prog"><i style="width:${PUB.pct}%"></i></div><p id="ps">${esc(PUB.step||'Starting')}</p><p class="hint">Tap outside to close this and keep working; Publish goes on, and a window tells you when it is live.</p><div class="acts"><button class="btn link" data-stop>Stop publishing</button><button class="btn green" data-k>Keep working</button></div>${siteLink()}`,(s,close)=>{
+    PUB.sh=s;$('[data-k]',s).onclick=close;
+    $('[data-stop]',s).onclick=()=>confirmSheet('Stop publishing?','The site stays as it is now. Nothing you saved is lost; you can press Publish again later. (If it is already being put online, the new version may still appear.)','Stop publishing',async()=>{PUB.stop=true;pubPaint();try{const r=await api('/publish/stop',{});if(r&&r.why==='done')toast('It had already finished.')}catch(e){PUB.stop=false;toast('Could not stop it: '+e.message);pubPaint()}})});
+  pubPaint();return v}
+async function pubStart(){PUB.on=true;PUB.t0=Date.now();PUB.pct=2;PUB.step='Starting';PUB.res=null;PUB.stop=false;pubPaint();
+  try{await api('/publish',{})}catch(e){PUB.on=false;SFX.play('err');updPub();alertSheet('Could not publish',e.message);return}
+  clearInterval(PUB.iv);let busy=0;
+  PUB.iv=setInterval(async()=>{const el=(Date.now()-PUB.t0)/1000;PUB.pct=Math.min(95,el/0.9);PUB.step=PSTEPS[Math.min(3,Math.floor(el/25))];pubPaint();
+    if(busy||el%6>=1.1)return;busy=1;const st=await refreshStatus();busy=0;const run=st&&st.run;
+    if(run&&run.status==='completed'&&new Date(run.started).getTime()>PUB.t0-20000){clearInterval(PUB.iv);PUB.on=false;PUB.pct=100;PUB.res=run.conclusion==='success'?'success':run.conclusion==='cancelled'?'cancelled':'fail';
+      SFX.play(PUB.res==='success'?'publish':PUB.res==='cancelled'?'note':'err');if(!PUB.sh||!PUB.sh.isConnected)pubSheet();pubPaint()}
+    if(el>600){clearInterval(PUB.iv);PUB.on=false;PUB.res='fail';pubSheet();pubPaint()}},1000)}
 async function livePublish(){
+  if(PUB.on)return pubSheet();   /* already publishing: just show the progress again */
   await SAVING;
   if(!pending)return alertSheet('Nothing new to publish','Everything you saved is already live.');
   sheet(`<h3>Publish ${pending} change${pending>1?'s':''}?</h3><p>Your saved changes go live on the site in about a minute. Hebrew and Russian are translated on the way.</p><p class="hint" id="pubt" style="margin-top:-4px"></p><div class="acts"><button class="btn link" data-c>Not yet</button><button class="btn green" data-y>Publish</button></div>`,(s,close)=>{
     publishExtras().then(x=>{const el=$('#pubt',s);if(el&&x.length){const m=1+x.reduce((a,b)=>a+b[1],0);el.innerHTML='<b>This time it takes about '+(m<2?'1–2 minutes':Math.round(m)+' minutes')+'</b>, because of: '+x.map(y=>esc(y[0])).join(', ')+'. You can keep working meanwhile.'}}).catch(()=>{});
     $('[data-c]',s).onclick=close;
-    $('[data-y]',s).onclick=async()=>{s.innerHTML=`<div class="grab"></div><h3>Publishing…</h3><div class="prog"><i></i></div><p id="ps">Starting</p><p class="hint">You can keep working; this window can be closed.</p>${siteLink()}`;
-      const t0=Date.now(),bar=$('.prog i',s);
-      try{await api('/publish',{})}catch(e){SFX.play('err');s.innerHTML=`<div class="grab"></div><h3>Could not publish</h3><p>${esc(e.message)}</p>`;return}
-      const steps=['Translating and preparing photos','Building the pages','Putting it online','Teaching the chat assistant what changed'];
-      const iv=setInterval(async()=>{const el=(Date.now()-t0)/1000;bar.style.width=Math.min(95,el/0.9)+'%';const ps=$('#ps',s);if(ps)ps.textContent=steps[Math.min(3,Math.floor(el/25))];
-        if(el%6<1.1){const st=await refreshStatus();const run=st&&st.run;if(run&&run.status==='completed'&&new Date(run.started).getTime()>t0-20000){clearInterval(iv);
-          if(run.conclusion==='success'){SFX.play('publish');bar.style.width='100%';s.innerHTML=`<div class="grab"></div><h3>Live ✓</h3><p>Your site is updated. Refresh it to see the changes.</p><div class="acts"><button class="btn ghost" data-o>Open the site</button><button class="btn green" data-c>Done</button></div>`;$('[data-o]',s).onclick=()=>open(siteUrl(),'_blank');$('[data-c]',s).onclick=close}
-          else SFX.play('err'),s.innerHTML=`<div class="grab"></div><h3>Publishing did not finish</h3><p>Nothing on the site was broken. Try Publish again in a minute; if it fails again, tell Gregory.</p><div class="acts"><button class="btn green" data-c>OK</button></div>`,$('[data-c]',s).onclick=close}}
-        if(el>420)clearInterval(iv)},1000)};
+    $('[data-y]',s).onclick=()=>{close();pubSheet();pubStart()};
   });
 }
 function liveVersions(){mgr(T('Earlier versions'),async body=>{body.innerHTML='<p class="hint">Loading…</p>';let list=[];try{list=await api('/history')}catch(e){body.innerHTML='<p>'+esc(e.message)+'</p>';return}

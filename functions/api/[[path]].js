@@ -162,7 +162,7 @@ async function status(G) {
   try { pending = (await G(`/compare/published...${BRANCH}`)).commits.filter(c => !/^Automatic translations/.test(c.commit.message)).length; } catch (e) { pending = -1; }
   const runs = await G('/actions/workflows/deploy.yml/runs?per_page=1');
   const r = runs.workflow_runs[0];
-  return { pending, run: r ? { status: r.status, conclusion: r.conclusion, started: r.run_started_at, updated: r.updated_at } : null };
+  return { pending, run: r ? { id: r.id, status: r.status, conclusion: r.conclusion, started: r.run_started_at, updated: r.updated_at } : null };
 }
 
 /* ---------- messages from visitors (call-back, contact form, chat, cart) ---------- */
@@ -395,6 +395,14 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === '/restore' && method === 'POST') return json(await restore(G, env, (await request.json()).sha, mail));
     if (path === '/history') return json(await history(G));
     if (path === '/status') return json(await status(G));
+    /* stop a Publish that is still running (the site stays as it was, unless it was already being put online) */
+    if (path === '/publish/stop' && method === 'POST') {
+      const runs = await G('/actions/workflows/deploy.yml/runs?per_page=3');
+      const r = (runs.workflow_runs || []).find(x => x.status !== 'completed');
+      if (!r) return json({ ok: false, why: 'done' });
+      await G(`/actions/runs/${r.id}/cancel`, { method: 'POST' });
+      return json({ ok: true });
+    }
     if (path === '/publish' && method === 'POST') { await G('/actions/workflows/deploy.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: BRANCH }) }); return json({ ok: true }); }
     if (path === '/messages' && method === 'GET') { if (new URL(request.url).searchParams.get('sync')) { try { await syncChatMessages(env); } catch (e) { await report(env, 'chat', 'Could not read the chat history from ElevenLabs: ' + e.message); } } return json(await listMessages(env)); }
     if (path === '/music' && method === 'GET') { const sp = new URL(request.url).searchParams; return json(await music(sp.get('q'), sp.get('nc'))); }
