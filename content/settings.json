@@ -19,6 +19,7 @@
   },
   "chat": {
     "auto_update": true,
-    "icon_color": "light"
+    "icon_color": "light",
+    "voice_icon": "orb"
   }
 }
