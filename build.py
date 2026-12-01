@@ -313,6 +313,25 @@ def lighter(hx, k=.45):   # the accent for dark mode: the same hue, lighter, so 
     hx = hx.lstrip('#'); r, g, b = (int(hx[i:i + 2], 16) / 255 for i in (0, 2, 4))
     h, li, s = colorsys.rgb_to_hls(r, g, b); r, g, b = colorsys.hls_to_rgb(h, li + (1 - li) * k, s)
     return '#%02x%02x%02x' % (int(r * 255), int(g * 255), int(b * 255))
+def tone(hx, shift=0, bg=None):
+    """a main color made lighter or darker (shift: -40..40, Design > Colors), and, when bg is given, nudged until it
+    reads well on that background (contrast 4.5:1 against white for light mode, black for dark mode)"""
+    hx = hx.lstrip('#'); r, g, b = (int(hx[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    h, li, s = colorsys.rgb_to_hls(r, g, b)
+    li0 = li = min(1.0, max(0.0, li + shift / 100.0)) if shift else li
+    def lum(l):
+        c = colorsys.hls_to_rgb(h, l, s)
+        c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in (int(v * 255) / 255 for v in c)]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    if bg in ('white', 'black'):
+        for _ in range(60):
+            L = lum(li)
+            ok = (1.05 / (L + 0.05) >= 4.5) if bg == 'white' else ((L + 0.05) / 0.05 >= 4.5)
+            if ok: break
+            li = max(0.0, li - 0.02) if bg == 'white' else min(1.0, li + 0.02)
+    if li == li0: return '#' + hx.lower()   # unchanged: the colour exactly as chosen
+    r, g, b = colorsys.hls_to_rgb(h, li, s)
+    return '#%02x%02x%02x' % tuple(int(x * 255 + 0.5) for x in (r, g, b))
 def color(v, dflt):
     """a #code, or a palette picture named like glass-teal--37718d.png"""
     m = re.search(r'#?([0-9a-fA-F]{6})(?:\.png)?$', v or '')
@@ -324,8 +343,15 @@ FONTS = {'Oswald': 'Oswald:wght@400;500;600', 'Playfair Display': 'Playfair+Disp
 hf, bf = d.get('heading_font') if d.get('heading_font') in FONTS else 'Oswald', d.get('body_font') if d.get('body_font') in FONTS else 'Open Sans'
 fonts = 'https://fonts.googleapis.com/css2?family=%s&family=%s&family=Heebo:wght@400;500;700&display=swap' % (FONTS[hf], FONTS[bf])
 tpl = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2\?[^"]*">', '<link rel="stylesheet" href="%s">' % fonts, tpl, count=1)
-_night = color(d.get('accent_dark'), '') or lighter(accent)   # Design > Colors > accent in dark mode (or automatic)
-style = ':root{--teal:%s;--teal-dark:%s;--teal-night:%s;--hl:%s;--head:"%s","Arial Narrow",Arial,sans-serif;--body:"%s",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}' % (accent, darker(accent), _night, hl, hf, bf)
+# light and dark mode each get their own main color: its own choice (or, for dark, a lighter version of the light one),
+# made lighter or darker by its slider, and, if "keep it readable" is on, nudged until it reads on white / on black
+def _num(v):
+    try: return max(-40, min(40, int(round(float(v)))))
+    except (TypeError, ValueError): return 0
+_auto = d.get('readable') is not False
+_light = tone(accent, _num(d.get('tone_light')), 'white' if _auto else None) if (_num(d.get('tone_light')) or _auto) else accent
+_night = tone(color(d.get('accent_dark'), '') or lighter(accent), _num(d.get('tone_dark')), 'black' if _auto else None)
+style = ':root{--teal:%s;--teal-dark:%s;--teal-night:%s;--hl:%s;--head:"%s","Arial Narrow",Arial,sans-serif;--body:"%s",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}' % (_light, darker(_light), _night, hl, hf, bf)
 if d.get('heading_line') is False: style += '.title h2::after{display:none}'
 style += icon_css(d.get('icon_anim'), d.get('icon_speed'))   # no short line under the section headings
 tpl = tpl.replace('<link rel="stylesheet" href="chat.css">', '<link rel="stylesheet" href="chat.css">\n<style id="rg-design">%s</style>' % style, 1)

@@ -311,6 +311,7 @@ html[data-look=night] .pvbar,html[data-look=night] .pvtop{background:#1d2126!imp
 .vpframe[data-shape=phone]{aspect-ratio:400/560;width:min(100%,300px);margin-left:auto;margin-right:auto}.vpframe.chat{aspect-ratio:16/9;cursor:default}
 .vpframe video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.vpframe video.bk{filter:blur(14px) brightness(.75);transform:scale(1.15)}
 .vpwm{position:absolute;transform:translate(-50%,-50%);height:auto;max-width:60%;pointer-events:none;z-index:2}
+.cmode{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-radius:8px;padding:14px 16px;margin-bottom:12px;border:1px solid var(--line)}.cmode b{font:400 18px Oswald,'Arial Narrow',sans-serif;letter-spacing:.04em}.cmode i{width:34px;height:2px}.cmode .cbt{border:1px solid;padding:5px 10px;font:600 11px sans-serif;letter-spacing:.06em}.cmode small{flex-basis:100%;opacity:.75}
 .vpsl{display:grid;grid-template-columns:auto 1fr 52px;gap:8px 10px;align-items:center}.vpsl b{text-align:right;font-variant-numeric:tabular-nums}
 .vpacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .vrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}.vrow:first-child{border-top:0}.vrow .sp{flex:1}
@@ -828,19 +829,34 @@ const DESIGN={title:'Design',render(el){
 /* show the preview light or dark (the same as the sun / moon button on the site; it stays while you edit) */
 function pvTheme(m){try{localStorage.setItem('rg-theme',m)}catch(e){}document.querySelectorAll('.pvbox iframe').forEach(f=>{try{const h=f.contentDocument.documentElement;h.classList.add('theme-anim');h.setAttribute('data-theme',m);setTimeout(()=>h.classList.remove('theme-anim'),700)}catch(e){}})}
 function colorsScreen(){
-  const s=deep(C['content/settings.json']);
+  const s=deep(C['content/settings.json']);s.design=s.design||{};
   mgr('Colors',body=>{
-    const pal=D.palette.map(n=>'images/media/swatches/palette/'+n+'.png');
-    const draw=()=>{const a=hexOf(s.design.accent),h=hexOf(s.design.highlight);
-     body.innerHTML=`<div class="card"><h3>How it looks</h3><div class="in"><div class="sample"><h4 style="font-family:'${s.design.heading_font}'">Gallery</h4><div class="ln" style="background:${a}"></div>Blown and hot-sculpted pieces. <span class="sel" style="color:${h}">Selected text looks like this.</span><br><span class="bt" style="background:${a}">Ask Olga</span></div></div></div>
-     <div class="card"><h3>Main color <small style="font-weight:400;color:var(--sheet-mute)">lines and buttons</small></h3><div class="in"><div class="colors">${pal.map(p=>`<button class="dot ${p===s.design.accent?'on':''}" style="background:${hexOf(p)}" data-a="${p}" aria-label="${nameOf(p)}"></button>`).join('')}</div><div class="dotname">${esc(nameOf(s.design.accent))}</div></div></div>
-     <div class="card"><h3>Main color in dark mode <small style="font-weight:400;color:var(--sheet-mute)">for visitors who switch the site to dark</small></h3><div class="in"><div class="chips" style="margin-bottom:10px"><button class="btn ${s.design.accent_dark?'ghost':'blue'}" data-ad0>Automatic: a lighter main color</button> <button class="btn ghost" data-pvt="light">See it light</button> <button class="btn ghost" data-pvt="dark">See it dark</button></div><div class="colors">${pal.map(p=>`<button class="dot ${p===s.design.accent_dark?'on':''}" style="background:${hexOf(p)}" data-ad="${p}" aria-label="${nameOf(p)}"></button>`).join('')}</div><p class="hint" style="margin-bottom:0">On black, a lighter color reads better. Pick one here, or leave it automatic.</p></div></div>
-     <div class="card"><h3>Highlight color <small style="font-weight:400;color:var(--sheet-mute)">selected text</small></h3><div class="in"><div class="colors">${pal.map(p=>`<button class="dot ${p===s.design.highlight?'on':''}" style="background:${hexOf(p)}" data-h="${p}" aria-label="${nameOf(p)}"></button>`).join('')}</div><div class="dotname">${esc(nameOf(s.design.highlight))}</div></div></div>`;
-     body.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{s.design.accent=b.dataset.a;draw();pvTry(s)});
-     body.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{s.design.highlight=b.dataset.h;draw();pvTry(s)});
-     body.querySelectorAll('[data-ad]').forEach(b=>b.onclick=()=>{s.design.accent_dark=b.dataset.ad;draw();pvTheme('dark');pvTry(s)});
-     $('[data-ad0]',body).onclick=()=>{delete s.design.accent_dark;draw();pvTry(s)};
-     body.querySelectorAll('[data-pvt]').forEach(b=>b.onclick=()=>pvTheme(b.dataset.pvt));};draw();pvRevertOnClose();
+    const pal=D.palette.map(n=>'images/media/swatches/palette/'+n+'.png'),RC=window.rgColor;
+    /* the colours the site will really use, worked out exactly as at Publish */
+    const modes=()=>{const d=s.design,auto=d.readable!==false,tl=+d.tone_light||0,td=+d.tone_dark||0,a=hexOf(d.accent)||'#37718d';
+      const light=RC?(tl||auto?RC.tone(a,tl,auto?'white':null):a):a,night=RC?RC.tone(d.accent_dark?hexOf(d.accent_dark):RC.lighter(a),td,auto?'black':null):a;return {light,night}};
+    const ratio=(hx,bg)=>{const L=h=>{const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(x=>x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};const a=L(hx),b=bg==='white'?1:0;return ((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toFixed(1)};
+    const swatch=(hx,bg)=>`<div class="cmode" style="background:${bg==='white'?'#fff':'#000'};color:${bg==='white'?'#222':'#e6e6e6'}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="${hx}" stroke-width="1.6"><path d="M9 3h6M10 3v4.5a6 6 0 1 0 4 0V3"/></svg><b style="color:${bg==='white'?'#111':'#f2f2f2'}">GALLERY</b><i style="background:${hx}"></i><span class="cbt" style="border-color:${hx};color:${hx}">ASK OLGA</span><small>${hx} · contrast ${ratio(hx,bg)}:1 ${+ratio(hx,bg)>=4.5?'✓ easy to read':'– hard to read'}</small></div>`;
+    const slider=(k,v)=>`<div class="vpsl" style="margin-top:10px"><span>Darker</span><input type="range" min="-40" max="40" step="1" value="${v||0}" data-tone="${k}"><span>Lighter</span></div><div class="acts" style="justify-content:flex-start;margin:2px 0 0"><button class="btn link" data-t0="${k}">Reset</button></div>`;
+    const draw=()=>{const m=modes(),d=s.design,h=hexOf(d.highlight);
+     body.innerHTML=`<div class="card"><h3>Light mode <small style="font-weight:400;color:var(--sheet-mute)">lines, icons and buttons on white</small></h3><div class="in">${swatch(m.light,'white')}
+       <div class="colors">${pal.map(p=>`<button class="dot ${p===d.accent?'on':''}" style="background:${hexOf(p)}" data-a="${p}" aria-label="${nameOf(p)}"></button>`).join('')}</div><div class="dotname">${esc(nameOf(d.accent))}</div>${slider('tone_light',d.tone_light)}</div></div>
+     <div class="card"><h3>Dark mode <small style="font-weight:400;color:var(--sheet-mute)">the same on black</small></h3><div class="in">${swatch(m.night,'black')}
+       <div class="chips" style="margin:6px 0 10px"><button class="btn ${d.accent_dark?'ghost':'blue'}" data-ad0>Follow the light-mode color</button></div>
+       <div class="colors">${pal.map(p=>`<button class="dot ${p===d.accent_dark?'on':''}" style="background:${hexOf(p)}" data-ad="${p}" aria-label="${nameOf(p)}"></button>`).join('')}</div>${slider('tone_dark',d.tone_dark)}</div></div>
+     <div class="card"><div class="in"><div class="sw" style="margin:0"><span>Keep the colors easy to read<br><small style="color:var(--sheet-mute)">Recommended. Each mode's color is made just as much lighter or darker as needed to read well on white or on black (4.5:1, the accessibility standard). Off: exactly the colors and sliders you choose.</small></span><button class="toggle ${d.readable!==false?'on':''}" id="rd"></button></div>
+       <div class="acts" style="justify-content:flex-start;gap:8px;margin-top:10px"><button class="btn ghost" data-pvt="light">See the site light</button><button class="btn ghost" data-pvt="dark">See the site dark</button></div></div></div>
+     <div class="card"><h3>Highlight color <small style="font-weight:400;color:var(--sheet-mute)">selected text</small></h3><div class="in"><div class="colors">${pal.map(p=>`<button class="dot ${p===d.highlight?'on':''}" style="background:${hexOf(p)}" data-h="${p}" aria-label="${nameOf(p)}"></button>`).join('')}</div><div class="dotname">${esc(nameOf(d.highlight))}</div></div></div>`;
+     const q=x=>body.querySelectorAll(x);
+     q('[data-a]').forEach(b=>b.onclick=()=>{d.accent=b.dataset.a;draw();pvTheme('light');pvTry(s)});
+     q('[data-ad]').forEach(b=>b.onclick=()=>{d.accent_dark=b.dataset.ad;draw();pvTheme('dark');pvTry(s)});
+     $('[data-ad0]',body).onclick=()=>{delete d.accent_dark;draw();pvTheme('dark');pvTry(s)};
+     q('[data-h]').forEach(b=>b.onclick=()=>{d.highlight=b.dataset.h;draw();pvTry(s)});
+     q('[data-tone]').forEach(r=>{r.oninput=()=>{const k=r.dataset.tone,v=+r.value;if(v)d[k]=v;else delete d[k];const m2=modes(),card=r.closest('.card');card.querySelector('.cmode').outerHTML=swatch(k==='tone_dark'?m2.night:m2.light,k==='tone_dark'?'black':'white');
+        clearTimeout(colorsScreen.t);colorsScreen.t=setTimeout(()=>{pvTheme(k==='tone_dark'?'dark':'light');pvTry(s)},250)}});
+     q('[data-t0]').forEach(b=>b.onclick=()=>{delete d[b.dataset.t0];draw();pvTry(s)});
+     $('#rd',body).onclick=()=>{if(d.readable===false)delete d.readable;else d.readable=false;draw();pvTry(s)};
+     q('[data-pvt]').forEach(b=>b.onclick=()=>pvTheme(b.dataset.pvt));};draw();pvRevertOnClose();
   },()=>{C['content/settings.json']=s;saved()});
 }
 function fontsScreen(){

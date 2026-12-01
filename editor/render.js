@@ -44,6 +44,14 @@
     var hls = rgb2hls(c[0], c[1], c[2]); k = k || 0.45; c = hls2rgb(hls[0], hls[1] + (1 - hls[1]) * k, hls[2]);
     return '#' + c.map(function (v) { return ('0' + Math.trunc(v * 255).toString(16)).slice(-2); }).join('');
   }
+  function tone(hx, shift, bg) {   /* as build.py: lighter / darker, then readable on white or black */
+    hx = hx.replace(/^#/, ''); var c = [0, 2, 4].map(function (i) { return parseInt(hx.substr(i, 2), 16) / 255; });
+    var hls = rgb2hls(c[0], c[1], c[2]), h = hls[0], li = shift ? Math.min(1, Math.max(0, hls[1] + shift / 100)) : hls[1], s = hls[2], li0 = li;
+    var lum = function (l) { var q = hls2rgb(h, l, s).map(function (v) { var x = Math.trunc(v * 255) / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * q[0] + 0.7152 * q[1] + 0.0722 * q[2]; };
+    if (bg === 'white' || bg === 'black') for (var n = 0; n < 60; n++) { var L = lum(li), ok = bg === 'white' ? 1.05 / (L + 0.05) >= 4.5 : (L + 0.05) / 0.05 >= 4.5; if (ok) break; li = bg === 'white' ? Math.max(0, li - 0.02) : Math.min(1, li + 0.02); }
+    if (li === li0) return '#' + hx.toLowerCase();   /* unchanged: the colour exactly as chosen */
+    return '#' + hls2rgb(h, li, s).map(function (v) { return ('0' + Math.floor(v * 255 + 0.5).toString(16)).slice(-2); }).join('');
+  }
   function darker(hx, f) {
     hx = hx.replace(/^#/, ''); var c = [0, 2, 4].map(function (i) { return parseInt(hx.substr(i, 2), 16) / 255; });
     var hls = rgb2hls(c[0], c[1], c[2]); c = hls2rgb(hls[0], hls[1] * (f || 0.8), hls[2]);
@@ -75,6 +83,7 @@
   }
   window.rgCvId = cvid;
   var CV_FILE = 'content/sections/education_and_experience.json', CV_NOW = { he: 'היום', ru: 'н. в.' };
+  window.rgColor = { tone: tone, lighter: lighter, darker: darker };   /* the editor's Colors screen shows the same colours the site gets */
   window.rgRender = function (C, o) {
     var l = LANGS.indexOf(o.lang) >= 0 ? o.lang : 'en';
     var files = Object.keys(C).sort(cmp);
@@ -233,8 +242,11 @@
     var hf = FONTS[d.heading_font] ? d.heading_font : 'Oswald', bf = FONTS[d.body_font] ? d.body_font : 'Open Sans';
     var fonts = 'https://fonts.googleapis.com/css2?family=' + FONTS[hf] + '&family=' + FONTS[bf] + '&family=Heebo:wght@400;500;700&display=swap';
     tpl = tpl.replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]*">/, function () { return '<link rel="stylesheet" href="' + fonts + '">'; });
-    var night = color(d.accent_dark, '') || lighter(accent);
-    var style = ':root{--teal:' + accent + ';--teal-dark:' + darker(accent) + ';--teal-night:' + night + ';--hl:' + hl + ';--head:"' + hf + '","Arial Narrow",Arial,sans-serif;--body:"' + bf + '",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}';
+    var num = function (v) { v = parseFloat(v); return isFinite(v) ? Math.max(-40, Math.min(40, Math.round(v))) : 0; };
+    var auto = d.readable !== false, tl = num(d.tone_light), td = num(d.tone_dark);
+    var light = tl || auto ? tone(accent, tl, auto ? 'white' : null) : accent;
+    var night = tone(color(d.accent_dark, '') || lighter(accent), td, auto ? 'black' : null);
+    var style = ':root{--teal:' + light + ';--teal-dark:' + darker(light) + ';--teal-night:' + night + ';--hl:' + hl + ';--head:"' + hf + '","Arial Narrow",Arial,sans-serif;--body:"' + bf + '",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}';
     if (d.heading_line === false) style += '.title h2::after{display:none}';
     style += iconCss(d.icon_anim, d.icon_speed);
     var cph = strip((SEC.chat_assistant || {}).photo);   /* the chat's round photo, when one was chosen */
