@@ -48,7 +48,7 @@ input,textarea,select{font:inherit}
 .mbody{flex:1;overflow:auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 120px max(16px,env(safe-area-inset-left,0px))}
 .mfoot{display:flex;justify-content:space-between;align-items:center;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:#e9ecf1;border-top:1px solid var(--line)}
 .btn{border-radius:4px;padding:11px 20px;font-weight:500;font-size:16px;display:inline-flex;align-items:center;gap:8px}
-.btn.green{background:var(--green);color:#fff} .btn.blue{background:var(--blue);color:#fff} .btn.orange{background:var(--orange);color:#fff}
+.btn.green{background:var(--green);color:#fff} .btn.blue{background:var(--blue);color:#fff} .btn.orange{background:var(--orange);color:#231400}
 .btn.link{color:var(--blue);padding:11px 6px} .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--sheet-ink)}
 .btn.danger{background:var(--red);color:#fff}
 .card{background:#fff;border:1px solid var(--line);border-radius:4px;margin-bottom:16px}
@@ -82,7 +82,7 @@ input,textarea,select{font:inherit}
 .gcard .ic button.on{color:var(--orange)}
 .gcard .ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8}
 .status{display:inline-block;font-size:11px;font-weight:600;border-radius:10px;padding:1px 8px;color:#fff}
-.st-available{background:var(--green)} .st-sold{background:#9aa0aa} .st-soon{background:var(--orange)}
+.st-available{background:var(--green)} .st-sold{background:#9aa0aa} .st-soon{background:var(--orange);color:#231400}
 .photos{display:flex;gap:10px;flex-wrap:wrap}
 .pthumb{width:96px;height:96px;border-radius:6px;background:#e7e9ee center/cover;position:relative;border:2px solid transparent;touch-action:none}
 .pthumb:first-child{border-color:var(--blue)}
@@ -106,6 +106,12 @@ input,textarea,select{font:inherit}
 .prow .nm.off{color:#80868e;text-decoration:line-through}
 .prow .b{background:#3d4249;padding:9px 12px;letter-spacing:.06em;border:1px solid #4a4f56;margin-left:-9px}
 .prow .b svg{width:18px;height:18px;fill:#fff;display:block}
+.prow{color:#e9ecef}.prow .b{color:#e9ecef}
+/* Day look: the page rows are light cards with dark words */
+html[data-look=light] .prow{background:var(--tile);color:var(--ink);border-bottom-color:#d9dde3;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+html[data-look=light] .prow .nm{border-color:#cfd4db}html[data-look=light] .prow .nm.off{color:#8a9099}
+html[data-look=light] .prow .b{background:#eef0f4;color:var(--ink);border-color:#cfd4db}html[data-look=light] .prow .b svg{fill:var(--ink)}
+html[data-look=light] .prow .h{color:#7a818b}
 .sub{font-size:13px;color:var(--ink-2);margin:20px 0 8px;letter-spacing:.06em;text-transform:uppercase}
 .center{display:flex;justify-content:center;margin-bottom:18px}
 /* sheets */
@@ -130,8 +136,8 @@ input,textarea,select{font:inherit}
 .sample .sel{padding:0 2px}
 .sample .bt{display:inline-block;margin-top:12px;color:#fff;padding:9px 16px;border-radius:3px;font-size:14px}
 .fonts{display:grid;gap:10px}
-.fonts button{display:flex;justify-content:space-between;align-items:center;border:2px solid var(--line);border-radius:6px;background:#fff;padding:12px 14px;color:var(--sheet-ink);text-align:left}
-.fonts button.on{border-color:var(--blue);background:#eef4fe}
+.fonts button{display:flex;justify-content:space-between;align-items:center;border:2px solid var(--line);border-radius:6px;background:var(--sheet-2,#fff);padding:12px 14px;color:var(--sheet-ink);text-align:left}
+.fonts button.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,var(--sheet-2,#fff))}
 .fonts .big{font-size:24px} .fonts small{color:var(--sheet-mute)}
 .tl{background:#fff;border:1px solid var(--line);border-radius:4px}
 .tlrow{display:flex;align-items:center;gap:12px;padding:14px;border-top:1px solid var(--line);transition:transform .15s;background:#fff}
@@ -513,13 +519,15 @@ const SFX={on(){try{return localStorage.getItem('rge-sound')!=='off'}catch(e){re
   ctx:null,last:0,
   /* recorded sounds (Kenney Interface Sounds, CC0: sfx/ on the site); the made-up ones below are only a fallback */
   buf:{},load(k){const A=SFX.ctx;if(!A||k in SFX.buf)return;SFX.buf[k]=null;fetch('/sfx/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>A.decodeAudioData(b)).then(d=>{SFX.buf[k]=d}).catch(()=>{})},
+  vol(){try{const v=parseFloat(localStorage.getItem('rge-vol'));return isNaN(v)?1:Math.max(0,Math.min(1.5,v))}catch(e){return 1}},setVol(v){try{localStorage.setItem('rge-vol',String(v))}catch(e){}},
+  SYNTH:{in:1,out:1,back:1},   /* these three use the soft made-up swooshes, not recordings */
   VOL:{tap:.35,nav:.45,chip:.4,pop:.45,toggle:.45,slide:.25,x:.45,back:.22,in:.35,out:.3,del:.45,save:.5,publish:.55,err:.4,note:.4},
   play(kind){if(!SFX.on())return;const now=performance.now();if((kind==='tap'||kind==='slide')&&now-SFX.last<60)return;SFX.last=now;
     try{const A0=SFX.ctx||(SFX.ctx=new (window.AudioContext||window.webkitAudioContext)());if(A0.state==='suspended')A0.resume();
       if(!SFX.loaded){SFX.loaded=1;Object.keys(SFX.VOL).forEach(SFX.load)}
-      const B=SFX.buf[kind];if(B){const src=A0.createBufferSource(),g=A0.createGain();g.gain.value=SFX.VOL[kind]||.4;src.buffer=B;src.connect(g);g.connect(A0.destination);src.start();return}
+      const B=!SFX.SYNTH[kind]&&SFX.buf[kind];if(B){const src=A0.createBufferSource(),g=A0.createGain();g.gain.value=(SFX.VOL[kind]||.4)*SFX.vol();src.buffer=B;src.connect(g);g.connect(A0.destination);src.start();return}
     }catch(e){}
-    try{const A=SFX.ctx||(SFX.ctx=new (window.AudioContext||window.webkitAudioContext)());if(A.state==='suspended')A.resume();const t=A.currentTime,out=A.createGain();out.gain.value=.22;out.connect(A.destination);
+    try{const A=SFX.ctx||(SFX.ctx=new (window.AudioContext||window.webkitAudioContext)());if(A.state==='suspended')A.resume();const t=A.currentTime,out=A.createGain();out.gain.value=.22*SFX.vol();out.connect(A.destination);
       const tone=(f,at,dur,type='sine',vol=.5,to)=>{const o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t+at);if(to)o.frequency.exponentialRampToValueAtTime(to,t+at+dur);
         g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(vol,t+at+.008);g.gain.exponentialRampToValueAtTime(.0008,t+at+dur);o.connect(g);g.connect(out);o.start(t+at);o.stop(t+at+dur+.02)};
       /* air: filtered noise that sweeps up (a window slides in) or down (it slides away) */
@@ -531,11 +539,11 @@ const SFX={on(){try{return localStorage.getItem('rge-sound')!=='off'}catch(e){re
         chip:()=>tone(1046,0,.07,'sine',.3,1244),                                         /* choosing one option */
         pop:()=>tone(600,0,.09,'sine',.4,1400),                                           /* a colour dot: a bubble */
         x:()=>{tone(1250,0,.03,'square',.07);tone(820,.045,.05,'triangle',.25,600)},      /* closing with ✕: a double tick going down */
-        back:()=>tone(900,0,.08,'triangle',.25,560),                                      /* back arrow */
+        back:()=>air(1500,650,.13,.2),                                                    /* back arrow: a short soft puff of air */
         del:()=>{tone(300,0,.12,'sawtooth',.08,120);air(2400,500,.2,.25)},                /* delete / remove */
         slide:()=>tone(2200,0,.018,'sine',.12),                                           /* a slider moving: tiny grains */
-        in:()=>air(500,3200,.26),                                                         /* a window opens: swoosh up */
-        out:()=>air(2800,420,.22,.45),                                                    /* a window closes: swoosh down */
+        in:()=>air(500,3000,.26,.3),                                                      /* a window opens: a gentle swoosh up */
+        out:()=>air(2600,450,.22,.26),                                                    /* a window closes: a gentle swoosh down */
         toggle:()=>{tone(880,0,.06,'sine',.35);tone(1320,.05,.07,'sine',.3)},            /* switch on / off */
         save:()=>{tone(784,0,.12,'sine',.4);tone(1175,.09,.18,'sine',.35)},             /* saved: two bright notes */
         publish:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.35,'sine',.3))},   /* live: a little chord */
@@ -1038,9 +1046,9 @@ function fontsScreen(){
 /* ---------- Settings ---------- */
 const SETTINGS={title:'Settings',render(el){
   el.innerHTML=`<div class="tiles"><button class="tile small" id="a">${ICON.contact}Contact details</button><button class="tile small" id="b">${ICON.words}Menu &amp; footer words</button><button class="tile small" id="c">${ICON.cartw}Cart &amp; form words</button><button class="tile small" id="d">${ICON.lang}Languages</button><button class="tile small" id="e">${ICON.stats}Visitors</button><button class="tile small" id="fl">${ICON.gallery}Files</button><button class="tile small" id="g">${ICON.history}Earlier versions</button><button class="tile small" id="h">${ICON.chat}Chat assistant</button><button class="tile small" id="i">${ICON.mail}Messages</button><button class="tile small" id="kw">${ICON.heart}Kind words (reviews)</button><button class="tile small" id="ax">${ICON.a11y}Accessibility</button><button class="tile small" id="vdo">${ICON.video}Videos</button><button class="tile small" id="pb">${ICON.alert}Problems &amp; chats</button><button class="tile small" id="seo">${ICON.share}Google &amp; sharing</button><button class="tile small" id="cc">${ICON.code}Custom code &amp; code review</button><button class="tile small" id="snd">${ICON.sound}Sounds</button><button class="tile small" id="el">${ICON.globe}Editor language</button></div>`;
-  $('#kw').onclick=reviewsScreen;$('#vdo').onclick=()=>videosScreen();$('#pb').onclick=()=>problemsScreen();$('#cc').onclick=customCodeScreen;$('#seo').onclick=seoSite;$('#el').onclick=editorLangSheet;$('#snd').onclick=()=>sheet(`<h3>Sounds</h3><p>Small sounds while you work: a tick on buttons, a swoosh when a window opens or closes, a chime when something is saved or published, a low buzz when something can't be done. Only for you, on this device. Also the 🔊 button in the top bar.</p><div class="sw"><span>Editor sounds</span><button class="toggle ${SFX.on()?'on':''}" id="sw"></button></div><div class="acts" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">${['tap','nav','chip','pop','toggle','slide','x','back','in','out','del','save','publish','err'].map(k=>`<button class="btn ghost" data-try="${k}">${({tap:'Tap',nav:'Big squares & menus',chip:'Choosing an option',pop:'Color dot',toggle:'Switch',slide:'Slider',x:'Close ✕',back:'Back',in:'Window opens',out:'Window closes',del:'Delete',save:'Saved',publish:'Published',err:'Not allowed'})[k]}</button>`).join('')}</div>
+  $('#kw').onclick=reviewsScreen;$('#vdo').onclick=()=>videosScreen();$('#pb').onclick=()=>problemsScreen();$('#cc').onclick=customCodeScreen;$('#seo').onclick=seoSite;$('#el').onclick=editorLangSheet;$('#snd').onclick=()=>sheet(`<h3>Sounds</h3><p>Small sounds while you work: a tick on buttons, a soft swoosh when a window opens or closes, a puff of air on Back, a chime when something is saved or published, a low buzz when something can't be done. Only for you, on this device. Also the 🔊 button in the top bar.</p><div class="sw"><span>Editor sounds</span><button class="toggle ${SFX.on()?'on':''}" id="sw"></button></div><label style="display:block;margin:12px 0 4px;font-weight:600">Volume of all sounds <b id="vv">${Math.round(SFX.vol()*100)}%</b></label><input type="range" id="vol" min="0" max="150" step="5" value="${Math.round(SFX.vol()*100)}" style="width:100%" aria-label="Volume of all sounds"><div class="acts" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">${['tap','nav','chip','pop','toggle','slide','x','back','in','out','del','save','publish','err'].map(k=>`<button class="btn ghost" data-try="${k}">${({tap:'Tap',nav:'Big squares & menus',chip:'Choosing an option',pop:'Color dot',toggle:'Switch',slide:'Slider',x:'Close ✕',back:'Back',in:'Window opens',out:'Window closes',del:'Delete',save:'Saved',publish:'Published',err:'Not allowed'})[k]}</button>`).join('')}</div>
   <div class="sw" style="margin-top:14px"><span>On the website: a glass "cling"<br><small style="color:var(--sheet-mute)">Plays once when a visitor adds a piece to the cart. For every visitor; goes live when you publish.</small></span><button class="toggle ${((C['content/settings.json']||{}).sounds||{}).site===false?'':'on'}" id="sws"></button></div><div class="acts" style="justify-content:flex-start"><button class="btn ghost" id="trycl">▶ Hear the cling</button></div>
-  <p class="hint" style="margin-bottom:0">Sounds: Kenney "Interface Sounds", free for any use (CC0).</p>`,(sh)=>{sh.querySelector('#sw').onclick=e=>{SFX.set(!SFX.on());e.currentTarget.classList.toggle('on',SFX.on());SFX.play('toggle');drawTop()};sh.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{const was=SFX.on();SFX.set(true);SFX.play(b.dataset.try);SFX.set(was)});
+  <p class="hint" style="margin-bottom:0">Sounds: Kenney "Interface Sounds", free for any use (CC0); the swooshes are made in the browser.</p>`,(sh)=>{sh.querySelector('#sw').onclick=e=>{SFX.set(!SFX.on());e.currentTarget.classList.toggle('on',SFX.on());SFX.play('toggle');drawTop()};const vr=sh.querySelector('#vol');vr.oninput=()=>{SFX.setVol(vr.value/100);sh.querySelector('#vv').textContent=vr.value+'%'};vr.onchange=()=>SFX.play('note');sh.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{const was=SFX.on();SFX.set(true);SFX.play(b.dataset.try);SFX.set(was)});
     sh.querySelector('#sws').onclick=e=>{const st=C['content/settings.json']=C['content/settings.json']||{};st.sounds=st.sounds||{};if(st.sounds.site===false)delete st.sounds.site;else st.sounds.site=false;if(!Object.keys(st.sounds).length)delete st.sounds;e.currentTarget.classList.toggle('on',!(st.sounds&&st.sounds.site===false));saved((st.sounds&&st.sounds.site===false)?'The website cling is off. Press Publish to put it live.':'The website cling is on. Press Publish to put it live.')};
     sh.querySelector('#trycl').onclick=()=>{try{const a=new Audio('/sfx/glass.mp3');a.volume=.45;a.play()}catch(e){}}});
   $('#a').onclick=contactScreen;$('#b').onclick=()=>formScreen('Menu & footer','menu_and_footer',null);$('#c').onclick=()=>formScreen('Cart & form','cart_and_form');
