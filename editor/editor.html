@@ -480,9 +480,9 @@ html.lk-anim,html.lk-anim *:not(.dn):not(.dn *){transition:background-color .5s 
 .pub-success-check{color:#20783a}
 html[data-look=night] .pub-success-check{color:#76db88}
 .sheet [data-pub-studio]{color:#a94408;font-weight:600;font-size:14px}
-.sheet [data-pub-studio]::before{content:'⚒';display:inline-block;font-size:22px;margin-inline-end:10px;transform-origin:75% 80%;animation:glass-shape 1.8s ease-in-out infinite}
+.sheet [data-pub-studio]::before{content:'';display:inline-block;width:26px;height:34px;vertical-align:middle;margin-inline-end:10px;background:currentColor;mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2064%22%3E%3Cpath%20d%3D%22M24%203C14%203%209%209%2011%2018l5%2015-7%2026c-.5%202%201%203%203%203l3-1%208-28-6-17c-1-4%201-7%207-7s8%203%207%207l-6%2017%208%2028%203%201c2%200%203.5-1%203-3l-7-26%205-15C39%209%2034%203%2024%203Z%22%2F%3E%3C%2Fsvg%3E");mask-size:contain;mask-position:center;mask-repeat:no-repeat;transform-origin:50% 30%;animation:glass-shape 2.4s ease-in-out infinite}
 .pub-cheers{display:inline-block;font-size:30px;vertical-align:middle;margin-inline-start:10px;animation:glass-cheers .8s ease-in-out 2}
-@keyframes glass-shape{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(12deg)}}
+@keyframes glass-shape{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
 @keyframes glass-cheers{0%,100%{transform:rotate(0) scale(1)}45%{transform:rotate(-10deg) scale(1.15)}65%{transform:rotate(8deg) scale(1.1)}}
 @media(prefers-reduced-motion:reduce){.sheet [data-pub-studio]::before,.pub-cheers{animation:none}}
 html[data-look=night] .sheet [data-pub-studio]{color:#ffad66}
