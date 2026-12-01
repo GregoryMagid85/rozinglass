@@ -644,7 +644,7 @@ function toast(t){if(SFX.quiet)SFX.quiet=0;else if(/can.t|could not|not allowed|
 let HIST=null,HI=0;
 function snap(){return JSON.stringify(C)}
 function setC(s){const o=JSON.parse(s);Object.keys(C).forEach(k=>delete C[k]);Object.assign(C,o)}
-function saved(msg){SFX.play('save');SFX.quiet=1;if(LIVE)sync(msg);if(!HIST){HIST=[BASE];HI=0}HIST=HIST.slice(0,HI+1);HIST.push(snap());HI++;if(!LIVE)pending++;updPub();toast(msg||T('Saved. Press Publish to put it live.'));renderDesk();drawTop()}
+function saved(msg){if(typeof pendLater==='function')pendLater();SFX.play('save');SFX.quiet=1;if(LIVE)sync(msg);if(!HIST){HIST=[BASE];HI=0}HIST=HIST.slice(0,HI+1);HIST.push(snap());HI++;if(!LIVE)pending++;updPub();toast(msg||T('Saved. Press Publish to put it live.'));renderDesk();drawTop()}
 function updPub(){const P=typeof PUB!=='undefined'&&PUB.on,n=$('#nPub'),d=$('#dPubN'),pc=P?Math.round(PUB.pct)+'%':pending;
   n.textContent=pc;n.classList.toggle('hide',!P&&!pending);if(d){d.textContent=pc;d.classList.toggle('hide',!P&&!pending)}
   document.querySelectorAll('#bPub,.dtop .pub').forEach(b=>{b.classList.toggle('publishing',!!P);b.style.setProperty('--pp',(P?PUB.pct:0)+'%');b.title=P?'Publishing… tap to see the progress':''})}
@@ -2364,10 +2364,15 @@ const WATCH={head:0,miss:0,run:false,bar:null,why:''};
 function updBar(why,text,btn){if(WATCH.bar&&WATCH.why===why)return;updBarHide();WATCH.why=why;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');
   b.innerHTML=`<span>${text}</span>${btn?`<button class="btn green" data-u>${btn}</button>`:''}<button class="btn link" data-l>Later</button>`;document.body.append(b);WATCH.bar=b;
   $('[data-l]',b).onclick=()=>{updBarHide();WATCH.later=why==='content'?WATCH.lastHead:why};
-  const u=$('[data-u]',b);if(u)u.onclick=async()=>{if(document.querySelector('.mgr[data-dirty],.veil[data-dirty]')){$('span',b).innerHTML='<b>First press Save</b> (or close) where you are editing, then Update – so nothing you typed is lost.';SFX.play('note');return}
+  const u=$('[data-u]',b);if(u&&why==='pending')u.onclick=()=>{updBarHide();livePublish()};else if(u)u.onclick=async()=>{if(document.querySelector('.mgr[data-dirty],.veil[data-dirty]')){$('span',b).innerHTML='<b>First press Save</b> (or close) where you are editing, then Update – so nothing you typed is lost.';SFX.play('note');return}
     if(why==='editor')return location.reload();
     try{u.disabled=true;await SAVING;await load();refresh();updBarHide();toast('Updated – you now see the newest version.');refreshStatus()}catch(e){u.disabled=false;toast('Could not update: '+e.message)}}}
 function updBarHide(){if(WATCH.bar)WATCH.bar.remove();WATCH.bar=null;WATCH.why=''}
+/* reminder: saved changes waiting for Publish – when the editor opens, and a few minutes after the last save */
+let PEND_T=0,PEND_SHOWN=0;
+function pendNudge(){if(!pending||PUB.on||WATCH.bar||document.querySelector('.tour-card'))return;
+  updBar('pending',`<b>${pending} saved change${pending>1?'s are':' is'} waiting to go live.</b> Only you see ${pending>1?'them':'it'} until you Publish.`,'Publish now');PEND_SHOWN=pending}
+function pendLater(){clearTimeout(PEND_T);PEND_T=setTimeout(()=>{if(pending&&pending!==PEND_SHOWN)pendNudge()},4*60e3)}
 async function watchTick(){if(!LIVE||document.hidden||PUB.on)return;
   try{await SAVING;const st=await api('/status');await SAVING;if(!st)return;
     pending=Math.max(0,st.pending);updPub();
@@ -2414,13 +2419,13 @@ function tour(i){const dt=document.querySelector('.dtop'),isPhone=!dt||getComput
   card.onkeydown=e=>{if(e.key==='Escape')tourEnd(false);if(e.key==='ArrowRight')tour(i+1);if(e.key==='ArrowLeft'&&i)tour(i-1)};
   window.onresize=()=>{if(document.querySelector('.tour-card'))tour(i)}}
 function tourEnd(done){document.querySelectorAll('.tour-hole,.tour-card').forEach(e=>e.remove());window.onresize=null;try{localStorage.setItem('rge-tour',done?'done':'skipped')}catch(e){}
-  if(done){SFX.play('publish');toast('Tour done. It is always in Settings → Guided tour.')}else toast('You can take the tour any time: Settings → Guided tour.')}
+  setTimeout(pendNudge,2500);if(done){SFX.play('publish');toast('Tour done. It is always in Settings → Guided tour.')}else toast('You can take the tour any time: Settings → Guided tour.')}
 function tourFirst(){let seen=null;try{seen=localStorage.getItem('rge-tour')}catch(e){}if(!seen&&!document.querySelector('.mgr,.veil'))tour(0)}
 async function boot(){
   if(!LIVE){go(HOME);renderDesk();drawTop();updPub();setTimeout(occNews,2500);return}
   $('#stage').innerHTML='<p style="color:var(--ink-2);padding:30px 0;text-align:center">Opening the editor…</p>';
   try{await load()}catch(e){$('#stage').innerHTML=`<div style="padding:30px 0;text-align:center"><p style="font-size:17px">The editor could not open.</p><p style="color:var(--ink-2)">${esc(e.message)}</p><button class="btn green" onclick="location.reload()">Try again</button></div>`;return}
-  edVersion().then(v=>EDV=v);setInterval(watchTick,45000);setTimeout(tourFirst,2200);document.addEventListener('visibilitychange',()=>{if(!document.hidden)watchTick()});go(HOME);renderDesk();drawTop();updPub();refreshStatus();setTimeout(voiceReminder,4000);setTimeout(occNews,2500);loadProblems();setInterval(loadProblems,5*60e3);
+  edVersion().then(v=>EDV=v);setInterval(watchTick,45000);setTimeout(tourFirst,2200);setTimeout(()=>{if(!document.querySelector('.tour-card'))pendNudge()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)watchTick()});go(HOME);renderDesk();drawTop();updPub();refreshStatus();setTimeout(voiceReminder,4000);setTimeout(occNews,2500);loadProblems();setInterval(loadProblems,5*60e3);
   api('/messages?sync=1').then(m=>{MSGS=m.map(x=>({...x,when:new Date(x.when).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),phone:/\d{6}/.test(x.contact),email:/@/.test(x.contact)}));messages.loaded=1;drawTop();if(stack.length===1)draw()}).catch(()=>{});
   window.addEventListener('beforeunload',e=>{if(Object.keys(UP).length){e.preventDefault();e.returnValue=''}});
 }
