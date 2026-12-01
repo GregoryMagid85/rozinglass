@@ -435,11 +435,27 @@ const ICON={
 };
 
 /* ---------- helpers ---------- */
-function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2200)}
+/* ---------- interface sounds: tiny, soft, made in the browser (no files). On by default; ☰ → Sounds, or Settings → Sounds. ---------- */
+const SFX={on(){try{return localStorage.getItem('rge-sound')!=='off'}catch(e){return true}},set(v){try{localStorage.setItem('rge-sound',v?'on':'off')}catch(e){}},
+  ctx:null,last:0,
+  play(kind){if(!SFX.on())return;const now=performance.now();if(kind==='tap'&&now-SFX.last<60)return;SFX.last=now;
+    try{const A=SFX.ctx||(SFX.ctx=new (window.AudioContext||window.webkitAudioContext)());if(A.state==='suspended')A.resume();const t=A.currentTime,out=A.createGain();out.gain.value=.22;out.connect(A.destination);
+      const tone=(f,at,dur,type='sine',vol=.5,to)=>{const o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t+at);if(to)o.frequency.exponentialRampToValueAtTime(to,t+at+dur);
+        g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(vol,t+at+.008);g.gain.exponentialRampToValueAtTime(.0008,t+at+dur);o.connect(g);g.connect(out);o.start(t+at);o.stop(t+at+dur+.02)};
+      ({tap:()=>tone(1500,0,.045,'triangle',.25,1100),                                   /* a soft tick */
+        toggle:()=>{tone(880,0,.06,'sine',.35);tone(1320,.05,.07,'sine',.3)},            /* switch on / off */
+        open:()=>tone(520,0,.12,'sine',.28,780),                                         /* a screen slides in */
+        save:()=>{tone(784,0,.12,'sine',.4);tone(1175,.09,.18,'sine',.35)},             /* saved: two bright notes */
+        publish:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.35,'sine',.3))},   /* live: a little chord */
+        err:()=>{tone(220,0,.16,'square',.12,170);tone(180,.13,.2,'square',.1,140)},     /* not allowed: a low double buzz */
+        note:()=>tone(988,0,.1,'sine',.25)})[kind]()}catch(e){}}};
+/* every click on a button gives a tick; switches give their own sound */
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,a.btn,[role=button],.tile,.row');if(!b||b.disabled)return;SFX.play(b.classList.contains('toggle')?'toggle':'tap')},true);
+function toast(t){if(SFX.quiet)SFX.quiet=0;else if(/can.t|could not|not allowed|not possible|error|fail|too big|missing|first choose|choose the/i.test(t))SFX.play('err');else if(!/^Saved|saved\./i.test(t))SFX.play('note');const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2200)}
 let HIST=null,HI=0;
 function snap(){return JSON.stringify(C)}
 function setC(s){const o=JSON.parse(s);Object.keys(C).forEach(k=>delete C[k]);Object.assign(C,o)}
-function saved(msg){if(LIVE)sync(msg);if(!HIST){HIST=[BASE];HI=0}HIST=HIST.slice(0,HI+1);HIST.push(snap());HI++;if(!LIVE)pending++;updPub();toast(msg||T('Saved. Press Publish to put it live.'));renderDesk();drawTop()}
+function saved(msg){SFX.play('save');SFX.quiet=1;if(LIVE)sync(msg);if(!HIST){HIST=[BASE];HI=0}HIST=HIST.slice(0,HI+1);HIST.push(snap());HI++;if(!LIVE)pending++;updPub();toast(msg||T('Saved. Press Publish to put it live.'));renderDesk();drawTop()}
 function updPub(){const n=$('#nPub');n.textContent=pending;n.classList.toggle('hide',!pending);const d=$('#dPubN');if(d){d.textContent=pending;d.classList.toggle('hide',!pending)}}
 function undo(){if(!HIST||HI===0)return;HI--;setC(HIST[HI]);if(LIVE)sync('Undo');else{pending=Math.max(0,pending-1)}updPub();toast('Undone.');refresh()}
 function redo(){if(!HIST||HI>=HIST.length-1)return;HI++;setC(HIST[HI]);if(LIVE)sync('Redo');else pending++;updPub();toast('Redone.');refresh()}
@@ -589,7 +605,7 @@ function logoScreen(){
 }
 
 /* ---------- white manager screen with blue header + Save / Cancel ---------- */
-function mgr(title,render,onSave,opts={}){
+function mgr(title,render,onSave,opts={}){SFX.play('open');
   const w=document.createElement('div');w.className='mgr';
   w.innerHTML=`<div class="mhead"><h2>${esc(title)}</h2><button aria-label="Close">${ICON.x}</button></div><div class="mbody"></div>${onSave?`<div class="mfoot"><button class="btn green">${T('Save')}</button><button class="btn link">${T('Cancel')}</button></div>`:''}`;
   document.body.append(w);
@@ -914,8 +930,8 @@ function fontsScreen(){
 
 /* ---------- Settings ---------- */
 const SETTINGS={title:'Settings',render(el){
-  el.innerHTML=`<div class="tiles"><button class="tile small" id="a">Contact details</button><button class="tile small" id="b">Menu &amp; footer words</button><button class="tile small" id="c">Cart &amp; form words</button><button class="tile small" id="d">Languages</button><button class="tile small" id="e">${ICON.stats}Visitors</button><button class="tile small" id="fl">Files</button><button class="tile small" id="g">Earlier versions</button><button class="tile small" id="h">Chat assistant</button><button class="tile small" id="i">Messages</button><button class="tile small" id="kw">Kind words (reviews)</button><button class="tile small" id="ax">Accessibility</button><button class="tile small" id="vdo">Videos</button><button class="tile small" id="pb">Problems &amp; chats</button><button class="tile small" id="seo">Google &amp; sharing</button><button class="tile small" id="cc">Custom code &amp; code review</button><button class="tile small" id="el">🌐 Editor language</button></div>`;
-  $('#kw').onclick=reviewsScreen;$('#vdo').onclick=()=>videosScreen();$('#pb').onclick=()=>problemsScreen();$('#cc').onclick=customCodeScreen;$('#seo').onclick=seoSite;$('#el').onclick=editorLangSheet;$('#ax').onclick=a11yScreen;$('#g').onclick=versions;$('#h').onclick=chatScreen;$('#i').onclick=messages;$('#fl').onclick=()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.');
+  el.innerHTML=`<div class="tiles"><button class="tile small" id="a">Contact details</button><button class="tile small" id="b">Menu &amp; footer words</button><button class="tile small" id="c">Cart &amp; form words</button><button class="tile small" id="d">Languages</button><button class="tile small" id="e">${ICON.stats}Visitors</button><button class="tile small" id="fl">Files</button><button class="tile small" id="g">Earlier versions</button><button class="tile small" id="h">Chat assistant</button><button class="tile small" id="i">Messages</button><button class="tile small" id="kw">Kind words (reviews)</button><button class="tile small" id="ax">Accessibility</button><button class="tile small" id="vdo">Videos</button><button class="tile small" id="pb">Problems &amp; chats</button><button class="tile small" id="seo">Google &amp; sharing</button><button class="tile small" id="cc">Custom code &amp; code review</button><button class="tile small" id="snd">🔊 Sounds</button><button class="tile small" id="el">🌐 Editor language</button></div>`;
+  $('#kw').onclick=reviewsScreen;$('#vdo').onclick=()=>videosScreen();$('#pb').onclick=()=>problemsScreen();$('#cc').onclick=customCodeScreen;$('#seo').onclick=seoSite;$('#el').onclick=editorLangSheet;$('#snd').onclick=()=>sheet(`<h3>Sounds</h3><p>Small sounds while you work: a tick on buttons, a chime when something is saved or published, a low buzz when something can't be done. Only for you, on this device.</p><div class="sw"><span>Sounds</span><button class="toggle ${SFX.on()?'on':''}" id="sw"></button></div><div class="acts" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">${['tap','toggle','save','publish','err'].map(k=>`<button class="btn ghost" data-try="${k}">${({tap:'Tap',toggle:'Switch',save:'Saved',publish:'Published',err:'Not allowed'})[k]}</button>`).join('')}</div>`,(sh)=>{sh.querySelector('#sw').onclick=e=>{SFX.set(!SFX.on());e.currentTarget.classList.toggle('on',SFX.on());SFX.play('toggle')};sh.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{const was=SFX.on();SFX.set(true);SFX.play(b.dataset.try);SFX.set(was)})});$('#ax').onclick=a11yScreen;$('#g').onclick=versions;$('#h').onclick=chatScreen;$('#i').onclick=messages;$('#fl').onclick=()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.');
   $('#a').onclick=contactScreen;$('#b').onclick=()=>formScreen('Menu & footer','menu_and_footer',null);$('#c').onclick=()=>formScreen('Cart & form','cart_and_form');
   $('#d').onclick=()=>{const s=C['content/settings.json'];sheet(`<h3>Languages</h3><p>You write in English. Hebrew and Russian are translated automatically when you publish. A word you correct by hand stays as you wrote it.</p><div class="sw"><span>Translate automatically</span><button class="toggle ${s.translation.automatic?'on':''}" id="t"></button></div><button class="row" id="fix">${ICON.pen}Check or correct a translation</button>`,(sh,close)=>{$('#t',sh).onclick=e=>{s.translation.automatic=!s.translation.automatic;e.target.classList.toggle('on');saved()};$('#fix',sh).onclick=()=>{close();translations()}})};
   $('#e').onclick=visitors;
@@ -1020,6 +1036,7 @@ function openMenu(){
    <button class="row" id="m1"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>${T('Messages')}${unread()?` <span class="badge" style="background:var(--blue);color:#fff">${unread()}</span>`:''}</button>
    <button class="row" id="m2">${ICON.stats.replace('<svg','<svg fill="none" stroke="currentColor"')}${T('Visitors')}</button>
    <button class="row" id="m3"><svg viewBox="0 0 24 24"><path d="M3 5h12M9 3v2c0 5-3 9-6 10M6 9c1 3 4 5 8 6M13 21l4-9 4 9M14.5 18h5"/></svg>${T('Editor language')} · ${elangName(LANG)}</button>
+   <button class="row" id="msnd"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>Sounds · ${SFX.on()?'On':'Off'}</button>
    <button class="row" id="m7"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Look · ${({dark:'Dark',light:'Light',night:'Night'})[LOOK()]}</button>
    <button class="row" id="m4"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>${T('Open my site')}</button>
    <button class="row" id="m5"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>${T('Help')}</button>
@@ -1027,6 +1044,7 @@ function openMenu(){
    $('#m1',s).onclick=()=>{close();messages()};$('#m2',s).onclick=()=>{close();visitors()};
    $('#m3',s).onclick=()=>{close();editorLangSheet()};
    $('#m4',s).onclick=()=>{close();LIVE?open(siteUrl(),'_blank'):toast('Opens the site in a new tab.')};
+   $('#msnd',s).onclick=()=>{SFX.set(!SFX.on());close();SFX.play('toggle');toast(SFX.on()?'Sounds on':'Sounds off')};
    $('#m7',s).onclick=()=>{close();sheet(`<h3>Look of the editor</h3><p>Only for you, on this device. The website does not change.</p>${[['dark','Dark','dark panels, white windows'],['light','Light','light everywhere'],['night','Night','dark everywhere, easier on the eyes at night']].map(([v,l,d])=>`<button class="row" data-l="${v}"><b>${l}</b>&nbsp;<small style="color:var(--sheet-mute)">${d}</small>${LOOK()===v?' ✓':''}</button>`).join('')}`,(s2,c2)=>s2.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{setLook(x.dataset.l);c2()}))};
    $('#m5',s).onclick=()=>{close();help()};
    $('#m6',s).onclick=()=>{close();LIVE?location.href='/cdn-cgi/access/logout':toast('Signs you out of the editor.')};
@@ -1797,12 +1815,12 @@ async function livePublish(){
     $('[data-c]',s).onclick=close;
     $('[data-y]',s).onclick=async()=>{s.innerHTML=`<div class="grab"></div><h3>Publishing…</h3><div class="prog"><i></i></div><p id="ps">Starting</p><p class="hint">You can keep working; this window can be closed.</p>${siteLink()}`;
       const t0=Date.now(),bar=$('.prog i',s);
-      try{await api('/publish',{})}catch(e){s.innerHTML=`<div class="grab"></div><h3>Could not publish</h3><p>${esc(e.message)}</p>`;return}
+      try{await api('/publish',{})}catch(e){SFX.play('err');s.innerHTML=`<div class="grab"></div><h3>Could not publish</h3><p>${esc(e.message)}</p>`;return}
       const steps=['Translating and preparing photos','Building the pages','Putting it online','Teaching the chat assistant what changed'];
       const iv=setInterval(async()=>{const el=(Date.now()-t0)/1000;bar.style.width=Math.min(95,el/0.9)+'%';const ps=$('#ps',s);if(ps)ps.textContent=steps[Math.min(3,Math.floor(el/25))];
         if(el%6<1.1){const st=await refreshStatus();const run=st&&st.run;if(run&&run.status==='completed'&&new Date(run.started).getTime()>t0-20000){clearInterval(iv);
-          if(run.conclusion==='success'){bar.style.width='100%';s.innerHTML=`<div class="grab"></div><h3>Live ✓</h3><p>Your site is updated. Refresh it to see the changes.</p><div class="acts"><button class="btn ghost" data-o>Open the site</button><button class="btn green" data-c>Done</button></div>`;$('[data-o]',s).onclick=()=>open(siteUrl(),'_blank');$('[data-c]',s).onclick=close}
-          else s.innerHTML=`<div class="grab"></div><h3>Publishing did not finish</h3><p>Nothing on the site was broken. Try Publish again in a minute; if it fails again, tell Gregory.</p><div class="acts"><button class="btn green" data-c>OK</button></div>`,$('[data-c]',s).onclick=close}}
+          if(run.conclusion==='success'){SFX.play('publish');bar.style.width='100%';s.innerHTML=`<div class="grab"></div><h3>Live ✓</h3><p>Your site is updated. Refresh it to see the changes.</p><div class="acts"><button class="btn ghost" data-o>Open the site</button><button class="btn green" data-c>Done</button></div>`;$('[data-o]',s).onclick=()=>open(siteUrl(),'_blank');$('[data-c]',s).onclick=close}
+          else SFX.play('err'),s.innerHTML=`<div class="grab"></div><h3>Publishing did not finish</h3><p>Nothing on the site was broken. Try Publish again in a minute; if it fails again, tell Gregory.</p><div class="acts"><button class="btn green" data-c>OK</button></div>`,$('[data-c]',s).onclick=close}}
         if(el>420)clearInterval(iv)},1000)};
   });
 }
