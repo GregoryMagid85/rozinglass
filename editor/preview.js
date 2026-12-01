@@ -123,12 +123,11 @@
   /* Hebrew or Russian preview: a line of Education & Experience opens its translation, to fix it */
   if (CTL && !EDIT) d.addEventListener('click', function (e) {
     var text = e.target.closest && e.target.closest('[data-t]');
-    if (text && R.translateText) { e.preventDefault(); e.stopPropagation(); R.translateText(text.dataset.t); return; }
+    if (text && R.translateText && !linkOf(text)) { e.preventDefault(); e.stopPropagation(); R.translateText(text.dataset.t); return; }
     var li = e.target.closest && e.target.closest('li[data-rge-cv]'); if (!li || !R.cvFix) return;
     e.preventDefault(); e.stopPropagation(); var cv = li.dataset.rgeCv.split(':'); R.cvFix(cv[0], +cv[1]);
   }, true);
 
-  if (!EDIT) return;
   /* the artist statement picture (photo, GIF or video): click it to change it */
   (function () {
     var fig = d.querySelector('#statement figure'); if (!fig || !R.stMedia) return;
@@ -178,6 +177,7 @@
     var a = linkOf(e.target); if (!a) return;
     e.preventDefault(); e.stopPropagation(); if (editing) finish(true); R.link(describe(a));
   }, true);
+  if (!EDIT) return;
   /* formatting while typing: B I U S (also Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+Shift+X) */
   var fmt = d.createElement('div'); fmt.className = 'rge-fmt';
   fmt.innerHTML = '<button data-c="bold" title="Bold (Ctrl+B)"><b>B</b></button><button data-c="italic" title="Italic (Ctrl+I)"><i>I</i></button><button data-c="underline" title="Underline (Ctrl+U)"><u>U</u></button><button data-c="strikeThrough" title="Strikethrough (Ctrl+Shift+X)"><s>S</s></button><button data-c="removeFormat" title="Plain text">⌫</button>';

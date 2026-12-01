@@ -2134,15 +2134,40 @@ function seoScreen(k){if(k.endsWith('home.json'))return seoSite();const p=deep(C
   },()=>{C[k]=p;saved()})}
 
 /* ---------- Translations side by side ---------- */
+function translationPreview(file,draft,body){
+  let timer;
+  const draw=()=>{
+    if(!body.isConnected)return;
+    const previous=C[file];C[file]=draft;
+    try{pvTools();document.querySelectorAll('.pvbox').forEach(box=>pvMount(box,!box.closest('.pvwrap')))}
+    finally{if(previous===undefined)delete C[file];else C[file]=previous}
+  };
+  const observer=new MutationObserver(()=>{
+    if(body.isConnected)return;
+    clearTimeout(timer);observer.disconnect();
+    document.querySelectorAll('.pvbox').forEach(box=>pvMount(box,!box.closest('.pvwrap')));
+  });
+  observer.observe(document.body,{childList:true,subtree:true});
+  return language=>{
+    if(!['he','ru'].includes(language))return;
+    PV.lang=language;
+    const page=/^content\/translations\/pages--(.+)\.json$/.exec(file);
+    PV.slug=page?page[1]:'home';
+    clearTimeout(timer);timer=setTimeout(draw,100);
+  };
+}
 function translatePreviewText(key){
   if(!['he','ru'].includes(PV.lang))return;
   const source=textOwner(key);if(!source)return;
   const language=PV.lang,file='content/translations/'+source.replace(/^content\//,'').replace(/\.json$/,'').replace(/\//g,'--')+'.json';
   const raw=C[source].texts[key],base=typeof raw==='object'?(raw.en||''):(raw||'');
-  const doc=C[file],item=(doc?.items||[]).find(row=>row.id===key);let value=item?.[language]??base;
+  const doc=deep(C[file]||{of:source,items:[]});let item=doc.items.find(row=>row.id===key);
+  if(!item){item={id:key,en:base};doc.items.push(item)}
+  let value=item[language]??base;
   mgr((language==='he'?'עברית':'Русский')+' · '+labelFrom(key),body=>{
     body.innerHTML=`<p class="hint">English source</p><p>${esc(base)}</p><div class="field"><label for="translated-text">${language==='he'?'עברית':'Русский'}</label><textarea id="translated-text" rows="4" dir="${language==='he'?'rtl':'ltr'}" style="width:100%">${esc(value)}</textarea></div><p class="hint">Your correction is kept until the English source changes.</p>`;
-    $('#translated-text',body).oninput=e=>value=e.target.value;
+    const preview=translationPreview(file,doc,body);
+    $('#translated-text',body).oninput=e=>{value=e.target.value;item.en=base;item[language]=value;preview(language)};
   },()=>{
     const target=C[file]||(C[file]={of:source,items:[]});let row=target.items.find(it=>it.id===key);
     if(!row){row={id:key,en:base};target.items.push(row)}row.en=base;row[language]=value;saved('Translation saved.');
@@ -2182,8 +2207,9 @@ function translations(){
     const groups=translationGroups(C);
     const list=()=>{body.innerHTML=`<p class="hint" style="margin:0 0 14px">Translations follow the home page order. Choose a section, then correct Hebrew or Russian. Corrections stay until the English source changes.</p>${groups.map(group=>`<section class="card translation-group"><h3>${esc(group.title)}</h3><div class="tl">${group.files.map(f=>`<button type="button" class="tlrow" data-f="${esc(f)}"><span class="tx"><b>${esc(C[f].of)}</b><br><small>${C[f].items.length} texts</small></span><span aria-hidden="true">›</span></button>`).join('')}</div></section>`).join('')}`;
       body.querySelectorAll('[data-f]').forEach(r=>r.onclick=()=>one(r.dataset.f))};
-    const one=f=>{const doc=deep(C[f]);mgr(doc.of+' · translations',b=>{b.innerHTML=doc.items.map((it,i)=>`<div class="tri"><label>English</label><div class="en">${esc(it.en)}</div><label>עברית · Hebrew</label><textarea dir="rtl" data-i="${i}" data-l="he">${esc(it.he)}</textarea><label>Русский · Russian</label><textarea data-i="${i}" data-l="ru">${esc(it.ru)}</textarea></div>`).join('');
-      b.querySelectorAll('textarea').forEach(x=>x.oninput=()=>doc.items[+x.dataset.i][x.dataset.l]=x.value)},()=>{C[f]=doc;saved('Translation saved. It stays as you wrote it.')})};
+    const one=f=>{const doc=deep(C[f]);mgr(doc.of+' · translations',b=>{b.innerHTML='<p class="hint">Type in Hebrew or Russian to see it in the site preview immediately. Save keeps your changes.</p>'+doc.items.map((it,i)=>`<div class="tri"><label>English</label><div class="en">${esc(it.en)}</div><label>עברית · Hebrew</label><textarea dir="rtl" data-i="${i}" data-l="he">${esc(it.he)}</textarea><label>Русский · Russian</label><textarea data-i="${i}" data-l="ru">${esc(it.ru)}</textarea></div>`).join('');
+      const preview=translationPreview(f,doc,b);
+      b.querySelectorAll('textarea').forEach(x=>{x.onfocus=()=>preview(x.dataset.l);x.oninput=()=>{doc.items[+x.dataset.i][x.dataset.l]=x.value;preview(x.dataset.l)}})},()=>{C[f]=doc;saved('Translation saved. It stays as you wrote it.')})};
     list();
   });
 }
@@ -2452,9 +2478,10 @@ $('#bPrev').onclick=()=>{
 /* ---------- links and buttons on the page: the words and where they lead ---------- */
 const SECTIONS=[['top','Top of the page'],['statement','Artist statement'],['gallery','Gallery'],['shop','Order (shop)'],['custom','Custom pieces'],['experience','About Olga (CV)'],['contact','Contact']];
 function linkSheet(o){
+  const language=PV.lang;
   const pages=Object.keys(C).filter(k=>/^content\/pages\/[^/]+\.json$/.test(k)).map(k=>[k.split('/').pop().replace('.json',''),C[k].title_en||'Home']);
   const co=(SEC('contact')||{}).details||{};
-  let type=o.type||'url',val=o.type==='chat'&&o.key&&!o.value?(RGE.textOf(lnkChatKey(o))||''):(o.value||'');
+  let type=o.type||'url',val=o.type==='chat'&&o.key&&!o.value?(linkText(lnkChatKey(o),language)||''):(o.value||'');
   const opts=[['chat','Open the chat with a question'],['video','Show Olga at work (video in the chat)'],['voice','Start talking with the assistant by voice'],['section','Go to a part of the site'],['page','Open another page of the site'],['url','Open a website (new tab)'],['whatsapp','WhatsApp message'],['phone','Phone call']];
   sheet(`<h3>Link</h3><div class="field"><label>Words</label><input type="text" id="lw" value="${esc(o.text||'')}"></div>
     <div class="field"><label>When someone clicks it</label><select id="lt" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:4px;font:inherit;background:#fff;color:var(--sheet-ink)">${opts.map(([v,n])=>`<option value="${v}" ${v===type?'selected':''}>${n}</option>`).join('')}</select></div>
@@ -2478,9 +2505,9 @@ function linkSheet(o){
       if(type==='url'&&!val)return alertSheet('Website address missing','Write the address of the website, like https://www.example.com');
       if(o.sec!=null)return proseLink(o,{type,value:val,text:words});
       const own=textOwner(o.key);if(!own)return;const sec=C[own];
-      if(words&&words!==o.text)RGE.setText(o.key,words);
+      if(words&&words!==o.text)setLinkText(o.key,words,language);
       const ck=lnkChatKey(o);
-      if(type==='chat'&&ck&&!(sec.links||{})[o.key]){RGE.setText(ck,val)}
+      if(type==='chat'&&ck&&!(sec.links||{})[o.key]){setLinkText(ck,val,language)}
       else{sec.links=sec.links||{};sec.links[o.key]={type,value:val}}
       saved('Link changed.')}});
 }
@@ -2493,16 +2520,29 @@ function bindVideoField(s,set){const x=$('#lx',s),sel=$('#lvf',s);
   sel.onchange=()=>{if(sel.value){x.value=sel.value;set(sel.value)}};
   $('#lvu',s).onclick=()=>pickVideo((url,check,name)=>{if(/^⚠/.test(check))return alertSheet('Not a video',check);const p='images/media/'+name;x.value=p;set(p);toast('Video ready. Press Save.')})}
 function lnkChatKey(o){return o.key==='cu_btn'?'cu_msg':null}
+function linkText(key,language){const source=textOwner(key);if(!source)return '';const file='content/translations/'+source.replace(/^content\//,'').replace(/\.json$/,'').replace(/\//g,'--')+'.json';return (C[file]?.items||[]).find(row=>row.id===key)?.[language]??RGE.textOf(key)}
+function setLinkText(key,value,language){
+  if(language==='en')return RGE.setText(key,value);
+  const source=textOwner(key);if(!source)return;
+  const file='content/translations/'+source.replace(/^content\//,'').replace(/\.json$/,'').replace(/\//g,'--')+'.json';
+  const raw=C[source].texts[key],base=typeof raw==='object'?(raw.en||''):(raw||'');
+  const doc=C[file]||(C[file]={of:source,items:[]});let row=doc.items.find(item=>item.id===key);
+  if(!row){row={id:key,en:base};doc.items.push(row)}row.en=base;row[language]=value;
+}
 function proseLink(o,nw){const file=C[pvFile()]?pvFile():'content/pages/home.json',blk=(C[file].sections||[])[o.sec];if(!blk)return;
-  const doc=new DOMParser().parseFromString('<div>'+(blk.body_en||'')+'</div>','text/html'),a=doc.querySelectorAll('a')[o.n];if(!a)return;
+  const language=PV.lang,tf='content/translations/'+file.replace(/^content\//,'').replace(/\.json$/,'').replace(/\//g,'--')+'.json',id='sections/'+o.sec+'/body';
+  const translated=(C[tf]?.items||[]).find(row=>row.id===id);
+  const doc=new DOMParser().parseFromString('<div>'+((language==='en'?blk.body_en:translated?.[language]??blk.body_en)||'')+'</div>','text/html'),a=doc.querySelectorAll('a')[o.n];if(!a)return;
   if(!nw){a.replaceWith(...a.childNodes)}else{['href','target','rel','data-chat','data-video','data-voice'].forEach(x=>a.removeAttribute(x));
     const v=nw.value,t=nw.type;
-    if(t==='video'){a.href='#';a.setAttribute('data-video','')}else if(t==='voice'){a.href='#';a.setAttribute('data-voice','')}
+    if(t==='video'){a.href='#';a.setAttribute('data-video',v||'')}else if(t==='voice'){a.href='#';a.setAttribute('data-voice','')}
     else if(t==='chat'){a.href='#';a.setAttribute('data-chat',v)}else if(t==='section')a.setAttribute('href','#'+(v||'top'));
     else if(t==='page')a.setAttribute('href',v==='home'?'/':'/'+v+'/');else if(t==='whatsapp'){a.href='https://wa.me/'+v.replace(/\D/g,'');a.target='_blank'}
     else if(t==='phone')a.setAttribute('href','tel:+'+v.replace(/\D/g,''));else{a.href=/^https?:\/\//.test(v)?v:'https://'+v;a.target='_blank';a.rel='noopener'}
     if(nw.text&&nw.text!==a.textContent)a.textContent=nw.text}
-  blk.body_en=doc.body.firstChild.innerHTML;saved(nw?'Link changed.':'Link removed.')}
+  const html=doc.body.firstChild.innerHTML;
+  if(language==='en')blk.body_en=html;else{const tr=C[tf]||(C[tf]={of:file,items:[]});let row=tr.items.find(item=>item.id===id);if(!row){row={id,en:blk.body_en||''};tr.items.push(row)}row[language]=html}
+  saved(nw?'Link changed.':'Link removed.')}
 
 /* ---------- Animate: how a part appears, how its photos react to the mouse, how heading letters arrive ---------- */
 const ANI={in:[['rise','Rise'],['fade','Fade in'],['zoom','Zoom in'],['left','From the left'],['right','From the right'],['high','Rise from far'],['blur','Out of a blur'],['flip','Flip up'],['bounce','Bounce'],['spin','Turn in'],['none','No animation']],
