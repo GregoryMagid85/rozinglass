@@ -344,6 +344,33 @@ html.lk-anim,html.lk-anim *:not(.dn):not(.dn *){transition:background-color .5s 
 .lay .lp b{display:block;width:40%;height:42px;background:#9fb3c8;border-radius:3px;flex:none}
 .lay small{color:var(--sheet-mute);font-size:12px;line-height:1.35}
 .files{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+/* search + view size bar above long lists (like a folder: list, small, medium, large; Ctrl + mouse wheel changes it) */
+.finder{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;position:sticky;top:-1px;z-index:4;background:var(--sheet,#fff);padding:8px 0}
+.fsearch{flex:1 1 180px;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--sheet-2,#f0f2f6);color:var(--sheet-mute)}
+.fsearch:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent)}
+.fsearch svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.fsearch input{flex:1;min-width:0;border:0;background:none;padding:9px 0;font:inherit;font-size:15px;color:var(--sheet-ink);outline:0}
+.fcount{font-size:13px;color:var(--sheet-mute);white-space:nowrap}
+.fview{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.fview button{width:38px;height:36px;display:grid;place-items:center;color:var(--sheet-mute);background:var(--sheet,#fff)}
+.fview button+button{border-left:1px solid var(--line)}
+.fview button.on{background:var(--blue);color:#fff}
+.fview svg{width:18px;height:18px;fill:currentColor}
+.f-off{display:none!important}
+.fnone{padding:18px;text-align:center;color:var(--sheet-mute)}
+/* Files in each view */
+.files[data-view=list]{gap:4px}.files[data-view=list] .fpic{display:none}.files[data-view=list] .fcard{padding:6px 10px}.files[data-view=list] .facts{margin-top:3px}
+.files[data-view=m],.files[data-view=l]{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.files[data-view=l]{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.files[data-view=m] .fcard,.files[data-view=l] .fcard{flex-direction:column;align-items:stretch}
+.files[data-view=m] .fpic,.files[data-view=l] .fpic{width:100%;height:auto;aspect-ratio:4/3}
+/* Gallery and Store grids in each view */
+.grid[data-view=s]{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.grid[data-view=s] .gcard .ic button{width:28px;height:28px}.grid[data-view=s] .gcard .ic svg{width:16px;height:16px}
+.grid[data-view=l]{grid-template-columns:minmax(0,1fr)}
+.grid[data-view=list]{grid-template-columns:minmax(0,1fr);gap:6px}
+.grid[data-view=list] .gcard{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center}
+.grid[data-view=list] .gcard .ph{grid-row:1/3;aspect-ratio:4/3}.grid[data-view=list] .gcard .ic{grid-row:1/3;grid-column:3;padding:4px}
+.grid[data-view=list] .gcard .mv{width:26px;height:26px;left:4px;top:4px}.grid[data-view=list] .gcard .mv svg{width:15px;height:15px}.grid[data-view=list] .gcard .cnt{display:none}
+.grid[data-view=list] .gcard .nm{padding:6px 10px 0}.grid[data-view=list] .gcard .meta{padding:0 10px 6px}
 .fcard{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px}
 .fpic{width:76px;height:60px;border-radius:4px;background:#ddd center/cover;flex:none;display:grid;place-items:center;color:#fff;font-size:20px}
 .fcard .fpic:has(span){background:#1b1f23}
@@ -586,6 +613,32 @@ function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-
 function pick(cb){const f=$('#file');f.value='';f.onchange=()=>{const file=f.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const s=Math.min(1,480/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);const p=uniq('images/media/'+slug(file.name.replace(/\.\w+$/,''))+'.jpg');TH[p]=c.toDataURL('image/jpeg',.8);if(LIVE)UP[p]=full(img);cb(p)};img.src=r.result};r.readAsDataURL(file)};f.click()}
 
 /* drag to reorder: works with finger and mouse (hold the handle and move) */
+/* Search box + view size for long lists. o = {key, items (selector), list (selector of the list to resize), sizes, def, ph, at}
+   The words typed stay while the window is open; the chosen size is remembered on this device. */
+const FIND={q:{}},FVIEW=['list','s','m','l'],FVN={list:'List (names only)',s:'Small',m:'Medium',l:'Large'},
+  FVI={list:'<svg viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="2.4" rx="1"/><rect x="2" y="8.8" width="16" height="2.4" rx="1"/><rect x="2" y="14.6" width="16" height="2.4" rx="1"/></svg>',
+   s:'<svg viewBox="0 0 20 20">'+[2,8,14].map(x=>[2,8,14].map(y=>`<rect x="${x}" y="${y}" width="4.4" height="4.4" rx="1"/>`).join('')).join('')+'</svg>',
+   m:'<svg viewBox="0 0 20 20"><rect x="2" y="2" width="7" height="7" rx="1.4"/><rect x="11" y="2" width="7" height="7" rx="1.4"/><rect x="2" y="11" width="7" height="7" rx="1.4"/><rect x="11" y="11" width="7" height="7" rx="1.4"/></svg>',
+   l:'<svg viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="16" rx="2"/></svg>'};
+function lazyBg(root){const els=[...root.querySelectorAll('[data-lbg]')],put=e=>{e.style.cssText+=';'+e.dataset.lbg;e.removeAttribute('data-lbg')};
+  if(!('IntersectionObserver' in window))return els.forEach(put);
+  const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){io.unobserve(x.target);put(x.target)}}),{rootMargin:'400px 0px'});els.forEach(e=>io.observe(e))}
+function finder(root,o){const list=o.list?$(o.list,root):null,items=()=>[...root.querySelectorAll(o.items)];if(!items().length&&!FIND.q[o.key])return lazyBg(root);
+  let v;try{v=localStorage.getItem('rge-view-'+o.key)}catch(e){}if(!FVIEW.includes(v))v=o.def||'m';
+  const bar=document.createElement('div');bar.className='finder';
+  bar.innerHTML=`<label class="fsearch"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" placeholder="${esc(o.ph||'Search by name')}" aria-label="Search" autocomplete="off" spellcheck="false"></label><span class="fcount"></span>${o.sizes&&list?`<div class="fview" role="group" aria-label="How to show the list">${FVIEW.map(x=>`<button type="button" data-fv="${x}" title="${FVN[x]}" aria-label="${FVN[x]}">${FVI[x]}</button>`).join('')}</div>`:''}`;
+  const at=o.at?$(o.at,root):list;if(at)at.before(bar);else root.prepend(bar);
+  const inp=bar.querySelector('input');inp.value=FIND.q[o.key]||'';
+  let none=null;
+  const filter=()=>{const q=inp.value.toLowerCase().trim(),w=q.split(/\s+/).filter(Boolean),all=items();let n=0;FIND.q[o.key]=inp.value;
+    all.forEach(e=>{const t=((e.dataset.q||'')+' '+e.textContent).toLowerCase(),ok=w.every(x=>t.includes(x));e.classList.toggle('f-off',!ok);if(ok)n++});
+    bar.querySelector('.fcount').textContent=q?`${n} of ${all.length}`:'';
+    if(!n&&q){if(!none){none=document.createElement('div');none.className='fnone';(list||all[all.length-1]||bar).after(none)}none.textContent='Nothing matches “'+inp.value.trim()+'”.'}else if(none){none.remove();none=null}};
+  const view=x=>{v=x;if(list)list.dataset.view=v;bar.querySelectorAll('[data-fv]').forEach(b=>b.classList.toggle('on',b.dataset.fv===v));try{localStorage.setItem('rge-view-'+o.key,v)}catch(e){}};
+  inp.addEventListener('input',filter);inp.addEventListener('keydown',e=>{if(e.key==='Escape'&&inp.value){e.stopPropagation();inp.value='';filter()}});
+  bar.querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>view(b.dataset.fv));
+  if(o.sizes&&list){view(v);list.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const i=FVIEW.indexOf(v),j=Math.max(0,Math.min(3,i+(e.deltaY<0?1:-1)));if(j!==i){view(FVIEW[j]);SFX.play('chip')}},{passive:false})}
+  filter();lazyBg(root);return bar}
 function sortable(list,itemSel,handleSel,onDone){
   list.querySelectorAll(handleSel).forEach(h=>{
     h.onpointerdown=e=>{
@@ -808,8 +861,9 @@ function openGallery(){
       body.innerHTML=`<div class="tool"><button class="btn blue" id="add">${T('+ Add piece')}</button><button class="btn ghost" id="many">${T('+ Many photos at once')}</button><button class="btn blue" id="set" aria-label="Gallery settings" style="padding:11px 14px">${ICON.gear.replace('<svg','<svg width="20" height="20" fill="#fff"')}</button></div>
       <div class="tabs">${[['all','All'],['new','New'],['blown','Blown'],['sculpted','Hot sculpted']].map(([v,l])=>`<button class="${gTab===v?'on':''}" data-tab="${v}">${T(l)} <small>(${v==='all'?galleryItems().length:galleryItems().filter(k=>v==='new'?C[k].new:C[k].category===v).length})</small></button>`).join('')}</div>
       <p class="hint" style="margin:-6px 0 14px">Hold ${'✥'} and drag to change the order. ★ = shown in the top carousel.</p>
-      <div class="grid" id="g">${items.map(k=>{const p=C[k];const n=(p.images||[]).length;return `<div class="gcard ${p.hidden?'hidden':''}" data-k="${k}"><div class="ph" style="${bg((p.images||[])[0])}"><span class="mv">${ICON.move}</span>${n>1?`<span class="cnt">${n} photos</span>`:''}</div><div class="nm">${esc(p.title_en||'(no name)')}</div><div class="meta">${p.new?'<span class="status st-soon">New</span> ':''}${CAT[p.category]||''}${p.hidden?' · hidden':''}</div>
+      <div class="grid" id="g">${items.map(k=>{const p=C[k];const n=(p.images||[]).length;return `<div class="gcard ${p.hidden?'hidden':''}" data-k="${k}" data-q="${esc([p.title_he,p.title_ru,p.category].filter(Boolean).join(' '))}"><div class="ph" data-lbg="${esc(bg((p.images||[])[0]))}"><span class="mv">${ICON.move}</span>${n>1?`<span class="cnt">${n} photos</span>`:''}</div><div class="nm">${esc(p.title_en||'(no name)')}</div><div class="meta">${p.new?'<span class="status st-soon">New</span> ':''}${CAT[p.category]||''}${p.hidden?' · hidden':''}</div>
        <div class="ic"><button class="${p.featured?'on':''}" data-a="star" aria-label="Top carousel">${ICON.star}</button><button data-a="hide" aria-label="Hide or show">${p.hidden?ICON.eyeoff:ICON.eye}</button><button data-a="edit" aria-label="Edit">${ICON.pen}</button><button data-a="del" aria-label="Delete">${ICON.trash}</button></div></div>`}).join('')}</div>`;
+      finder(body,{key:'gallery',items:'.gcard',list:'#g',sizes:1,def:'m',ph:'Search pieces by name'});
       body.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{gTab=b.dataset.tab;draw()});
       $('#add',body).onclick=()=>editPiece(null,draw);
       $('#many',body).onclick=()=>manyPhotos(draw);
@@ -872,9 +926,10 @@ function openShop(){
         <div class="field" style="margin-top:10px"><label>PayPal, to pay for the whole cart at once <small>Olga's PayPal email, or her PayPal.me name</small></label><input type="text" id="ppay" value="${esc(sh.paypal||'')}" placeholder="e.g. paypal.me/olgarozin" autocomplete="off" spellcheck="false"><p class="hint" style="margin:4px 0 0">Empty: only a piece with its own PayPal link can be paid alone; the whole cart is sent to Olga on WhatsApp.</p></div>
         <p class="hint" style="margin-bottom:0">To hide one piece, press its eye below.</p></div></div>
       <div class="tool"><button class="btn blue" id="add">+ Add piece for sale</button><button class="btn blue" id="set" style="padding:11px 14px" aria-label="Store texts">${ICON.gear.replace('<svg','<svg width="20" height="20" fill="#fff"')}</button></div>
-      <div class="grid">${items.map(k=>{const p=C[k];return `<div class="gcard ${p.hidden?'hidden':''}" data-k="${k}"><div class="ph" style="${bg((p.images||[])[0])}">${(p.images||[]).length?'':'<span style="position:absolute;inset:0;display:grid;place-items:center;color:#8a909c;font-size:13px">No photo yet</span>'}</div>
+      <div class="grid">${items.map(k=>{const p=C[k];return `<div class="gcard ${p.hidden?'hidden':''}" data-k="${k}" data-q="${esc([p.title_he,p.title_ru,p.price].filter(Boolean).join(' '))}"><div class="ph" data-lbg="${esc(bg((p.images||[])[0]))}">${(p.images||[]).length?'':'<span style="position:absolute;inset:0;display:grid;place-items:center;color:#8a909c;font-size:13px">No photo yet</span>'}</div>
        <div class="nm">${esc(p.title_en||'New piece')}</div><div class="meta"><span class="status st-${p.status}">${({available:'Available',sold:'Sold',soon:'Coming soon'})[p.status]}</span> ${p.price?'₪'+p.price:''}</div>
        <div class="ic"><span></span><button data-a="hide">${p.hidden?ICON.eyeoff:ICON.eye}</button><button data-a="edit">${ICON.pen}</button><button data-a="del">${ICON.trash}</button></div></div>`}).join('')}</div>`;
+      finder(body,{key:'store',items:'.gcard',list:'.grid',sizes:1,def:'m',ph:'Search pieces by name or price'});
       $('#add',body).onclick=()=>editPiece(null,draw,true);
       $('#set',body).onclick=()=>formScreen('Store · texts','shop');
       body.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const k=b.dataset.sw;if(sh[k]===false)delete sh[k];else sh[k]=false;saved();draw()});
@@ -1183,6 +1238,7 @@ function messages(){if(LIVE&&!messages.loaded){messages.loaded=1;api('/messages?
      ${MSGS.map((m,i)=>`<div class="msg ${m.read?'':'unread'}"><div class="mh"><span><span class="kind k-${m.kind}">${({call:'Call me back',form:'Contact form',chat:'From the chat',cart:'Order'})[m.kind]}</span>${esc(m.when)}</span></div>
        <b>${esc(m.name)}</b> <span style="color:var(--sheet-mute);font-size:13px">${esc(m.contact)}</span><p>${esc(m.text)}</p>
        <div class="acts">${m.phone?`<button class="btn green" data-wa="${i}">WhatsApp</button><button class="btn ghost" data-call="${i}">Call</button>`:''}${m.email?`<button class="btn blue" data-mail="${i}">Reply by email</button>`:''}<button class="btn link" data-rd="${i}">${m.read?'Mark as unread':'Mark as read'}</button></div></div>`).join('')}`;
+     finder(body,{key:'messages',items:'.msg',at:'.msg',ph:'Search by name, phone, email or words'});
      body.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{const m=MSGS[+b.dataset.rd];m.read=!m.read;if(LIVE)api('/messages/read',{id:m.id,read:m.read});draw();drawTop();if(stack.length===1)draw0()});
      body.querySelectorAll('[data-wa],[data-call],[data-mail]').forEach(b=>b.onclick=()=>{const m=MSGS[+(b.dataset.wa||b.dataset.call||b.dataset.mail)];const num=(m.contact.match(/[\d+][\d\s\-]{6,}/)||[''])[0].replace(/\D/g,'').replace(/^0/,'972');const mail=(m.contact.match(/\S+@\S+/)||[''])[0];if(!LIVE)return toast('Opens WhatsApp / the phone / email with this person.');if(b.dataset.wa)open('https://wa.me/'+num,'_blank');else if(b.dataset.call)location.href='tel:+'+num;else location.href='mailto:'+mail});
     };draw();
@@ -1660,6 +1716,7 @@ function reviewsScreen(){
           <div class="ic"><button data-a="top" class="${r.featured?'on':''}" aria-label="Top">${ICON.star}</button><button data-a="hide" aria-label="Show or hide">${r.show?ICON.eye:ICON.eyeoff}</button><button data-a="edit" aria-label="Edit">${ICON.pen}</button><button data-a="del" aria-label="Delete">${ICON.trash}</button></div></div>`}).join('')||'<p class="hint">None yet. Add the first one, for example from a WhatsApp message a client sent: paste the words and add a screenshot.</p>'}</div></div></div>`;
       $('#rvc',body).onclick=()=>{navigator.clipboard.writeText(URL_).then(()=>toast('Link copied.'),()=>{$('#rvu',body).select()})};
       $('#rvq',body).onclick=()=>rvQR($('#rvqr',body),URL_);
+      finder(body,{key:'reviews',items:'.rvc',list:'#rvl',ph:'Search kind words by name or words'});
       $('#rvadd',body).onclick=()=>rvEdit(null,draw);
       $('#rvtx',body).onclick=()=>formScreen('Kind words · titles','testimonials');
       $('#rvsort',body).onclick=()=>{const d=rvDoc();d.items.sort((a,b)=>((RV_META[b.id]||{}).stars||0)-((RV_META[a.id]||{}).stars||0));saved('Ordered by stars.');draw()};
@@ -1796,6 +1853,7 @@ function visitors(){
 function versions(){if(LIVE)return liveVersions();mgr(T('Earlier versions'),body=>{
   body.innerHTML=`<div class="card"><h3>Every save is kept</h3><div class="in"><p class="hint" style="margin-top:0">Press <b>Bring back</b> to return the whole site to how it was right after that change. It becomes a new save, so you can always undo it again.</p>
   ${D.versions.map(v=>{const d=new Date(v.when);return `<div class="ver"><span class="when">${d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}<br>${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span><span class="what">${esc(v.what)}</span><button class="btn ghost" data-v>Bring back</button></div>`}).join('')}</div></div>`;
+  finder(body,{key:'versions',items:'.ver',at:'.ver',ph:'Search changes, e.g. gallery or a piece name'});
   body.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>confirmSheet('Bring back this version?','The site goes back to how it was after this change. Press Publish to put it live.','Bring back',()=>toast('Demo: in the real editor the site now looks like that version.')));
 })}
 
@@ -1949,6 +2007,7 @@ async function livePublish(){
 function liveVersions(){mgr(T('Earlier versions'),async body=>{body.innerHTML='<p class="hint">Loading…</p>';let list=[];try{list=await api('/history')}catch(e){body.innerHTML='<p>'+esc(e.message)+'</p>';return}
   body.innerHTML=`<div class="card"><h3>Every save is kept</h3><div class="in"><p class="hint" style="margin-top:0">Press <b>Bring back</b> to return all texts, pieces and pages to how they were right after that change. It becomes a new save, so you can undo it the same way. Then press Publish.</p>
   ${list.map((v,i)=>{const d=new Date(v.when);return `<div class="ver"><span class="when">${d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}<br>${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span><span class="what">${esc(v.what)}${v.by?`<br><small style="color:var(--sheet-mute)">${esc(v.by)}</small>`:''}</span>${i?`<button class="btn ghost" data-v="${v.sha}">Bring back</button>`:'<small style="color:var(--sheet-mute)">now</small>'}</div>`}).join('')}</div></div>`;
+  finder(body,{key:'versions',items:'.ver',at:'.ver',ph:'Search changes, e.g. gallery or a piece name'});
   body.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>confirmSheet('Bring back this version?','All texts, pieces and pages go back to how they were after this change. Press Publish afterwards to put it live.','Bring back',async()=>{await SAVING;try{await api('/restore',{sha:b.dataset.v});await load();toast('Brought back. Press Publish to put it live.');refresh()}catch(e){alertSheet('Could not bring it back',e.message)}}))})}
 /* ---------- the real website as the preview (built in the browser from the same layout as Publish) ---------- */
 const PV={slug:'home',lang:'en',hash:''},BLOB={};let pvTimer=0,pvEditing=false;
@@ -2167,8 +2226,9 @@ function filesScreen(){mgr('Files',async body=>{
     body.innerHTML=`<div class="tabs">${[['all','All'],['photo','Photos'],['video','Videos'],['unused','Not used']].map(([k,n])=>`<button class="${filter===k?'on':''}" data-f="${k}">${n}</button>`).join('')}</div>
      <div class="center" style="margin:10px 0 14px"><button class="btn blue" id="up">+ Upload photo</button> <button class="btn ghost" id="upv">+ Upload video</button></div>
      <p class="hint">${rows.length} files. Everything here is stored with the site. <b>Replace</b> swaps a file everywhere it is used.</p>
-     <div class="files">${rows.map(f=>{const u=usedIn(f.path),k=kind(f.path);return `<div class="fcard"><div class="fpic" ${k==='photo'?`style="${bg(f.path)}"`:''}>${k==='video'?'<span>▶</span>':''}</div><div class="fmeta"><b title="${esc(f.path)}">${esc(f.path.split('/').pop())}</b><small>${(f.size/1048576).toFixed(f.size>1048576?1:2)} MB · ${u.length?esc(u.slice(0,2).join(', '))+(u.length>2?' +'+(u.length-2):''):'<i>not used</i>'}</small>
+     <div class="files">${rows.map(f=>{const u=usedIn(f.path),k=kind(f.path);return `<div class="fcard"><div class="fpic" ${k==='photo'?`data-lbg="${esc(bg(f.path))}"`:''}>${k==='video'?'<span>▶</span>':''}</div><div class="fmeta"><b title="${esc(f.path)}">${esc(f.path.split('/').pop())}</b><small>${(f.size/1048576).toFixed(f.size>1048576?1:2)} MB · ${u.length?esc(u.slice(0,2).join(', '))+(u.length>2?' +'+(u.length-2):''):'<i>not used</i>'}</small>
        <div class="facts">${k==='video'?`<button data-play="${esc(f.path)}">Play</button><button data-hero="${esc(f.path)}">Use as banner video</button>`:''}${k==='photo'?`<button data-open="${esc(f.path)}">View</button>`:''}${k!=='other'?`<button data-rep="${esc(f.path)}">Replace</button>`:''}<button data-del="${esc(f.path)}" style="color:var(--red);border-color:#f1c4bf">Delete</button></div></div></div>`}).join('')}</div>`;
+    finder(body,{key:'files',items:'.fcard',list:'.files',sizes:1,def:'s',ph:'Search files by name or where used'});
     body.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;paint()});
     $('#up',body).onclick=()=>pick(p=>{const lib=C['content/library.json']=C['content/library.json']||{files:[]};lib.files.push(p);list.unshift({path:p,size:(UP[p]||'').length*.75});saved('Photo uploaded.');paint()});
     $('#upv',body).onclick=()=>pickVideo((url,check,name)=>{const p='images/media/'+name;BLOB[p]=url;const lib=C['content/library.json']=C['content/library.json']||{files:[]};if(!lib.files.includes(p))lib.files.push(p);list.unshift({path:p,size:(UP[p]||'').length*.75});saved('Video uploaded.');paint()});
