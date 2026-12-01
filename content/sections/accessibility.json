@@ -15,5 +15,6 @@
     "a11y_cursor": "Big cursor",
     "a11y_reset": "Reset",
     "a11y_statement": "Accessibility statement"
-  }
+  },
+  "away": true
 }
