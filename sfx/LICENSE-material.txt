@@ -1,0 +1,11 @@
+Editor interface sounds (tap1-3, pop, nav, chip, on, off, x, del, save, publish, err, note, hide, show, undo, redo)
+
+Sound files by Google, from the Material Design "Product sounds" set
+(https://material.io/design/sound/sound-resources.html),
+licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+Changes: converted to mono MP3, levels evened out, renamed.
+
+glass.mp3 (the website's cart "cling") is from Kenney, see LICENSE-kenney.txt (CC0).
+The window swooshes, the Back puff and the slider grains are made in the browser.
