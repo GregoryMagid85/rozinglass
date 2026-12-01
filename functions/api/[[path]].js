@@ -422,9 +422,23 @@ async function qaAdd(env, req, who) {
   const b = await req.json().catch(() => ({}));
   const n = { who, kind: ['bug', 'idea', 'like', 'dislike', 'check'].includes(b.kind) ? b.kind : 'idea', item: String(b.item || '').slice(0, 40), ok: b.ok === true ? true : b.ok === false ? false : null,
     text: String(b.text || '').slice(0, 2000), where: String(b.where || '').slice(0, 120), device: String(b.device || '').slice(0, 40), when: Date.now() };
-  if (!n.text && n.ok === null) throw new Error('Write a few words first.');
+  const files = (Array.isArray(b.files) ? b.files : []).slice(0, 5);
+  if (!n.text && n.ok === null && !files.length) throw new Error('Write a few words or add a file first.');
   const key = 'qa:' + (9e15 - n.when).toString(36) + Math.random().toString(36).slice(2, 6);
+  /* files the tester attached (screenshots, their own document): up to 5, each up to 8 MB, kept apart from the note */
+  n.files = [];
+  for (const [i, f] of files.entries()) {
+    const data = String(f.data || ''); if (!data || data.length > 11e6) continue;
+    const fk = 'qaf:' + key.slice(3) + ':' + i, name = String(f.name || 'file').replace(/[^\w.\- ()]/g, '_').slice(0, 80), type = /^[\w.+-]+\/[\w.+-]+$/.test(f.type || '') ? f.type : 'application/octet-stream';
+    await env.MSGS.put(fk, data, { expirationTtl: 60 * 60 * 24 * 365, metadata: { name, type } });
+    n.files.push({ k: fk, name, type, size: Math.round(data.length * 3 / 4) });
+  }
   await env.MSGS.put(key, JSON.stringify(n), { expirationTtl: 60 * 60 * 24 * 365 });
+  /* tell Gregory on Telegram (when it is set up) */
+  if (env.TELEGRAM_BOT && env.TELEGRAM_CHAT) {
+    const t = `🧪 QA note from ${who}${n.kind === 'check' ? (n.ok ? ' ✓' : ' ✗') : ' (' + n.kind + ')'}${n.where ? ' – ' + n.where : ''}:\n${n.text || ''}${n.files.length ? '\n📎 ' + n.files.length + ' file(s)' : ''}\nOpen: Settings → QA in the editor`;
+    try { await fetch('https://api.telegram.org/bot' + String(env.TELEGRAM_BOT).trim().replace(/^bot/, '') + '/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: String(env.TELEGRAM_CHAT).trim(), text: t.slice(0, 3500) }) }); } catch (e) {}
+  }
   return { ok: true };
 }
 async function qaList(env) {
@@ -468,7 +482,14 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === '/me') return json({ email: mail, name: nameOf(env, mail) });
     if (path === '/guests' && method === 'GET') return json(await guests(env));
     if (path === '/qa/notes' && method === 'GET') return json(await qaList(env));
-    if (path === '/qa/notes/remove' && method === 'POST') { const { id } = await request.json().catch(() => ({})); if (env.MSGS && /^qa:\w+$/.test(id || '')) await env.MSGS.delete(id); return json({ ok: true }); }
+    if (path === '/qa/file' && method === 'GET') {
+      const k = new URL(request.url).searchParams.get('k') || '';
+      if (!env.MSGS || !/^qaf:\w+:\d$/.test(k)) return json({ error: 'No such file.' }, 404);
+      const r = await env.MSGS.getWithMetadata(k); if (!r || !r.value) return json({ error: 'This file is no longer kept.' }, 404);
+      const bin = Uint8Array.from(atob(r.value), c => c.charCodeAt(0)), md = r.metadata || {};
+      return new Response(bin, { headers: { 'content-type': md.type || 'application/octet-stream', 'content-disposition': 'inline; filename="' + (md.name || 'file') + '"', 'cache-control': 'private, max-age=300', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox" } });
+    }
+    if (path === '/qa/notes/remove' && method === 'POST') { const { id } = await request.json().catch(() => ({})); if (env.MSGS && /^qa:\w+$/.test(id || '')) { await env.MSGS.delete(id); for (let i = 0; i < 5; i++) await env.MSGS.delete('qaf:' + id.slice(3) + ':' + i); } return json({ ok: true }); }
     if (path === '/guests' && method === 'POST') return json(await guestAdd(env, request, mail, new URL(request.url).origin));
     if (path === '/guests/remove' && method === 'POST') { const { id } = await request.json().catch(() => ({})); if (env.MSGS && /^[0-9a-f]{64}$/.test(id || '')) await env.MSGS.delete('gt:' + id); return json({ ok: true }); }
     if (path === '/content' && method === 'GET') return json(await readContent(Q));
