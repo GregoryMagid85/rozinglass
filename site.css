@@ -587,3 +587,6 @@ html[data-theme=dark] .theme-btn .tm-r { opacity: 0; transform: scale(.5) rotate
 @media (max-width: 420px) { [dir=rtl] .tray { right: auto; left: 74px; } }
 .bar { overflow-x: clip; }
 html, body { overflow-x: clip; }
+/* quick taps near the edge must not make the browser jump-zoom and slide the page (it happens most in a phone's "desktop site" mode);
+   pinch-to-zoom still works for anyone who needs bigger text */
+html { touch-action: manipulation; }
