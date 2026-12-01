@@ -1201,13 +1201,13 @@
  },
  "content/sections/top_banner.json|hero_title": {
   "en": "Hot Glass Art",
-  "he": "אמנות זכוכית לוהטת",
-  "ru": "Искусство Горячего Стекла"
+  "he": "זכוכית חמה",
+  "ru": "Горячее стекло"
  },
  "content/sections/top_banner.json|hero_vid_desc": {
   "en": "Olga Rozin at work in her glass studio, blowing and shaping hot glass at the bench.",
   "he": "אולגה רוזין בעבודה בסטודיו לזכוכית שלה, נושבת ומעצבת זכוכית חמה בספסל.",
-  "ru": "Ольга Розина за работой в своей стекольной мастерской, выдувает и формирует горячее стекло на верстаке."
+  "ru": "Ольга Розин за работой в своей стекольной мастерской, выдувает и формирует горячее стекло на верстаке."
  },
  "content/sections/top_banner.json|scroll": {
   "en": "Scroll down",
