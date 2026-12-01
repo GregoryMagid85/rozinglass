@@ -183,8 +183,9 @@ async function status(G) {
   } catch (e) { pending = -1; }
   const runs = await G('/actions/workflows/deploy.yml/runs?per_page=1');
   const r = runs.workflow_runs[0];
-  let head = null; try { head = (await G(`/git/ref/heads/${BRANCH}`)).object.sha; } catch (e) {}
-  return { pending, changes, head, run: r ? { id: r.id, status: r.status, conclusion: r.conclusion, started: r.run_started_at, updated: r.updated_at } : null };
+  let head = null, chead = null; try { head = (await G(`/git/ref/heads/${BRANCH}`)).object.sha; } catch (e) {}
+  try { chead = ((await G(`/commits?sha=${BRANCH}&path=content&per_page=1`))[0] || {}).sha || null; } catch (e) {}   /* the newest change to the site's content (not to its code) */
+  return { pending, changes, head, chead, run: r ? { id: r.id, status: r.status, conclusion: r.conclusion, started: r.run_started_at, updated: r.updated_at } : null };
 }
 
 /* ---------- messages from visitors (call-back, contact form, chat, cart) ---------- */

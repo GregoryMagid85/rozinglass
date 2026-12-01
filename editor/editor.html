@@ -190,6 +190,12 @@ html.guest :is(#h,#i,#pb,#kw,#m1,#m6,[data-m=problems],[data-m=reviews],[data-m=
 .qa-note{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;align-items:flex-start}.qa-note .k{font-size:18px;line-height:1.2}.qa-note .b{flex:1;min-width:0}.qa-note small{color:var(--sheet-mute)}
 .qa-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:4px 0 12px}.qa-sum div{background:var(--sheet-2,#f0f2f6);border-radius:10px;padding:10px;text-align:center}.qa-sum b{display:block;font-size:22px}.qa-sum span{font-size:12px;color:var(--sheet-mute)}
 .gl{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.gl .b{flex:1;min-width:0;overflow-wrap:anywhere}.gl small{color:var(--sheet-mute)}
+.updstack{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:35;width:min(520px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px}
+.updstack .updbar{position:static!important;transform:none!important;width:auto!important;left:auto!important;bottom:auto!important}
+.updbar.ub-qa{background:#4b22c9}.updbar.ub-pending{background:#1f5c3a}
+.qatag{display:inline-block;font-size:11.5px;font-weight:700;color:#fff;background:#6b3df0;border-radius:4px;padding:1px 6px;vertical-align:1px;white-space:nowrap}
+.publist li.fromqa{background:color-mix(in srgb,#6b3df0 9%,transparent)}
+.qawarn{margin:0;padding:10px 12px;background:color-mix(in srgb,#6b3df0 12%,transparent);border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}.qawarn label{display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600}.qawarn.shake{animation:shk .4s}@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .updbar{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:35;width:min(520px,calc(100vw - 24px));display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#1d2333;color:#fff;padding:12px 14px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px;line-height:1.4;animation:up .25s}
 .updbar>span{flex:1 1 220px}.updbar .btn{padding:8px 14px;font-size:14px}.updbar .btn.link{color:#c9d3e6}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1d2333;color:#fff;padding:12px 20px;border-radius:24px;z-index:60;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:up .2s}
@@ -2089,7 +2095,7 @@ function sync(msg){if(D.guest){propCapture(msg);return}SAVING=SAVING.then(async(
     setSt('Saving…')}
   let r;try{r=await api('/save',{files,uploads:ups,remove:rm,message:rm.length&&!Object.keys(files).length?'Deleted '+rm.map(x=>x.split('/').pop()).join(', '):describe(files,msg),base:HEAD})}
   catch(e){await new Promise(r=>setTimeout(r,1500));r=await api('/save',{files,uploads:ups,remove:rm,message:describe(files,msg),base:HEAD})}   // once more: the site may have published meanwhile
-  HEAD=r.head;for(const k in files){if(files[k]===null)delete SERVER[k];else SERVER[k]=sent[k]}for(const p in ups)delete UP[p];
+  HEAD=r.head;WATCH.mine=r.head;WATCH.chead=r.head;for(const k in files){if(files[k]===null)delete SERVER[k];else SERVER[k]=sent[k]}for(const p in ups)delete UP[p];
   /* a change made while this was being stored is stored right after it */
   if(Object.keys(C).some(k=>!k.endsWith('.published.json')&&SERVER[k]!==JSON.stringify(C[k])))sync();
   await refreshStatus();
@@ -2179,17 +2185,17 @@ async function livePublish(){
     api('/status').then(st=>{const el=$('#publist',s);if(!el)return;const ch=(st&&st.changes)||[];
       if(!ch.length){el.innerHTML='';return}
       const who=n=>/claude/i.test(n)?'Site update':n.split(' ')[0];
-      const n3=ch.filter(c=>impOf(c.what,c.by)===3).length;
-      el.innerHTML=`<div class="pl-h"><b>What goes live</b><span>${n3?`<b class="imp3t">${n3} important</b> · `:''}${ch.length}</span></div>${impLegend()}<ol>${ch.map(c=>{const d=c.when?new Date(c.when):null,im=impOf(c.what,c.by);return `<li class="i${im}"><span class="pl-w">${impDot(im)}${esc(c.what)}</span><span class="pl-m">${esc(who(c.by||''))}${d?' · '+d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''}</span></li>`}).join('')}</ol>`}).catch(()=>{const el=$('#publist',s);if(el)el.innerHTML=''});
+      const n3=ch.filter(c=>impOf(c.what,c.by)===3).length,qa=ch.filter(c=>/^From tester /i.test(c.what));
+      el.innerHTML=`<div class="pl-h"><b>What goes live</b><span>${n3?`<b class="imp3t">${n3} important</b> · `:''}${ch.length}</span></div>${qa.length?`<div class="qawarn"><b>🧪 ${qa.length} change${qa.length>1?'s come':' comes'} from QA testers.</b> Check ${qa.length>1?'them':'it'} in the Preview before publishing. Don't want ${qa.length>1?'them':'it'} live yet? Press <b>Not yet</b> and undo ${qa.length>1?'them':'it'} in Earlier versions.<label><input type="checkbox" id="qaok"> I checked the QA changes</label></div>`:''}${impLegend()}<ol>${ch.map(c=>{const d=c.when?new Date(c.when):null,im=impOf(c.what,c.by);return `<li class="i${im} ${/^From tester /i.test(c.what)?'fromqa':''}"><span class="pl-w">${impDot(im)}${/^From tester /i.test(c.what)?'<span class="qatag">🧪 From QA – review</span> ':''}${esc(c.what.replace(/^From tester /i,''))}</span><span class="pl-m">${esc(who(c.by||''))}${d?' · '+d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''}</span></li>`}).join('')}</ol>`}).catch(()=>{const el=$('#publist',s);if(el)el.innerHTML=''});
     $('[data-c]',s).onclick=close;
-    $('[data-y]',s).onclick=()=>{close();pubSheet();pubStart()};
+    $('[data-y]',s).onclick=()=>{const q=$('#qaok',s);if(q&&!q.checked){q.closest('.qawarn').classList.add('shake');SFX.play('err');setTimeout(()=>q.closest('.qawarn').classList.remove('shake'),500);return}close();pubSheet();pubStart()};
   });
 }
 function liveVersions(){mgr(T('Earlier versions'),async body=>{body.innerHTML='<p class="hint">Loading…</p>';let list=[];try{list=await api('/history')}catch(e){body.innerHTML='<p>'+esc(e.message)+'</p>';return}
   const dt=w=>{const d=new Date(w);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
   let firstContent=list.findIndex(v=>v.kind!=='site');
   body.innerHTML=`<div class="card"><h3>Every change is kept</h3><div class="in">${impLegend()}<p class="hint" style="margin-top:0">Newest first – like a list of commits. <b>Bring back</b> returns all texts, pieces and pages to how they were right after that change (it becomes a new save, so it can be undone the same way; then press Publish). <span class="vtag">Site update</span> lines are changes to how the site and editor work – they are listed so you can read them; ask Gregory or Claude to undo one.</p>
-  ${list.map((v,i)=>`${v.publishedAt?`<div class="vpub">✓ Published ${dt(v.publishedAt)} – everything below this line is on the site</div>`:''}<div class="ver ${v.kind==='site'?'is-site':''}" data-q="${esc(v.more||'')}"><span class="when">${dt(v.when).replace(/ (?=\d\d:)/,'<br>')}</span><span class="what">${impDot(impOf(v.what,v.by))}${esc(v.what)}<br><small style="color:var(--sheet-mute)">${v.kind==='site'?'<span class="vtag">Site update</span> ':''}${v.by&&v.kind!=='site'?esc(v.by)+' · ':''}${v.live?'live':'<b class="vwait">waiting for Publish</b>'}</small>${v.more?`<details class="vmore"><summary>More</summary><div>${esc(v.more).replace(/\n/g,'<br>')}</div></details>`:''}</span>${v.kind==='site'?'':i===firstContent?'<small style="color:var(--sheet-mute)">now</small>':`<button class="btn ghost" data-v="${v.sha}">Bring back</button>`}</div>`).join('')}</div></div>`;
+  ${list.map((v,i)=>`${v.publishedAt?`<div class="vpub">✓ Published ${dt(v.publishedAt)} – everything below this line is on the site</div>`:''}<div class="ver ${v.kind==='site'?'is-site':''}" data-q="${esc(v.more||'')}"><span class="when">${dt(v.when).replace(/ (?=\d\d:)/,'<br>')}</span><span class="what">${impDot(impOf(v.what,v.by))}${/^From tester /i.test(v.what)?'<span class="qatag">🧪 From QA</span> ':''}${esc(v.what.replace(/^From tester /i,''))}<br><small style="color:var(--sheet-mute)">${v.kind==='site'?'<span class="vtag">Site update</span> ':''}${v.by&&v.kind!=='site'?esc(v.by)+' · ':''}${v.live?'live':'<b class="vwait">waiting for Publish</b>'}</small>${v.more?`<details class="vmore"><summary>More</summary><div>${esc(v.more).replace(/\n/g,'<br>')}</div></details>`:''}</span>${v.kind==='site'?'':i===firstContent?'<small style="color:var(--sheet-mute)">now</small>':`<button class="btn ghost" data-v="${v.sha}">Bring back</button>`}</div>`).join('')}</div></div>`;
   finder(body,{key:'versions',items:'.ver',at:'.ver',ph:'Search changes, e.g. gallery or a piece name'});
   body.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>confirmSheet('Bring back this version?','All texts, pieces and pages go back to how they were after this change. Press Publish afterwards to put it live.','Bring back',async()=>{await SAVING;try{await api('/restore',{sha:b.dataset.v});await load();toast('Brought back. Press Publish to put it live.');refresh()}catch(e){alertSheet('Could not bring it back',e.message)}}))})}
 /* ---------- the real website as the preview (built in the browser from the same layout as Publish) ---------- */
@@ -2440,39 +2446,42 @@ let EDV='';const edHash=t=>{let h=0;for(let i=0;i<t.length;i+=7)h=(h*31+t.charCo
 function edVersion(){return fetch(location.pathname,{cache:'no-store',credentials:'same-origin'}).then(r=>r.ok?r.text():'').then(edHash).catch(()=>'')}
 /* ---------- while you work: notice what happens elsewhere (another device, Gregory, Claude) and offer to update, never losing what you are doing ---------- */
 const WATCH={head:0,miss:0,run:false,bar:null,why:''};
-function updBar(why,text,btn){if(WATCH.bar&&WATCH.why===why)return;updBarHide();WATCH.why=why;const b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');
-  b.innerHTML=`<span>${text}</span>${btn?`<button class="btn green" data-u>${btn}</button>`:''}<button class="btn link" data-l>Later</button>`;document.body.append(b);WATCH.bar=b;
-  $('[data-l]',b).onclick=()=>{updBarHide();WATCH.later=why==='content'?WATCH.lastHead:why};
-  const u=$('[data-u]',b);if(u&&why==='pending')u.onclick=()=>{updBarHide();livePublish()};else if(u)u.onclick=async()=>{if(document.querySelector('.mgr[data-dirty],.veil[data-dirty]')){$('span',b).innerHTML='<b>First press Save</b> (or close) where you are editing, then Update – so nothing you typed is lost.';SFX.play('note');return}
+function updBar(why,text,btn){WATCH.bars=WATCH.bars||{};if(WATCH.bars[why])WATCH.bars[why].remove();let st=document.querySelector('.updstack');if(!st){st=document.createElement('div');st.className='updstack';document.body.append(st)}
+  WATCH.why=why;const b=document.createElement('div');b.className='updbar ub-'+why;b.dataset.why=why;b.setAttribute('role','status');
+  b.innerHTML=`<span>${text}</span>${btn?`<button class="btn green" data-u>${btn}</button>`:''}<button class="btn link" data-l>Later</button>`;st.append(b);WATCH.bars[why]=b;WATCH.bar=b;
+  $('[data-l]',b).onclick=()=>{updBarHide(why);WATCH.later=why==='content'?WATCH.lastHead:why};
+  const u=$('[data-u]',b);if(u&&why==='pending')u.onclick=()=>{updBarHide('pending');livePublish()};else if(u)u.onclick=async()=>{if(document.querySelector('.mgr[data-dirty],.veil[data-dirty]')){$('span',b).innerHTML='<b>First press Save</b> (or close) where you are editing, then Update – so nothing you typed is lost.';SFX.play('note');return}
     if(why==='editor')return location.reload();
-    try{u.disabled=true;await SAVING;await load();refresh();updBarHide();toast('Updated – you now see the newest version.');refreshStatus()}catch(e){u.disabled=false;toast('Could not update: '+e.message)}}}
-function updBarHide(){if(WATCH.bar)WATCH.bar.remove();WATCH.bar=null;WATCH.why=''}
+    try{u.disabled=true;await SAVING;await load();WATCH.chead=WATCH.lastC||WATCH.chead;refresh();updBarHide(why);toast('Updated – you now see the newest version.');refreshStatus()}catch(e){u.disabled=false;toast('Could not update: '+e.message)}}}
+function updBarHide(why){WATCH.bars=WATCH.bars||{};const ks=why?[why]:Object.keys(WATCH.bars);ks.forEach(k=>{if(WATCH.bars[k])WATCH.bars[k].remove();delete WATCH.bars[k]});const left=Object.keys(WATCH.bars);WATCH.why=left[left.length-1]||'';WATCH.bar=WATCH.bars[WATCH.why]||null}
+const hasBar=k=>!!(WATCH.bars&&WATCH.bars[k]);
 /* reminder: saved changes waiting for Publish – when the editor opens, and one quiet minute after the last save */
 let PEND_T=0,PEND_SHOWN=0;
-function pendNudge(){if(WATCH.why==='pending')updBarHide();if(!pending||PUB.on||WATCH.bar||document.querySelector('.tour-card'))return;
-  updBar('pending',`<b>${pending} saved change${pending>1?'s are':' is'} waiting to go live.</b> Only you see ${pending>1?'them':'it'} until you Publish.`,'Publish now');PEND_SHOWN=pending}
-function pendLater(){clearTimeout(PEND_T);if(WATCH.why==='pending')updBarHide();PEND_T=setTimeout(async()=>{if(LIVE&&!D.guest){await SAVING;await refreshStatus()}if(!pending)return;if(!document.querySelector('.mgr[data-dirty],.veil'))pendNudge();else pendLater()},60e3)}   /* one quiet minute after the last save */
+function pendNudge(){updBarHide('pending');if(!pending||PUB.on||document.querySelector('.tour-card'))return;
+  updBar('pending',`<b>${pending} saved change${pending>1?'s are':' is'} waiting to go live.</b> Only you see ${pending>1?'them':'it'} until you Publish.${WATCH.qaPend?` <span class="qatag">🧪 ${WATCH.qaPend} from QA – review first</span>`:''}`,'Review &amp; Publish');PEND_SHOWN=pending}
+function pendLater(){clearTimeout(PEND_T);updBarHide('pending');PEND_T=setTimeout(async()=>{if(LIVE&&!D.guest){await SAVING;await refreshStatus()}if(!pending)return;if(!document.querySelector('.mgr[data-dirty],.veil'))pendNudge();else pendLater()},60e3)}   /* one quiet minute after the last save */
 async function qaOnline(){if(D.guest||!LIVE)return;try{const gs=await api('/guests');const on=(Array.isArray(gs)?gs:[]).filter(g=>g.seen&&Date.now()-g.seen<150e3);let c=document.querySelector('.onchip');
   if(!on.length){if(c)c.remove();return}if(!c){c=document.createElement('button');c.className='onchip';c.onclick=qaOwner;document.body.append(c)}
   c.innerHTML=`<span class="onl"></span>${on.length} tester${on.length>1?'s':''} using the editor`;c.title=on.map(g=>g.email+(g.where?' – '+g.where:'')).join('\n')}catch(e){}}
 async function qaNews(){if(D.guest||!LIVE)return;try{const gsx=await api('/guests').catch(()=>[]);const asks=(Array.isArray(gsx)?gsx:[]).filter(g=>g.ask);
-  if(asks.length&&!WATCH.bar){updBar('qa',`<b>⏳ ${asks.map(g=>esc(g.email.split('@')[0])).join(', ')} ${asks.length>1?'ask':'asks'} for more tester time.</b>`,'Decide');const u=WATCH.bar&&WATCH.bar.querySelector('[data-u]');if(u)u.onclick=()=>{updBarHide();qaOwner()};return}
+  if(asks.length&&!hasBar('qa')){updBar('qa',`<b>⏳ ${asks.map(g=>esc(g.email.split('@')[0])).join(', ')} ${asks.length>1?'ask':'asks'} for more tester time.</b>`,'Decide');const u=hasBar('qa')&&WATCH.bars.qa.querySelector('[data-u]');if(u)u.onclick=()=>{updBarHide('qa');qaOwner()};return}
   const prs=await api('/qa/proposals').catch(()=>[]);const wait=(Array.isArray(prs)?prs:[]).filter(p=>p.state==='waiting');
-  if(wait.length&&!WATCH.bar){const cr=wait.filter(p=>p.critical).length;updBar('qa',`<b>${cr?'🚨 ':'🧪 '}${wait.length} proposal${wait.length>1?'s':''} from testers waiting</b>${cr?` – <span style="color:#ff8a80">${cr} critical</span>`:''}. Nothing is live until you apply and Publish.`,'Review');const u=WATCH.bar&&WATCH.bar.querySelector('[data-u]');if(u)u.onclick=()=>{updBarHide();qaOwner()};return}
+  if(wait.length&&!hasBar('qa')){const cr=wait.filter(p=>p.critical).length;updBar('qa',`<b>${cr?'🚨 ':'🧪 '}${wait.length} proposal${wait.length>1?'s':''} from testers waiting</b>${cr?` – <span style="color:#ff8a80">${cr} critical</span>`:''}. Nothing is live until you apply and Publish.`,'Review');const u=hasBar('qa')&&WATCH.bars.qa.querySelector('[data-u]');if(u)u.onclick=()=>{updBarHide('qa');qaOwner()};return}
   const ns=await api('/qa/notes');let seen=0;try{seen=+localStorage.getItem('rge-qa-seen')||0}catch(e){}
-  const nw=(Array.isArray(ns)?ns:[]).filter(n=>n.when>seen);if(!nw.length||WATCH.bar)return;const bugs=nw.filter(n=>n.kind==='bug'||n.ok===false).length;
+  const nw=(Array.isArray(ns)?ns:[]).filter(n=>n.when>seen);if(!nw.length||hasBar('qa'))return;const bugs=nw.filter(n=>n.kind==='bug'||n.ok===false).length;
   updBar('qa',`<b>🧪 ${nw.length} new note${nw.length>1?'s':''} from testers</b>${bugs?` – <span style="color:#ff8a80">${bugs} problem${bugs>1?'s':''}</span>`:''}.`,'Open QA');
-  const u=WATCH.bar&&WATCH.bar.querySelector('[data-u]');if(u)u.onclick=()=>{updBarHide();qaOwner()}}catch(e){}}
+  const u=hasBar('qa')&&WATCH.bars.qa.querySelector('[data-u]');if(u)u.onclick=()=>{updBarHide('qa');qaOwner()}}catch(e){}}
 async function watchTick(){if(!LIVE||document.hidden||PUB.on)return;
   try{await SAVING;const st=await api('/status');await SAVING;if(!st)return;
-    pending=Math.max(0,st.pending);updPub();
+    pending=Math.max(0,st.pending);WATCH.qaPend=(st.changes||[]).filter(c=>/^From tester /i.test(c.what)).length;updPub();
     const run=st.run,running=run&&run.status!=='completed';
     if(running&&!WATCH.run&&WATCH.later!=='pub')updBar('pub','A Publish is running right now (started from another place). You can keep working; nothing you do is lost.');
-    if(!running&&WATCH.run){if(WATCH.why==='pub')updBarHide();const v=await edVersion();if(v&&EDV&&v!==EDV&&WATCH.later!=='editor'){updBar('editor','That Publish brought a newer editor. Update when you are ready – finish and save what you are doing first.','Update the editor');return}}
+    if(!running&&WATCH.run){updBarHide('pub');const v=await edVersion();if(v&&EDV&&v!==EDV&&WATCH.later!=='editor'){updBar('editor','That Publish brought a newer editor. Update when you are ready – finish and save what you are doing first.','Update the editor');return}}
     WATCH.run=!!running;
     /* someone else saved (another device, Gregory, Claude): offer their newer version */
-    WATCH.lastHead=st.head;if(st.head&&HEAD&&st.head!==HEAD){if(++WATCH.miss>=2&&WATCH.later!==st.head){const who=(st.changes&&st.changes[0]&&st.changes[0].by)||'';updBar('content',st.pending?`Newer changes were saved from another place${who?' ('+esc(/claude/i.test(who)?'a site update':who.split(' ')[0])+')':''}. Update to see them – your open work stays until you choose.`:'The Hebrew and Russian texts from the last Publish are ready. Update to see them – your open work stays until you choose.','Update');WATCH.later=null}}
-    else{WATCH.miss=0;if(WATCH.why==='content')updBarHide()}
+    WATCH.lastHead=st.head;WATCH.lastC=st.chead;if(st.chead&&!WATCH.chead)WATCH.chead=st.chead;
+    if(st.chead&&WATCH.chead&&st.chead!==WATCH.chead&&st.chead!==WATCH.mine){if(++WATCH.miss>=2&&WATCH.later!==st.head){const who=(st.changes&&st.changes[0]&&st.changes[0].by)||'';updBar('content',st.pending?`Newer changes were saved from another place${who?' ('+esc(/claude/i.test(who)?'a site update':who.split(' ')[0])+')':''}. Update to see them – your open work stays until you choose.`:'The Hebrew and Russian texts from the last Publish are ready. Update to see them – your open work stays until you choose.','Update');WATCH.later=null}}
+    else{WATCH.miss=0;updBarHide('content')}
   }catch(e){}}
 /* ---------- Guided tour (first-time walk-through). Opens by itself the first time on each device; any time again from
    Settings → Guided tour, Settings ▾ → Guided tour (computer) or ☰ → Guided tour (phone). ---------- */
@@ -2587,7 +2596,7 @@ function qaOwner(){mgr('QA – testers & notes',async body=>{
     body.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>confirmSheet('Remove this tester now?','Their link stops working right away.','Remove',async()=>{await api('/guests/remove',{id:b.dataset.rm});draw()}));
     body.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await api('/qa/notes/remove',{id:b.dataset.del});b.closest('.qa-note').remove()});
     finder(body,{key:'qanotes',items:'.qa-note',at:'.qa-note',ph:'Search notes'});
-    try{localStorage.setItem('rge-qa-seen',String(Math.max(0,...ns.map(n=>n.when||0))))}catch(e){}if(WATCH.why==='qa')updBarHide()};
+    try{localStorage.setItem('rge-qa-seen',String(Math.max(0,...ns.map(n=>n.when||0))))}catch(e){}updBarHide('qa')};
   draw()})}
 function askMoreTime(){sheet(`<h3>Ask for more time ⏳</h3><p class="hint" style="margin-top:-4px">Your link works until <b>${new Date(D.guest.until).toLocaleString('en-GB',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b>. Gregory decides.</p>
   <div class="qa-kinds">${[1,2,3,7].map(d=>`<button data-d="${d}" class="${d===1?'on':''}">${d} day${d>1?'s':''}</button>`).join('')}</div>
@@ -2652,7 +2661,7 @@ function propReview(p){return p.commits.map(c=>{const ch=c.changes.map(x=>{const
 function propOwner(body){const box=document.createElement('div');box.className='card';const at=body.querySelector('.card:nth-of-type(2)');at?at.before(box):body.append(box);
   const draw=async()=>{let ps=[];
     /* compare against the newest saved version of the site */
-    try{const st=await api('/status');if(st&&st.head&&HEAD&&st.head!==HEAD&&!document.querySelector('.mgr[data-dirty],.veil[data-dirty]')){await load()}}catch(e){}
+    try{const st=await api('/status');if(st&&st.chead&&WATCH.chead&&st.chead!==WATCH.chead&&!document.querySelector('.mgr[data-dirty],.veil[data-dirty]')){await load();WATCH.chead=st.chead}}catch(e){}
     try{ps=await api('/qa/proposals')}catch(e){}if(!Array.isArray(ps))ps=[];ps.sort((a,b)=>(b.state==='waiting')-(a.state==='waiting')||(b.critical-a.critical)||(b.when-a.when));
     box.innerHTML=`<h3>Proposals from testers <small style="font-weight:400">(like pull requests)</small></h3><div class="in">${ps.length?`<p class="hint" style="margin-top:0">Each proposal is checked against the site <b>as it is now</b>, with your own saved changes:
       <span class="rv rv-ok">✓ ready</span> nothing changed there since the tester looked · <span class="rv rv-same">= already done</span> it is already like that · <span class="rv rv-conflict">⚠ conflict</span> you changed the same place.
@@ -2718,7 +2727,7 @@ function guestStop(name){alertSheet('Not open in the tester view',`This would op
    (with Gregory's and Olga's latest changes) and puts the tester's own sandbox changes back on top */
 let G_ACT=Date.now();
 async function guestFresh(force){if(!D.guest||document.querySelector('.mgr[data-dirty],.veil[data-dirty]'))return;if(!force&&Date.now()-G_ACT<5*60e3)return;
-  try{const st=await api('/status');if(!st||!st.head||st.head===HEAD)return;
+  try{const st=await api('/status');if(!st||!st.chead||st.chead===WATCH.gchead)return;const first=!WATCH.gchead;WATCH.gchead=st.chead;if(first)return;
     const keep=document.querySelectorAll('.mgr').length;await load();propLoad();try{if(!keep)refresh();else pvTry()}catch(e){}
     toast('Updated to the newest version of the site'+(PROP.length?' – your sandbox changes are kept':'')+' ✓')}catch(e){}}
 function guestStart(){document.documentElement.classList.add('guest');
