@@ -12,7 +12,7 @@
     "accent_dark": "images/media/swatches/palette/gold--b08d3c.png"
   },
   "translation": {
-    "automatic": true
+    "automatic": false
   },
   "launch": {
     "visible_to_search_engines": true
