@@ -239,7 +239,7 @@ function showVideo(which) {
 }
 function langNote() {
   const limit = VB ? 'This tester has ' + Math.max(0, VB.left) + ' seconds of voice time left at the start of this exchange. The timer shown in the interface is the up-to-date source.' : 'Voice availability can be limited.';
-  return 'The visitor\'s chosen language is ' + t.name + '. Answer in ' + t.name + ' unless they write in another language. ' + limit + ' Never say the voice chat is unlimited. Tell the visitor they can switch to written chat.';
+  return 'The visitor\'s chosen language is ' + t.name + '. Answer in ' + t.name + ' unless they write in another language. ' + limit + ' Never say the voice chat is unlimited. Tell the visitor they can switch to written chat. IMPORTANT: do not guess the visitor\'s gender, age, surname, or form of address from their voice, name, language, or anything else. Until the visitor explicitly tells you their preferred name or form of address, use gender-neutral greetings and wording. Do not use gendered Hebrew or Russian forms for the visitor. Olga is a woman, so use feminine grammar only when referring to Olga or to yourself as Olga\'s female assistant.';
 }
 
 async function lib() { if (!Conversation) Conversation = (await import(SDK)).Conversation; return Conversation; }
