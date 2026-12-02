@@ -242,6 +242,7 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
   grid.style.setProperty('--gallery-gap', (Number.isFinite(+C.gallery_gap) ? +C.gallery_gap : 20) + 'px');
   grid.style.setProperty('--gallery-inset', (Number.isFinite(+C.gallery_inset) ? +C.gallery_inset : 8) + 'px');
   grid.style.setProperty('--gallery-outline', C.gallery_outline ? '1px solid var(--line)' : 'none');
+  grid.style.setProperty('--gallery-outline-dark', C.gallery_outline ? '1px solid ' + (C.gallery_outline_color || '#d9a441') : 'none');
   grid.style.setProperty('--gallery-zoom', C.gallery_zoom === false ? '1' : '1.04');
   grid.classList.toggle('gallery-no-zoom', C.gallery_zoom === false);
   function photos(g, cls, extra) {
