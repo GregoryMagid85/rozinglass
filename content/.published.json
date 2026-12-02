@@ -445,9 +445,9 @@
   "ru": "Хотите работу Ольги?"
  },
  "content/sections/chat_assistant.json|ch_ex_voice": {
-  "en": "Talk with Olga's voice",
-  "he": "לדבר בקול של אולגה",
-  "ru": "Поговорить голосом Ольги"
+  "en": "Talk with Olga",
+  "he": "לדבר עם אולגה",
+  "ru": "Поговорить с Ольгой"
  },
  "content/sections/chat_assistant.json|ch_hi": {
   "en": "Hi, welcome to Rozin Glass! Ask me anything, in any language, or tap a question:",
