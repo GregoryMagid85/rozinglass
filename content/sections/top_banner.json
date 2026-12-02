@@ -19,5 +19,7 @@
     "op": 0.25,
     "on": true
   },
-  "name_line": false
+  "name_line": false,
+  "glass": 0.78,
+  "vignette": 0.62
 }
