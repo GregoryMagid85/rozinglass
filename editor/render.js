@@ -213,7 +213,8 @@
     if (hst) tpl = tpl.replace('<section class="hero" style="', function () { return '<section class="hero" style="' + hst; });
     var hv = Math.max(0, Math.min(1, parseFloat(tb.vignette == null ? .35 : tb.vignette) || 0)), hc = Math.max(.5, Math.min(1.5, (parseFloat(tb.contrast == null ? .5 : tb.contrast) || 0) + .5)), hvc = /^#[0-9a-fA-F]{6}$/.test(String(tb.vignette_color || '')) ? String(tb.vignette_color) : '#000000';
     var hg = Math.max(0, Math.min(1, parseFloat(tb.glass == null ? 0 : tb.glass) || 0));
-    tpl = tpl.replace('<section class="hero" style="', function () { return '<section class="hero" data-hero-fx style="--hero-vignette:' + hv + ';--hero-vignette-color:' + hvc + ';--hero-contrast:' + hc + ';--hero-glass:' + hg + ';--hero-image:url(' + e(heroImg) + ');background-image:none;'; });
+    var hl = Math.max(0, Math.min(1, parseFloat(tb.liquid == null ? 0 : tb.liquid) || 0));
+    tpl = tpl.replace('<section class="hero" style="', function () { return '<section class="hero" data-hero-fx' + (hl > 0 ? ' data-hero-liquid' : '') + ' style="--hero-vignette:' + hv + ';--hero-vignette-color:' + hvc + ';--hero-contrast:' + hc + ';--hero-glass:' + hg + ';--hero-liquid:' + hl + ';--hero-image:url(' + e(heroImg) + ');background-image:none;'; });
     /* a logo over every banner video */
     var wm = tb.wm || {};
     if (wm.on) {
