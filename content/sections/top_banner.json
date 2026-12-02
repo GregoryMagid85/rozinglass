@@ -20,8 +20,8 @@
     "on": true
   },
   "name_line": false,
-  "glass": 0.5,
-  "vignette": 0.7,
-  "contrast": 0.52,
+  "glass": 0.15,
+  "vignette": 1,
+  "contrast": 1,
   "liquid": 1
 }
