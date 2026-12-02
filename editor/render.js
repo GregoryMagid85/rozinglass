@@ -114,7 +114,7 @@
     tb = JSON.parse(JSON.stringify(tb)); tb.video = vres(tb.video);
     S.design.hero_image = tb.photo; S.design.hero_video = tb.video && (String(tb.video).indexOf('http') === 0 || String(tb.video_check || '').indexOf('⚠') !== 0) ? tb.video : null;
     S.design.statement_image = vres((SEC.artist_statement || {}).photo) || null;
-    S.gallery = { first_count: (SEC.gallery || {}).first_count, carousel_seconds: (SEC.gallery || {}).carousel_seconds, new_badges: (SEC.gallery || {}).new_badges };
+    S.gallery = { first_count: (SEC.gallery || {}).first_count, carousel_seconds: (SEC.gallery || {}).carousel_seconds, new_badges: (SEC.gallery || {}).new_badges, gap: (SEC.gallery || {}).gap, inset: (SEC.gallery || {}).inset, outline: (SEC.gallery || {}).outline, zoom: (SEC.gallery || {}).zoom };
     function num(v) { return typeof v === 'number' ? v : 999; }
     function coll(folder) {
       var items = [];
@@ -179,8 +179,8 @@
     var c = S.contact;
     var data = { phone: c.phone, whatsapp: String(c.whatsapp || '').replace(/\D/g, ''), email: String(c.email || '').split('@'),
       instagram: c.instagram, facebook: c.facebook, youtube: c.youtube,
-      first_count: parseInt(S.gallery.first_count, 10) || 8, new_badges: S.gallery.new_badges !== false, carousel_seconds: parseFloat(S.gallery.carousel_seconds) || 4.2,
-      gallery: gallery, products: products, reviews: reviews, sfx: (S.sounds || {}).site === false ? 0 : 1, a11y: Object.assign({ show: (SEC.accessibility || {}).show !== false, side: (SEC.accessibility || {}).side === 'right' ? 'right' : 'left', pos: (SEC.accessibility || {}).pos === 'middle' ? 'middle' : 'corner' }, (SEC.accessibility || {}).away === true ? { away: 1 } : {}), video: vres((SEC.chat_assistant || {}).video), videos: { hero: vlist('hero'), chat: vlist('chat') }, shop_ui: shop_ui, chat_ui: { icon: String((S.chat || {}).voice_icon || 'wave'), color: String((S.chat || {}).icon_color || 'theme') } };
+      first_count: parseInt(S.gallery.first_count, 10) || 8, new_badges: S.gallery.new_badges !== false, carousel_seconds: parseFloat(S.gallery.carousel_seconds) || 4.2, gallery_gap: Number.isFinite(+S.gallery.gap) ? +S.gallery.gap : 20, gallery_inset: Number.isFinite(+S.gallery.inset) ? +S.gallery.inset : 8, gallery_outline: S.gallery.outline === true, gallery_zoom: S.gallery.zoom !== false,
+      gallery: gallery, products: products, reviews: reviews, sfx: (S.sounds || {}).site === false ? 0 : 1, cling_volume: Math.max(0, Math.min(1, Number.isFinite(+(S.sounds || {}).cling_volume) ? +(S.sounds || {}).cling_volume : .45)), a11y: Object.assign({ show: (SEC.accessibility || {}).show !== false, side: (SEC.accessibility || {}).side === 'right' ? 'right' : 'left', pos: (SEC.accessibility || {}).pos === 'middle' ? 'middle' : 'corner' }, (SEC.accessibility || {}).away === true ? { away: 1 } : {}), video: vres((SEC.chat_assistant || {}).video), videos: { hero: vlist('hero'), chat: vlist('chat') }, shop_ui: shop_ui, chat_ui: { icon: String((S.chat || {}).voice_icon || 'wave'), color: String((S.chat || {}).icon_color || 'theme') } };
     data.posters = {};   // made at Publish (tools/posters.py): the preview shows the banner photo
     if (/^\/?images\/media\//.test(data.video)) media(data.video);
     ['hero', 'chat'].forEach(function (k) { data.videos[k].items.forEach(function (i) { if (/^\/?(images\/)?media\//.test(i.s)) i.s = media(i.s); }); });

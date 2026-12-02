@@ -239,6 +239,11 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
 
   /* ---------- gallery: 8 pieces first, the rest on request ---------- */
   var grid = $('#grid'), moreBtn = $('#grid-more'), filter = 'all', expanded = false, FIRST = C.first_count || 8;
+  grid.style.setProperty('--gallery-gap', (Number.isFinite(+C.gallery_gap) ? +C.gallery_gap : 20) + 'px');
+  grid.style.setProperty('--gallery-inset', (Number.isFinite(+C.gallery_inset) ? +C.gallery_inset : 8) + 'px');
+  grid.style.setProperty('--gallery-outline', C.gallery_outline ? '1px solid var(--line)' : 'none');
+  grid.style.setProperty('--gallery-zoom', C.gallery_zoom === false ? '1' : '1.04');
+  grid.classList.toggle('gallery-no-zoom', C.gallery_zoom === false);
   function photos(g, cls, extra) {
     if (g.images.length < 2) return '<img' + extra + ' src="images/' + g.images[0] + '-sm.jpg">';
     return '<span class="ph-stack">' + g.images.map(function (n, j) { return '<img class="ph' + (j ? '' : ' first') + '"' + (j ? ' alt="" loading="lazy"' : extra) + ' src="images/' + n + '-sm.jpg" draggable="false">'; }).join('') + '</span>';
@@ -444,8 +449,8 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
     try { lbFrame.setPointerCapture(e.pointerId); } catch (err) {}
     if (btnZoom) { P.pan = true; return; }
     if (!REDUCED) {
-      /* the photo starts growing under the finger at once, then glides on into the full zoom */
-      zoomTo(P.x, P.y); lbImg.classList.add('pressing'); lbImg.style.transform = 'scale(1.12)';
+      /* Keep the image still during the hold, then make one smooth transition to the full zoom. */
+      zoomTo(P.x, P.y); lbImg.classList.add('pressing'); lbImg.style.transform = 'scale(1)';
       P.timer = setTimeout(function () {
         if (!P || P.moved) return;
         P.zoom = true; zb.classList.remove('talk'); ls('rg-zoom-hint', '9'); lbImg.classList.remove('pressing'); zoomTo(P.x, P.y); setZoomed(true);
@@ -616,7 +621,7 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
      switched off in the editor: Settings > Sounds) */
   function cling() {
     if (!window.RG || window.RG.sfx === 0) return;
-    try { var a = cling.a || (cling.a = new Audio((document.querySelector('base') ? '' : '/') + 'sfx/glass.mp3')); a.volume = 0.45; a.currentTime = 0; var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    try { var a = cling.a || (cling.a = new Audio((document.querySelector('base') ? '' : '/') + 'sfx/glass.mp3')); a.volume = Math.max(0, Math.min(1, Number(C.cling_volume == null ? .45 : C.cling_volume))); a.currentTime = 0; var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
   }
   window.rgCling = cling;
 

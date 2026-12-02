@@ -79,7 +79,8 @@ def vlist(k):
             'mo': 1 if L.get('main_off') else 0, 'pl': 1 if L.get('playlist') else 0, 'snd': 0 if L.get('sound') is False else 1}
 S['design'].update(hero_image=_tb.get('photo'), hero_video=_tb.get('video') if (_tb.get('video') and (str(_tb['video']).startswith('http') or not str(_tb.get('video_check', '')).startswith('⚠'))) else None, statement_image=vres(SEC.get('artist_statement', {}).get('photo')) or None)
 S['sections'] = {'statement': show('artist_statement'), 'gallery': show('gallery'), 'shop': show('shop'), 'custom': show('custom_pieces'), 'experience': show('education_and_experience'), 'contact': show('contact')}
-S['gallery'] = {'first_count': SEC.get('gallery', {}).get('first_count'), 'carousel_seconds': SEC.get('gallery', {}).get('carousel_seconds'), 'new_badges': SEC.get('gallery', {}).get('new_badges')}
+_ga = SEC.get('gallery', {})
+S['gallery'] = {'first_count': _ga.get('first_count'), 'carousel_seconds': _ga.get('carousel_seconds'), 'new_badges': _ga.get('new_badges'), 'gap': _ga.get('gap'), 'inset': _ga.get('inset'), 'outline': _ga.get('outline'), 'zoom': _ga.get('zoom')}
 def coll(folder):
     items = []
     for f in sorted(glob.glob(R + 'content/%s/**/*.json' % folder, recursive=True)):
@@ -202,7 +203,7 @@ c = S['contact']
 data = {'phone': c['phone'], 'whatsapp': re.sub(r'\D', '', c['whatsapp']), 'email': c['email'].split('@'),
         'instagram': c['instagram'], 'facebook': c['facebook'], 'youtube': c['youtube'],
         'first_count': int(S['gallery'].get('first_count') or 8), 'new_badges': S['gallery'].get('new_badges') is not False, 'carousel_seconds': float(S['gallery'].get('carousel_seconds') or 4.2),
-        'gallery': gallery, 'products': products, 'reviews': reviews, 'sfx': 0 if (S.get('sounds') or {}).get('site') is False else 1, 'a11y': dict({'show': SEC.get('accessibility', {}).get('show') is not False, 'side': 'right' if SEC.get('accessibility', {}).get('side') == 'right' else 'left', 'pos': 'middle' if SEC.get('accessibility', {}).get('pos') == 'middle' else 'corner'}, **({'away': 1} if SEC.get('accessibility', {}).get('away') is True else {})), 'video': vres(SEC.get('chat_assistant', {}).get('video')), 'videos': {'hero': vlist('hero'), 'chat': vlist('chat')}, 'shop_ui': shop_ui, 'chat_ui': {'icon': str((S.get('chat') or {}).get('voice_icon') or 'wave'), 'color': str((S.get('chat') or {}).get('icon_color') or 'theme')}}
+        'gallery': gallery, 'products': products, 'reviews': reviews, 'sfx': 0 if (S.get('sounds') or {}).get('site') is False else 1, 'cling_volume': max(0, min(1, float((S.get('sounds') or {}).get('cling_volume', 0.45)))), 'a11y': dict({'show': SEC.get('accessibility', {}).get('show') is not False, 'side': 'right' if SEC.get('accessibility', {}).get('side') == 'right' else 'left', 'pos': 'middle' if SEC.get('accessibility', {}).get('pos') == 'middle' else 'corner'}, **({'away': 1} if SEC.get('accessibility', {}).get('away') is True else {})), 'video': vres(SEC.get('chat_assistant', {}).get('video')), 'videos': {'hero': vlist('hero'), 'chat': vlist('chat')}, 'shop_ui': shop_ui, 'chat_ui': {'icon': str((S.get('chat') or {}).get('voice_icon') or 'wave'), 'color': str((S.get('chat') or {}).get('icon_color') or 'theme')}}
 # banner pictures taken from the videos at Publish (tools/posters.py): shown while each banner video loads
 _ps = _ilu2.spec_from_file_location('posters', R + 'tools/posters.py'); PS = _ilu2.module_from_spec(_ps); _ps.loader.exec_module(PS)
 data['posters'] = {}
