@@ -83,7 +83,17 @@ function bubble(who, text) {
 }
 /* the voice's stage directions ([warm], [happy], [apologetic]…) shape how it sounds; they are not shown as text */
 function clean(t) { return String(t || '').replace(/\s*\[(?:[a-z][a-z' -]{1,30})\]\s*/gi, ' ').replace(/ {2,}/g, ' ').trim(); }
-function add(who, text) { if (who === 'ai') text = clean(text); history.push({ who, text }); stopTyping(); const d = bubble(who, text); d.classList.add('rg-msg'); d._orig = text; saveHist(); return d; }
+/* Hebrew has gendered second-person forms. Until the visitor identifies themselves, keep common AI phrases impersonal. */
+function neutralVisitor(t, l) {
+  if (l !== 'he') return t;
+  return String(t).replace(/אתה צודק|את צודקת/g, 'נכון')
+    .replace(/אתה יכול|את יכולה|תוכל|תוכלי/g, 'אפשר')
+    .replace(/אתה מוזמן|את מוזמנת/g, 'אפשר')
+    .replace(/אם אתה|אם את/g, 'אם')
+    .replace(/אתה רוצה|את רוצה|תרצה|תרצי/g, 'מתאים לך')
+    .replace(/אתה יודע|את יודעת/g, 'אפשר לדעת');
+}
+function add(who, text) { if (who === 'ai') text = neutralVisitor(clean(text), LANG); history.push({ who, text }); stopTyping(); const d = bubble(who, text); d.classList.add('rg-msg'); d._orig = text; saveHist(); return d; }
 /* ---------- the conversation follows the chosen language: earlier messages are translated too ---------- */
 const trCache = {};
 async function gtx(text, to) {
@@ -124,7 +134,7 @@ async function trBubble(d, l) {
     const o = await gtx(d._orig, l);
     d._src = o.src;
     if (d._want !== l) return;
-    d.innerHTML = linkify(o.src === l || !o.text ? d._orig : (d.classList.contains('rg-ai') ? fem(o.text, l) : o.text));
+    d.innerHTML = linkify(o.src === l || !o.text ? d._orig : (d.classList.contains('rg-ai') ? fem(neutralVisitor(o.text, l), l) : o.text));
   } catch (e) { /* no translation available: keep the original words */ }
 }
 function translateChat(l) { msgs.querySelectorAll('.rg-msg').forEach(d => trBubble(d, l)); }
@@ -190,7 +200,7 @@ try {
   const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type;
   if (!carry || nav === 'reload' || nav === 'back_forward') { sessionStorage.removeItem('rg-chat-hist'); sessionStorage.removeItem('rg-chat-open'); }
   const old = JSON.parse(sessionStorage.getItem('rg-chat-hist') || '[]');
-  old.forEach(x => { if (x && x.text) { history.push(x); const d = bubble(x.who, x.text); d.classList.add('rg-msg'); d._orig = x.text; } });
+  old.forEach(x => { if (x && x.text) { const text = x.who === 'ai' ? neutralVisitor(x.text, LANG) : x.text; history.push({ ...x, text }); const d = bubble(x.who, text); d.classList.add('rg-msg'); d._orig = text; } });
   if (old.length) msgs.appendChild(chips);
 } catch (e) {}
 applyLang(LANG);
@@ -239,7 +249,7 @@ function showVideo(which) {
 }
 function langNote() {
   const limit = VB ? 'This tester has ' + Math.max(0, VB.left) + ' seconds of voice time left at the start of this exchange. The timer shown in the interface is the up-to-date source.' : 'Voice availability can be limited.';
-  return 'The visitor\'s chosen language is ' + t.name + '. Answer in ' + t.name + ' unless they write in another language. ' + limit + ' Never say the voice chat is unlimited. Tell the visitor they can switch to written chat. IMPORTANT: do not guess the visitor\'s gender, age, surname, or form of address from their voice, name, language, or anything else. Until the visitor explicitly tells you their preferred name or form of address, use gender-neutral greetings and wording. Do not use gendered Hebrew or Russian forms for the visitor. Olga is a woman, so use feminine grammar only when referring to Olga or to yourself as Olga\'s female assistant.';
+  return 'The visitor\'s chosen language is ' + t.name + '. Answer in ' + t.name + ' unless they write in another language. ' + limit + ' Never say the voice chat is unlimited. Tell the visitor they can switch to written chat. IMPORTANT: do not guess the visitor\'s gender, age, surname, or form of address from their voice, name, language, or anything else. Until the visitor explicitly tells you their preferred name or form of address, use gender-neutral greetings and wording. In Hebrew specifically, do not use אתה, את, אתה צודק, את צודקת, אתה יכול, or את יכולה for the visitor; rewrite those sentences impersonally, such as נכון, אפשר, or מתאים לך. Do not use gendered Russian forms for the visitor. Olga is a woman, so use feminine grammar only when referring to Olga or to yourself as Olga\'s female assistant.';
 }
 
 async function lib() { if (!Conversation) Conversation = (await import(SDK)).Conversation; return Conversation; }
