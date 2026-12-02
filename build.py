@@ -271,7 +271,9 @@ try: _hc = max(0.5, min(1.5, float(_tb.get('contrast') if _tb.get('contrast') is
 except (TypeError, ValueError): _hc = 1.25
 _hvc = str(_tb.get('vignette_color') or '#000000')
 if not re.fullmatch(r'#[0-9a-fA-F]{6}', _hvc): _hvc = '#000000'
-tpl = tpl.replace('<section class="hero" style="', '<section class="hero" data-hero-fx style="--hero-vignette:%g;--hero-vignette-color:%s;--hero-contrast:%g;--hero-image:url(%s);background-image:none;' % (_hv, _hvc, _hc, e(hero_img)), 1)
+try: _hg = max(0.0, min(1.0, float(_tb.get('glass') if _tb.get('glass') is not None else 0)))
+except (TypeError, ValueError): _hg = 0.0
+tpl = tpl.replace('<section class="hero" style="', '<section class="hero" data-hero-fx style="--hero-vignette:%g;--hero-vignette-color:%s;--hero-contrast:%g;--hero-glass:%g;--hero-image:url(%s);background-image:none;' % (_hv, _hvc, _hc, _hg, e(hero_img)), 1)
 # a logo over every banner video (the same place, size and see-through for all of them)
 _wm = _tb.get('wm') or {}
 if _wm.get('on'):
