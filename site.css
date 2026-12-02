@@ -134,7 +134,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .slide img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; pointer-events: none; transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
 .slide figcaption { font: 400 15px var(--head); letter-spacing: .03em; padding-top: 8px; }
 .slide figcaption small { color: var(--muted); margin-inline-start: 6px; }
-.car-btn { position: absolute; top: 42%; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .94); box-shadow: 0 2px 10px rgba(0, 0, 0, .2); cursor: pointer; font-size: 24px; line-height: 1; color: #111; z-index: 2; }
+.car-btn { position: absolute; top: 42%; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .94); box-shadow: 0 2px 10px rgba(0, 0, 0, .2); cursor: pointer; font-size: 24px; line-height: 1; color: #111; z-index: 2; }
 .car-btn.prev { left: 10px; } .car-btn.next { right: 10px; }
 .dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; }
 .dots button { width: 8px; height: 8px; border-radius: 4px; border: 0; padding: 0; background: #c9c9c9; cursor: pointer; transition: width .4s ease, background .4s ease; }
@@ -143,15 +143,15 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 @media (max-width: 520px) { .car-btn { display: none; } .slide { flex-basis: 78%; } }
 
 /* gallery */
-.filters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 26px; }
+.filters { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 38px; }
 .filters button { border: 1px solid var(--teal); background: #fff; color: var(--teal); padding: 7px 16px; font: 600 12px var(--body); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; border-radius: 2px; }
 .filters button[aria-pressed="true"] { background: var(--teal); color: #fff; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
-@media (max-width: 520px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
-.tile { position: relative; margin: 0; cursor: zoom-in; background: #fff; overflow: hidden; aspect-ratio: 4 / 5; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 20px; }
+@media (max-width: 520px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+.tile { position: relative; margin: 0; padding: 8px; cursor: zoom-in; background: #fff; overflow: hidden; aspect-ratio: 4 / 5; }
 .tile img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
 .tile:hover img { transform: scale(1.04); }
-.tile figcaption { position: absolute; inset: auto 0 0; padding: 22px 10px 8px; color: #fff; font: 400 14px var(--head); letter-spacing: .04em; background: linear-gradient(transparent, rgba(0, 0, 0, .6)); opacity: 0; transition: opacity .3s; }
+.tile figcaption { position: absolute; inset: auto 8px 8px; padding: 22px 10px 8px; color: #fff; font: 400 14px var(--head); letter-spacing: .04em; background: linear-gradient(transparent, rgba(0, 0, 0, .6)); opacity: 0; transition: opacity .3s; }
 .tile:hover figcaption, .tile:focus-visible figcaption { opacity: 1; }
 @media (hover: none) { .tile figcaption { opacity: 1; } }
 .tile .count { position: absolute; right: 8px; top: 8px; background: rgba(0, 0, 0, .6); color: #fff; font-size: 11px; border-radius: 10px; padding: 1px 8px; }

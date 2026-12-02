@@ -57,9 +57,9 @@
     },
     {
       "id": "ch_ex_voice",
-      "en": "Talk with Olga's voice",
-      "he": "לדבר בקול של אולגה",
-      "ru": "Поговорить голосом Ольги"
+      "en": "Talk with Olga",
+      "he": "לדבר עם אולגה",
+      "ru": "Поговорить с Ольгой"
     },
     {
       "id": "ch_ex_chat",
