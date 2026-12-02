@@ -643,6 +643,7 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
     var tb = document.getElementById('theme-btn'), H = document.documentElement, cfg = window.RG_THEME || { t: 1, d: 'light' };
     var cur = function () { return H.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; };
     var show = function () { if (tb) tb.setAttribute('aria-pressed', cur() === 'dark' ? 'true' : 'false'); };
+    var clock = function () { var h = new Date().getHours(); return h >= 7 && h < 18 ? 'light' : 'dark'; };
     var set = function (m, anim) {
       var go = function () { H.setAttribute('data-theme', m); show(); };
       var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -653,8 +654,8 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
     show();
     if (tb) tb.addEventListener('click', function () { var m = cur() === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('rg-theme', m); } catch (e) {} set(m, true); });
     /* "follow the device": when the phone or computer switches, the site follows (unless the visitor chose) */
-    if (cfg.d === 'auto' && window.matchMedia) { var mq = matchMedia('(prefers-color-scheme: dark)'), own = null; try { own = cfg.t ? localStorage.getItem('rg-theme') : null; } catch (e) {}
-      if (!own && mq.addEventListener) mq.addEventListener('change', function (e) { set(e.matches ? 'dark' : 'light', true); }); }
+    if (cfg.d === 'auto') { var own = null; try { own = cfg.t ? localStorage.getItem('rg-theme') : null; } catch (e) {}
+      if (!own) { set(clock(), false); var last = clock(); setInterval(function () { var next = clock(); if (next !== last) { last = next; set(next, true); } }, 60000); } }
   })();
 
   /* hero video: fade in once it really plays, pause while it is off screen, never show a half-loaded or frozen frame */

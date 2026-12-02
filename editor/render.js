@@ -362,7 +362,7 @@
       var th = S.theme || {}, d = ['light', 'dark', 'auto'].indexOf(th.default) >= 0 ? th.default : 'light', on = th.toggle !== false;
       if (!on) s = s.replace(/\s*<button class="ib theme-btn"[\s\S]*?<\/button>/, '');
       var js = '<script>window.RG_THEME={t:' + (on ? 1 : 0) + ',d:"' + d + '"};(function(){var m="' + d + '";try{var t=' + (on ? 'localStorage.getItem("rg-theme")' : 'null') + ';if(t==="light"||t==="dark")m=t}catch(e){}' +
-        'if(m==="auto")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",m)})();<\/script>';
+        'if(m==="auto"){var h=new Date().getHours();m=h>=7&&h<18?"light":"dark"}document.documentElement.setAttribute("data-theme",m)})();<\/script>';
       s = s.replace('<head>', function () { return '<head>\n' + js; });
     })();
 

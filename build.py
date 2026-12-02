@@ -474,11 +474,11 @@ def theme(s):
     """light or dark: the visitor's own choice (the sun/moon button next to the cart), else the default chosen in the editor
     (Design > Light & dark). The choice is set before the page shows, so it never flashes the wrong colours."""
     th = S.get('theme') or {}
-    d = th.get('default') if th.get('default') in ('light', 'dark', 'auto') else 'light'
+    d = th.get('default') if th.get('default') in ('light', 'dark', 'auto') else 'auto'
     on = th.get('toggle') is not False
     if not on: s = re.sub(r'\s*<button class="ib theme-btn".*?</button>', '', s, count=1, flags=re.S)
     js = ('<script>window.RG_THEME={t:%d,d:"%s"};(function(){var m="%s";try{var t=%s;if(t==="light"||t==="dark")m=t}catch(e){}'
-          'if(m==="auto")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",m)})();</script>') % (
+          'if(m==="auto"){var h=new Date().getHours();m=h>=7&&h<18?"light":"dark"}document.documentElement.setAttribute("data-theme",m)})();</script>') % (
           1 if on else 0, d, d, 'localStorage.getItem("rg-theme")' if on else 'null')
     return s.replace('<head>', '<head>\n' + js, 1)
 
