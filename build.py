@@ -264,6 +264,14 @@ _vv = vview(_tb)
 _hf = {'contain': 'contain', 'stretch': 'fill'}.get(_tb.get('fit'))   # fill (crop), the whole video, or stretched
 _hst = ('--hfit:%s;' % _hf if _hf else '') + ''.join('--h%s:%s;' % (k, _vv[k]) for k in ('x', 'y', 'z') if k in _vv)
 if _hst: tpl = tpl.replace('<section class="hero" style="', '<section class="hero" style="%s' % _hst, 1)
+# non-destructive hero image treatment: the source media stays untouched; the browser applies contrast and vignette layers
+try: _hv = max(0.0, min(1.0, float(_tb.get('vignette') if _tb.get('vignette') is not None else .35)))
+except (TypeError, ValueError): _hv = .35
+try: _hc = max(0.5, min(1.5, float(_tb.get('contrast') if _tb.get('contrast') is not None else .5) + .5))
+except (TypeError, ValueError): _hc = 1.25
+_hvc = str(_tb.get('vignette_color') or '#000000')
+if not re.fullmatch(r'#[0-9a-fA-F]{6}', _hvc): _hvc = '#000000'
+tpl = tpl.replace('<section class="hero" style="', '<section class="hero" data-hero-fx style="--hero-vignette:%g;--hero-vignette-color:%s;--hero-contrast:%g;--hero-image:url(%s);background-image:none;' % (_hv, _hvc, _hc, e(hero_img)), 1)
 # a logo over every banner video (the same place, size and see-through for all of them)
 _wm = _tb.get('wm') or {}
 if _wm.get('on'):

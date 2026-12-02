@@ -211,6 +211,8 @@
     var vv = vview(tb), hf = { contain: 'contain', stretch: 'fill' }[tb.fit];
     var hst = (hf ? '--hfit:' + hf + ';' : '') + ['x', 'y', 'z'].filter(function (k) { return k in vv; }).map(function (k) { return '--h' + k + ':' + vv[k] + ';'; }).join('');
     if (hst) tpl = tpl.replace('<section class="hero" style="', function () { return '<section class="hero" style="' + hst; });
+    var hv = Math.max(0, Math.min(1, parseFloat(tb.vignette == null ? .35 : tb.vignette) || 0)), hc = Math.max(.5, Math.min(1.5, (parseFloat(tb.contrast == null ? .5 : tb.contrast) || 0) + .5)), hvc = /^#[0-9a-fA-F]{6}$/.test(String(tb.vignette_color || '')) ? String(tb.vignette_color) : '#000000';
+    tpl = tpl.replace('<section class="hero" style="', function () { return '<section class="hero" data-hero-fx style="--hero-vignette:' + hv + ';--hero-vignette-color:' + hvc + ';--hero-contrast:' + hc + ';--hero-image:url(' + e(heroImg) + ');background-image:none;'; });
     /* a logo over every banner video */
     var wm = tb.wm || {};
     if (wm.on) {
