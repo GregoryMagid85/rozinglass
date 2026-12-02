@@ -2035,7 +2035,7 @@ function rvQR(el,url){
 /* the few things worth knowing right now, in plain words (most useful first, at most three) */
 function tips(V,PREV,hs,H,src,ext,pcs,lang,dev,chat,avg){
   const N=V.length,out=[],pct=(a,b)=>Math.round(a/Math.max(1,b)*100),NM={banner:'the banner',statement:'Artist statement',gallery:'the Gallery',shop:'the shop (Order)',custom:'Custom pieces',reviews:'Kind words',experience:'About Olga (CV)',contact:'Contact'};
-  const SRC={youtube:'YouTube',instagram:'Instagram',facebook:'Facebook',whatsapp:'WhatsApp',google:'Google search',tiktok:'TikTok',direct:'direct visits'};
+  const SRC={youtube:'YouTube',instagram:'Instagram',facebook:'Facebook',whatsapp:'WhatsApp',google:'Google search',google_ads:'Google ads',tiktok:'TikTok',bing:'Bing',linkedin:'LinkedIn',pinterest:'Pinterest',telegram:'Telegram',chatgpt:'ChatGPT / OpenAI',claude:'Claude',perplexity:'Perplexity',gemini:'Gemini',copilot:'Copilot',direct:'direct visits'};
   if(N<15)return `<div class="vtip"><b>Too early for advice</b><span>${N} visit${N===1?'':'s'} so far. Suggestions appear here after about 15.</span></div>`;
   // 1. trend against the period before
   if(PREV.length>=10){const ch=Math.round((N-PREV.length)/PREV.length*100);if(Math.abs(ch)>=20)out.push([ch>0?3:4,ch>0?`Visits up ${ch}%`:`Visits down ${-ch}%`,ch>0?'Compared with the period before. Whatever you did lately works: keep it going.':'Compared with the period before. A new post or Short with a link to the site usually brings people back.'])}
@@ -2060,7 +2060,7 @@ function tips(V,PREV,hs,H,src,ext,pcs,lang,dev,chat,avg){
 }
 function visitors(){
   const NAMES={banner:'Top banner',statement:'Artist statement',gallery:'Gallery',shop:'Order (shop)',custom:'Custom pieces',reviews:'Kind words',experience:'About Olga (CV)',contact:'Contact',part:'Other parts'};
-  const SRC={youtube:'YouTube',instagram:'Instagram',facebook:'Facebook',whatsapp:'WhatsApp',google:'Google search',tiktok:'TikTok',bing:'Bing',linkedin:'LinkedIn',pinterest:'Pinterest',telegram:'Telegram',direct:'Direct (typed, bookmark)'};
+  const SRC={youtube:'YouTube',instagram:'Instagram',facebook:'Facebook',whatsapp:'WhatsApp',google:'Google search',google_ads:'Google ads',tiktok:'TikTok',bing:'Bing',linkedin:'LinkedIn',pinterest:'Pinterest',telegram:'Telegram',chatgpt:'ChatGPT / OpenAI',claude:'Claude',perplexity:'Perplexity',gemini:'Gemini',copilot:'Copilot',direct:'Direct (typed, bookmark)'};
   const LANGN={en:'English',he:'עברית',ru:'Русский'};
   let days=30,data=null,err='';
   const demo=()=>{const out=[],src=['instagram','youtube','direct','facebook','google','whatsapp','inside'],pcs=['Blue rose','Octopus','Trio','Candelabra','Bird'];for(let i=0;i<days*16;i++){const d=new Date(Date.now()-Math.floor(Math.random()*days*2)*864e5).toISOString().slice(0,10);
@@ -2080,7 +2080,7 @@ function visitors(){
       // per day
       const per={};for(let i=days-1;i>=0;i--)per[new Date(Date.now()-i*864e5).toISOString().slice(0,10)]=0;V.forEach(v=>{if(v.d in per)per[v.d]++});const pmax=Math.max(1,...Object.values(per));
       const chart=`<div class="vday">${Object.entries(per).map(([d,n])=>`<span title="${d}: ${n}"><i style="height:${Math.round(n/pmax*100)}%"></i></span>`).join('')}</div><div class="vdl"><small>${Object.keys(per)[0].slice(5).split('-').reverse().join('/')}</small><small>today</small></div>`;
-      const src=tally(ext,v=>v.s),smax=src.length?src[0][1]:1;
+      const src=tally(ext,v=>v.s),smax=src.length?src[0][1]:1,campaigns=tally(ext,v=>v.a).slice(0,8),mediums=tally(ext,v=>v.u).slice(0,8);
       // heat: time on each part of the page (home page)
       const H=V.filter(v=>v.p==='home'),hs={};H.forEach(v=>Object.entries(v.x||{}).forEach(([k,s])=>{hs[k]=hs[k]||{seen:0,secs:0};hs[k].seen++;hs[k].secs+=s}));
       const order=['banner','statement','gallery','shop','custom','experience','contact','part'].filter(k=>hs[k]);const hmax=Math.max(1,...order.map(k=>hs[k].secs/Math.max(1,hs[k].seen)));
@@ -2093,6 +2093,7 @@ function visitors(){
       ${tips(V,PREV,hs,H,src,ext,pcs,lang,dev,chat,avg)}<div class="vnums"><div><b>${N}</b><small>page views</small></div><div><b>${nw}</b><small>first-time visitors</small></div><div><b>${fmt(avg)}</b><small>average time</small></div><div><b>${Math.round(chat/N*100)}%</b><small>opened the chat</small></div></div>
       <div class="card"><h3>Every day</h3><div class="in">${chart}</div></div>
       <div class="card"><h3>Where they came from</h3><div class="in">${src.length?src.map(([k,n])=>bar(SRC[k]||k,n,smax,`<small>${Math.round(n/ext.length*100)}%</small>`)).join(''):'<p class="hint">Only moves between pages so far.</p>'}<p class="hint" style="margin-bottom:0">Moves between pages of the site are not counted here.</p></div></div>
+      <div class="card"><h3>Campaign links</h3><div class="in"><p class="hint" style="margin-top:0">Add <b>utm_source</b>, <b>utm_medium</b> and <b>utm_campaign</b> to links shared in posts, ads, videos or LLM profiles. This shows which campaign brought visits, without identifying people.</p>${campaigns.length?'<b>Campaigns</b>'+campaigns.map(([k,n])=>bar(k,n,Math.max(1,campaigns[0][1]),`<small>${Math.round(n/ext.length*100)}%</small>`)).join(''):''}${mediums.length?'<div style="height:8px"></div><b>Mediums</b>'+mediums.map(([k,n])=>bar(k,n,Math.max(1,mediums[0][1]),`<small>${Math.round(n/ext.length*100)}%</small>`)).join(''):''}${!campaigns.length&&!mediums.length?'<p class="hint">No tagged campaign links yet.</p>':''}</div></div>
       <div class="card"><h3>Where people spend time (home page)</h3><div class="in"><p class="hint" style="margin-top:0">From top to bottom of the page: the warmer the colour, the longer people stay there.</p>${heat||'<p class="hint">Not enough visits yet.</p>'}</div></div>
       <div class="card"><h3>Pieces opened in the gallery</h3><div class="in">${pcs.length?pcs.map(([k,n])=>bar(k,n,pmx)).join(''):'<p class="hint">No piece opened yet.</p>'}</div></div>
       <div class="card"><h3>Language · phone or computer · country</h3><div class="in">${small(lang)}<div style="height:10px"></div>${small(dev)}<div style="height:10px"></div>${small(cty)}${pages.length>1?'<div style="height:10px"></div>'+small(pages):''}</div></div>

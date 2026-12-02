@@ -361,7 +361,7 @@ async function addVisit(req, env) {
   const v = await req.json().catch(() => null); if (!v || typeof v !== 'object') return new Response(null, { status: 204 });
   const str = (x, n) => String(x || '').replace(/[^\w֐-׿Ѐ-ӿ .#'&-]/g, '').slice(0, n);
   const x = {}; Object.keys(v.x || {}).slice(0, 12).forEach(k => { const n = Math.round(Number(v.x[k]) || 0); if (/^[\w-]{1,24}$/.test(k)) x[k] = Math.max(0, Math.min(n, 3600)); });
-  const meta = { d: new Date().toISOString().slice(0, 10), s: str(v.s, 30) || 'direct', p: str(v.p, 40) || 'home', l: ['en', 'he', 'ru'].includes(v.l) ? v.l : 'en', m: v.m ? 1 : 0,
+  const meta = { d: new Date().toISOString().slice(0, 10), s: str(v.s, 30) || 'direct', a: str(v.a, 40), u: str(v.u, 20), p: str(v.p, 40) || 'home', l: ['en', 'he', 'ru'].includes(v.l) ? v.l : 'en', m: v.m ? 1 : 0,
     t: Math.max(0, Math.min(Math.round(Number(v.t) || 0), 3600)), x, g: (Array.isArray(v.g) ? v.g : []).slice(0, 6).map(n => str(n, 40)).filter(Boolean), c: v.c ? 1 : 0, n: v.n ? 1 : 0,
     k: str((req.cf && req.cf.country) || '', 2) };
   let j = JSON.stringify(meta); while (j.length > 1000 && meta.g.length) { meta.g.pop(); j = JSON.stringify(meta); }

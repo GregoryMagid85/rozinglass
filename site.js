@@ -771,9 +771,10 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
     if (/[?&]notrack=1/.test(location.search)) { try { localStorage.setItem('rg-notrack', '1'); } catch (e) {} return; }
     var q = new URLSearchParams(location.search), ref = '', src;
     try { ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\.|^m\.|^l\.|^lm\./, '') : ''; } catch (e) {}
-    var u = (q.get('utm_source') || '').toLowerCase();
-    var map = [['youtube', /youtu/], ['instagram', /instagram/], ['facebook', /facebook|fb\.|messenger/], ['whatsapp', /whatsapp|wa\.me/], ['google', /google\./], ['tiktok', /tiktok/], ['bing', /bing\./], ['linkedin', /linkedin|lnkd/], ['pinterest', /pinterest/], ['telegram', /telegram|t\.me/]];
+    var u = (q.get('utm_source') || '').toLowerCase(), medium = (q.get('utm_medium') || '').toLowerCase(), campaign = (q.get('utm_campaign') || '').trim().slice(0, 40);
+    var map = [['chatgpt', /chatgpt|openai/], ['claude', /claude|anthropic/], ['perplexity', /perplexity/], ['gemini', /gemini|bard\.google/], ['copilot', /copilot|bingchat/], ['youtube', /youtu/], ['instagram', /instagram/], ['facebook', /facebook|fb\.|messenger/], ['whatsapp', /whatsapp|wa\.me/], ['google', /google\./], ['tiktok', /tiktok/], ['bing', /bing\./], ['linkedin', /linkedin|lnkd/], ['pinterest', /pinterest/], ['telegram', /telegram|t\.me/]];
     for (var i = 0; i < map.length && !src; i++) if (map[i][1].test(u) || map[i][1].test(ref)) src = map[i][0];
+    if ((src === 'google' && /^(cpc|ppc|paid|ads)$/.test(medium)) || q.has('gclid') || q.has('dclid')) src = 'google_ads';
     if (!src) src = u ? u.slice(0, 20) : (ref && !/rozinglass/.test(ref) ? ref.slice(0, 30) : 'direct');
     if (ref && /rozinglass/.test(ref)) src = 'inside';   /* moving between pages of the site */
     var t0 = Date.now(), secs = {}, seen = {}, pieces = [], chat = 0, sent = false, vis = {}, last = Date.now();
@@ -790,7 +791,7 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
       if (sent) return; tick(); var total = Math.round((Date.now() - t0) / 1000); if (total < 2) return; sent = true;
       var x = {}; Object.keys(secs).forEach(function (k) { x[k] = Math.round(secs[k]); }); Object.keys(seen).forEach(function (k) { if (!(k in x)) x[k] = 0; });
       var slug = (document.querySelector('meta[name="rg-slug"]') || {}).content || 'home';
-      var data = { s: src, p: slug, l: document.documentElement.lang || 'en', m: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 1 : 0, t: Math.min(total, 3600), x: x, g: pieces, c: chat, n: (function () { try { var f = !localStorage.getItem('rg-seen'); localStorage.setItem('rg-seen', '1'); return f ? 1 : 0; } catch (e) { return 0; } })() };
+      var data = { s: src, a: campaign, u: medium, p: slug, l: document.documentElement.lang || 'en', m: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 1 : 0, t: Math.min(total, 3600), x: x, g: pieces, c: chat, n: (function () { try { var f = !localStorage.getItem('rg-seen'); localStorage.setItem('rg-seen', '1'); return f ? 1 : 0; } catch (e) { return 0; } })() };
       try { navigator.sendBeacon('/api/visit', new Blob([JSON.stringify(data)], { type: 'application/json' })); } catch (e) {}
     }
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') send(); });
