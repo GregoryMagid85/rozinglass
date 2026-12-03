@@ -20,7 +20,7 @@
     "on": true
   },
   "name_line": false,
-  "glass": 0.15,
+  "glass": 0.1,
   "vignette": 1,
   "contrast": 1,
   "liquid": 1
