@@ -185,7 +185,17 @@
       "piece": "Snifter"
     }
   ],
-  "shop": [],
+  "shop": [
+    {
+      "piece": "content/shop/piece-1.json"
+    },
+    {
+      "piece": "content/shop/piece-2.json"
+    },
+    {
+      "piece": "content/shop/piece-3.json"
+    }
+  ],
   "pages": [
     {
       "piece": "Caring for your glass"
