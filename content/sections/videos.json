@@ -90,6 +90,32 @@
       "xfade": 0,
       "zoom": 1,
       "crf": 26
+    },
+    "edited-video-5": {
+      "name": "Hanukkah – banner wide (no text)",
+      "clips": [
+        {
+          "src": "images/media/chanuka2026.mp4",
+          "in": 0,
+          "out": 14.1,
+          "fit": "cover"
+        },
+        {
+          "src": "images/media/chanuka2026.mp4",
+          "in": 13.7,
+          "out": 16.9,
+          "fit": "blur",
+          "inner": 0.64
+        }
+      ],
+      "overlays": [],
+      "size": "16:9",
+      "fit": "cover",
+      "sound": "mute",
+      "vol": 1,
+      "xfade": 0.45,
+      "zoom": 1,
+      "crf": 26
     }
   },
   "lists": {
@@ -130,7 +156,8 @@
         {
           "name": "chanuka2026",
           "src": "edit:edited-video-4",
-          "zoom": 1.07
+          "zoom": 1.07,
+          "wide": "edit:edited-video-5"
         }
       ],
       "rules": [

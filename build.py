@@ -72,7 +72,7 @@ def vview(o):
 def vlist(k):
     L = (VIDS.get('lists') or {}).get(k) or {}
     _fy = {'top': '0%', 'upper': '25%', 'lower': '75%', 'bottom': '100%'}
-    items = [dict({'n': str(i.get('name') or '').strip() or 'Video %d' % (n + 1), 's': vres(i.get('src'))}, **({'o': 1} if i.get('off') else {}), **vview(i)) for n, i in enumerate(L.get('items') or []) if str(i.get('src') or '').strip()]
+    items = [dict({'n': str(i.get('name') or '').strip() or 'Video %d' % (n + 1), 's': vres(i.get('src'))}, **({'o': 1} if i.get('off') else {}), **({'w': vres(i['wide'])} if str(i.get('wide') or '').strip() else {}), **vview(i)) for n, i in enumerate(L.get('items') or []) if str(i.get('src') or '').strip()]
     rules = [dict({'o': r.get('occasion') or '', 'f': str(r.get('from') or '')[:10], 't': str(r.get('to') or '')[:10], 'i': str(r.get('item') or '')}, **({'b': int(r['before'])} if str(r.get('before', '')).strip().isdigit() else {})) for r in (L.get('rules') or []) if r.get('item')]
     # m: main (list off) | random | order | fixed;  mo: the main video is left out of the shuffle;  pl: one after another;  snd: with sound (chat)
     return {'m': L.get('mode') if L.get('mode') in ('random', 'order', 'fixed') else 'main', 'x': str(L.get('fixed') or ''), 'items': items, 'rules': rules,

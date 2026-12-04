@@ -9,6 +9,8 @@ A recipe:
   {"name": "Hero, shorter",
    "size": "16:9" | "9:16" | "1:1" | "4:5" | "source",   "fit": "cover" | "contain",
    "clips": [{"src": "images/media/a.mp4", "in": 0, "out": 12.5}],      out 0 = to the end
+             a clip may also have its own "fit" (cover | contain | fill | blur), "fx"/"fy" (0-100, the point kept in view)
+             and, with blur, "inner" (0.3-1: how big the whole clip is in the frame)
    "xfade": 0.6,                                 cross dissolve between clips, seconds
    "fade_in": 0.5, "fade_out": 1,                picture (and sound) fades, seconds
    "sound": "keep" | "mute", "vol": 1,           the clips' own sound
@@ -120,15 +122,31 @@ def render(eid, ed, out):
         durs.append(b - a)
         args += ['-i', src_path(c['src'])]
         z = num(ed.get('zoom'), 1, 1, 2); ZW, ZH = int(W * z) // 2 * 2, int(H * z) // 2 * 2
+        # each clip may have its own framing: "fit" (cover | contain | fill | blur) and, for cover, the point kept in view
+        # (fx / fy, 0-100 %, as in the banner). "blur" = the whole clip in the middle, a blurred copy of it filling the frame.
+        cfit = c.get('fit') or ed.get('fit', 'cover')
+        ccover = cfit not in ('contain', 'blur')
+        fx, fy = num(c.get('fx'), 50, 0, 100) / 100, num(c.get('fy'), 50, 0, 100) / 100
         # a small clip made bigger: first a light clean-up of compression noise, then a sharp (lanczos) resize and a gentle sharpen
-        up = (inf['w'] or W) * 1.15 < ZW and (inf['h'] or H) * 1.15 < ZH * (1 if cover else 2)
+        up = (inf['w'] or W) * 1.15 < ZW and (inf['h'] or H) * 1.15 < ZH * (1 if ccover else 2)
         pre = 'hqdn3d=1.5:1.5:4:4,' if up else ''
         post = ',unsharp=5:5:0.55:5:5:0' if up else ''
-        if ed.get('fit') == 'fill': fit = pre + 'scale=%d:%d:flags=lanczos' % (ZW, ZH)                             # stretched to the frame
-        elif cover: fit = pre + 'scale=%d:%d:force_original_aspect_ratio=increase:flags=lanczos' % (ZW, ZH)
-        else: fit = pre + 'scale=%d:%d:force_original_aspect_ratio=decrease:flags=lanczos,pad=%d:%d:(ow-iw)/2:(oh-ih)/2:black' % (ZW, ZH, ZW, ZH)
-        fit += ',crop=%d:%d' % (W, H) + post                                                        # the zoom keeps the middle
-        f.append('[%d:v]trim=start=%.3f:end=%.3f,setpts=PTS-STARTPTS,%s,fps=%d,setsar=1,format=yuv420p[v%d]' % (i, a, b, fit, FPS, i))
+        crop = ',crop=%d:%d:(iw-%d)*%.3f:(ih-%d)*%.3f' % (W, H, W, fx, H, fy)                             # the zoom keeps the chosen point
+        head = '[%d:v]trim=start=%.3f:end=%.3f,setpts=PTS-STARTPTS' % (i, a, b)
+        tail = 'fps=%d,setsar=1,format=yuv420p[v%d]' % (FPS, i)
+        if cfit == 'blur':
+            f.append(head + ',split[bg%d][fg%d]' % (i, i))
+            f.append('[bg%d]scale=%d:%d:force_original_aspect_ratio=increase,crop=%d:%d,boxblur=40:3,eq=brightness=-0.16:saturation=1.2[bb%d]' % (i, W // 2 * 2, H // 2 * 2, W, H, i))
+            k = num(c.get('inner'), 1, 0.3, 1)                                          # how big the whole clip is in the frame
+            IW, IH = int(ZW * k) // 2 * 2, int(ZH * k) // 2 * 2
+            f.append('[fg%d]%sscale=%d:%d:force_original_aspect_ratio=decrease:flags=lanczos%s[ff%d]' % (i, pre, IW, IH, post, i))
+            f.append('[bb%d][ff%d]overlay=(W-w)/2:(H-h)/2,%s' % (i, i, tail))
+        else:
+            if cfit == 'fill': fit = pre + 'scale=%d:%d:flags=lanczos' % (ZW, ZH)                                  # stretched to the frame
+            elif ccover: fit = pre + 'scale=%d:%d:force_original_aspect_ratio=increase:flags=lanczos' % (ZW, ZH)
+            else: fit = pre + 'scale=%d:%d:force_original_aspect_ratio=decrease:flags=lanczos,pad=%d:%d:(ow-iw)/2:(oh-ih)/2:black' % (ZW, ZH, ZW, ZH)
+            fit += crop + post
+            f.append(head + ',' + fit + ',' + tail)
         if keep:
             if inf['audio']:
                 f.append('[%d:a]atrim=start=%.3f:end=%.3f,asetpts=PTS-STARTPTS,aformat=sample_rates=44100:channel_layouts=stereo[a%d]' % (i, a, b, i))

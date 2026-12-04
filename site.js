@@ -669,6 +669,11 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
   function heroFocus(src) { if (!heroSec) return; var it = (((window.RG.videos || {}).hero || {}).items || []).filter(function (i) { return i.s === src; })[0];
     ['x', 'y', 'z'].forEach(function (k) { var v = it && it[k] ? it[k] : (it ? '' : h0[k]); if (v) heroSec.style.setProperty('--h' + k, v); else heroSec.style.removeProperty('--h' + k); });
     var z = parseFloat(heroSec.style.getPropertyValue('--hz')) || 1; if (z < 1) heroSec.setAttribute('data-zo', ''); else heroSec.removeAttribute('data-zo'); }
+  /* a banner video can have a wide version for wide screens (editor > Videos: "wide"), e.g. a tall phone video re-framed
+     so the important part shows; phones and tall screens keep the video itself */
+  function heroWide(src) { if (!heroSec || heroSec.offsetWidth <= heroSec.offsetHeight) return src;
+    var it = (((window.RG.videos || {}).hero || {}).items || []).filter(function (i) { return i.s === src; })[0];
+    return it && it.w ? it.w : src; }
   var hl = hv && window.rgPickVideo ? window.rgPickVideo('hero', true, hmain) : null;
   if (hl && hl.length) {
     var main = hmain;
@@ -676,7 +681,7 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
     /* one after another (editor > Videos): when a video ends the next one plays, round and round */
     var HL = (window.RG.videos || {}).hero || {};
     if (HL.pl && hl.length > 1) { hv.loop = false; hv.removeAttribute('loop'); hv.addEventListener('ended', function () { if (hi >= hl.length) hi = 0; tryV(); }); }
-    var hi = 0, tryV = function () { if (hi >= hl.length) return; var ps = (window.RG.posters || {})[String(hl[hi]).replace(/^\//, '')]; if (ps) { hv.poster = ps; if (heroSec && heroSec.hasAttribute('data-pick')) heroSec.style.backgroundImage = 'url(' + ps + ')'; } heroFocus(hl[hi]); hv.src = hl[hi++]; try { hv.load(); var p = hv.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} };
+    var hi = 0, tryV = function () { if (hi >= hl.length) return; var ps = (window.RG.posters || {})[String(hl[hi]).replace(/^\//, '')]; if (ps) { hv.poster = ps; if (heroSec && heroSec.hasAttribute('data-pick')) heroSec.style.backgroundImage = 'url(' + ps + ')'; if (heroSec) heroSec.style.setProperty('--hero-image', 'url(' + ps + ')'); } heroFocus(hl[hi]); hv.src = heroWide(hl[hi++]); try { hv.load(); var p = hv.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} };
     $$('source', hv).forEach(function (x) { x.remove(); });
     hv.addEventListener('error', function () { hv.classList.remove('on'); window.rgProblem('video', 'Banner video did not play: ' + (hl[hi - 1] || '') + (hi < hl.length ? ' (the next one was shown)' : '')); tryV(); });
     tryV();
