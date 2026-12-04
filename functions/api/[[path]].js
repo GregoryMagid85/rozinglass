@@ -9,6 +9,8 @@
 //   ACCESS_AUD               optional: the Access application's "Application Audience (AUD) tag" (extra check)
 // Messages are kept in a KV namespace bound as MSGS (optional; without it /api/message only says ok).
 
+import * as MK from '../lib/marketing.js';
+
 const REPO = 'GregoryMagid85/rozinglass', BRANCH = 'main';
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
@@ -581,6 +583,32 @@ export async function guestApi(request, env, path, g) {
   return json({ error: 'Not part of the tester view.' }, 403);
 }
 
+/* ---------- marketing sign-up (double opt-in). Logic lives in functions/lib/marketing.js ---------- */
+const kvStore = env => ({
+  get: k => env.MSGS.get(k),
+  put: (k, v, o) => env.MSGS.put(k, v, o),
+  delete: k => env.MSGS.delete(k),
+});
+async function marketingRoute(request, env, action) {
+  if (!env.MSGS) return json({ ok: false, message: 'Not available right now.' }, 503);
+  // same-origin only: blocks cross-site form posts (CSRF)
+  const origin = request.headers.get('origin') || '', self = new URL(request.url).origin;
+  if (origin && origin !== self) return json({ ok: false, message: 'Request refused.' }, 403);
+  // per-IP rate limit; the IP is hashed and kept only for one minute
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  const rk = 'rl:' + await sha(ip) + ':' + Math.floor(Date.now() / 60000);
+  const rc = +(await env.MSGS.get(rk) || 0);
+  if (rc >= 20) return json({ ok: false, message: 'Please wait a minute and try again.' }, 429);
+  await env.MSGS.put(rk, String(rc + 1), { expirationTtl: 120 });
+  const b = await request.json().catch(() => ({}));
+  const store = kvStore(env);
+  if (action === 'subscribe') return json(await MK.startSubscription(store, env, { email: b.email, lang: b.lang, consent: b.consent === true, source: b.source }));
+  if (action === 'confirm') return json(await MK.confirmSubscription(store, env, b.token));
+  if (action === 'unsubscribe') return json(await MK.unsubscribe(store, env, b.email, 'site'));
+  if (action === 'report') return json(await MK.reportUnwanted(store, env, b.email));
+  return json({ ok: false, message: 'Unknown request.' }, 404);
+}
+
 export async function onRequest({ request, env, params, waitUntil }) {
   const path = '/' + [].concat(params.path || []).join('/'), method = request.method;
   try {
@@ -591,6 +619,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === '/problem' && method === 'POST') return siteProblem(request, env);
     if (path === '/visit' && method === 'POST') return addVisit(request, env);
     if (path === '/review' && method === 'POST') return addReview(request, env);
+    if (path.startsWith('/marketing/') && method === 'POST') return marketingRoute(request, env, path.slice('/marketing/'.length));
 
     const mail = await who(request, env);
     if (!mail) return json({ error: 'Please sign in to the editor.' }, 401);
