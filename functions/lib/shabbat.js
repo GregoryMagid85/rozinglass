@@ -82,17 +82,17 @@ export function page(lang, reopen, hl) {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><title>${esc(t.title)} · Olga Rozin Glass</title>
 <link rel="icon" href="/favicon.ico">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500&family=Open+Sans:wght@400;600&family=Heebo:wght@400;500&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Open+Sans:wght@400;600;700&family=Heebo:wght@400;500;700&display=swap">
 <style>
-:root{--hl:${hl};--bg:#0d0b09;--ink:#f3ede4;--mute:#b9ad9c;--gold:#c9a45c;--flame:#ffcf7a}
+:root{--head:"Oswald","Arial Narrow","Helvetica Neue",Arial,sans-serif;--body:"Open Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--hl:${hl};--bg:#0d0b09;--ink:#f3ede4;--mute:#b9ad9c;--gold:#c9a45c;--flame:#ffcf7a}
 *{box-sizing:border-box}
 ::selection{background:transparent;color:var(--hl)}
 ::-moz-selection{background:transparent;color:var(--hl)}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink)}
 body{min-height:100dvh;display:grid;place-items:center;padding:32px max(20px,env(safe-area-inset-right)) 32px max(20px,env(safe-area-inset-left));
-  font:17px/1.65 "Open Sans","Heebo",system-ui,sans-serif;text-align:center;
+  font:15px/1.7 var(--body);-webkit-font-smoothing:antialiased;text-align:center;
   background:radial-gradient(ellipse 60% 45% at 50% 30%,rgba(255,190,100,.13),transparent 70%),var(--bg)}
-[dir=rtl] body{font-family:"Heebo","Open Sans",system-ui,sans-serif}
+[dir=rtl]{--head:"Heebo","Arial Hebrew",Arial,sans-serif;--body:"Heebo","Open Sans",Arial,sans-serif}
 main{max-width:34rem}
 .logo{width:74px;height:auto;opacity:.92;margin:0 auto 22px;display:block}
 .candles{display:flex;justify-content:center;gap:38px;margin:44px auto 26px;align-items:flex-end}
@@ -104,17 +104,16 @@ main{max-width:34rem}
 .stick:nth-child(2) .f{animation-duration:3.1s;animation-delay:-.8s}
 @keyframes fl{0%,100%{transform:scale(1) rotate(-1.5deg)}30%{transform:scale(1.06,.95) rotate(1.5deg)}60%{transform:scale(.96,1.05) rotate(-.5deg)}}
 @media (prefers-reduced-motion:reduce){.f{animation:none}}
-h1{font:500 clamp(2.2rem,8vw,3.2rem)/1.1 "Oswald","Heebo",sans-serif;letter-spacing:.04em;margin:0 0 6px;color:var(--ink)}
-[dir=rtl] h1{font-family:"Heebo",sans-serif;letter-spacing:0}
-.lead{color:var(--gold);font-weight:600;margin:0 0 18px;font-size:1.08rem}
+h1{font:600 clamp(34px,7vw,56px)/1.1 var(--head);letter-spacing:.03em;margin:0 0 6px;color:var(--ink)}
+[dir=rtl] h1{letter-spacing:0}
+.lead{color:var(--gold);font:500 clamp(17px,3.4vw,22px)/1.4 var(--head);letter-spacing:.03em;margin:0 0 18px}
 p{margin:0 0 14px}
-.back{display:inline-block;margin:6px 0 18px;padding:10px 18px;border:1px solid rgba(201,164,92,.45);border-radius:999px;color:var(--ink)}
+.back{display:inline-block;margin:6px 0 18px;padding:11px 18px;border:1px solid rgba(201,164,92,.45);border-radius:2px;color:var(--ink)}
 .back b{color:var(--flame);font-weight:600}
 .olga{color:var(--mute)}
-.wish{font-style:italic;color:var(--mute);margin-top:4px}
-[dir=rtl] .wish{font-style:normal}
-.sig{margin-top:28px;font:400 .82rem/1.4 "Oswald",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
-nav{margin-top:22px;font-size:.85rem}
+.wish{font:400 18px/1.4 var(--head);letter-spacing:.03em;color:var(--mute);margin-top:4px}
+.sig{margin-top:28px;font:400 14px/1.4 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+nav{margin-top:22px;font-size:13px}
 nav a{color:var(--mute);margin:0 8px;text-decoration:underline;text-underline-offset:3px}
 </style></head><body><main>
 <img class="logo" src="/images/media/logo.png" alt="Olga Rozin">
