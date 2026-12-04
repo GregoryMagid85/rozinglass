@@ -12,6 +12,7 @@ A recipe:
    "xfade": 0.6,                                 cross dissolve between clips, seconds
    "fade_in": 0.5, "fade_out": 1,                picture (and sound) fades, seconds
    "sound": "keep" | "mute", "vol": 1,           the clips' own sound
+   "crf": 22,                                    picture quality, 18 (best, bigger) to 32 (smaller); a muted banner can use 26
    "sound_file": true,                           also save the sound alone as .m4a
    "music": {"src": "media/music/x.mp3", "vol": 0.6, "start": 0, "fade_in": 1, "fade_out": 2},
    "overlays": [{"src": "images/logo.png", "x": 50, "y": 50, "size": 30,
@@ -119,10 +120,14 @@ def render(eid, ed, out):
         durs.append(b - a)
         args += ['-i', src_path(c['src'])]
         z = num(ed.get('zoom'), 1, 1, 2); ZW, ZH = int(W * z) // 2 * 2, int(H * z) // 2 * 2
-        if ed.get('fit') == 'fill': fit = 'scale=%d:%d' % (ZW, ZH)                                   # stretched to the frame
-        elif cover: fit = 'scale=%d:%d:force_original_aspect_ratio=increase' % (ZW, ZH)
-        else: fit = 'scale=%d:%d:force_original_aspect_ratio=decrease,pad=%d:%d:(ow-iw)/2:(oh-ih)/2:black' % (ZW, ZH, ZW, ZH)
-        fit += ',crop=%d:%d' % (W, H)                                                               # the zoom keeps the middle
+        # a small clip made bigger: first a light clean-up of compression noise, then a sharp (lanczos) resize and a gentle sharpen
+        up = (inf['w'] or W) * 1.15 < ZW and (inf['h'] or H) * 1.15 < ZH * (1 if cover else 2)
+        pre = 'hqdn3d=1.5:1.5:4:4,' if up else ''
+        post = ',unsharp=5:5:0.55:5:5:0' if up else ''
+        if ed.get('fit') == 'fill': fit = pre + 'scale=%d:%d:flags=lanczos' % (ZW, ZH)                             # stretched to the frame
+        elif cover: fit = pre + 'scale=%d:%d:force_original_aspect_ratio=increase:flags=lanczos' % (ZW, ZH)
+        else: fit = pre + 'scale=%d:%d:force_original_aspect_ratio=decrease:flags=lanczos,pad=%d:%d:(ow-iw)/2:(oh-ih)/2:black' % (ZW, ZH, ZW, ZH)
+        fit += ',crop=%d:%d' % (W, H) + post                                                        # the zoom keeps the middle
         f.append('[%d:v]trim=start=%.3f:end=%.3f,setpts=PTS-STARTPTS,%s,fps=%d,setsar=1,format=yuv420p[v%d]' % (i, a, b, fit, FPS, i))
         if keep:
             if inf['audio']:
@@ -196,7 +201,7 @@ def render(eid, ed, out):
         if af: f.append('%s%s[af]' % (amap, ','.join(af))); amap = '[af]'
     cmd = ['ffmpeg', '-v', 'error', '-y'] + args + ['-filter_complex', ';'.join(f), '-map', v]
     cmd += (['-map', amap, '-c:a', 'aac', '-b:a', '128k'] if amap else ['-an'])
-    cmd += ['-t', '%.3f' % total, '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', R + out]
+    cmd += ['-t', '%.3f' % total, '-c:v', 'libx264', '-preset', 'slow', '-crf', '%d' % int(num(ed.get('crf'), 22, 18, 32)), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', R + out]
     if subprocess.call(cmd) != 0 or not os.path.exists(R + out):
         print('  ffmpeg failed for', eid); print(' '.join(cmd)); return False
     if ed.get('sound_file') and amap:

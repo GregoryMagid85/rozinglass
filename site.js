@@ -681,25 +681,6 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
     hv.addEventListener('error', function () { hv.classList.remove('on'); window.rgProblem('video', 'Banner video did not play: ' + (hl[hi - 1] || '') + (hi < hl.length ? ' (the next one was shown)' : '')); tryV(); });
     tryV();
   } else if (hv && hv.dataset.main && !hv.getAttribute('src')) { hv.src = hv.dataset.main; }   // nothing to pick: the main video
-  /* a tall (phone-shaped) video in a wide banner: show all of it, sharp, in the middle, and fill the sides with a
-     blurred copy of the same video (same file, so it is not downloaded twice). On a tall screen it fills the banner as usual. */
-  var hbg = null;
-  function heroTall() {
-    if (!hv || !heroSec) return;
-    var tall = hv.videoWidth > 0 && hv.videoHeight > hv.videoWidth * 1.05 && heroSec.offsetWidth > heroSec.offsetHeight * 1.05;
-    if (tall) heroSec.setAttribute('data-tall', ''); else heroSec.removeAttribute('data-tall');
-    if (tall && !REDUCED) {
-      if (!hbg) { hbg = document.createElement('video'); hbg.className = 'hero-bg'; hbg.muted = true; hbg.loop = true; hbg.playsInline = true; hbg.setAttribute('aria-hidden', 'true'); hbg.setAttribute('tabindex', '-1'); heroSec.insertBefore(hbg, hv); }
-      if (hbg.getAttribute('src') !== hv.currentSrc) hbg.src = hv.currentSrc;
-      if (!hv.paused) { try { hbg.currentTime = hv.currentTime; } catch (e) {} var bp = hbg.play(); if (bp && bp.catch) bp.catch(function () {}); }
-    } else if (hbg) { hbg.pause(); }
-  }
-  if (hv && heroSec) {
-    hv.addEventListener('loadedmetadata', heroTall);
-    hv.addEventListener('playing', heroTall);
-    hv.addEventListener('pause', function () { if (hbg) hbg.pause(); });
-    var htT = null; window.addEventListener('resize', function () { clearTimeout(htT); htT = setTimeout(heroTall, 200); });
-  }
   if (hv) {
     var showV = function () { hv.classList.add('on'); };
     hv.addEventListener('playing', showV);

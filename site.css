@@ -98,10 +98,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .hero[data-hero-fx]::before { content: ""; position: absolute; inset: 0; background: var(--hero-image) center/cover no-repeat; filter: contrast(var(--hero-contrast, 1)); }
 /* a banner video zoomed out (smaller than the banner): a blurred, darker picture of it fills the space around */
 .hero[data-zo]::before { content: ""; position: absolute; inset: -30px; background: inherit; filter: blur(24px) brightness(.75); }
-/* a tall video in a wide banner (set by site.js): the whole video, sharp, in the middle; a blurred copy fills the sides */
-.hero video.hero-bg { display: none; }
-.hero[data-tall] video.hero-bg { display: block; position: absolute; top: -90px; left: -90px; right: auto; bottom: auto; width: calc(100% + 180px); height: calc(100% + 180px); max-width: none; object-fit: cover; opacity: 1; transform: none; filter: blur(28px) brightness(.55) saturate(1.1); pointer-events: none; }
-.hero[data-tall] video:not(.hero-bg) { object-fit: contain; object-position: 50% 50%; transform: none; }
 /* a logo over the banner video (editor > Homepage > Background > Logo on the banner) */
 .hero-wm { position: absolute; transform: translate(-50%, -50%); height: auto; z-index: 1; pointer-events: none; max-width: 60%; }
 .hero[data-blur]::before { content: ""; position: absolute; inset: 0; background: inherit; filter: blur(calc(var(--hb, 0) * 26px)); transform: scale(calc(1 + var(--hb, 0) * .14)); }
