@@ -46,7 +46,7 @@
       "zoom": 1
     },
     "edited-video-3": {
-      "name": "Edited video",
+      "name": "Hanukkah – chat (with music)",
       "clips": [
         {
           "src": "images/media/chanuka2026.mp4",
@@ -58,9 +58,20 @@
       "size": "source",
       "fit": "cover",
       "sound": "keep",
-      "vol": 1,
+      "vol": 0.35,
       "xfade": 0,
-      "zoom": 1
+      "zoom": 1,
+      "music": {
+        "src": "https://cdn.freesound.org/previews/522/522620_10962806-hq.mp3",
+        "name": "Village Wedding – code_box",
+        "license": "cc0",
+        "credit": "",
+        "page": "https://freesound.org/people/code_box/sounds/522620",
+        "vol": 0.8,
+        "start": 0,
+        "fade_in": 0.5,
+        "fade_out": 2
+      }
     }
   },
   "lists": {
@@ -100,7 +111,7 @@
         },
         {
           "name": "chanuka2026",
-          "src": "images/media/chanuka2026-web.mp4",
+          "src": "images/media/chanuka2026.mp4",
           "zoom": 1.07
         }
       ],

@@ -196,7 +196,7 @@ def render(eid, ed, out):
         if af: f.append('%s%s[af]' % (amap, ','.join(af))); amap = '[af]'
     cmd = ['ffmpeg', '-v', 'error', '-y'] + args + ['-filter_complex', ';'.join(f), '-map', v]
     cmd += (['-map', amap, '-c:a', 'aac', '-b:a', '128k'] if amap else ['-an'])
-    cmd += ['-t', '%.3f' % total, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', R + out]
+    cmd += ['-t', '%.3f' % total, '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', R + out]
     if subprocess.call(cmd) != 0 or not os.path.exists(R + out):
         print('  ffmpeg failed for', eid); print(' '.join(cmd)); return False
     if ed.get('sound_file') and amap:
