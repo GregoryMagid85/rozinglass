@@ -73,7 +73,8 @@ export function pickLang(req) {
   return 'en';
 }
 
-export function page(lang, reopen) {
+export function page(lang, reopen, hl) {
+  hl = /^#[0-9a-fA-F]{6}$/.test(hl || '') ? hl : '#e8742a';
   const t = T[lang] || T.en, other = Object.keys(T).filter(k => k !== lang);
   const names = { en: 'English', he: 'עברית', ru: 'Русский' };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -83,8 +84,10 @@ export function page(lang, reopen) {
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500&family=Open+Sans:wght@400;600&family=Heebo:wght@400;500&display=swap">
 <style>
-:root{--bg:#0d0b09;--ink:#f3ede4;--mute:#b9ad9c;--gold:#c9a45c;--flame:#ffcf7a}
+:root{--hl:${hl};--bg:#0d0b09;--ink:#f3ede4;--mute:#b9ad9c;--gold:#c9a45c;--flame:#ffcf7a}
 *{box-sizing:border-box}
+::selection{background:transparent;color:var(--hl)}
+::-moz-selection{background:transparent;color:var(--hl)}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink)}
 body{min-height:100dvh;display:grid;place-items:center;padding:32px max(20px,env(safe-area-inset-right)) 32px max(20px,env(safe-area-inset-left));
   font:17px/1.65 "Open Sans","Heebo",system-ui,sans-serif;text-align:center;

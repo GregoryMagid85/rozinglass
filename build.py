@@ -748,7 +748,8 @@ _sh = S.get('shabbat') or {}
 def _shn(v, d, lo, hi):
     try: return max(lo, min(hi, int(round(float(v)))))
     except (TypeError, ValueError): return d
-json.dump({'on': _sh.get('on') is True, 'before': _shn(_sh.get('before'), 30, 0, 120), 'after': _shn(_sh.get('after'), 50, 20, 120)}, open(OUT + 'shabbat.json', 'w'))
+_shl = re.search(r'--([0-9a-fA-F]{6})\.', str((S.get('design') or {}).get('highlight') or ''))
+json.dump({'hl': '#' + (_shl.group(1) if _shl else 'e8742a'), 'on': _sh.get('on') is True, 'before': _shn(_sh.get('before'), 30, 0, 120), 'after': _shn(_sh.get('after'), 50, 20, 120)}, open(OUT + 'shabbat.json', 'w'))
 open(OUT + 'sw.js', 'w').write("self.addEventListener('install',()=>self.skipWaiting());\n"
     "self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())await caches.delete(k);"
     "await self.registration.unregister();for(const c of await self.clients.matchAll({type:'window'}))c.navigate(c.url)})()));\n")
