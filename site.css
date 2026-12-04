@@ -90,10 +90,24 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .hero[data-pick] { background-color: #111; background-size: cover; background-position: var(--hx, 50%) var(--hy, 50%); }
 /* blur from the editor (Homepage -> Banner video & photo): --hb from 0 (sharp) to 1 (fully blurred) */
 .hero video { object-position: var(--hx, 50%) var(--hy, 50%); transform-origin: var(--hx, 50%) var(--hy, 50%); object-fit: var(--hfit, cover); filter: contrast(var(--hero-contrast, 1)) blur(calc(var(--hb, 0) * 26px)); transform: scale(calc((1 + var(--hb, 0) * .14) * var(--hz, 1))); }
-.hero-glass { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: var(--hero-glass, 0); background: linear-gradient(115deg, rgba(255,255,255,.05), rgba(255,255,255,.15), rgba(255,255,255,.04), rgba(255,255,255,.1)); background-size: 220% 220%; border: 1px solid rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 34px rgba(255,255,255,.08); backdrop-filter: blur(calc(var(--hero-glass, 0) * 18px)) saturate(calc(1 + var(--hero-glass, 0) * .7)); -webkit-backdrop-filter: blur(calc(var(--hero-glass, 0) * 18px)) saturate(calc(1 + var(--hero-glass, 0) * .7)); }
-.hero[data-hero-liquid] .hero-glass { animation: hero-glass-flow calc(13s - var(--hero-liquid, 0) * 4s) ease-in-out infinite; }
-@keyframes hero-glass-flow { 0%,100% { background-position: 0% 48%; transform: scale(1); } 50% { background-position: 100% 52%; transform: scale(1.015); } }
-@media (prefers-reduced-motion: reduce) { .hero[data-hero-liquid] .hero-glass { animation: none; } }
+/* liquid glass over the banner (editor > Homepage > Hero image treatment):
+   Glass = how strongly the picture behind is bent (refraction) and how bright the shine is.
+   Liquid = how fast and how much the glass flows (the bending ripples and the shine sweeps across).
+   site.js adds data-hero-glass and draws the bending (canvas.hero-gl) from --hero-glass / --hero-liquid. */
+.hero-glass { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; }
+.hero[data-hero-glass] .hero-glass { opacity: calc(.4 + var(--hero-glass, 0) * .6);
+  background: linear-gradient(112deg, transparent 0%, transparent 36%, rgba(255,255,255,.26) 45%, rgba(255,255,255,.05) 49%, rgba(255,255,255,.16) 53%, transparent 61%, transparent 100%),
+    radial-gradient(ellipse 38% 28% at 30% 35%, rgba(255,255,255,.12), transparent 70%),
+    radial-gradient(ellipse 32% 24% at 72% 68%, rgba(255,255,255,.09), transparent 70%);
+  background-size: 260% 260%, 170% 170%, 170% 170%; background-position: 0% 50%, 0% 0%, 100% 100%;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 -1px 0 rgba(255,255,255,.14), inset 0 0 70px rgba(255,255,255,.07);
+}
+.hero[data-hero-glass][data-hero-liquid] .hero-glass { animation: hero-glass-flow calc(16s - var(--hero-liquid, 0) * 11s) ease-in-out infinite alternate; }
+@keyframes hero-glass-flow { 0% { background-position: -10% 40%, 0% 0%, 100% 100%; } 50% { background-position: 55% 56%, 60% 35%, 35% 65%; } 100% { background-position: 110% 44%, 100% 100%, 0% 0%; } }
+/* the bending is drawn by site.js on a canvas over the video (WebGL), with the same contrast and blur as the video */
+.hero canvas.hero-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .6s ease; filter: contrast(var(--hero-contrast, 1)) blur(calc(var(--hb, 0) * 26px)); }
+.hero[data-gl][data-hero-glass] canvas.hero-gl { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .hero[data-hero-glass] .hero-glass { animation: none; } }
 .hero[data-hero-fx] { background-image: none !important; }
 .hero[data-hero-fx]::before { content: ""; position: absolute; inset: 0; background: var(--hero-image) center/cover no-repeat; filter: contrast(var(--hero-contrast, 1)); }
 /* a banner video zoomed out (smaller than the banner): a blurred, darker picture of it fills the space around */
@@ -123,6 +137,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .statement p { margin: 0 0 1em; max-width: 62ch; }
 .statement figure { margin: 0; }
 .statement figure img, .statement figure video { width: 100%; border-radius: 2px; display: block; }
+/* statement photos taking turns: the next photo fades in over the current one, in the same frame */
+.statement figure.st-cycle { position: relative; }
+.statement figure img.st-next { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1s ease; pointer-events: none; }
+.statement figure img.st-next.on { opacity: 1; }
 .statement figure.feathered img {
   mask-image: linear-gradient(to right, transparent, #000 var(--statement-feather), #000 calc(100% - var(--statement-feather)), transparent),
     linear-gradient(to bottom, transparent, #000 var(--statement-feather), #000 calc(100% - var(--statement-feather)), transparent);

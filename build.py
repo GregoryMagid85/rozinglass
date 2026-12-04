@@ -214,6 +214,14 @@ for _s in [str(S['design'].get('hero_video') or '').lstrip('/')] + [i['s'].lstri
             data['posters'][_s] = _p; os.makedirs(os.path.dirname(OUT + _p), exist_ok=True); shutil.copy(R + _p, OUT + _p)
 if _tb.get('photo_mode') != 'own' and data['posters'].get(str(S['design'].get('hero_video') or '').lstrip('/')):
     S['design']['hero_image'] = data['posters'][str(S['design']['hero_video']).lstrip('/')]
+# the picture next to the statement: one or more photos; with "shuffle" each visit (or every few seconds) shows another.
+# The photo effects (edge feather, the reveal) belong to the place, so they apply to every photo.
+_st = SEC.get('artist_statement', {}) or {}
+_stp = [str(x).strip().lstrip('/') for x in [_st.get('photo')] + list(_st.get('photos') or []) if str(x or '').strip()]
+_stp = [x for x in _stp if not re.search(r'\.(mp4|webm|mov|m4v)(\?|$)', x, re.I) and not x.startswith('edit:')]
+try: _sts = max(0, min(60, int(float(_st.get('photo_seconds') or 0))))
+except (TypeError, ValueError): _sts = 0
+data['statement'] = {'photos': _stp if _stp and _stp[0] == str(_st.get('photo') or '').strip().lstrip('/') else [], 'shuffle': 1 if _st.get('photo_shuffle') and len(_stp) > 1 else 0, 'sec': _sts}
 open(OUT + 'content.js', 'w', encoding='utf8').write('window.RG = ' + json.dumps(data, ensure_ascii=False) + ';\n')
 open(OUT + 'i18n.js', 'w', encoding='utf8').write('window.RG_T = ' + json.dumps(TX, ensure_ascii=False) + ';\nwindow.RG_TITLES = ' + json.dumps(titles, ensure_ascii=False) + ';\nwindow.RG_CV = ' + json.dumps({l: [[list(cv_row(i, l)) for i in CV.get(k) or []] for k in ['education', 'work', 'exhibitions', 'awards']] for l in LANGS}, ensure_ascii=False) + ';\n')
 
@@ -297,7 +305,7 @@ _KA = ('blur', 'type', 'drop', 'wave', 'zoom', 'fade', 'none')
 _ta, _na = _tb.get('title_anim'), _tb.get('name_anim')
 tpl = tpl.replace('<h1 class="kin"', '<h1 class="kin%s"' % (' ka-' + _ta if _ta in _KA else ''), 1)
 tpl = tpl.replace('<div class="sub" data-t="hero_name">', '<div class="sub kin%s" style="--ko:%ss" data-t="hero_name">' % (' ka-' + _na if _na in _KA else '', {'together': '.1', 'after': '1.3'}.get(_tb.get('name_delay'), '.7')), 1)
-for p in [hero_img, d.get('hero_video'), d.get('statement_image')]:
+for p in [hero_img, d.get('hero_video'), d.get('statement_image')] + data['statement']['photos'][1:]:
     if p and os.path.exists(R + p.lstrip('/')):
         dst = OUT + p.lstrip('/'); os.makedirs(os.path.dirname(dst), exist_ok=True)
         if Image and dst.lower().endswith(('.jpg', '.jpeg')):

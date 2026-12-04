@@ -10,5 +10,10 @@
     "st_sig": "Olga Rozin",
     "st_img": "Olga Rozin shaping hot glass at the bench in her studio"
   },
-  "photo_feather": 24
+  "photo_feather": 24,
+  "photos": [
+    "images/media/olga-with-teardrop-vase.jpg"
+  ],
+  "photo_shuffle": true,
+  "photo_seconds": 0
 }

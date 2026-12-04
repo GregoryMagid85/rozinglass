@@ -658,6 +658,88 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
       if (!own) { set(clock(), false); var last = clock(); setInterval(function () { var next = clock(); if (next !== last) { last = next; set(next, true); } }, 60000); } }
   })();
 
+  /* liquid glass over the banner, drawn on the graphics card (WebGL): the video is bent as if seen through moving water-clear
+     glass, with a faint rainbow edge and a highlight that follows the ripples. Glass (--hero-glass) = how strong, Liquid
+     (--hero-liquid) = how fast it flows. It reads those values again when the editor's preview changes them.
+     Without WebGL, or when the visitor asks for less motion, only the shine layer is shown. */
+  (function () {
+    var h = $('.hero'), v = h && h.querySelector('video'); if (!h) return;
+    var cv = null, g = null, prog = null, tex = null, U = {}, raf = 0, t0 = performance.now(), G = 0, L = 0, seen = true;
+    function num(n) { return parseFloat(getComputedStyle(h).getPropertyValue(n)) || 0; }
+    function pct(n, d) { var x = parseFloat(h.style.getPropertyValue(n)); return isNaN(x) ? d : x / 100; }
+    function setup() {
+      if (g || !v || REDUCED) return !!g;
+      cv = document.createElement('canvas'); cv.className = 'hero-gl'; cv.setAttribute('aria-hidden', 'true');
+      try { g = cv.getContext('webgl', { alpha: false, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: false }); } catch (e) { g = null; }
+      if (!g) { cv = null; return false; }
+      var vs = 'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+      var fs = 'precision mediump float;varying vec2 u;uniform sampler2D v;uniform vec2 res,vsz,foc;uniform float zoom,t,amp,lit;' +
+        'void main(){float sc=max(res.x/vsz.x,res.y/vsz.y)*zoom;vec2 d=vsz*sc;vec2 o=(res-d)*foc;vec2 q=u*vec2(res.x/res.y,1.);' +
+        'vec2 n=vec2(sin(q.y*5.3+t*1.3)+sin(q.x*3.1-t*.9+q.y*2.2)*.8,cos(q.x*4.4-t*1.1)+sin(q.y*3.7+t*.7-q.x*1.6)*.8);' +
+        'vec2 off=n*amp/d;vec2 w=(u*res-o)/d;' +
+        'float r=texture2D(v,clamp(w+off*1.06,0.,1.)).r,gg=texture2D(v,clamp(w+off,0.,1.)).g,b=texture2D(v,clamp(w+off*.94,0.,1.)).b;' +
+        'vec3 nn=normalize(vec3(n*.35,1.));float sp=pow(max(dot(nn,normalize(vec3(-.45,-.6,1.))),0.),60.)*lit;' +
+        'gl_FragColor=vec4(vec3(r,gg,b)+sp,1.);}';
+      function sh(type, src) { var x = g.createShader(type); g.shaderSource(x, src); g.compileShader(x); return x; }
+      prog = g.createProgram(); g.attachShader(prog, sh(g.VERTEX_SHADER, vs)); g.attachShader(prog, sh(g.FRAGMENT_SHADER, fs)); g.linkProgram(prog);
+      if (!g.getProgramParameter(prog, g.LINK_STATUS)) { g = null; cv = null; return false; }
+      g.useProgram(prog);
+      var buf = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, buf); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);
+      var loc = g.getAttribLocation(prog, 'p'); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
+      ['v', 'res', 'vsz', 'foc', 'zoom', 't', 'amp', 'lit'].forEach(function (k) { U[k] = g.getUniformLocation(prog, k); });
+      tex = g.createTexture(); g.bindTexture(g.TEXTURE_2D, tex);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+      v.parentNode.insertBefore(cv, v.nextSibling);
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; if (seen) loop(); }).observe(h);
+      return true;
+    }
+    function frame() {
+      raf = 0; if (!g || !G || !seen || document.hidden) return;
+      if (v.readyState >= 2 && v.videoWidth) {
+        var dpr = Math.min(window.devicePixelRatio || 1, 1.5), W = Math.round(h.offsetWidth * dpr), H = Math.round(h.offsetHeight * dpr);
+        if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; g.viewport(0, 0, W, H); }
+        try { g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, v); } catch (e) { stop(); return; }
+        var t = (performance.now() - t0) / 1000;
+        g.uniform1i(U.v, 0); g.uniform2f(U.res, W, H); g.uniform2f(U.vsz, v.videoWidth, v.videoHeight);
+        g.uniform2f(U.foc, pct('--hx', .5), pct('--hy', .5)); g.uniform1f(U.zoom, num('--hz') || 1);
+        g.uniform1f(U.t, t * (0.25 + L * 1.1)); g.uniform1f(U.amp, (4 + G * 22) * dpr * (L > 0 ? 1 : .6)); g.uniform1f(U.lit, .12 + G * .5);
+        g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+        h.setAttribute('data-gl', '');
+      }
+      loop();
+    }
+    function loop() { if (!raf && g && G) raf = requestAnimationFrame(frame); }
+    function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; h.removeAttribute('data-gl'); }
+    function apply() {
+      G = num('--hero-glass'); L = h.hasAttribute('data-hero-liquid') ? num('--hero-liquid') : 0;
+      if (!(G > 0)) { h.removeAttribute('data-hero-glass'); stop(); return; }
+      h.setAttribute('data-hero-glass', '');
+      if (setup()) loop(); else stop();
+    }
+    apply();
+    document.addEventListener('visibilitychange', loop);
+    if (window.MutationObserver) new MutationObserver(apply).observe(h, { attributes: true, attributeFilter: ['style', 'data-hero-liquid'] });
+  })();
+  /* the picture next to the statement (editor > Artist statement): several photos can take turns. Each visit shows a
+     different one than last time; with "change every N seconds" they also cross-fade while the page is open.
+     The effects (edge feather, the reveal) are on the frame, so every photo gets them. */
+  (function () {
+    var S = C.statement, fig = $('.statement figure'), im = fig && fig.querySelector('img');
+    if (!S || !S.shuffle || !S.photos || S.photos.length < 2 || !im) return;
+    var list = S.photos, k = Math.floor(Math.random() * list.length), last = parseInt(ls('rg-st'), 10);
+    if (k === last) k = (k + 1) % list.length;
+    ls('rg-st', String(k));
+    if (im.getAttribute('src') !== list[k]) im.src = list[k];
+    if (!(S.sec > 0) || REDUCED) return;
+    fig.classList.add('st-cycle');
+    var nx = document.createElement('img'); nx.className = 'st-next'; nx.alt = ''; nx.setAttribute('aria-hidden', 'true'); nx.draggable = false; fig.appendChild(nx);
+    setInterval(function () {
+      if (document.hidden) return;
+      var n = (k + 1) % list.length;
+      nx.onload = function () { nx.classList.add('on'); setTimeout(function () { k = n; im.onload = function () { nx.classList.remove('on'); im.onload = null; }; im.src = list[n]; }, 1000); };
+      nx.src = list[n];
+    }, Math.max(3, S.sec) * 1000);
+  })();
   /* hero video: fade in once it really plays, pause while it is off screen, never show a half-loaded or frozen frame */
   var hv = $('.hero video');
   /* a list of banner videos (editor > Videos): today's holiday video, the chosen one or a random one;

@@ -184,6 +184,9 @@
     data.posters = {};   // made at Publish (tools/posters.py): the preview shows the banner photo
     if (/^\/?images\/media\//.test(data.video)) media(data.video);
     ['hero', 'chat'].forEach(function (k) { data.videos[k].items.forEach(function (i) { if (/^\/?(images\/)?media\//.test(i.s)) i.s = media(i.s); }); });
+    /* the statement photos (shuffle): the same rules as at Publish */
+    var ST = SEC.artist_statement || {}, stp = [ST.photo].concat(ST.photos || []).filter(function (x) { return x && String(x).trim() && !/\.(mp4|webm|mov|m4v)(\?|$)/i.test(x) && !/^edit:/.test(x); });
+    data.statement = { photos: stp.length && stp[0] === ST.photo ? stp.map(media) : [], shuffle: ST.photo_shuffle && stp.length > 1 ? 1 : 0, sec: Math.max(0, Math.min(60, Math.round(+ST.photo_seconds || 0))) };
 
     /* ---------- layout ---------- */
     var tpl = rep(o.tpl, '{{CHAT_MARKUP}}', o.chat);
