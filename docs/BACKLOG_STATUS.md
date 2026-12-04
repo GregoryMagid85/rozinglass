@@ -29,3 +29,21 @@ Owner actions:
 2. Choose the email provider (ACT-03) after checking its free tier.
 3. Set env: MARKETING_REPLY_ADDRESS, MARKETING_PRIVACY_URL, MARKETING_SITE_URL. Keep MARKETING_ENABLED unset until approved.
 4. Legal review of consent text and Privacy Policy (ACT-06).
+
+## Plan change (2026-12-04): Brevo-first, no D1
+Decision (owner): start small. Audience 300 to 2,000 subscribers, Olga sends herself, Brevo free plan (300 sends/day) and upgrade as the list grows.
+
+Changed:
+- No D1 database and no new Cloudflare resources. Batch 1 custom endpoints stay on the branch as a fallback, not wired to a live list.
+- Brevo's hosted sign-up form replaces the custom subscribe flow on the site.
+- Olga picks audiences by interest tag in Brevo; she sends from Brevo's editor.
+
+Phases:
+0. Owner: create Brevo account (owner enters personal details and passwords). Assistant: in Chrome, read Brevo settings and confirm on the free plan: sign-up form, double opt-in, automatic unsubscribe, sending limits. Record facts here.
+1. Owner adds the sender-domain DNS records Brevo provides (SPF, DKIM, DMARC). Assistant checks them with DNS lookups. No blind DNS overwrite.
+2. Site: sign-up block under "first pick" (footer and collection pages), with plain consent line and Privacy Policy link. Built on the branch; not published without owner approval.
+3. Legal: Privacy Policy, consent wording and unsubscribe handling reviewed by an Israeli-qualified lawyer before the form goes live (Privacy Protection Law and Communications Law s.30A). Blocker.
+4. Olga sends a test to her own address, then the first real announcement only after phase 3 is signed off.
+5. Upgrade trigger: list near 250, or a campaign that needs more than 300 sends in a day. Check Brevo's current Starter price first.
+
+Not allowed without owner approval: sending real email, publishing, DNS edits, paid plan.
