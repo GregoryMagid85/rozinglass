@@ -1,0 +1,128 @@
+/* Shabbat closing: when the site rests, and the page visitors see then.
+   Times follow the studio in Ramat Gan (Israel time): the site closes `before` minutes before sunset on Friday
+   and opens again `after` minutes after sunset on Saturday. Sunset is worked out (NOAA formula, about a minute
+   accurate), so it follows the season by itself. Settings: editor > Settings > Shabbat (content/settings.json "shabbat"). */
+
+const LAT = 32.07, LNG = 34.82, TZ = 'Asia/Jerusalem';
+const rad = Math.PI / 180;
+
+/* sunset (ms, UTC) on a calendar date */
+export function sunset(y, m, d) {
+  const J = Date.UTC(y, m - 1, d, 12) / 864e5 + 2440587.5;
+  const n = Math.round(J - 2451545.0 + 0.0008);
+  const Js = n - LNG / 360;
+  const M = (357.5291 + 0.98560028 * Js) % 360;
+  const C = 1.9148 * Math.sin(M * rad) + 0.02 * Math.sin(2 * M * rad) + 0.0003 * Math.sin(3 * M * rad);
+  const lam = (M + C + 180 + 102.9372) % 360;
+  const Jt = 2451545.0 + Js + 0.0053 * Math.sin(M * rad) - 0.0069 * Math.sin(2 * lam * rad);
+  const dec = Math.asin(Math.sin(lam * rad) * Math.sin(23.4397 * rad));
+  const cw = (Math.sin(-0.833 * rad) - Math.sin(LAT * rad) * Math.sin(dec)) / (Math.cos(LAT * rad) * Math.cos(dec));
+  const w = Math.acos(Math.max(-1, Math.min(1, cw))) / rad;
+  return (Jt + w / 360 - 2440587.5) * 864e5;
+}
+
+/* the Israeli calendar date and weekday (0 = Sunday) of a moment */
+function local(ms) {
+  const p = {};
+  new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short' })
+    .formatToParts(new Date(ms)).forEach(x => { p[x.type] = x.value; });
+  return { y: +p.year, m: +p.month, d: +p.day, wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday) };
+}
+function addDays(dt, k) { const t = new Date(Date.UTC(dt.y, dt.m - 1, dt.d + k)); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }; }
+
+export function config(raw) {
+  const c = raw || {}, n = (v, d, lo, hi) => { v = Number(v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d; };
+  return { on: c.on === true, before: n(c.before, 30, 0, 120), after: n(c.after, 50, 20, 120) };
+}
+
+/* this week's Shabbat window (or the coming one): { start, end } in ms, and whether `now` is inside it */
+export function shabbatWindow(now, cfg) {
+  const t = local(now);
+  // the Friday of this Shabbat: today if Friday, yesterday if Saturday, else the coming Friday
+  const fri = addDays(t, t.wd === 5 ? 0 : t.wd === 6 ? -1 : 5 - t.wd), sat = addDays(fri, 1);
+  let start = sunset(fri.y, fri.m, fri.d) - cfg.before * 6e4, end = sunset(sat.y, sat.m, sat.d) + cfg.after * 6e4;
+  if (now >= end) {   // Saturday night after it ended: the next one
+    const f2 = addDays(fri, 7), s2 = addDays(f2, 1);
+    start = sunset(f2.y, f2.m, f2.d) - cfg.before * 6e4; end = sunset(s2.y, s2.m, s2.d) + cfg.after * 6e4;
+  }
+  return { start, end, closed: now >= start && now < end };
+}
+
+export function hhmm(ms) { return new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms)); }
+
+const T = {
+  en: { dir: 'ltr', lang: 'en', title: 'Shabbat Shalom', lead: 'The studio is resting for Shabbat.',
+    body: 'Olga makes Judaica and keeps Jewish tradition, so the website closes on Friday before candle lighting and opens again when Shabbat ends.',
+    back: 'The site will be open again on Saturday evening at {t} (Israel time).',
+    olga: 'Olga will be happy to answer you after Shabbat.', wish: 'Wishing you a peaceful Shabbat.' },
+  he: { dir: 'rtl', lang: 'he', title: 'שבת שלום', lead: 'הסטודיו שובת בשבת.',
+    body: 'אולגה יוצרת יודאיקה ושומרת על המסורת היהודית, ולכן האתר נסגר ביום שישי לפני הדלקת הנרות ונפתח שוב בצאת השבת.',
+    back: 'האתר ייפתח שוב במוצאי שבת בשעה {t}.',
+    olga: 'אולגה תשמח לחזור אליכם אחרי השבת.', wish: 'שבת של שקט ומנוחה.' },
+  ru: { dir: 'ltr', lang: 'ru', title: 'Шаббат шалом', lead: 'Студия отдыхает в Шаббат.',
+    body: 'Ольга создаёт иудаику и хранит еврейскую традицию, поэтому сайт закрывается в пятницу перед зажиганием свечей и открывается снова после исхода Шаббата.',
+    back: 'Сайт снова откроется в субботу вечером в {t} (по израильскому времени).',
+    olga: 'Ольга с радостью ответит вам после Шаббата.', wish: 'Спокойного и мирного Шаббата.' },
+};
+
+export function pickLang(req) {
+  const q = new URL(req.url).searchParams.get('l');
+  if (T[q]) return q;
+  const al = (req.headers.get('accept-language') || '').toLowerCase();
+  for (const part of al.split(',')) { const c = part.trim().slice(0, 2); if (c === 'he' || c === 'iw') return 'he'; if (c === 'ru') return 'ru'; if (c === 'en') return 'en'; }
+  return 'en';
+}
+
+export function page(lang, reopen) {
+  const t = T[lang] || T.en, other = Object.keys(T).filter(k => k !== lang);
+  const names = { en: 'English', he: 'עברית', ru: 'Русский' };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  return `<!doctype html><html lang="${t.lang}" dir="${t.dir}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>${esc(t.title)} · Olga Rozin Glass</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500&family=Open+Sans:wght@400;600&family=Heebo:wght@400;500&display=swap">
+<style>
+:root{--bg:#0d0b09;--ink:#f3ede4;--mute:#b9ad9c;--gold:#c9a45c;--flame:#ffcf7a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink)}
+body{min-height:100dvh;display:grid;place-items:center;padding:32px max(20px,env(safe-area-inset-right)) 32px max(20px,env(safe-area-inset-left));
+  font:17px/1.65 "Open Sans","Heebo",system-ui,sans-serif;text-align:center;
+  background:radial-gradient(ellipse 60% 45% at 50% 30%,rgba(255,190,100,.13),transparent 70%),var(--bg)}
+[dir=rtl] body{font-family:"Heebo","Open Sans",system-ui,sans-serif}
+main{max-width:34rem}
+.logo{width:74px;height:auto;opacity:.92;margin:0 auto 22px;display:block}
+.candles{display:flex;justify-content:center;gap:26px;margin:0 auto 26px;height:92px;align-items:flex-end}
+.c{position:relative;width:14px;height:58px;border-radius:3px;background:linear-gradient(90deg,#efe6d6,#fffaf1 45%,#d9ccb6)}
+.c::before{content:"";position:absolute;left:50%;top:-6px;width:2px;height:7px;background:#3b2f22;transform:translateX(-50%)}
+.f{position:absolute;left:50%;bottom:58px;width:14px;height:26px;margin-left:-7px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;
+  background:radial-gradient(ellipse at 50% 75%,#fff7d6 0 22%,var(--flame) 45%,rgba(255,140,40,.85) 70%,transparent 72%);
+  filter:drop-shadow(0 0 10px rgba(255,190,90,.75)) drop-shadow(0 0 26px rgba(255,160,60,.45));transform-origin:50% 90%;animation:fl 2.6s ease-in-out infinite}
+.c:nth-child(2) .f{animation-duration:3.1s;animation-delay:-.8s}
+@keyframes fl{0%,100%{transform:scale(1) rotate(-1.5deg)}30%{transform:scale(1.06,.95) rotate(1.5deg)}60%{transform:scale(.96,1.05) rotate(-.5deg)}}
+@media (prefers-reduced-motion:reduce){.f{animation:none}}
+h1{font:500 clamp(2.2rem,8vw,3.2rem)/1.1 "Oswald","Heebo",sans-serif;letter-spacing:.04em;margin:0 0 6px;color:var(--ink)}
+[dir=rtl] h1{font-family:"Heebo",sans-serif;letter-spacing:0}
+.lead{color:var(--gold);font-weight:600;margin:0 0 18px;font-size:1.08rem}
+p{margin:0 0 14px}
+.back{display:inline-block;margin:6px 0 18px;padding:10px 18px;border:1px solid rgba(201,164,92,.45);border-radius:999px;color:var(--ink)}
+.back b{color:var(--flame);font-weight:600}
+.olga{color:var(--mute)}
+.wish{font-style:italic;color:var(--mute);margin-top:4px}
+[dir=rtl] .wish{font-style:normal}
+.sig{margin-top:28px;font:400 .82rem/1.4 "Oswald",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+nav{margin-top:22px;font-size:.85rem}
+nav a{color:var(--mute);margin:0 8px;text-decoration:underline;text-underline-offset:3px}
+</style></head><body><main>
+<img class="logo" src="/images/media/logo.png" alt="Olga Rozin">
+<div class="candles" aria-hidden="true"><div class="c"><div class="f"></div></div><div class="c"><div class="f"></div></div></div>
+<h1>${esc(t.title)}</h1>
+<p class="lead">${esc(t.lead)}</p>
+<p>${esc(t.body)}</p>
+<p class="back">${esc(t.back).replace('{t}', '<b dir="ltr">' + esc(reopen) + '</b>')}</p>
+<p class="olga">${esc(t.olga)}</p>
+<p class="wish">${esc(t.wish)}</p>
+<div class="sig">Olga Rozin · Hot glass art</div>
+<nav>${other.map(k => `<a href="?l=${k}" lang="${k}">${names[k]}</a>`).join('')}</nav>
+</main></body></html>`;
+}

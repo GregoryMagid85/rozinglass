@@ -743,6 +743,12 @@ os.makedirs(OUT + 'review', exist_ok=True)
 _rv = open(R + 'review.html', encoding='utf8').read().replace('<script>\n(function () {', '<script>window.RG_REVIEW=%s;</script>\n<script>\n(function () {' % json.dumps({'email': '@'.join(data['email']), 'cc': 'grigorimagid' + '@' + 'gmail.com'}), 1)
 open(OUT + 'review/index.html', 'w', encoding='utf8').write(_rv)
 # an old SITE123 service worker still sits in some visitors' browsers and serves stale pages; this one removes it
+# Shabbat closing (editor > Settings > Shabbat): the server reads this to know whether to rest the site on Shabbat
+_sh = S.get('shabbat') or {}
+def _shn(v, d, lo, hi):
+    try: return max(lo, min(hi, int(round(float(v)))))
+    except (TypeError, ValueError): return d
+json.dump({'on': _sh.get('on') is True, 'before': _shn(_sh.get('before'), 30, 0, 120), 'after': _shn(_sh.get('after'), 50, 20, 120)}, open(OUT + 'shabbat.json', 'w'))
 open(OUT + 'sw.js', 'w').write("self.addEventListener('install',()=>self.skipWaiting());\n"
     "self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())await caches.delete(k);"
     "await self.registration.unregister();for(const c of await self.clients.matchAll({type:'window'}))c.navigate(c.url)})()));\n")

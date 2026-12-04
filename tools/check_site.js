@@ -131,6 +131,9 @@ async function main() {
         if (!d || d.badges) bad('editor: the New badge switch does not change the preview'); else ok('editor: the New badge switch works in the preview');
       }
     }
+    /* Settings > Shabbat opens and its switch changes the saved setting */
+    const sb = await p.evaluate(async () => { try { shabbatScreen(); await new Promise(r => setTimeout(r, 400)); const t = document.querySelector('#shon'); if (!t) return 'no switch'; const was = !!(C['content/settings.json'].shabbat || {}).on; t.click(); const now = !!C['content/settings.json'].shabbat.on; t.click(); return now !== was ? 'ok' : 'switch did nothing'; } catch (e) { return e.message; } });
+    if (sb === 'ok') ok('editor: the Shabbat screen opens and its switch works'); else bad('editor: Shabbat screen: ' + sb);
     errs.forEach(e => bad('editor: ' + e));
     await c.close();
   }
