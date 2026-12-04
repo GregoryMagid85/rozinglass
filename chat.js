@@ -235,7 +235,7 @@ function showVideo(which) {
   const src = vidOf(list[0]);
   if (src.file) {
     const v = document.createElement('video'); v.src = src.file;
-    let k = 0; v.onerror = () => { if (window.rgProblem) window.rgProblem('video', 'Chat video did not play: ' + (list[k] || '')); while (++k < list.length) { const n = vidOf(list[k]); if (n.file) { v.src = n.file; return; } } }; v.controls = true; v.autoplay = true; v.playsInline = true; if (CL.m && CL.m !== 'main' && CL.snd === 0) v.muted = true; v.style.cssText = 'width:100%;display:block;background:#000;border-radius:8px';
+    let k = 0; v.onerror = () => { if (window.rgProblem) window.rgProblem('video', 'Chat video did not play: ' + (list[k] || '')); while (++k < list.length) { const n = vidOf(list[k]); if (n.file) { v.src = n.file; return; } } }; v.controls = true; v.autoplay = true; v.playsInline = true; if (CL.m && CL.m !== 'main' && CL.snd === 0) v.muted = true; v.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;background:#000;border-radius:8px';
     w.appendChild(v);
   } else {
     const f = document.createElement('iframe'); f.src = src.yt + '&autoplay=1'; f.dataset.s = src.yt; f.title = 'Olga Rozin glass';

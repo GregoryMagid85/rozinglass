@@ -22,6 +22,8 @@
 #rg-chips .vid .rg-i{width:16px;height:16px}
 .rg-vid{align-self:center;flex:none;height:min(62vh,520px);aspect-ratio:9/16;max-width:100%;border-radius:14px;overflow:hidden;background:#000}
 .rg-vid iframe{width:100%;height:100%;border:0;display:block}
+/* a portrait or landscape clip always fills the tall frame: cropped to fit, never stretched */
+.rg-vid video{width:100%;height:100%;object-fit:cover;display:block}
 #rg-status{padding:0 16px;color:#c25a12;font-size:13px;min-height:0;display:flex;align-items:center;gap:6px}
 #rg-status .rg-i{width:16px;height:16px}
 #rg-voice-limit{margin:0;padding:4px 16px;color:#495361;font-size:12px}

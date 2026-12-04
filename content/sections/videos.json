@@ -71,19 +71,22 @@
           "name": "Video 1",
           "src": "images/media/18125330809793277.mp4",
           "fx": 45,
-          "fy": 60
+          "fy": 60,
+          "off": true
         },
         {
           "name": "Video 2",
           "src": "images/media/18170209066375683.mp4",
           "fy": 47,
-          "fx": 52
+          "fx": 52,
+          "off": true
         },
         {
           "name": "Video 3",
           "src": "images/media/18343983421273023.mp4",
           "fy": 89,
-          "fx": 34
+          "fx": 34,
+          "off": true
         },
         {
           "name": "Video 4",
@@ -97,14 +100,14 @@
         },
         {
           "name": "chanuka2026",
-          "src": "images/media/chanuka2026.mp4",
+          "src": "images/media/chanuka2026-web.mp4",
           "zoom": 1.07
         }
       ],
       "rules": [
         {
           "occasion": "hanukkah",
-          "item": "Video 5"
+          "item": "chanuka2026"
         },
         {
           "occasion": "christmas",
