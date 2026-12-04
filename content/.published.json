@@ -1104,6 +1104,56 @@
   "he": "חזרה למעלה",
   "ru": "Наверх"
  },
+ "content/sections/newsletter.json|nl_btn": {
+  "en": "Sign me up",
+  "he": "הרשמה",
+  "ru": "Подписаться"
+ },
+ "content/sections/newsletter.json|nl_consent": {
+  "en": "I agree to receive emails from Olga Rozin Glass about new pieces and studio news. I can unsubscribe at any time.",
+  "he": "אני מסכים/ה לקבל מיילים מאולגה רוזין – אמנות בזכוכית על עבודות חדשות וחדשות מהסטודיו. אפשר להסיר את ההרשמה בכל עת.",
+  "ru": "Я согласен(на) получать письма от Olga Rozin Glass о новых работах и новостях студии. Отписаться можно в любой момент."
+ },
+ "content/sections/newsletter.json|nl_done": {
+  "en": "Thank you, you're subscribed. Olga will write when new pieces are ready.",
+  "he": "תודה, נרשמתם. אולגה תכתוב כשעבודות חדשות מוכנות.",
+  "ru": "Спасибо, вы подписаны. Ольга напишет, когда новые работы будут готовы."
+ },
+ "content/sections/newsletter.json|nl_email": {
+  "en": "Your email address",
+  "he": "כתובת המייל שלכם",
+  "ru": "Ваш email"
+ },
+ "content/sections/newsletter.json|nl_err": {
+  "en": "Something went wrong. Please try again in a minute.",
+  "he": "משהו השתבש. נסו שוב בעוד דקה.",
+  "ru": "Что-то пошло не так. Попробуйте ещё раз через минуту."
+ },
+ "content/sections/newsletter.json|nl_need": {
+  "en": "Please write a valid email and tick the box.",
+  "he": "נא לכתוב כתובת מייל תקינה ולסמן את התיבה.",
+  "ru": "Пожалуйста, укажите правильный email и отметьте галочку."
+ },
+ "content/sections/newsletter.json|nl_ok": {
+  "en": "Almost done: we sent you an email. Please open it and confirm.",
+  "he": "כמעט סיימנו: שלחנו לכם מייל. נא לפתוח אותו ולאשר.",
+  "ru": "Почти готово: мы отправили вам письмо. Откройте его и подтвердите подписку."
+ },
+ "content/sections/newsletter.json|nl_sending": {
+  "en": "Sending…",
+  "he": "שולחים…",
+  "ru": "Отправляем…"
+ },
+ "content/sections/newsletter.json|nl_text": {
+  "en": "Every piece is one of a kind and sells once. Leave your email and Olga will write when new pieces are ready, before they go online.",
+  "he": "כל עבודה היא יחידה במינה ונמכרת פעם אחת. השאירו מייל ואולגה תכתוב כשעבודות חדשות מוכנות, לפני שהן עולות לאתר.",
+  "ru": "Каждая работа уникальна и продаётся один раз. Оставьте email, и Ольга напишет, когда новые работы будут готовы, ещё до появления на сайте."
+ },
+ "content/sections/newsletter.json|nl_title": {
+  "en": "First pick of new pieces",
+  "he": "זכות ראשונים על עבודות חדשות",
+  "ru": "Первыми узнавайте о новых работах"
+ },
  "content/sections/seo.json|seo_desc": {
   "en": "Hand-blown and hot-sculpted art glass by Olga Rozin, Bezalel-trained glass artist. One-of-a-kind pieces and custom commissions from her studio in Ramat Gan, Israel.",
   "he": "אמנות זכוכית בניפוח ובפיסול חם מאת אולגה רוזין, בוגרת בצלאל. עבודות יחידות במינן והזמנות אישיות – מתנות, יודאיקה, תאורה – מהסטודיו ברמת גן.",
