@@ -28,7 +28,7 @@ for lang,t in T.items():
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f2"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background:#ffffff" dir="{t['dir']}">
 <tr><td align="center" style="background:#000000;padding:22px 20px"><a href="{B}/" style="text-decoration:none"><img src="{B}/images/media/logo.png" width="84" alt="Olga Rozin" style="display:block;width:84px;height:auto;border:0"></a></td></tr>
-<tr><td><img src="{B}/images/media/blue-rose.jpg" width="600" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0"></td></tr>
+<tr><td><img src="{B}/images/blue-rose.jpg" width="600" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0"></td></tr>
 <tr><td class="pad" style="padding:34px 44px 8px;text-align:{al};font-family:{t['body']};color:#2b2b2b;font-size:15px;line-height:1.7">
 <h1 style="margin:0 0 16px;font-family:{t['head']};font-weight:400;font-size:28px;line-height:1.2;letter-spacing:.02em;text-transform:uppercase;color:#111111">{t['h']}</h1>
 <p style="margin:0 0 12px">{t['p1']}</p><p style="margin:0 0 26px">{t['p2']}</p></td></tr>
