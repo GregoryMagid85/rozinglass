@@ -55,7 +55,7 @@
         }
       ],
       "overlays": [],
-      "size": "16:9",
+      "size": "source",
       "fit": "cover",
       "sound": "keep",
       "vol": 1,
@@ -113,7 +113,8 @@
           "occasion": "christmas",
           "item": "Video 1"
         }
-      ]
+      ],
+      "main_off": true
     },
     "chat": {
       "mode": "random",
