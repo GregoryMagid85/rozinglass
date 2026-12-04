@@ -131,6 +131,7 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
     root.lang = L; root.dir = L === 'he' ? 'rtl' : 'ltr';
     $$('[data-t]').forEach(function (el) { el.innerHTML = rich(tr(el.dataset.t)); });
     $$('[data-t-aria]').forEach(function (el) { el.setAttribute('aria-label', plain(tr(el.dataset.tAria))); });
+    $$('[data-t-ph]').forEach(function (el) { el.setAttribute('placeholder', plain(tr(el.dataset.tPh))); });
     $$('[data-t-alt]').forEach(function (el) { var v = plain(tr(el.dataset.tAlt)); if (el.tagName === 'IMG') el.alt = v; else el.setAttribute('aria-label', v); });
     $$('.kin').forEach(kinetic);
     cvLang();
@@ -658,6 +659,27 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
       if (!own) { set(clock(), false); var last = clock(); setInterval(function () { var next = clock(); if (next !== last) { last = next; set(next, true); } }, 60000); } }
   })();
 
+  /* newsletter (first pick of new pieces): the address goes to our server, which asks Brevo to send a confirmation email
+     in the visitor's language; nobody is added until they confirm. Coming back from that email shows a thank-you. */
+  (function () {
+    var f = $('#nl-form'); if (!f) return;
+    var em = $('#nl-email', f), ok = $('#nl-ok', f), msg = $('#nl-msg', f), btn = f.querySelector('button[type=submit]');
+    function say(k, cls) { msg.className = 'nl-msg' + (cls ? ' ' + cls : ''); msg.textContent = plain(tr(k)); }
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = (em.value || '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || !ok.checked) { say('nl_need', 'bad'); (ok.checked ? em : ok).focus(); return; }
+      if (!LIVE) { say('nl_ok', 'ok'); return; }
+      btn.disabled = true; say('nl_sending');
+      fetch('/api/newsletter', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: v, consent: true, lang: L, website: f.website.value }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return r.ok && j.ok; }); })
+        .then(function (good) { if (good) { say('nl_ok', 'ok'); em.value = ''; ok.checked = false; } else say('nl_err', 'bad'); })
+        .catch(function () { say('nl_err', 'bad'); })
+        .then(function () { btn.disabled = false; });
+    });
+    if (/[?&]subscribed=1/.test(location.search)) { say('nl_done', 'ok'); setTimeout(function () { var s2 = $('#newsletter'); if (s2) s2.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'center' }); }, 600);
+      try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
+  })();
   /* liquid glass over the banner, drawn on the graphics card (WebGL): the video is bent as if seen through moving water-clear
      glass, with a faint rainbow edge and a highlight that follows the ripples. Glass (--hero-glass) = how strong, Liquid
      (--hero-liquid) = how fast it flows. It reads those values again when the editor's preview changes them.

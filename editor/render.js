@@ -73,7 +73,7 @@
     'Montserrat': 'Montserrat:wght@400;500;600', 'Raleway': 'Raleway:wght@400;500;600', 'Josefin Sans': 'Josefin+Sans:wght@400;600',
     'Open Sans': 'Open+Sans:wght@400;600;700', 'Lato': 'Lato:wght@400;700', 'Nunito Sans': 'Nunito+Sans:wght@400;600;700', 'Lora': 'Lora:wght@400;600', 'Source Sans 3': 'Source+Sans+3:wght@400;600;700' };
   var META = { en: 'Olga Rozin – Art In Glass | Hand-blown glass, Ramat Gan', he: 'אולגה רוזין – אמנות בזכוכית | זכוכית מנופחת בעבודת יד, רמת גן', ru: 'Ольга Розин – Искусство в стекле | Выдувное стекло ручной работы, Рамат-Ган' };
-  var BLOCK_IDS = { banner: 'hero', statement: 'statement', gallery: 'gallery', shop: 'shop', custom: 'custom', reviews: 'reviews', experience: 'experience', contact: 'contact' };
+  var BLOCK_IDS = { banner: 'hero', statement: 'statement', gallery: 'gallery', shop: 'shop', custom: 'custom', newsletter: 'newsletter', reviews: 'reviews', experience: 'experience', contact: 'contact' };
 
   /* a line of Education & Experience is known by its English words (same as cvid in build.py) */
   function cvid(t) {

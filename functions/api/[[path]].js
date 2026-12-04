@@ -582,6 +582,48 @@ export async function guestApi(request, env, path, g) {
   return json({ error: 'Not part of the tester view.' }, 403);
 }
 
+/* ---------- newsletter (first pick of new pieces): a sign-up from the site goes to Brevo, which sends the visitor a
+   confirmation email (double opt-in) in their language; Brevo adds them to the list only after they confirm.
+   Secret: BREVO_API_KEY (Cloudflare). List and email numbers: content/sections/newsletter.json (published as /newsletter.json). */
+async function newsletter(request, env) {
+  const fail = (m, s = 400) => json({ ok: false, error: m }, s);
+  const origin = request.headers.get('origin') || '', self = new URL(request.url).origin;
+  if (origin && origin !== self && !/^https:\/\/(www\.)?rozinglass\.com$/.test(origin)) return fail('Request refused.', 403);
+  if (!env.BREVO_API_KEY) return fail('The newsletter is not connected yet.', 503);
+  const b = await request.json().catch(() => ({}));
+  if (b.website) return json({ ok: true });                       // a bot filled the hidden field: pretend all is well
+  const email = String(b.email || '').trim().toLowerCase();
+  if (b.consent !== true || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail('Please write a valid email and tick the box.');
+  /* a few tries per minute from one place, and per address per day (the IP is only kept as a short fingerprint) */
+  if (env.MSGS) {
+    const ip = await sha(request.headers.get('cf-connecting-ip') || 'x'), m = Math.floor(Date.now() / 60000);
+    const k1 = 'nlr:' + ip.slice(0, 20) + ':' + m, n1 = +(await env.MSGS.get(k1) || 0);
+    if (n1 >= 5) return fail('Please wait a minute and try again.', 429);
+    await env.MSGS.put(k1, String(n1 + 1), { expirationTtl: 120 });
+    const k2 = 'nle:' + (await sha(email)).slice(0, 24) + ':' + new Date().toISOString().slice(0, 10), n2 = +(await env.MSGS.get(k2) || 0);
+    if (n2 >= 3) return json({ ok: true });                     // already sent today: no more emails to that address
+    await env.MSGS.put(k2, String(n2 + 1), { expirationTtl: 60 * 60 * 26 });
+  }
+  let cfg = {};
+  try { const r = await env.ASSETS.fetch(new URL('/newsletter.json', request.url)); if (r.ok) cfg = await r.json(); } catch (e) {}
+  const lang = ['en', 'he', 'ru'].includes(b.lang) ? b.lang : 'en';
+  const listId = +cfg.list_id || 0, templateId = +((cfg.templates || {})[lang] || (cfg.templates || {}).en) || 0;
+  if (!listId || !templateId) return fail('The newsletter is not set up yet.', 503);
+  const back = 'https://www.rozinglass.com/' + (lang === 'en' ? '' : lang + '/') + '?subscribed=1';
+  const r = await fetch('https://api.brevo.com/v3/contacts/doubleOptinConfirmation', { method: 'POST',
+    headers: { 'api-key': String(env.BREVO_API_KEY).trim(), 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({ email, includeListIds: [listId], templateId, redirectionUrl: back, attributes: { LANGUAGE: lang, SIGNUP_SOURCE: 'website' } }) });
+  if (r.ok || r.status === 204) return json({ ok: true });
+  const t = await r.text().catch(() => '');
+  if (/attribute/i.test(t)) {   // the two extra fields do not exist in Brevo yet: send without them
+    const r2 = await fetch('https://api.brevo.com/v3/contacts/doubleOptinConfirmation', { method: 'POST',
+      headers: { 'api-key': String(env.BREVO_API_KEY).trim(), 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ email, includeListIds: [listId], templateId, redirectionUrl: back }) });
+    if (r2.ok || r2.status === 204) return json({ ok: true });
+  }
+  return fail('The newsletter service did not answer (' + r.status + '). Please try again later.', 502);
+}
+
 export async function onRequest({ request, env, params, waitUntil }) {
   const path = '/' + [].concat(params.path || []).join('/'), method = request.method;
   try {
@@ -592,6 +634,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === '/problem' && method === 'POST') return siteProblem(request, env);
     if (path === '/visit' && method === 'POST') return addVisit(request, env);
     if (path === '/review' && method === 'POST') return addReview(request, env);
+    if (path === '/newsletter' && method === 'POST') return newsletter(request, env);
 
     const mail = await who(request, env);
     if (!mail) return json({ error: 'Please sign in to the editor.' }, 401);

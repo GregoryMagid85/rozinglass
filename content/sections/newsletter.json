@@ -1,0 +1,20 @@
+{
+  "list_id": 3,
+  "templates": {
+    "en": 1,
+    "he": 2,
+    "ru": 3
+  },
+  "texts": {
+    "nl_title": "First pick of new pieces",
+    "nl_text": "Every piece is one of a kind and sells once. Leave your email and Olga will write when new pieces are ready, before they go online.",
+    "nl_email": "Your email address",
+    "nl_btn": "Sign me up",
+    "nl_consent": "I agree to receive emails from Olga Rozin Glass about new pieces and studio news. I can unsubscribe at any time.",
+    "nl_need": "Please write a valid email and tick the box.",
+    "nl_sending": "Sending…",
+    "nl_ok": "Almost done: we sent you an email. Please open it and confirm.",
+    "nl_err": "Something went wrong. Please try again in a minute.",
+    "nl_done": "Thank you, you're subscribed. Olga will write when new pieces are ready."
+  }
+}

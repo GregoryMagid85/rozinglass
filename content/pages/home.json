@@ -25,6 +25,9 @@
       "type": "experience"
     },
     {
+      "type": "newsletter"
+    },
+    {
       "type": "contact"
     }
   ],

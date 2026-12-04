@@ -411,7 +411,7 @@ NOINDEX = ('<meta name="robots" content="max-image-preview:large">\n' if LAUNCHE
 
 # ---------- pages are built from blocks ----------
 # the sections of the layout, cut out of the template so a page can use them in any order
-BLOCK_IDS = {'banner': 'hero', 'statement': 'statement', 'gallery': 'gallery', 'shop': 'shop', 'custom': 'custom', 'reviews': 'reviews', 'experience': 'experience', 'contact': 'contact'}
+BLOCK_IDS = {'banner': 'hero', 'statement': 'statement', 'gallery': 'gallery', 'shop': 'shop', 'custom': 'custom', 'newsletter': 'newsletter', 'reviews': 'reviews', 'experience': 'experience', 'contact': 'contact'}
 main_html = re.search(r'<main id="top">(.*?)</main>', tpl, re.S).group(1)
 BLOCKS = {}
 for m in re.finditer(r'\n  <section (?:class="hero"|id="(\w+)")[^>]*>.*?\n  </section>', main_html, re.S):
@@ -744,6 +744,9 @@ _rv = open(R + 'review.html', encoding='utf8').read().replace('<script>\n(functi
 open(OUT + 'review/index.html', 'w', encoding='utf8').write(_rv)
 # an old SITE123 service worker still sits in some visitors' browsers and serves stale pages; this one removes it
 # Shabbat closing (editor > Settings > Shabbat): the server reads this to know whether to rest the site on Shabbat
+# newsletter (Brevo): the list and the confirmation emails the server uses (numbers only, no secrets)
+_nl = SEC.get('newsletter', {}) or {}
+json.dump({'list_id': _nl.get('list_id'), 'templates': _nl.get('templates') or {}}, open(OUT + 'newsletter.json', 'w'))
 _sh = S.get('shabbat') or {}
 def _shn(v, d, lo, hi):
     try: return max(lo, min(hi, int(round(float(v)))))

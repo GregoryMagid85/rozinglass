@@ -971,7 +971,7 @@ function sheet(html,bind){const v=document.createElement('div');v.className='vei
 function confirmSheet(title,text,btn,fn){sheet(`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="acts"><button class="btn link" data-c>Cancel</button><button class="btn danger" data-y>${esc(btn)}</button></div>`,(s,close)=>{$('[data-c]',s).onclick=close;$('[data-y]',s).onclick=()=>{close();fn()}})}
 
 /* ---------- Pages ---------- */
-const BLOCKNAME={banner:'Top banner',statement:'Artist statement',gallery:'Gallery',shop:'Order (shop)',custom:'Custom pieces',reviews:'Kind words (reviews)',experience:'About Olga (CV)',contact:'Contact'};
+const BLOCKNAME={banner:'Top banner',statement:'Artist statement',gallery:'Gallery',shop:'Order (shop)',custom:'Custom pieces',newsletter:'First pick (newsletter sign-up)',reviews:'Kind words (reviews)',experience:'About Olga (CV)',contact:'Contact'};
 const PAGES={title:'Pages',render(el){
   const home=C['content/pages/home.json'];
   const extra=Object.keys(C).filter(k=>k.startsWith('content/pages/')&&!k.endsWith('/home.json'));
@@ -2063,7 +2063,7 @@ function rvQR(el,url){
 /* ---------- Visitors ---------- */
 /* the few things worth knowing right now, in plain words (most useful first, at most three) */
 function tips(V,PREV,hs,H,src,ext,pcs,lang,dev,chat,avg){
-  const N=V.length,out=[],pct=(a,b)=>Math.round(a/Math.max(1,b)*100),NM={banner:'the banner',statement:'Artist statement',gallery:'the Gallery',shop:'the shop (Order)',custom:'Custom pieces',reviews:'Kind words',experience:'About Olga (CV)',contact:'Contact'};
+  const N=V.length,out=[],pct=(a,b)=>Math.round(a/Math.max(1,b)*100),NM={banner:'the banner',statement:'Artist statement',gallery:'the Gallery',shop:'the shop (Order)',custom:'Custom pieces',newsletter:'the newsletter sign-up',reviews:'Kind words',experience:'About Olga (CV)',contact:'Contact'};
   const SRC={youtube:'YouTube',instagram:'Instagram',facebook:'Facebook',whatsapp:'WhatsApp',google:'Google search',google_ads:'Google ads',tiktok:'TikTok',bing:'Bing',linkedin:'LinkedIn',pinterest:'Pinterest',telegram:'Telegram',chatgpt:'ChatGPT / OpenAI',claude:'Claude',perplexity:'Perplexity',gemini:'Gemini',copilot:'Copilot',direct:'direct visits'};
   if(N<15)return `<div class="vtip"><b>Too early for advice</b><span>${N} visit${N===1?'':'s'} so far. Suggestions appear here after about 15.</span></div>`;
   // 1. trend against the period before
@@ -2088,7 +2088,7 @@ function tips(V,PREV,hs,H,src,ext,pcs,lang,dev,chat,avg){
   return `<div class="vtips"><h4>What stands out</h4>${top.map(([,t,d,act],i)=>`<div class="vtip"><b>${esc(t)}</b><span>${esc(d)}</span>${act?`<button class="btn ghost vact" data-tip="${i}">${esc(act.label)}</button>`:''}</div>`).join('')}<p class="hint" style="margin:2px 0 6px">Nothing changes until you press a button and confirm. Undo works as usual.</p></div>`;
 }
 function visitors(){
-  const NAMES={banner:'Top banner',statement:'Artist statement',gallery:'Gallery',shop:'Order (shop)',custom:'Custom pieces',reviews:'Kind words',experience:'About Olga (CV)',contact:'Contact',part:'Other parts'};
+  const NAMES={banner:'Top banner',statement:'Artist statement',gallery:'Gallery',shop:'Order (shop)',custom:'Custom pieces',newsletter:'First pick (newsletter)',reviews:'Kind words',experience:'About Olga (CV)',contact:'Contact',part:'Other parts'};
   const SRC={youtube:'YouTube',instagram:'Instagram',facebook:'Facebook',whatsapp:'WhatsApp',google:'Google search',google_ads:'Google ads',tiktok:'TikTok',bing:'Bing',linkedin:'LinkedIn',pinterest:'Pinterest',telegram:'Telegram',chatgpt:'ChatGPT / OpenAI',claude:'Claude',perplexity:'Perplexity',gemini:'Gemini',copilot:'Copilot',direct:'Direct (typed, bookmark)'};
   const LANGN={en:'English',he:'עברית',ru:'Русский'};
   let days=30,data=null,err='';
@@ -2250,7 +2250,7 @@ function translationGroups(content){
     return sources.sort((a,b)=>position(a)-position(b)||(Number(content[a].order)||0)-(Number(content[b].order)||0)||slug(a).localeCompare(slug(b)));
   };
   add('Top banner and navigation',['content/sections/top_banner.json','content/sections/menu_and_footer.json','content/pages/home.json']);
-  const sections={statement:['Artist statement','artist_statement'],gallery:['Gallery','gallery'],shop:['Shop','shop'],custom:['Custom pieces','custom_pieces'],reviews:['Kind words','testimonials'],experience:['About Olga and CV','education_and_experience'],contact:['Contact','contact']};
+  const sections={statement:['Artist statement','artist_statement'],gallery:['Gallery','gallery'],shop:['Shop','shop'],custom:['Custom pieces','custom_pieces'],newsletter:['First pick (newsletter)','newsletter'],reviews:['Kind words','testimonials'],experience:['About Olga and CV','education_and_experience'],contact:['Contact','contact']};
   for(const block of content['content/pages/home.json']?.sections||[]){
     const section=sections[block.type];if(!section)continue;
     add(section[0],['content/sections/'+section[1]+'.json',...(['gallery','shop'].includes(block.type)?collection(block.type):[])]);
@@ -3002,7 +3002,7 @@ function propOwner(body){const box=document.createElement('div');box.className='
       $('[data-de]',el).onclick=()=>confirmSheet('Decline this proposal?','Nothing changes on the site. The tester sees “Not taken”.','Decline',async()=>{await api('/qa/proposal/state',{id:p.id,state:'declined'});draw()})})};
   draw()}
 function siteOffer(){const T=k=>{const x=C['content/sections/'+k+'.json'];return (x&&x.texts)||{}},X=k=>C['content/sections/'+k+'.json']||{},cl=v=>String(v||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
-  const home=C['content/pages/home.json']||{},NM={banner:'Top banner (big video or photo with the name)',statement:'Artist statement',gallery:'Gallery',shop:'Shop (Order)',custom:'Custom pieces',reviews:'Kind words from clients',experience:'About Olga (education & experience)',contact:'Contact'};
+  const home=C['content/pages/home.json']||{},NM={banner:'Top banner (big video or photo with the name)',statement:'Artist statement',gallery:'Gallery',shop:'Shop (Order)',custom:'Custom pieces',newsletter:'First pick of new pieces (newsletter sign-up)',reviews:'Kind words from clients',experience:'About Olga (education & experience)',contact:'Contact'};
   const pages=Object.keys(C).filter(k=>/^content\/pages\//.test(k)),gal=Object.keys(C).filter(k=>/^content\/gallery\//.test(k)),shop=Object.keys(C).filter(k=>/^content\/shop\//.test(k)).map(k=>C[k]);
   const ct=(X('contact').details)||{},rv=((X('testimonials').items)||[]).filter(r=>!r.hidden),tb=T('top_banner'),a11=X('accessibility'),sh=X('shop'),vl=(X('videos').lists||{});
   const forSale=shop.filter(p=>!p.hidden&&p.status==='available'&&p.price),soon=shop.filter(p=>!p.hidden&&p.status!=='sold'&&!(p.status==='available'&&p.price)),sold=shop.filter(p=>!p.hidden&&p.status==='sold');
