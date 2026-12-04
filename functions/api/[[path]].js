@@ -586,6 +586,7 @@ export async function guestApi(request, env, path, g) {
    confirmation email (double opt-in) in their language; Brevo adds them to the list only after they confirm.
    Secret: BREVO_API_KEY (Cloudflare). List and email numbers: content/sections/newsletter.json (published as /newsletter.json). */
 async function newsletter(request, env) {
+  let countSent = null;
   const fail = (m, s = 400) => json({ ok: false, error: m }, s);
   const origin = request.headers.get('origin') || '', self = new URL(request.url).origin;
   if (origin && origin !== self && !/^https:\/\/(www\.)?rozinglass\.com$/.test(origin)) return fail('Request refused.', 403);
@@ -602,7 +603,7 @@ async function newsletter(request, env) {
     await env.MSGS.put(k1, String(n1 + 1), { expirationTtl: 120 });
     const k2 = 'nle:' + (await sha(email)).slice(0, 24) + ':' + new Date().toISOString().slice(0, 10), n2 = +(await env.MSGS.get(k2) || 0);
     if (n2 >= 3) return json({ ok: true });                     // already sent today: no more emails to that address
-    await env.MSGS.put(k2, String(n2 + 1), { expirationTtl: 60 * 60 * 26 });
+    countSent = () => env.MSGS.put(k2, String(n2 + 1), { expirationTtl: 60 * 60 * 26 });   // counted only when Brevo accepted it
   }
   let cfg = {};
   try { const r = await env.ASSETS.fetch(new URL('/newsletter.json', request.url)); if (r.ok) cfg = await r.json(); } catch (e) {}
@@ -613,15 +614,19 @@ async function newsletter(request, env) {
   const r = await fetch('https://api.brevo.com/v3/contacts/doubleOptinConfirmation', { method: 'POST',
     headers: { 'api-key': String(env.BREVO_API_KEY).trim(), 'content-type': 'application/json', accept: 'application/json' },
     body: JSON.stringify({ email, includeListIds: [listId], templateId, redirectionUrl: back, attributes: { LANGUAGE: lang, SIGNUP_SOURCE: 'website' } }) });
-  if (r.ok || r.status === 204) return json({ ok: true });
+  if (r.ok || r.status === 204) { if (countSent) await countSent(); return json({ ok: true }); }
   const t = await r.text().catch(() => '');
   if (/attribute/i.test(t)) {   // the two extra fields do not exist in Brevo yet: send without them
     const r2 = await fetch('https://api.brevo.com/v3/contacts/doubleOptinConfirmation', { method: 'POST',
       headers: { 'api-key': String(env.BREVO_API_KEY).trim(), 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({ email, includeListIds: [listId], templateId, redirectionUrl: back }) });
-    if (r2.ok || r2.status === 204) return json({ ok: true });
+    if (r2.ok || r2.status === 204) { if (countSent) await countSent(); return json({ ok: true }); }
   }
-  return fail('The newsletter service did not answer (' + r.status + '). Please try again later.', 502);
+  /* Brevo said no: keep its reason (it never contains the key) so the editor's owner can see what to fix.
+     Status 200, because Cloudflare replaces a 502 with its own error page and the reason would be lost. */
+  let why = ''; try { const j = JSON.parse(t); why = (j.code ? j.code + ': ' : '') + (j.message || ''); } catch (e) { why = t.slice(0, 200); }
+  console.error('newsletter: Brevo ' + r.status + ' ' + why);
+  return json({ ok: false, error: 'The newsletter service refused the sign-up.', service: r.status, detail: why.slice(0, 300) });
 }
 
 export async function onRequest({ request, env, params, waitUntil }) {
