@@ -752,7 +752,31 @@ def _shn(v, d, lo, hi):
     try: return max(lo, min(hi, int(round(float(v)))))
     except (TypeError, ValueError): return d
 _shl = re.search(r'--([0-9a-fA-F]{6})\.', str((S.get('design') or {}).get('highlight') or ''))
-json.dump({'hl': '#' + (_shl.group(1) if _shl else 'e8742a'), 'on': _sh.get('on') is True, 'before': _shn(_sh.get('before'), 30, 0, 120), 'after': _shn(_sh.get('after'), 50, 20, 120)}, open(OUT + 'shabbat.json', 'w'))
+def _fixed_img(src, dst, w):
+    """a picture chosen in the editor, published under a fixed name (pages and emails outside the site point at that name)"""
+    src = str(src or '').strip().lstrip('/')
+    if not src or not os.path.exists(R + src): return ''
+    os.makedirs(os.path.dirname(OUT + dst), exist_ok=True)
+    if Image and not src.lower().endswith('.gif'):
+        im = ImageOps.exif_transpose(Image.open(R + src)); im.thumbnail((w, w * 2))
+        if dst.endswith('.png'): im.save(OUT + dst, 'PNG', optimize=True)
+        else: im.convert('RGB').save(OUT + dst, 'JPEG', quality=84, optimize=True, progressive=True)
+    else: shutil.copy(R + src, OUT + dst)
+    return hashlib.md5(open(OUT + dst, 'rb').read()).hexdigest()[:8]
+import hashlib
+_th = S.get('theme') or {}
+_shp = _fixed_img(_sh.get('photo'), 'visitor/shabbat.jpg', 1000) if _sh.get('look') == 'photo' else ''
+json.dump({'hl': '#' + (_shl.group(1) if _shl else 'e8742a'), 'on': _sh.get('on') is True, 'before': _shn(_sh.get('before'), 30, 0, 120), 'after': _shn(_sh.get('after'), 50, 20, 120),
+           'look': 'photo' if _shp else 'candles', 'photo': 'visitor/shabbat.jpg' if _shp else '', 'v': _shp,
+           'theme': {'d': _th.get('default') if _th.get('default') in ('light', 'dark', 'auto') else 'auto', 't': 0 if _th.get('toggle') is False else 1}}, open(OUT + 'shabbat.json', 'w'))
+# the newsletter's confirmation emails (kept in Brevo) show these two pictures by fixed address, so changing them here changes the emails
+_fixed_img(_nl.get('email_photo') or 'images/media/blue-rose.jpg', 'email/photo.jpg', 1200)
+_fixed_img((SEC.get('menu_and_footer', {}) or {}).get('logo') or 'images/media/logo.png', 'email/logo.png', 240)
+# previews of those emails for the editor (the same design that is pasted into Brevo; tools/email/make_doi.py)
+_md = _ilu.spec_from_file_location('make_doi', R + 'tools/email/make_doi.py'); _mdm = _ilu.module_from_spec(_md); _md.loader.exec_module(_mdm)
+for _l in ('en', 'he', 'ru'):
+    for _dk in (False, True):
+        open(OUT + 'email/confirm-%s%s.html' % (_l, '-dark' if _dk else ''), 'w', encoding='utf8').write(_mdm.html(_l, '', _dk).replace('{{ doubleoptin }}', '#').replace('<head>', '<head><meta name="robots" content="noindex">', 1))
 open(OUT + 'sw.js', 'w').write("self.addEventListener('install',()=>self.skipWaiting());\n"
     "self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())await caches.delete(k);"
     "await self.registration.unregister();for(const c of await self.clients.matchAll({type:'window'}))c.navigate(c.url)})()));\n")

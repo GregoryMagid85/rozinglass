@@ -134,6 +134,9 @@ async function main() {
     /* Settings > Shabbat opens and its switch changes the saved setting */
     const sb = await p.evaluate(async () => { try { shabbatScreen(); await new Promise(r => setTimeout(r, 400)); const t = document.querySelector('#shon'); if (!t) return 'no switch'; const was = !!(C['content/settings.json'].shabbat || {}).on; t.click(); const now = !!C['content/settings.json'].shabbat.on; t.click(); return now !== was ? 'ok' : 'switch did nothing'; } catch (e) { return e.message; } });
     if (sb === 'ok') ok('editor: the Shabbat screen opens and its switch works'); else bad('editor: Shabbat screen: ' + sb);
+    /* Settings > Visitor pages & emails opens, and switching the Shabbat picture to the drawn candles works */
+    const vp = await p.evaluate(async () => { try { document.querySelectorAll('.mgr').forEach(m => m.remove()); visitorPagesScreen(); await new Promise(r => setTimeout(r, 400)); const b = document.querySelector('[data-lk=candles]'); if (!b) return 'no picture choice'; b.click(); return document.querySelector('[data-vm=dark]') ? 'ok' : 'no light / dark choice'; } catch (e) { return e.message; } });
+    if (vp === 'ok') ok('editor: the Visitor pages & emails screen opens'); else bad('editor: Visitor pages screen: ' + vp);
     errs.forEach(e => bad('editor: ' + e));
     await c.close();
   }
