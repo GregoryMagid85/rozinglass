@@ -23,13 +23,14 @@ export async function onRequest(ctx) {
     const w = SH.shabbatWindow(Date.now(), cfg);
     if (u.pathname === '/shabbat-preview') return new Response(SH.page(SH.pickLang(ctx.request), SH.hhmm(w.end)), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
     const live = SH.config(await shabbatCfg(ctx));
-    return new Response(JSON.stringify({ on: live.on, closedNow: live.on && w.closed, start: w.start, end: w.end, closes: SH.hhmm(w.start), opens: SH.hhmm(w.end) }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+    const hand = await openByHand(ctx);
+    return new Response(JSON.stringify({ on: live.on, openByHand: hand, closedNow: live.on && w.closed && !hand, start: w.start, end: w.end, closes: SH.hhmm(w.start), opens: SH.hhmm(w.end) }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
   }
   if (ctx.request.method === 'GET' && !/^\/(admin|api|cdn-cgi)(\/|$)/.test(u.pathname) && /text\/html/.test(ctx.request.headers.get('accept') || '')) {
     const cfg = SH.config(await shabbatCfg(ctx));
     if (cfg.on) {
       const w = SH.shabbatWindow(Date.now(), cfg);
-      if (w.closed) return new Response(SH.page(SH.pickLang(ctx.request), SH.hhmm(w.end)), { status: 503, headers: {
+      if (w.closed && !(await openByHand(ctx))) return new Response(SH.page(SH.pickLang(ctx.request), SH.hhmm(w.end)), { status: 503, headers: {
         'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'retry-after': String(Math.max(60, Math.ceil((w.end - Date.now()) / 1000))), 'x-robots-tag': 'noindex' } });
     }
   }
@@ -48,3 +49,11 @@ async function shabbatCfg(ctx) {
   SHT = Date.now(); return SHC;
 }
 function pickNums(q) { const o = {}; ['before', 'after'].forEach(k => { if (q.has(k)) o[k] = q.get(k); }); return o; }
+
+/* "open the site now" set by hand in the editor (kept in the MSGS store); read at most every 10 seconds */
+let OBH = false, OBT = 0;
+async function openByHand(ctx) {
+  if (Date.now() - OBT < 10000) return OBH;
+  try { OBH = !!(ctx.env.MSGS && await ctx.env.MSGS.get('shabbat:open')); } catch (e) {}
+  OBT = Date.now(); return OBH;
+}

@@ -1523,11 +1523,19 @@ function shabbatScreen(){const K='content/settings.json',st=C[K]=C[K]||{},d=st.s
    <div class="field" style="margin-top:12px"><label for="shbf">Close before sunset on Friday <b id="shbfv">${d.before} min</b></label><input type="range" id="shbf" min="0" max="90" step="5" value="${d.before}"><p class="hint">Candle lighting in the Tel Aviv area is about 18 minutes before sunset; 30 leaves a margin.</p></div>
    <div class="field"><label for="sha">Open after sunset on Saturday <b id="shav">${d.after} min</b></label><input type="range" id="sha" min="20" max="90" step="5" value="${d.after}"><p class="hint">Shabbat ends when three stars appear, about 40 minutes after sunset; 50 leaves a margin.</p></div>
    <p id="shtimes" class="hint" style="background:#f4f6f9;border-radius:6px;padding:10px 12px;color:var(--sheet-ink)">…</p>
+   <div class="card" style="margin:12px 0"><h3 style="font-size:15px">Open the site now (by hand)</h3><div class="in">
+     <label class="sw" style="padding:0"><span>Open now, even on Shabbat<br><small class="hint">Works at once, no Publish needed. Turn it off to go back to the Shabbat times. It also ends by itself when this Shabbat ends.</small></span><button class="toggle" id="shopen" aria-label="Open the site now"></button></label>
+     <p id="shopenst" class="hint" style="margin:8px 0 0"></p></div></div>
    <div class="acts" style="justify-content:space-between"><a class="btn ghost" href="https://www.rozinglass.com/shabbat-preview" target="_blank" rel="noopener">See the Shabbat page</a><button class="btn link" data-c>Close</button></div>`,(sh,close)=>{
     $('[data-c]',sh).onclick=close;
     $('#shon',sh).onclick=e=>{d.on=!d.on;e.target.classList.toggle('on',d.on);saved();toast(d.on?'Shabbat closing is on. Publish to make it live.':'Shabbat closing is off. Publish to make it live.')};
     const sl=(id,k)=>{const e=$('#'+id,sh);e.oninput=()=>{d[k]=+e.value;$('#'+id+'v',sh).textContent=d[k]+' min'};e.onchange=()=>{saved();times(sh)}};sl('shbf','before');sl('sha','after');
-    times(sh)})}
+    times(sh);
+    const ob=$('#shopen',sh),obs=$('#shopenst',sh);
+    const show=r=>{ob.classList.toggle('on',!!r.open);obs.innerHTML=r.open?'<b style="color:#2e7d32">The site is open by hand.</b>'+(r.until?' Until '+new Date(r.until).toLocaleString('en-GB',{timeZone:'Asia/Jerusalem',weekday:'short',hour:'2-digit',minute:'2-digit'})+' at the latest.':''):'Following the Shabbat times.';times(sh)};
+    if(!LIVE){obs.textContent='Works on the live editor.';ob.onclick=()=>toast('Works on the live editor.')}
+    else{api('/shabbat-override').then(show).catch(()=>{obs.textContent='Could not read the switch right now.'});
+      ob.onclick=()=>{const want=!ob.classList.contains('on');ob.disabled=true;api('/shabbat-override',{open:want}).then(r=>{show(r);toast(r.open?'The site is open now.':'Back to the Shabbat times.')}).catch(()=>toast('That did not work. Try again.')).finally(()=>{ob.disabled=false})}}})}
 function themeScreen(){const K='content/settings.json',d=deep((C[K]||{}).theme||{}),on=()=>d.toggle!==false,def=()=>['light','dark','auto'].includes(d.default)?d.default:'auto';
   const clock=()=>{const h=new Date().getHours();return h>=7&&h<18?'light':'dark'},paint=m=>document.querySelectorAll('.pvbox iframe').forEach(f=>{try{const h=f.contentDocument.documentElement;if(m==='auto')m=clock();h.classList.add('theme-anim');h.setAttribute('data-theme',m);setTimeout(()=>h.classList.remove('theme-anim'),700);const b=f.contentDocument.getElementById('theme-btn');if(b)b.style.display=on()?'':'none'}catch(e){}});
   mgr('Light & dark mode',body=>{const draw=()=>{body.innerHTML=`<div class="card"><h3>For your visitors</h3><div class="in"><p class="hint" style="margin-top:0">A small sun / moon button next to the cart lets each visitor switch the site to dark or light. The site changes smoothly, and the choice is remembered on their device. Photos and videos stay as they are.</p>

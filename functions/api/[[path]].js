@@ -1,3 +1,4 @@
+import * as SH from '../lib/shabbat.js';
 // Rozin Glass Editor: the small server behind /admin (a Cloudflare Pages Function).
 // It reads and saves the site's content in GitHub, starts "Publish", lists earlier versions and keeps visitors' messages.
 //
@@ -598,6 +599,19 @@ export async function onRequest({ request, env, params, waitUntil }) {
     const G = gh(env), Q = gql(env);
 
     if (path === '/me') return json({ email: mail, name: nameOf(env, mail) });
+    /* Shabbat: "open the site now" by hand (editor > Settings > Shabbat). Works at once, without Publish; it ends by
+       itself when this Shabbat ends, so the next one is automatic again. */
+    if (path === '/shabbat-override') {
+      if (!env.MSGS) return json({ error: 'The message store is not connected.' }, 503);
+      if (method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        if (b.open) { const w = SH.shabbatWindow(Date.now(), SH.config({ after: 120 }));
+          await env.MSGS.put('shabbat:open', JSON.stringify({ by: mail, at: Date.now(), until: w.end }), { expirationTtl: Math.max(60, Math.ceil((w.end - Date.now()) / 1000)) });
+        } else await env.MSGS.delete('shabbat:open');
+      }
+      const v = JSON.parse(await env.MSGS.get('shabbat:open') || 'null');
+      return json({ open: !!v, until: v ? v.until : null, by: v ? v.by : null });
+    }
     if (path === '/guests' && method === 'GET') return json(await guests(env));
     if (path === '/qa/notes' && method === 'GET') return json(await qaList(env));
     if (path === '/qa/tasks' && method === 'GET') return json(await qaTasks(env));
