@@ -731,14 +731,29 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
     ls('rg-st', String(k));
     if (im.getAttribute('src') !== list[k]) im.src = list[k];
     if (!(S.sec > 0) || REDUCED) return;
+    /* a true cross-dissolve: the frame keeps one shape (the first photo's), both photos fill it the same way (with the same
+       feathered edges), and the next photo fades in on top of the current one; nothing is swapped or resized midway */
+    function shape() { if (im.naturalWidth) fig.style.setProperty('--st-ar', im.naturalWidth + ' / ' + im.naturalHeight); }
+    if (im.complete) shape(); else im.addEventListener('load', shape, { once: true });
     fig.classList.add('st-cycle');
-    var nx = document.createElement('img'); nx.className = 'st-next'; nx.alt = ''; nx.setAttribute('aria-hidden', 'true'); nx.draggable = false; fig.appendChild(nx);
+    var other = document.createElement('img'); other.alt = ''; other.setAttribute('aria-hidden', 'true'); other.draggable = false; other.style.opacity = '0'; fig.appendChild(other);
+    var cur = im, busy = false;
     setInterval(function () {
-      if (document.hidden) return;
-      var n = (k + 1) % list.length;
-      nx.onload = function () { nx.classList.add('on'); setTimeout(function () { k = n; im.onload = function () { nx.classList.remove('on'); im.onload = null; }; im.src = list[n]; }, 1000); };
-      nx.src = list[n];
-    }, Math.max(3, S.sec) * 1000);
+      if (document.hidden || busy) return;
+      var n = (k + 1) % list.length, nxt = cur === im ? other : im;
+      busy = true;
+      var go = function () {
+        nxt.onload = null;
+        nxt.style.zIndex = '2'; cur.style.zIndex = '1';
+        requestAnimationFrame(function () {
+          nxt.style.opacity = '1';
+          /* the old photo starts going a moment later, so its edges never linger in the new photo's feathered edge */
+          var was = cur; setTimeout(function () { was.style.opacity = '0'; }, 450);
+          setTimeout(function () { cur = nxt; k = n; busy = false; }, 1900);
+        });
+      };
+      if (nxt.getAttribute('src') === list[n] && nxt.complete) go(); else { nxt.onload = go; nxt.src = list[n]; }
+    }, Math.max(4, S.sec) * 1000);
   })();
   /* hero video: fade in once it really plays, pause while it is off screen, never show a half-loaded or frozen frame */
   var hv = $('.hero video');

@@ -137,10 +137,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .statement p { margin: 0 0 1em; max-width: 62ch; }
 .statement figure { margin: 0; }
 .statement figure img, .statement figure video { width: 100%; border-radius: 2px; display: block; }
-/* statement photos taking turns: the next photo fades in over the current one, in the same frame */
-.statement figure.st-cycle { position: relative; }
-.statement figure img.st-next { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1s ease; pointer-events: none; }
-.statement figure img.st-next.on { opacity: 1; }
+/* statement photos taking turns: one frame shape; the next photo dissolves in on top of the current one */
+.statement figure.st-cycle { position: relative; aspect-ratio: var(--st-ar, 1); }
+.statement figure.st-cycle img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 1.4s ease-in-out; }
 .statement figure.feathered img {
   mask-image: linear-gradient(to right, transparent, #000 var(--statement-feather), #000 calc(100% - var(--statement-feather)), transparent),
     linear-gradient(to bottom, transparent, #000 var(--statement-feather), #000 calc(100% - var(--statement-feather)), transparent);
