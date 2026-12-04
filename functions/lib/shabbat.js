@@ -95,13 +95,13 @@ body{min-height:100dvh;display:grid;place-items:center;padding:32px max(20px,env
 [dir=rtl] body{font-family:"Heebo","Open Sans",system-ui,sans-serif}
 main{max-width:34rem}
 .logo{width:74px;height:auto;opacity:.92;margin:0 auto 22px;display:block}
-.candles{display:flex;justify-content:center;gap:26px;margin:0 auto 26px;height:92px;align-items:flex-end}
-.c{position:relative;width:14px;height:58px;border-radius:3px;background:linear-gradient(90deg,#efe6d6,#fffaf1 45%,#d9ccb6)}
-.c::before{content:"";position:absolute;left:50%;top:-6px;width:2px;height:7px;background:#3b2f22;transform:translateX(-50%)}
-.f{position:absolute;left:50%;bottom:58px;width:14px;height:26px;margin-left:-7px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;
-  background:radial-gradient(ellipse at 50% 75%,#fff7d6 0 22%,var(--flame) 45%,rgba(255,140,40,.85) 70%,transparent 72%);
-  filter:drop-shadow(0 0 10px rgba(255,190,90,.75)) drop-shadow(0 0 26px rgba(255,160,60,.45));transform-origin:50% 90%;animation:fl 2.6s ease-in-out infinite}
-.c:nth-child(2) .f{animation-duration:3.1s;animation-delay:-.8s}
+.candles{display:flex;justify-content:center;gap:38px;margin:44px auto 26px;align-items:flex-end}
+.stick{position:relative;width:46px;height:150px}
+.stick svg{position:absolute;left:0;bottom:0;width:46px;height:150px;overflow:visible}
+.f{position:absolute;left:50%;top:-24px;width:12px;height:24px;margin-left:-6px;border-radius:50% 50% 45% 45%/62% 62% 38% 38%;
+  background:radial-gradient(ellipse at 50% 78%,#fff8db 0 24%,var(--flame) 48%,rgba(255,140,40,.85) 70%,transparent 73%);
+  filter:drop-shadow(0 0 9px rgba(255,190,90,.8)) drop-shadow(0 0 24px rgba(255,160,60,.45));transform-origin:50% 92%;animation:fl 2.6s ease-in-out infinite}
+.stick:nth-child(2) .f{animation-duration:3.1s;animation-delay:-.8s}
 @keyframes fl{0%,100%{transform:scale(1) rotate(-1.5deg)}30%{transform:scale(1.06,.95) rotate(1.5deg)}60%{transform:scale(.96,1.05) rotate(-.5deg)}}
 @media (prefers-reduced-motion:reduce){.f{animation:none}}
 h1{font:500 clamp(2.2rem,8vw,3.2rem)/1.1 "Oswald","Heebo",sans-serif;letter-spacing:.04em;margin:0 0 6px;color:var(--ink)}
@@ -118,7 +118,7 @@ nav{margin-top:22px;font-size:.85rem}
 nav a{color:var(--mute);margin:0 8px;text-decoration:underline;text-underline-offset:3px}
 </style></head><body><main>
 <img class="logo" src="/images/media/logo.png" alt="Olga Rozin">
-<div class="candles" aria-hidden="true"><div class="c"><div class="f"></div></div><div class="c"><div class="f"></div></div></div>
+<div class="candles" aria-hidden="true"><div class="stick"><svg viewBox="0 0 46 150" aria-hidden="true"><defs><linearGradient id="ag" x1="0" x2="1"><stop offset="0" stop-color="#6f737a"/><stop offset=".28" stop-color="#e9ecef"/><stop offset=".45" stop-color="#ffffff"/><stop offset=".62" stop-color="#b9bec5"/><stop offset="1" stop-color="#5b6068"/></linearGradient><linearGradient id="wx" x1="0" x2="1"><stop offset="0" stop-color="#e6dccb"/><stop offset=".45" stop-color="#fffaf2"/><stop offset="1" stop-color="#d8cbb4"/></linearGradient></defs><rect x="18.5" y="2" width="9" height="66" rx="1.5" fill="url(#wx)"/><path d="M23 2v-5" stroke="#3b2f22" stroke-width="1.2" stroke-linecap="round"/><path d="M10 68h26c0 3-3 4-5 5l-2 6H17l-2-6c-2-1-5-2-5-5z" fill="url(#ag)"/><path d="M10 68q2.2-2.6 4.3 0q2.2-2.6 4.3 0q2.2-2.6 4.4 0q2.2-2.6 4.3 0q2.2-2.6 4.3 0q2.2-2.6 4.4 0" fill="none" stroke="#f4f6f8" stroke-width="1"/><path d="M20 79h6l-.6 14h-4.8z" fill="url(#ag)"/><ellipse cx="23" cy="95" rx="6.5" ry="3.6" fill="url(#ag)"/><path d="M20.6 98h4.8l1 20h-6.8z" fill="url(#ag)"/><ellipse cx="23" cy="120" rx="5.2" ry="2.8" fill="url(#ag)"/><path d="M17 122h12c2 6 7 10 13 13H4c6-3 11-7 13-13z" fill="url(#ag)"/><rect x="2" y="135" width="42" height="5" rx="2.5" fill="url(#ag)"/><rect x="5" y="140" width="36" height="3" rx="1.5" fill="#4d5158"/></svg><div class="f"></div></div><div class="stick"><svg viewBox="0 0 46 150" aria-hidden="true"><defs><linearGradient id="ag2" x1="0" x2="1"><stop offset="0" stop-color="#6f737a"/><stop offset=".28" stop-color="#e9ecef"/><stop offset=".45" stop-color="#ffffff"/><stop offset=".62" stop-color="#b9bec5"/><stop offset="1" stop-color="#5b6068"/></linearGradient><linearGradient id="wx2" x1="0" x2="1"><stop offset="0" stop-color="#e6dccb"/><stop offset=".45" stop-color="#fffaf2"/><stop offset="1" stop-color="#d8cbb4"/></linearGradient></defs><rect x="18.5" y="2" width="9" height="66" rx="1.5" fill="url(#wx2)"/><path d="M23 2v-5" stroke="#3b2f22" stroke-width="1.2" stroke-linecap="round"/><path d="M10 68h26c0 3-3 4-5 5l-2 6H17l-2-6c-2-1-5-2-5-5z" fill="url(#ag2)"/><path d="M10 68q2.2-2.6 4.3 0q2.2-2.6 4.3 0q2.2-2.6 4.4 0q2.2-2.6 4.3 0q2.2-2.6 4.3 0q2.2-2.6 4.4 0" fill="none" stroke="#f4f6f8" stroke-width="1"/><path d="M20 79h6l-.6 14h-4.8z" fill="url(#ag2)"/><ellipse cx="23" cy="95" rx="6.5" ry="3.6" fill="url(#ag2)"/><path d="M20.6 98h4.8l1 20h-6.8z" fill="url(#ag2)"/><ellipse cx="23" cy="120" rx="5.2" ry="2.8" fill="url(#ag2)"/><path d="M17 122h12c2 6 7 10 13 13H4c6-3 11-7 13-13z" fill="url(#ag2)"/><rect x="2" y="135" width="42" height="5" rx="2.5" fill="url(#ag2)"/><rect x="5" y="140" width="36" height="3" rx="1.5" fill="#4d5158"/></svg><div class="f"></div></div></div>
 <h1>${esc(t.title)}</h1>
 <p class="lead">${esc(t.lead)}</p>
 <p>${esc(t.body)}</p>
