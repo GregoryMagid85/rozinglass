@@ -677,7 +677,13 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
         .catch(function () { say('nl_err', 'bad'); })
         .then(function () { btn.disabled = false; });
     });
-    if (/[?&]subscribed=1/.test(location.search)) { say('nl_done', 'ok'); setTimeout(function () { var s2 = $('#newsletter'); if (s2) s2.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'center' }); }, 600);
+    /* back from the confirmation email: stay at the top of the page and show the thank-you as a note that fades away */
+    if (/[?&]subscribed=1/.test(location.search)) {
+      var n = document.createElement('div'); n.className = 'nl-note'; n.setAttribute('role', 'status'); n.textContent = plain(tr('nl_done'));
+      document.body.appendChild(n);
+      requestAnimationFrame(function () { n.classList.add('on'); });
+      var bye = function () { n.classList.remove('on'); setTimeout(function () { n.remove(); }, 700); };
+      var tm = setTimeout(bye, 6500); n.addEventListener('click', function () { clearTimeout(tm); bye(); });
       try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
   })();
   /* liquid glass over the banner, drawn on the graphics card (WebGL): the video is bent as if seen through moving water-clear

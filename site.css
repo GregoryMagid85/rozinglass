@@ -648,3 +648,10 @@ html, body { overflow-x: clip; }
 html { touch-action: manipulation; }
 /* language chooser: the ✕ shows on computers (mouse); on touch screens a tap outside or choosing a language closes it */
 @media (hover: none) and (pointer: coarse) { #ov-lang .x { display: none; } }
+
+/* thank-you note after confirming the newsletter: top of the screen, fades in and out */
+.nl-note { position: fixed; z-index: 2147483600; left: 50%; top: calc(76px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -10px); max-width: calc(100% - 32px); width: max-content;
+  background: var(--teal); color: #fff; padding: 13px 22px; border-radius: 2px; font: 600 14px/1.5 var(--body); letter-spacing: .02em; text-align: center;
+  box-shadow: 0 8px 26px rgba(0,0,0,.25); opacity: 0; transition: opacity .6s ease, transform .6s ease; cursor: pointer; }
+.nl-note.on { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .nl-note { transition: opacity .3s; transform: translate(-50%, 0); } }
