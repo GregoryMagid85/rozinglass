@@ -21,7 +21,8 @@
   },
   "name_line": false,
   "glass": 0.1,
-  "vignette": 1,
+  "vignette": 0.26,
   "contrast": 1,
-  "liquid": 1
+  "liquid": 1,
+  "vignette_color": "#ff9500"
 }
