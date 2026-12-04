@@ -171,8 +171,12 @@ input[type=checkbox]:disabled{opacity:.45;cursor:default}
 .tour-card h3{margin:0 0 6px;font-size:18px}.tour-card p{margin:0 0 10px;font-size:15px;line-height:1.5;color:var(--sheet-ink)}
 .tour-card .tf{display:flex;align-items:center;gap:8px}.tour-card .tf .dots{flex:1;display:flex;gap:4px;flex-wrap:wrap}.tour-card .dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}.tour-card .dots i.on{background:var(--blue);width:16px;border-radius:3px}
 .tour-card .tf .btn{padding:8px 14px}.tour-card .skip{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--sheet-mute);font-size:13px;padding:6px}
-.ic-tour .needle{transform-origin:12px 12px}:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-tour .needle{animation:needle 1.2s ease-in-out}
-@keyframes needle{30%{transform:rotate(40deg)}60%{transform:rotate(-25deg)}100%{transform:rotate(0)}}
+/* the compass needle reacts like one near a magnet: pulled hard to one side, then swings back and forth, smaller each time, and
+   settles. It only turns around the centre, so it always stays inside the circle. */
+.ic-tour .needle{transform-origin:12px 12px;transform-box:view-box}
+:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-tour .needle{animation:needle 1.9s cubic-bezier(.3,.6,.4,1)}
+@keyframes needle{0%{transform:rotate(0)}12%{transform:rotate(62deg)}27%{transform:rotate(-40deg)}42%{transform:rotate(26deg)}56%{transform:rotate(-15deg)}70%{transform:rotate(8deg)}84%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){:is(.tile,.row,button,a)>.ic-tour .needle{animation:none!important}}
 .ic-qa .tick{stroke-dasharray:12;stroke-dashoffset:0}:is(.tile,.row,button,a):is(.hv,:focus-visible)>.ic-qa .tick{animation:qatick .7s ease}@keyframes qatick{from{stroke-dashoffset:12}}
 /* tester (view-only) mode: private screens are not shown */
 html.guest :is(#h,#i,#pb,#kw,#m1,#m6,[data-m=problems],[data-m=reviews],[data-m=chat],[data-m=messages]){display:none!important}
