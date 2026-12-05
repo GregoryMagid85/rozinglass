@@ -813,6 +813,15 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
   } else if (hv && hv.dataset.main && !hv.getAttribute('src')) { hv.src = hv.dataset.main; }   // nothing to pick: the main video
   if (hv) {
     var showV = function () { hv.classList.add('on'); };
+    /* some in-app browsers (e.g. opening the site from the link in an email inside the Gmail app) refuse to start a video
+       on their own, even muted, and keep refusing on refresh: then show the still picture and start the video on the
+       visitor's first touch, click, key or scroll */
+    hv.muted = true; hv.setAttribute('muted', ''); hv.setAttribute('playsinline', ''); hv.playsInline = true;
+    var kick = function () { ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(function (e) { removeEventListener(e, kick, true); });
+      var p = hv.play(); if (p && p.then) p.then(showV, function () {}); };
+    var blocked = function () { if (hv.poster) hv.classList.add('on');
+      ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(function (e) { addEventListener(e, kick, { capture: true, passive: true }); }); };
+    setTimeout(function () { if (hv.paused && !REDUCED) { var p = hv.play(); if (p && p.catch) p.catch(blocked); else if (hv.paused) blocked(); } }, 1500);
     hv.addEventListener('playing', showV);
     if (!hv.paused && hv.readyState > 2) showV();
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
