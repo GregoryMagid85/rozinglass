@@ -26,7 +26,7 @@ export async function onRequest(ctx) {
     const hand = await openByHand(ctx);
     return new Response(JSON.stringify({ on: live.on, openByHand: hand, closedNow: live.on && w.closed && !hand, start: w.start, end: w.end, closes: SH.hhmm(w.start), opens: SH.hhmm(w.end) }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
   }
-  if (ctx.request.method === 'GET' && !/^\/(admin|api|cdn-cgi)(\/|$)/.test(u.pathname) && /text\/html/.test(ctx.request.headers.get('accept') || '')) {
+  if (ctx.request.method === 'GET' && !/^\/(admin|api|cdn-cgi|email)(\/|$)/.test(u.pathname) && /text\/html/.test(ctx.request.headers.get('accept') || '')) {
     const cfg = SH.config(await shabbatCfg(ctx));
     if (cfg.on) {
       const w = SH.shabbatWindow(Date.now(), cfg);
