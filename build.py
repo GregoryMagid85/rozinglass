@@ -768,6 +768,7 @@ _th = S.get('theme') or {}
 _shp = _fixed_img(_sh.get('photo'), 'visitor/shabbat.jpg', 1000) if _sh.get('look') == 'photo' else ''
 json.dump({'hl': '#' + (_shl.group(1) if _shl else 'e8742a'), 'on': _sh.get('on') is True, 'before': _shn(_sh.get('before'), 30, 0, 120), 'after': _shn(_sh.get('after'), 50, 20, 120),
            'look': 'photo' if _shp else 'candles', 'photo': 'visitor/shabbat.jpg' if _shp else '', 'v': _shp,
+           'style': _sh.get('candle_style') if _sh.get('candle_style') in ('glass', 'silver', 'simple') else 'glass', 'len': _sh.get('candle_len') if _sh.get('candle_len') in ('short', 'medium', 'tall') else 'medium',
            'theme': {'d': _th.get('default') if _th.get('default') in ('light', 'dark', 'auto') else 'auto', 't': 0 if _th.get('toggle') is False else 1}}, open(OUT + 'shabbat.json', 'w'))
 # the newsletter's confirmation emails (kept in Brevo) show these two pictures by fixed address, so changing them here changes the emails
 _fixed_img(_nl.get('email_photo') or 'images/media/blue-rose.jpg', 'email/photo.jpg', 1200)

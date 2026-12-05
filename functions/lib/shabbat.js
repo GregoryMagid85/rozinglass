@@ -73,18 +73,36 @@ export function pickLang(req) {
   return 'en';
 }
 
-/* blown-glass candlesticks in the studio's teal glass, lit with the site's highlight colour (the drawn look) */
-function glassCandle(id) {
-  return `<svg viewBox="0 0 60 170" aria-hidden="true"><defs>
-<linearGradient id="g${id}" x1="0" x2="1"><stop offset="0" stop-color="var(--gl-a)" stop-opacity=".95"/><stop offset=".32" stop-color="var(--gl-b)" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset=".66" stop-color="var(--gl-b)" stop-opacity=".45"/><stop offset="1" stop-color="var(--gl-a)" stop-opacity=".95"/></linearGradient>
-<linearGradient id="w${id}" x1="0" x2="1"><stop offset="0" stop-color="#e9e1d3"/><stop offset=".45" stop-color="#fffaf2"/><stop offset="1" stop-color="#d9ccb6"/></linearGradient>
-<radialGradient id="h${id}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="var(--hl)" stop-opacity=".55"/><stop offset="1" stop-color="var(--hl)" stop-opacity="0"/></radialGradient></defs>
-<ellipse cx="30" cy="104" rx="24" ry="9" fill="url(#h${id})"/>
-<rect x="25" y="8" width="10" height="66" rx="2" fill="url(#w${id})"/><path d="M30 8V3" stroke="#3b2f22" stroke-width="1.2" stroke-linecap="round"/>
-<path d="M16 74q14 7 28 0c0 6-6 9-9 10q-1 8-1 14 13 3 16 16c3 14-6 27-20 29h-0c-14-2-23-15-20-29 3-13 16-16 16-16q0-6-1-14c-3-1-9-4-9-10z" fill="url(#g${id})" stroke="var(--gl-e)" stroke-width=".8"/>
+/* the candlesticks: three styles (glass = hand-blown in the studio's teal glass, silver = classic, simple = drawn in lines)
+   and three candle lengths; the flames are lit with the site's highlight colour. All drawn, so they stay sharp at any size. */
+const CANDLE_H = { short: 40, medium: 66, tall: 92 };
+function candle(id, style, len) {
+  const H = CANDLE_H[len] || CANDLE_H.medium, top = 74 - H - 10, vh = H + 10 + 96;
+  const wax = style === 'simple'
+    ? `<rect x="25" y="${74 - H}" width="10" height="${H}" rx="3" fill="var(--paper)" stroke="var(--line-art)" stroke-width="1.6"/>`
+    : `<rect x="25" y="${74 - H}" width="10" height="${H}" rx="2" fill="url(#w${id})"/>`;
+  const wick = `<path d="M30 ${74 - H}v-5" stroke="${style === 'simple' ? 'var(--line-art)' : '#3b2f22'}" stroke-width="1.2" stroke-linecap="round"/>`;
+  let holder = '';
+  if (style === 'silver') holder = `<path d="M15 74h30c0 4-4 5-6 6l-2 6H23l-2-6c-2-1-6-2-6-6z" fill="url(#s${id})"/>
+<path d="M26.5 86h7l-.7 16h-5.6z" fill="url(#s${id})"/><ellipse cx="30" cy="104" rx="7.5" ry="4" fill="url(#s${id})"/>
+<path d="M27 107h6l1.2 23h-8.4z" fill="url(#s${id})"/><ellipse cx="30" cy="132" rx="6" ry="3.2" fill="url(#s${id})"/>
+<path d="M23 134h14c2 7 8 11 15 15H8c7-4 13-8 15-15z" fill="url(#s${id})"/><rect x="6" y="149" width="48" height="6" rx="3" fill="url(#s${id})"/><rect x="9" y="155" width="42" height="3" rx="1.5" fill="var(--sil-d)"/>`;
+  else if (style === 'simple') holder = `<g fill="none" stroke="var(--line-art)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M16 74h28M20 74q10 12 20 0"/><path d="M30 80v52"/><path d="M14 156q16-30 32 0z" fill="color-mix(in srgb,var(--line-art) 12%,transparent)"/><path d="M10 156h40"/></g>`;
+  else holder = `<path d="M16 74q14 7 28 0c0 6-6 9-9 10q-1 8-1 14 13 3 16 16c3 14-6 27-20 29h-0c-14-2-23-15-20-29 3-13 16-16 16-16q0-6-1-14c-3-1-9-4-9-10z" fill="url(#g${id})" stroke="var(--gl-e)" stroke-width=".8"/>
 <path d="M27 141h6l1.5 15h-9z" fill="url(#g${id})" stroke="var(--gl-e)" stroke-width=".8"/>
 <path d="M21 120c-2 9 1 17 7 21" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
-<ellipse cx="30" cy="160" rx="21" ry="5" fill="url(#g${id})" stroke="var(--gl-e)" stroke-width=".8"/></svg><i class="f"></i>`;
+<ellipse cx="30" cy="160" rx="21" ry="5" fill="url(#g${id})" stroke="var(--gl-e)" stroke-width=".8"/>`;
+  return `<svg viewBox="0 ${top} 60 ${vh}" width="60" height="${vh}" aria-hidden="true"><defs>
+<linearGradient id="g${id}" x1="0" x2="1"><stop offset="0" stop-color="var(--gl-a)" stop-opacity=".95"/><stop offset=".32" stop-color="var(--gl-b)" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset=".66" stop-color="var(--gl-b)" stop-opacity=".45"/><stop offset="1" stop-color="var(--gl-a)" stop-opacity=".95"/></linearGradient>
+<linearGradient id="s${id}" x1="0" x2="1"><stop offset="0" stop-color="#6f737a"/><stop offset=".28" stop-color="#e9ecef"/><stop offset=".45" stop-color="#ffffff"/><stop offset=".62" stop-color="#b9bec5"/><stop offset="1" stop-color="#5b6068"/></linearGradient>
+<linearGradient id="w${id}" x1="0" x2="1"><stop offset="0" stop-color="#e9e1d3"/><stop offset=".45" stop-color="#fffaf2"/><stop offset="1" stop-color="#d9ccb6"/></linearGradient>
+<radialGradient id="h${id}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="var(--hl)" stop-opacity=".5"/><stop offset="1" stop-color="var(--hl)" stop-opacity="0"/></radialGradient></defs>
+${style === 'simple' ? '' : `<ellipse cx="30" cy="${style === 'silver' ? 80 : 104}" rx="24" ry="9" fill="url(#h${id})"/>`}${wax}${wick}${holder}</svg><i class="f${style === 'simple' ? ' flat' : ''}"></i>`;
+}
+function candles(o, cls, k) {
+  const st = ['glass', 'silver', 'simple'].includes(o.style) ? o.style : 'glass', ln = CANDLE_H[o.len] ? o.len : 'medium';
+  return `<div class="candles ${cls}" aria-hidden="true"><div class="stick">${candle(k + 'a', st, ln)}</div><div class="stick">${candle(k + 'b', st, ln)}</div></div>`;
 }
 
 /* the Shabbat page wears the site's own clothes: its stylesheet, top bar, fonts, section title and light / dark mode.
@@ -97,10 +115,11 @@ export function page(lang, reopen, o, force) {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const th = o.theme || {}, dflt = ['light', 'dark', 'auto'].includes(th.d) ? th.d : 'auto', btn = th.t !== 0;
   const want = ['light', 'dark'].includes(force.theme) ? force.theme : '';
+  o = Object.assign({}, o, force.style ? { style: force.style } : {}, force.len ? { len: force.len } : {});
   const look = (force.look || o.look) === 'photo' && o.photo ? 'photo' : 'candles';
   const visual = look === 'photo'
     ? `<figure class="sh-photo"><img src="/${esc(String(o.photo).replace(/^\/+/, ''))}${o.v ? '?v=' + esc(o.v) : ''}" alt=""><span class="glow" aria-hidden="true"></span></figure>`
-    : `<div class="candles" aria-hidden="true"><div class="stick">${glassCandle('a')}</div><div class="stick">${glassCandle('b')}</div></div>`;
+    : candles(o, 'big', 'a');
   return `<!doctype html><html lang="${t.lang}" dir="${t.dir}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><title>${esc(t.title)} · Olga Rozin Glass</title>
@@ -110,18 +129,21 @@ export function page(lang, reopen, o, force) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Open+Sans:wght@400;600;700&family=Heebo:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="/site.css">
 <style>
-:root{--hl:${hl};--gl-a:#2f6f8a;--gl-b:#9fd3e6;--gl-e:rgba(47,111,138,.55);--warm:rgba(255,183,94,.16)}
-html[data-theme=dark]{--gl-a:#5aa6c4;--gl-b:#cdeefa;--gl-e:rgba(160,215,235,.5);--warm:rgba(255,170,80,.14)}
+:root{--hl:${hl};--paper:#fffdf8;--line-art:#37718d;--sil-d:#4d5158;--gl-a:#2f6f8a;--gl-b:#9fd3e6;--gl-e:rgba(47,111,138,.55);--warm:rgba(255,183,94,.16)}
+html[data-theme=dark]{--paper:#f3ede2;--line-art:#8cc3dc;--gl-a:#5aa6c4;--gl-b:#cdeefa;--gl-e:rgba(160,215,235,.5);--warm:rgba(255,170,80,.14)}
 ::selection{background:transparent;color:var(--hl)}::-moz-selection{background:transparent;color:var(--hl)}
 body{min-height:100dvh;display:flex;flex-direction:column}
 .bar .in{grid-template-columns:1fr auto 1fr}
 .sh{flex:1;padding:44px max(20px,env(safe-area-inset-right,0px)) 56px max(20px,env(safe-area-inset-left,0px));text-align:center;
   background:radial-gradient(ellipse 70% 42% at 50% 16%,var(--warm),transparent 72%)}
 .sh-in{max-width:36rem;margin:0 auto}
-.candles{display:flex;justify-content:center;gap:46px;margin:22px auto 30px}
-.stick{position:relative;width:60px;height:170px}
-.stick svg{position:absolute;inset:0;width:60px;height:170px;overflow:visible}
-.f{position:absolute;left:50%;top:-22px;width:12px;height:24px;margin-left:-6px;border-radius:50% 50% 45% 45%/62% 62% 38% 38%;
+.candles{display:flex;justify-content:center;align-items:flex-end;gap:46px;margin:22px auto 30px}
+.stick{position:relative;width:60px}
+.stick svg{display:block;overflow:visible}
+.candles.small{gap:60px;margin:34px auto 0;zoom:.5}
+.candles.small .f{animation-duration:2.2s}
+.f.flat{border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:radial-gradient(ellipse at 50% 75%,#fff3c4 0 30%,var(--hl) 34%);filter:none}
+.f{position:absolute;left:50%;top:-14px;width:12px;height:24px;margin-left:-6px;border-radius:50% 50% 45% 45%/62% 62% 38% 38%;
   background:radial-gradient(ellipse at 50% 78%,#fff8db 0 24%,#ffcf7a 48%,var(--hl) 72%,transparent 75%);
   filter:drop-shadow(0 0 8px rgba(255,190,90,.75)) drop-shadow(0 0 22px color-mix(in srgb,var(--hl) 45%,transparent));transform-origin:50% 92%;animation:fl 2.6s ease-in-out infinite}
 .stick:nth-child(2) .f{animation-duration:3.1s;animation-delay:-.8s}
@@ -155,6 +177,7 @@ ${visual}
 <p class="back">${esc(t.back).replace('{t}', '<b dir="ltr">' + esc(reopen) + '</b>')}</p>
 <p class="muted">${esc(t.olga)}</p>
 <p class="wish">${esc(t.wish)}</p>
+${look === 'photo' ? candles(o, 'small', 's') : ''}
 </div></main>
 <footer class="sh-foot">${other.map(k => `<a href="?l=${k}" lang="${k}">${names[k]}</a>`).join('')}</footer>
 ${btn ? `<script>(function(){var b=document.getElementById('theme-btn'),H=document.documentElement;b.addEventListener('click',function(){var m=H.getAttribute('data-theme')==='dark'?'light':'dark';H.classList.add('theme-anim');H.setAttribute('data-theme',m);${want ? '' : `try{localStorage.setItem('rg-theme',m)}catch(e){}`}setTimeout(function(){H.classList.remove('theme-anim')},700)})})();</script>` : ''}

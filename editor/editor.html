@@ -235,6 +235,7 @@ html.guest :is(#h,#i,#pb,#kw,#m1,#m6,[data-m=problems],[data-m=reviews],[data-m=
 .vp-card>h3{background:color-mix(in srgb,var(--vp,#888) 14%,var(--sheet,#fff));display:flex;align-items:center}
 .vp-see{border-top:4px solid transparent;border-image:linear-gradient(90deg,#c9a45c,#37718d,#4caf48) 1}
 .vp-card .vp-dot{background:var(--vp)}
+html[data-look=night] .vp-card>h3{background:color-mix(in srgb,var(--vp,#888) 22%,var(--sheet))}
 .vp-card .btn.blue{background:var(--vp,var(--blue))}
 .vp-see .btn.blue{background:var(--blue)}
 .vp-legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 18px 0;font-size:13px;color:var(--sheet-mute)}
@@ -561,6 +562,10 @@ html[data-look=light] #stage .tile:is(#g,#e,#c,#kw,#i) svg{stroke:color-mix(in s
 .dtop .menu [data-m=versions]{--kc:#4f8cff}.dtop .menu [data-m=cart]{--kc:#34c06e}.dtop .menu [data-m=reviews]{--kc:#f0607a}.dtop .menu [data-m=stats]{--kc:#14b8a6}
 .dtop .menu :is([data-m=versions],[data-m=cart],[data-m=reviews],[data-m=stats])::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--kc);margin-right:8px;vertical-align:1px}
 html[data-look=night]{--panel:#15181c;--panel-2:#1d2126;--tile:#22262c;--tile-h:#2a2f36;--bar:#0e1013;--ink:#d9dce1;--ink-2:#8d949e;--sheet:#1e2228;--sheet-2:#262b32;--sheet-ink:#e3e6ea;--sheet-mute:#9aa1ab;--line:#353b44}
+/* night look: anything given a light background in its own style= gets the night sheet colours, so text stays readable */
+html[data-look=night] [style*="background:#f4f6f9"],html[data-look=night] [style*="background:#f6f7f9"],html[data-look=night] [style*="background:#f1f3f5"],html[data-look=night] [style*="background:#f0f2f6"],html[data-look=night] [style*="background:#f8f9fb"],html[data-look=night] [style*="background:#f4f4f4"],html[data-look=night] [style*="background:#fff8ef"],html[data-look=night] [style*="background:#fafafa"],html[data-look=night] [style*="background:#eef1f6"],html[data-look=night] [style*="background:#eef4fe"],html[data-look=night] [style*="background:#fff;"],html[data-look=night] [style$="background:#fff"],html[data-look=night] [style*="background:#ffffff"]{background:var(--sheet-2)!important;color:var(--sheet-ink)!important;border-color:var(--line)!important}
+.sh-close{color:#a94408}.sh-open{color:#2e7d32}
+html[data-look=night] .sh-close{color:#ffab6e}html[data-look=night] .sh-open{color:#7fd88a}
 html[data-look=night] .card,html[data-look=night] .gcard,html[data-look=night] .rvc,html[data-look=night] .vnums div,html[data-look=night] .mgr,html[data-look=night] .mbody,html[data-look=night] .sheet{background:var(--sheet)!important;color:var(--sheet-ink)}
 /* Night: titles always readable (they had a light header band behind light text) */
 html[data-look=night] .card>h3{background:var(--sheet-2)!important;color:var(--sheet-ink)!important;border-color:var(--line)}
@@ -1536,12 +1541,12 @@ function seoSite(){const SK='content/sections/seo.json';C[SK]=C[SK]||{texts:{seo
 function shabbatScreen(){const K='content/settings.json',st=C[K]=C[K]||{},d=st.shabbat=Object.assign({on:false,before:30,after:50},st.shabbat||{});
   const times=sh=>{const box=$('#shtimes',sh);if(!LIVE){box.textContent='The exact times show here on the live editor.';return}
     fetch('/shabbat-times?before='+d.before+'&after='+d.after,{cache:'no-store'}).then(r=>r.json()).then(t=>{const day=ms=>new Date(ms).toLocaleDateString('en-GB',{timeZone:'Asia/Jerusalem',weekday:'short',day:'numeric',month:'short'});
-      box.innerHTML=`<b style="color:#a94408">Closes</b> ${day(t.start)} at <b>${t.closes}</b> &nbsp;·&nbsp; <b style="color:#2e7d32">Opens</b> ${day(t.end)} at <b>${t.opens}</b> <small>(Israel time)</small>`+(t.closedNow?'<br><b style="color:#a94408">The site is resting right now.</b>':'')}).catch(()=>{box.textContent='Could not work out the times right now.'})};
+      box.innerHTML=`<b class="sh-close">Closes</b> ${day(t.start)} at <b>${t.closes}</b> &nbsp;·&nbsp; <b class="sh-open">Opens</b> ${day(t.end)} at <b>${t.opens}</b> <small>(Israel time)</small>`+(t.closedNow?'<br><b class="sh-close">The site is resting right now.</b>':'')}).catch(()=>{box.textContent='Could not work out the times right now.'})};
   sheet(`<h3>Shabbat</h3><p>The website rests on Shabbat: from before candle lighting on Friday until Shabbat ends. Visitors see a short <b>Shabbat Shalom</b> page (Hebrew, English or Russian) with the time the site opens again. The times follow sunset in Ramat Gan, so they change with the seasons by themselves. The editor keeps working.</p>
    <label class="sw"><span><b>Close the site on Shabbat</b><br><small class="hint">Goes live when you publish.</small></span><button class="toggle ${d.on?'on':''}" id="shon" aria-label="Close the site on Shabbat"></button></label>
    <div class="field" style="margin-top:12px"><label for="shbf">Close before sunset on Friday <b id="shbfv">${d.before} min</b></label><input type="range" id="shbf" min="0" max="90" step="5" value="${d.before}"><p class="hint">Candle lighting in the Tel Aviv area is about 18 minutes before sunset; 30 leaves a margin.</p></div>
    <div class="field"><label for="sha">Open after sunset on Saturday <b id="shav">${d.after} min</b></label><input type="range" id="sha" min="20" max="90" step="5" value="${d.after}"><p class="hint">Shabbat ends when three stars appear, about 40 minutes after sunset; 50 leaves a margin.</p></div>
-   <p id="shtimes" class="hint" style="background:#f4f6f9;border-radius:6px;padding:10px 12px;color:var(--sheet-ink)">…</p>
+   <p id="shtimes" class="hint" style="background:var(--sheet-2);border:1px solid var(--line);border-radius:6px;padding:10px 12px;color:var(--sheet-ink)">…</p>
    <div class="card" style="margin:12px 0"><h3 style="font-size:15px">Open the site now (by hand)</h3><div class="in">
      <label class="sw" style="padding:0"><span>Open now, even on Shabbat<br><small class="hint">Works at once, no Publish needed. Turn it off to go back to the Shabbat times. It also ends by itself when this Shabbat ends.</small></span><button class="toggle" id="shopen" aria-label="Open the site now"></button></label>
      <p id="shopenst" class="hint" style="margin:8px 0 0"></p></div></div>
@@ -1551,7 +1556,7 @@ function shabbatScreen(){const K='content/settings.json',st=C[K]=C[K]||{},d=st.s
     const sl=(id,k)=>{const e=$('#'+id,sh);e.oninput=()=>{d[k]=+e.value;$('#'+id+'v',sh).textContent=d[k]+' min'};e.onchange=()=>{saved();times(sh)}};sl('shbf','before');sl('sha','after');
     times(sh);
     const ob=$('#shopen',sh),obs=$('#shopenst',sh);
-    const show=r=>{ob.classList.toggle('on',!!r.open);obs.innerHTML=r.open?'<b style="color:#2e7d32">The site is open by hand.</b>'+(r.until?' Until '+new Date(r.until).toLocaleString('en-GB',{timeZone:'Asia/Jerusalem',weekday:'short',hour:'2-digit',minute:'2-digit'})+' at the latest.':''):'Following the Shabbat times.';times(sh)};
+    const show=r=>{ob.classList.toggle('on',!!r.open);obs.innerHTML=r.open?'<b class="sh-open">The site is open by hand.</b>'+(r.until?' Until '+new Date(r.until).toLocaleString('en-GB',{timeZone:'Asia/Jerusalem',weekday:'short',hour:'2-digit',minute:'2-digit'})+' at the latest.':''):'Following the Shabbat times.';times(sh)};
     if(!LIVE){obs.textContent='Works on the live editor.';ob.onclick=()=>toast('Works on the live editor.')}
     else{api('/shabbat-override').then(show).catch(()=>{obs.textContent='Could not read the switch right now.'});
       ob.onclick=()=>{const want=!ob.classList.contains('on');ob.disabled=true;api('/shabbat-override',{open:want}).then(r=>{show(r);toast(r.open?'The site is open now.':'Back to the Shabbat times.')}).catch(()=>toast('That did not work. Try again.')).finally(()=>{ob.disabled=false})}}})}
@@ -1569,8 +1574,10 @@ function visitorPagesScreen(){const KS='content/settings.json',KN='content/secti
      <div class="card vp-card vp-gold"><h3><span class="vp-dot"></span>Shabbat page</h3><div class="in">
        <p class="hint" style="margin-top:0">What visitors see while the site rests on Shabbat.</p><div class="acts" style="justify-content:flex-start;margin:0 0 12px"><button class="btn blue" id="shset2">Shabbat on / off, times &amp; “open now”</button></div>
        <div class="field"><label>Picture at the top</label><div class="chips"><button class="btn ${lk==='candles'?'blue':'ghost'}" data-lk="candles">Glass candlesticks (drawn)</button> <button class="btn ${lk==='photo'?'blue':'ghost'}" data-lk="photo">A photo of your choice</button></div>
+       <div class="field" style="margin-top:12px"><label>Candlesticks${lk==='photo'?' <small>small, under the text</small>':''}</label><div class="chips">${[['glass','Hand-blown glass'],['silver','Classic silver'],['simple','Simple lines']].map(([v,n])=>`<button class="btn ${(sh.candle_style||'glass')===v?'blue':'ghost'}" data-cs="${v}">${n}</button>`).join(' ')}</div>
+       <div class="chips" style="margin-top:6px">${[['short','Short candles'],['medium','Medium'],['tall','Tall candles']].map(([v,n])=>`<button class="btn ${(sh.candle_len||'medium')===v?'blue':'ghost'}" data-cl="${v}">${n}</button>`).join(' ')}</div></div>
        ${lk==='photo'?`<div style="margin-top:10px">${pic(sh.photo,'shpic',sh.photo?'Change the photo':'Choose a photo')}</div><p class="hint">For example Olga's candelabra, a festive table, or a piece for the season. A soft candle-light glow breathes over it.</p>`:'<p class="hint">Two hand-blown glass candlesticks in the studio\'s teal glass, with gently moving flames.</p>'}</div>
-       ${frame('/shabbat-preview?'+q+'&look='+lk,560)}
+       ${frame('/shabbat-preview?'+q+'&look='+lk+'&style='+(sh.candle_style||'glass')+'&len='+(sh.candle_len||'medium'),560)}
        <div class="acts" style="justify-content:flex-start;gap:8px"><a class="btn ghost" href="/shabbat-preview?${q}" target="_blank" rel="noopener">Open it full size</a><button class="btn link" id="shset">Shabbat times &amp; switch</button></div></div></div>
      <div class="card vp-card vp-teal"><h3><span class="vp-dot"></span>Newsletter: the confirmation email</h3><div class="in">
        <p class="hint" style="margin-top:0">Sent by Brevo when someone signs up for first pick of new pieces, in their language. Nobody is added until they press its button.</p>
@@ -1583,6 +1590,7 @@ function visitorPagesScreen(){const KS='content/settings.json',KN='content/secti
     const q2=x=>body.querySelectorAll(x);
     q2('[data-vl]').forEach(b=>b.onclick=()=>{lang=b.dataset.vl;draw()});q2('[data-vm]').forEach(b=>b.onclick=()=>{mode=b.dataset.vm;draw()});
     q2('[data-lk]').forEach(b=>b.onclick=()=>{if(b.dataset.lk==='photo'){sh.look='photo';if(!sh.photo){draw();return pickImageOrGif(p=>{sh.photo=p;saved('Shabbat photo chosen. Press Publish to put it live.');draw()})}}else delete sh.look;saved();draw()});
+    q2('[data-cs]').forEach(b=>b.onclick=()=>{if(b.dataset.cs==='glass')delete sh.candle_style;else sh.candle_style=b.dataset.cs;saved();draw()});q2('[data-cl]').forEach(b=>b.onclick=()=>{if(b.dataset.cl==='medium')delete sh.candle_len;else sh.candle_len=b.dataset.cl;saved();draw()});
     const sp=$('#shpic',body);if(sp)sp.onclick=()=>pickImageOrGif(p=>{sh.photo=p;saved('Shabbat photo chosen. Press Publish to put it live.');draw()});
     $('#empic',body).onclick=()=>pickImageOrGif(p=>{nl.email_photo=p;saved('Email photo chosen. Press Publish to put it live.');draw()});
     $('#shset',body).onclick=shabbatScreen;$('#shset2',body).onclick=shabbatScreen;$('#nlw',body).onclick=()=>formScreen('First pick (newsletter)','newsletter')};draw()},()=>{})}

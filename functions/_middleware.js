@@ -21,7 +21,7 @@ export async function onRequest(ctx) {
   if (u.pathname === '/shabbat-times' || u.pathname === '/shabbat-preview') {
     const cfg = SH.config(Object.assign({}, await shabbatCfg(ctx), { on: true }, pickNums(u.searchParams)));
     const w = SH.shabbatWindow(Date.now(), cfg);
-    if (u.pathname === '/shabbat-preview') return new Response(SH.page(SH.pickLang(ctx.request), SH.hhmm(w.end), await shabbatCfg(ctx), { theme: u.searchParams.get('theme'), look: u.searchParams.get('look') }), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+    if (u.pathname === '/shabbat-preview') return new Response(SH.page(SH.pickLang(ctx.request), SH.hhmm(w.end), await shabbatCfg(ctx), { theme: u.searchParams.get('theme'), look: u.searchParams.get('look'), style: u.searchParams.get('style'), len: u.searchParams.get('len') }), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
     const live = SH.config(await shabbatCfg(ctx));
     const hand = await openByHand(ctx);
     return new Response(JSON.stringify({ on: live.on, openByHand: hand, closedNow: live.on && w.closed && !hand, start: w.start, end: w.end, closes: SH.hhmm(w.start), opens: SH.hhmm(w.end) }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
