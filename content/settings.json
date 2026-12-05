@@ -24,6 +24,8 @@
   "shabbat": {
     "on": false,
     "before": 30,
-    "after": 50
+    "after": 50,
+    "look": "photo",
+    "photo": "images/media/800-6a01050ca3e60.jpg"
   }
 }
