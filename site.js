@@ -821,11 +821,23 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
       var p = hv.play(); if (p && p.then) p.then(showV, function () {}); };
     var blocked = function () { if (hv.poster) hv.classList.add('on');
       ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(function (e) { addEventListener(e, kick, { capture: true, passive: true }); }); };
+    /* in-app browsers (WhatsApp, Facebook, Instagram, Gmail) sometimes start the video and then freeze or pause it on their
+       own. A watchdog checks every 2 seconds while the banner is on screen: paused -> start again; frames not moving
+       (stalled) -> reload it from the same point. It gives up after a few tries so a broken video never loops forever. */
+    var wantV = true, lastT = -1, stuck = 0, tries = 0;
+    setInterval(function () {
+      if (!wantV || document.hidden || REDUCED || !hv.currentSrc || tries > 6) return;
+      if (hv.paused && !hv.ended) { tries++; var p = hv.play(); if (p && p.catch) p.catch(blocked); return; }
+      if (hv.currentTime === lastT && hv.readyState < 3) { if (++stuck >= 2) { stuck = 0; tries++; var at = hv.currentTime;
+          hv.load(); try { hv.currentTime = at; } catch (e) {} var q = hv.play(); if (q && q.catch) q.catch(blocked); } }
+      else { stuck = 0; if (hv.currentTime !== lastT) tries = 0; }
+      lastT = hv.currentTime;
+    }, 2000);
     setTimeout(function () { if (hv.paused && !REDUCED) { var p = hv.play(); if (p && p.catch) p.catch(blocked); else if (hv.paused) blocked(); } }, 1500);
     hv.addEventListener('playing', showV);
     if (!hv.paused && hv.readyState > 2) showV();
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
-      es.forEach(function (en) { if (en.isIntersecting) { var p = hv.play(); if (p && p.catch) p.catch(function () {}); } else hv.pause(); });
+      es.forEach(function (en) { wantV = en.isIntersecting; if (en.isIntersecting) { var p = hv.play(); if (p && p.catch) p.catch(function () {}); } else hv.pause(); });
     }).observe($('.hero'));
     document.addEventListener('visibilitychange', function () { if (!document.hidden && window.scrollY < $('.hero').offsetHeight) { var p = hv.play(); if (p && p.catch) p.catch(function () {}); } });
   }
