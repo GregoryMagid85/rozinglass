@@ -630,6 +630,12 @@ body:has(.mgr) .vnews,body:has(.veil) .vnews{display:none}
 .chatlog{display:flex;flex-direction:column;gap:8px;margin:10px 0;max-height:55vh;overflow:auto}.chatlog .cl{max-width:85%;padding:8px 12px;border-radius:12px;background:#f1f3f5;color:#1b1f23;font-size:14px;white-space:pre-wrap}.chatlog .cl small{display:block;font-size:11px;opacity:.6}.chatlog .cl.visitor{align-self:flex-end;background:#1b1f23;color:#fff}
 
 @media(prefers-reduced-motion:reduce){.livedot{animation:none}}
+.stc{display:inline-block;font-size:11px;letter-spacing:.04em;padding:3px 9px;border-radius:999px;color:#fff;margin:0 6px 4px 0;white-space:nowrap}
+.segs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.segs button{flex:1 1 90px;min-height:44px;border-radius:6px;border:2px solid #c6ccd6;background:#fff;color:#2b2b2b;font:inherit;font-weight:600;cursor:pointer;padding:6px 8px}
+.segs button.on{color:#fff;border-color:transparent}
+.segs button[data-v=draft].on{background:#6b7280}.segs button[data-v=waiting].on{background:#e8742a}.segs button[data-v=approved].on{background:#2b6cb0}
+.stinfo{margin-top:10px;padding:10px 12px;border-radius:6px;background:#f3f5f8;font-size:13.5px;color:#444}
 </style>
 
 <div class="app" id="app">
@@ -869,13 +875,14 @@ const HOME={render(el){
   el.innerHTML=`<div class="tiles">
    <button class="tile" data-go="homepage">${ICON.home}${T('Homepage')}</button>
    <button class="tile" data-go="pages">${ICON.pages}${T('Pages')}</button>
+   <button class="tile" data-go="stories">${ICON.pages}${T('Stories')}</button>
    <button class="tile" data-go="gallery">${ICON.gallery}${T('Gallery')}</button>
    <button class="tile" data-go="store">${ICON.store}${T('Store')}</button>
    <button class="tile" data-go="design">${ICON.design}${T('Design')}</button>
    <button class="tile" data-go="settings">${ICON.settings}${T('Settings')}</button>
    <button class="tile" data-go="files">${ICON.gallery}Files</button></div>
    <p style="color:var(--ink-2);font-size:13px;margin-top:22px">${T('Tap a square to edit that part of the site. Save keeps a change; Publish puts all saved changes live.')}</p>`;
-  el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({homepage:()=>go(HOMEPAGE),pages:()=>go(PAGES),gallery:openGallery,store:openShop,design:()=>go(DESIGN),settings:()=>go(SETTINGS),files:()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.')})[b.dataset.go]());
+  el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({homepage:()=>go(HOMEPAGE),pages:()=>go(PAGES),stories:()=>go(STORIES),gallery:openGallery,store:openShop,design:()=>go(DESIGN),settings:()=>go(SETTINGS),files:()=>LIVE?filesScreen():toast('Shows every photo and video stored for the site.')})[b.dataset.go]());
 }};
 
 /* ---------- Homepage (top banner) ---------- */
@@ -1037,6 +1044,96 @@ function editPage(k,isNew){
     body.querySelectorAll('[data-c]').forEach(b=>b.onmousedown=e=>{e.preventDefault();const c=b.dataset.c;if(c==='createLink'){const u=window.getSelection().toString()?'https://':null;if(u)document.execCommand(c,false,u)}else document.execCommand(c)});
     $('#pn',body).oninput=e=>p.title_en=e.target.value;$('#ph',body).oninput=e=>blk.heading_en=e.target.value;$('#pb',body).oninput=e=>blk.body_en=e.target.innerHTML;
   },()=>{C[k]=p;saved()},{after:()=>{if(stack[stack.length-1]===PAGES)draw()}});
+}
+/* ---------- Stories (content/stories/*.json): small true stories from the studio, read aloud in Olga's voice ---------- */
+const STF=/^content\/stories\/[^/]+\.json$/,STCF='content/sections/stories.json';
+const stKeys=()=>Object.keys(C).filter(k=>STF.test(k)).sort((a,b)=>String(C[b].date||'').localeCompare(String(C[a].date||''))||a.localeCompare(b));
+const stSlug=k=>k.split('/').pop().replace(/\.json$/,'');
+function stUnesc(x){const t=document.createElement('textarea');t.innerHTML=x;return t.value}
+function stParas(h){return String(h||'').split(/<\/?(?:p|li|ul|ol|h[1-6]|div|blockquote|br|hr|figure|figcaption)\b[^>]*>/i).map(x=>stUnesc(x.replace(/<[^>]+>/g,'')).replace(/\s+/g,' ').trim()).filter(Boolean)}
+/* the read-aloud text and its fingerprint: worked out the same way as tools/story_tools.py, so the editor knows when the audio is out of date */
+function stScript(d){return [String(d.title_en||'').replace(/\s+/g,' ').trim()].concat(stParas(d.body_en)).join('\n\n').trim()}
+function stFnv(t){let h=0x811c9dc5;for(const b of new TextEncoder().encode(t)){h=(h^b)>>>0;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
+const stVoice=()=>String((C[STCF]||{}).voice_id||'').trim();
+const stHash=d=>stFnv(stScript(d)+'|'+stVoice());
+const stChip=([t,c])=>`<span class="stc" style="background:${c}">${esc(t)}</span>`;
+function stStatus(d){return d.published===true?['On the site','#2f855a']:({approved:['Approved by Olga','#2b6cb0'],waiting:['Waiting for Olga','#e8742a']}[d.status]||['Draft','#6b7280'])}
+function stAudio(d){
+  const a=(d.audio||{}).en;
+  if(!d.audio_on)return ['No audio','#6b7280'];
+  if(a&&a.hash===stHash(d))return ['Audio ready','#2f855a'];
+  if(!stVoice())return a&&a.placeholder?['Sample sound only','#805ad5']:["Choose Olga's voice in the settings",'#c05621'];
+  if(d.status!=='approved')return ['Audio waits for Olga’s approval','#c05621'];
+  return [a&&!a.placeholder?'Text changed: new audio at Publish':'Audio is made at Publish','#2b6cb0'];
+}
+const STORIES={title:'Stories',render(el){
+  const keys=stKeys();
+  el.innerHTML=`<div class="center"><button class="btn orange" id="sadd">+ Add a story</button></div>
+   <p class="hint" style="margin:0 0 14px">Small true stories from the studio. Names are made up, Olga approves each one, and the English version can be read aloud in her voice.</p>
+   ${keys.map(k=>{const d=C[k];return `<div class="prow" style="flex-wrap:wrap"><span class="nm" style="flex:1 1 150px">${esc(d.title_en||'Untitled')}${d.sample?' (sample)':''}</span><button class="b" data-se="${esc(k)}">EDIT</button><button class="b" data-sg="${esc(k)}" aria-label="Settings">${ICON.gear}</button><div style="flex-basis:100%;padding-top:6px">${stChip(stStatus(d))}${stChip(stAudio(d))}</div></div>`}).join('')||'<p style="color:var(--ink-2)">No stories yet. Tap “+ Add a story”.</p>'}
+   <div class="sub">Settings</div><div class="prow"><span class="nm">Stories page and Olga’s voice</span><button class="b" id="sset">EDIT</button></div>`;
+  $('#sadd').onclick=()=>stEdit(null);
+  $('#sset').onclick=stSettings;
+  el.querySelectorAll('[data-se]').forEach(b=>b.onclick=()=>stEdit(b.dataset.se));
+  el.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>stGear(b.dataset.sg));
+}};
+function stGear(k){const d=C[k];
+  sheet(`<h3>${esc(d.title_en||'Story')}</h3>
+   <div class="sw"><span>On the site</span><button class="toggle ${d.published===true?'on':''}" data-t="published"></button></div>
+   <div class="sw"><span>Read aloud in English</span><button class="toggle ${d.audio_on?'on':''}" data-t="audio_on"></button></div>
+   <button class="row" id="dup">${ICON.copy}Duplicate (as a draft)</button><button class="row red" id="rm">${ICON.trash}Remove story</button>`,(s,close)=>{
+   s.querySelectorAll('[data-t]').forEach(t=>t.onclick=()=>{const f=t.dataset.t;
+     if(f==='published'&&d.published!==true&&d.status!=='approved')return toast('Olga needs to approve the story first.');
+     d[f]=f==='published'?d.published!==true:!d[f];t.classList.toggle('on');saved(f==='published'?(d.published?'Switched on. Press Publish to put it live.':'Taken off the site.'):'Saved.');draw()});
+   $('#dup',s).onclick=()=>{close();const c=deep(d);c.title_en=(c.title_en||'Story')+' (copy)';c.published=false;c.status='draft';delete c.audio;delete c.sample;let n=k.replace(/\.json$/,'-copy.json'),i=2;while(C[n])n=k.replace(/\.json$/,'-copy'+(i++)+'.json');C[n]=c;saved('Copy made as a draft.');draw()};
+   $('#rm',s).onclick=()=>{close();confirmSheet('Remove this story?','"'+(d.title_en||'Story')+'" disappears from the site when you publish. You can bring it back from the list of past changes.','Remove',()=>{delete C[k];saved('Story removed.');draw()})};
+  });
+}
+function stSettings(){const c=deep(C[STCF]||{show:true,texts:{}});
+  mgr('Stories settings',body=>{
+   body.innerHTML=`<div class="card"><h3>On the site</h3><div class="in">
+     <div class="sw"><span>Stories pages are on</span><button class="toggle ${c.show===false?'':'on'}" data-t="show"></button></div>
+     <div class="sw"><span>Show “Stories” in the menu</span><button class="toggle ${c.menu===false?'':'on'}" data-t="menu"></button></div>
+     <p class="hint">Stories appear on the site only when at least one story is switched on and approved.</p></div></div>
+    <div class="card"><h3>Olga’s voice</h3><div class="in"><div class="field"><label>Voice ID <small>from ElevenLabs → Voices → the voice. It is not a password.</small></label><input type="text" id="vid" value="${esc(c.voice_id||'')}" placeholder="for example 21m00Tcm4TlvDq8ikWAM"></div>
+     <p class="hint">Audio is made when you press Publish, only for stories Olga approved and that have “Read aloud” on. It needs the voice key to be saved on the server (the admin does that once).</p></div></div>`;
+   body.querySelectorAll('[data-t]').forEach(t=>t.onclick=()=>{const f=t.dataset.t;c[f]=c[f]===false;t.classList.toggle('on')});
+   $('#vid',body).oninput=e=>c.voice_id=e.target.value.trim();
+  },()=>{C[STCF]=c;saved();},{after:()=>{if(stack[stack.length-1]===STORIES)draw()}});
+}
+function stEdit(k){const isNew=!k,d=isNew?{title_en:'',teaser_en:'',body_en:'',date:new Date().toISOString().slice(0,10),status:'draft',published:false,audio_on:true}:deep(C[k]);
+  const tmp=k||'content/stories/new-story.json',prevSlug=PV.slug;
+  const live=()=>{const box=$('#desk .pvbox')||$('.pvwrap .pvbox');if(!box||!LIVE||!window.rgRender)return;const had=Object.prototype.hasOwnProperty.call(C,tmp),keep=C[tmp];C[tmp]=d;PV.slug='stories/'+stSlug(tmp);pvTools();try{pvMount(box,!box.closest('.pvwrap'))}finally{had?C[tmp]=keep:delete C[tmp]}};
+  const w=mgr(isNew?'New story':(d.title_en||'Story'),body=>{
+   body.innerHTML=`<div class="card"><h3>Story</h3><div class="in">
+     <div class="field"><label>Title</label><input type="text" id="s_t" value="${esc(d.title_en||'')}"></div>
+     <div class="field"><label>Short intro <small>shown in the list and in Google</small></label><textarea id="s_i" rows="2">${esc(d.teaser_en||'')}</textarea></div>
+     <div class="field"><label>Date</label><input type="date" id="s_d" value="${esc(String(d.date||'').slice(0,10))}"></div>
+     <div class="field"><label>Story</label><div class="rte"><div class="bar"><button data-c="bold"><b>B</b></button><button data-c="italic"><i>I</i></button><button data-c="insertUnorderedList">• List</button></div><div class="ed" contenteditable="true" id="s_b">${d.body_en||''}</div></div></div>
+     <p class="hint">Use made-up names. Leave out anything that could point to a real client.</p></div></div>
+    <div class="card"><h3>Olga’s approval</h3><div class="in">
+     <div class="segs" id="s_st">${[['draft','Draft'],['waiting','Waiting for Olga'],['approved','Approved by Olga']].map(([v,n])=>`<button type="button" data-v="${v}" class="${d.status===v?'on':''}">${n}</button>`).join('')}</div>
+     <div class="sw"><span>On the site</span><button class="toggle ${d.published===true?'on':''}" id="s_p"></button></div>
+     <div class="sw"><span>Read aloud in English (Olga’s voice)</span><button class="toggle ${d.audio_on?'on':''}" id="s_a"></button></div>
+     <div class="stinfo" id="s_info"></div></div></div>`;
+   const info=()=>{const n=stScript(d).length;$('#s_info',body).innerHTML=`${stChip(stStatus(d))}${stChip(stAudio(d))}<br>The story has ${n} characters, so the audio uses about ${n} credits of the voice plan each time it is made.${n>9500?' <b>Too long for one audio: split it into two stories.</b>':''} The audio is made when you press Publish, and the old audio stays until the new one is ready.`};
+   const upd=()=>{info();live()};
+   body.querySelectorAll('[data-c]').forEach(b=>b.onmousedown=e=>{e.preventDefault();document.execCommand(b.dataset.c)});
+   $('#s_t',body).oninput=e=>{d.title_en=e.target.value;upd()};
+   $('#s_i',body).oninput=e=>{d.teaser_en=e.target.value;upd()};
+   $('#s_d',body).oninput=e=>{d.date=e.target.value;upd()};
+   $('#s_b',body).oninput=e=>{d.body_en=e.target.innerHTML;upd()};
+   $('#s_st',body).querySelectorAll('button').forEach(b=>b.onclick=()=>{d.status=b.dataset.v;$('#s_st',body).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+     if(d.status!=='approved'&&d.published===true){d.published=false;$('#s_p',body).classList.remove('on');toast('Taken off the site until Olga approves it again.')}upd()});
+   $('#s_p',body).onclick=e=>{if(d.published!==true&&d.status!=='approved')return toast('Olga needs to approve the story first.');d.published=d.published!==true;e.currentTarget.classList.toggle('on',d.published);upd()};
+   $('#s_a',body).onclick=e=>{d.audio_on=!d.audio_on;e.currentTarget.classList.toggle('on',d.audio_on);upd()};
+   info();setTimeout(live,60);
+  },()=>{
+   const title=String(d.title_en||'').trim();if(!title){toast('Give the story a title first.');return false}
+   let nk=k;if(isNew){const base=title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50)||'story-'+Date.now().toString(36);nk='content/stories/'+base+'.json';let n=2;while(C[nk])nk='content/stories/'+base+'-'+(n++)+'.json'}
+   C[nk]=d;saved('Story saved. Press Publish to put it live.');
+  },{after:()=>{if(stack[stack.length-1]===STORIES)draw()}});
+  const ob=new MutationObserver(()=>{if(!w.isConnected){ob.disconnect();PV.slug=prevSlug;const box=$('#desk .pvbox');if(box){box._last='';setTimeout(renderDesk,30)}}});ob.observe(document.body,{childList:true});
 }
 function editBlock(t){({statement:()=>formScreen('Artist statement','artist_statement',null,stMediaExtra()),gallery:openGallery,shop:openShop,custom:()=>formScreen('Custom pieces','custom_pieces'),reviews:reviewsScreen,experience:()=>timeline(PV.lang),contact:contactScreen})[t]()}
 /* the artist statement picture: a photo, an animated GIF or a video (upload, link, or an edited video) */
@@ -2507,7 +2604,7 @@ function liveVersions(){mgr(T('Earlier versions'),async body=>{body.innerHTML='<
 /* ---------- the real website as the preview (built in the browser from the same layout as Publish) ---------- */
 const PV={slug:'home',lang:'en',hash:''},BLOB={};let pvTimer=0,pvEditing=false;
 function pvSrc(p){if(BLOB[p])return BLOB[p];if(UP[p]&&!/\.mp4$/i.test(p))return 'data:image/jpeg;base64,'+UP[p];if(TH[p]&&!LIVE)return TH[p];return 'https://raw.githubusercontent.com/GregoryMagid85/rozinglass/'+(HEAD||'main')+'/'+p.split('/').map(encodeURIComponent).join('/')}
-function pvFile(){return 'content/pages/'+(PV.slug||'home')+'.json'}
+function pvFile(){const m=/^stories\/(.+)$/.exec(PV.slug||'');return m?'content/stories/'+m[1]+'.json':PV.slug==='stories'?'content/sections/stories.json':'content/pages/'+(PV.slug||'home')+'.json'}
 function pvPage(){return C[pvFile()]||C['content/pages/home.json']}
 function pvFrame(){const f=document.querySelector('.pvbox iframe.on');return f&&f.contentWindow}
 function pvHTML(ctl){return rgRender(C,{lang:PV.lang,slug:PV.slug==='home'?'':PV.slug,tpl:RGE_TPL.tpl,chat:RGE_TPL.chat,origin:location.origin,src:pvSrc,ctl,tail:`<script>window.RGE_CTL=${ctl?1:0};window.RGE_EDIT=${ctl&&PV.lang==='en'?1:0};<\/script>${D.guest?`<script>window.RG_VOICE_BUDGET={left:${voiceLeft()},msg:${JSON.stringify('Your voice test time is used up – ask the admin for more (text chat still works).')}};<\/script>`:''}<script src="/admin/preview.js"><\/script>`})}
@@ -2531,6 +2628,7 @@ function renderDesk(){
 }
 function pvTools(){const t=$('#desk .pvtools');if(!t)return;
   const pages=Object.keys(C).filter(k=>/^content\/pages\/[^/]+\.json$/.test(k)).map(k=>[k.split('/').pop().replace('.json',''),C[k].title_en||'Home']).sort((a,b)=>a[0]==='home'?-1:b[0]==='home'?1:0);
+  const sk=stKeys();if(sk.length){pages.push(['stories','Stories (list)']);sk.forEach(k=>pages.push(['stories/'+stSlug(k),'Story: '+(C[k].title_en||'Untitled')]))}
   t.innerHTML=`<label>Page <select id="pvpg">${pages.map(([v,n])=>`<option value="${esc(v)}" ${v===PV.slug?'selected':''}>${esc(v==='home'?'Home':n)}</option>`).join('')}</select></label>
    <label>Language <select id="pvl">${[['en','English'],['he','עברית'],['ru','Русский']].map(([v,n])=>`<option value="${v}" ${v===PV.lang?'selected':''}>${n}</option>`).join('')}</select></label>
    <span class="hint">${PV.lang==='en'?'Click any text on the page to change it. Hover a part for Edit, move, hide and +.':'Texts are changed in English; Hebrew and Russian are translated when you publish (fix them in Settings → Languages). Lines of Education & Experience: click one to fix its translation.'}</span>`;
@@ -2558,7 +2656,7 @@ const LAYOUTS=[
   {k:'button',n:'Text and a button',d:'A short invitation with a button that opens the chat.',pic:'<i style="width:70%;margin:auto"></i><b style="width:34%;height:12px;margin:auto"></b>',make:()=>({heading_en:'',body_en:'<div class="rge-cta"><p>Have an idea for a piece?</p><p><a class="btn" href="#contact">Talk to Olga</a></p></div>'})}];
 window.RGE={
   stMedia(){formScreen('Artist statement','artist_statement',null,stMediaExtra());setTimeout(()=>{const c=document.querySelector('.mgr #stm');if(c)c.closest('.card').scrollIntoView({block:'start'})},50)},
-  go(slug,lang,hash){PV.slug=C['content/pages/'+(slug||'home')+'.json']?(slug||'home'):'home';if(lang)PV.lang=lang;PV.hash=hash||'';const b=$('#desk .pvbox')||$('.pvwrap .pvbox');if(b){b._last='';renderDesk();if(b.closest('.pvwrap'))pvMount(b,false)}},
+  go(slug,lang,hash){PV.slug=C['content/pages/'+(slug||'home')+'.json']||(/^stories(\/|$)/.test(slug||'')&&C[(()=>{const m=/^stories\/(.+)$/.exec(slug);return m?'content/stories/'+m[1]+'.json':'content/sections/stories.json'})()])?(slug||'home'):'home';if(lang)PV.lang=lang;PV.hash=hash||'';const b=$('#desk .pvbox')||$('.pvwrap .pvbox');if(b){b._last='';renderDesk();if(b.closest('.pvwrap'))pvMount(b,false)}},
   lang(l){PV.lang=l;renderDesk();const b=$('.pvwrap .pvbox');if(b)pvMount(b,false)},
   translateText(k){translatePreviewText(k)},
   info(){const p=pvPage();return {types:(p.sections||[]).map(b=>b.type),edit:PV.lang==='en',slug:C[pvFile()]?PV.slug:'home',lang:PV.lang}},

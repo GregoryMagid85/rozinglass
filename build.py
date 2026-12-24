@@ -103,6 +103,12 @@ def arrange(items, folder):
         pos.setdefault(p.strip().lower(), i); pos.setdefault(os.path.splitext(os.path.basename(p))[0], i)
     return sorted(items, key=lambda d: (pos.get(fl(d, 'title', 'en').lower(), pos.get(d['_slug'], 10000)), d.get('order') if isinstance(d.get('order'), (int, float)) else 999))
 GALLERY, SHOP, PAGES = arrange(coll('gallery'), 'gallery'), arrange(coll('shop'), 'shop'), arrange(coll('pages'), 'pages')
+# ---------- stories: content/stories/*.json (the Stories screen in the editor). Only the ones switched on are built; STORIES_PREVIEW=1 builds all (to look at drafts) ----------
+_sts = _ilu2.spec_from_file_location('story_tools', R + 'tools/story_tools.py'); ST = _ilu2.module_from_spec(_sts); _sts.loader.exec_module(ST)
+_STSEC = SEC.get('stories', {})
+STORIES = sorted([d for d in coll('stories') if d.get('published') is True or os.environ.get('STORIES_PREVIEW')], key=lambda d: str(d.get('date') or ''), reverse=True) if _STSEC.get('show', True) is not False else []
+SPAGES = [dict(d, _slug='stories/' + d['_slug'], _story=d['_slug'], sections=[{'type': 'story', '_file': d['_file'], '_prefix': '', 'body_en': d.get('body_en')}]) for d in STORIES]
+if STORIES: SPAGES.insert(0, {'_slug': 'stories', '_list': True, '_file': 'content/sections/stories.json', 'title_en': _STSEC.get('texts', {}).get('st_title', 'Stories'), 'sections': [{'type': 'storylist'}]})
 TX = {l: {} for l in LANGS}
 for name, sec in SEC.items():
     for k, en in (sec.get('texts') or {}).items():
@@ -464,6 +470,35 @@ def relink(s, l, path):
         return '<a%s%s>%s</a>' % (new, attrs, txt)
     return re.sub(r'<(a|button)\b([^>]*\sdata-t="\w+"[^>]*)>([^<]*)</\1>', one, s)
 
+def ptitle(p, l):
+    return TX[l].get('st_title') or 'Stories' if p.get('_list') else fl(p, 'title', l)
+def sdate(d):
+    m = re.match(r'(\d{4})-(\d{2})-(\d{2})', str(d.get('date') or ''))
+    return '%s.%s.%s' % (m.group(3), m.group(2), m.group(1)) if m else ''
+def story_audio(d, l):
+    """the English audio of a story, when it has been made"""
+    a = (d.get('audio') or {}).get('en')
+    return a if (l == 'en' and a and os.path.exists(R + 'media/stories/%s/en.mp3' % (d.get('_story') or d['_slug']))) else None
+def story_html(d, l):
+    t = TX[l]; au = story_audio(d, l)
+    title, body = fl(d, 'title', l), re.sub(r'(src|href)="/', r'\1="', fl(d, 'body', l))
+    n = 0
+    if au: title_h, n = ST.wrap_words(title); body, n = ST.wrap_words(body, n)
+    else: title_h = e(title)
+    meta = ' · '.join(x for x in [sdate(d), '%d %s' % (ST.minutes(d), t.get('st_min', 'min read'))] if x)
+    tools = ('<div class="story-tools"><button type="button" class="story-play" data-listen="%s" data-pause="%s">%s</button><span class="story-voice">%s</span></div>' %
+             (e(t.get('st_listen', 'Listen')), e(t.get('st_pause', 'Pause')), e(t.get('st_listen', 'Listen')), e(t.get('st_voice', '')))) if au else ''
+    attrs = ' data-audio="media/stories/%s/en.mp3" data-words="media/stories/%s/en.json" data-n="%d"' % (d.get('_story') or d['_slug'], d.get('_story') or d['_slug'], n) if au else ''
+    return ('\n  <section class="sec sec-story"><div class="wrap"><article class="story"%s><p class="story-meta">%s</p><h1 class="story-title">%s</h1>%s'
+            '<div class="prose story-body">%s</div><p class="story-fine">%s</p><p class="story-back"><a href="%s">%s</a></p></article></div></section>' %
+            (attrs, e(meta), title_h, tools, body, e(t.get('st_true', '')), path(l, 'stories') or './', e(t.get('st_back', 'All stories'))))
+def storylist_html(l):
+    t = TX[l]
+    cards = ''.join('<a class="story-card" href="%s"><span class="story-card-meta">%s</span><span class="story-card-title">%s</span><span class="story-card-teaser">%s</span></a>' %
+                    (path(l, 'stories/' + d['_slug']), e(' · '.join(x for x in [sdate(d), '%d %s' % (ST.minutes(d), t.get('st_min', 'min read'))] + (['\u266a'] if story_audio(d, l) else []) if x)),
+                     e(fl(d, 'title', l)), e(fl(d, 'teaser', l))) for d in STORIES)
+    return '\n  <section class="sec sec-stories"><div class="wrap"><p class="story-intro">%s</p><div class="story-list">%s</div></div></section>' % (e(t.get('st_intro', '')), cards or '<p>%s</p>' % e(t.get('st_empty', '')))
+
 def assemble(p, l):
     parts, used, n = [], set(), 0
     for blk in p.get('sections') or []:
@@ -473,13 +508,15 @@ def assemble(p, l):
             body = re.sub(r'(src|href)="/', r'\1="', fl(blk, 'body', l))
             head = '<div class="title rv"><h2 class="kin">%s</h2></div>' % e(fl(blk, 'heading', l)) if fl(blk, 'heading', l) else ''
             parts.append('\n  <section class="sec sec-text"><div class="wrap">%s<div class="prose rv">%s</div></div></section>' % (head, body))
+        elif t == 'story': parts.append(story_html(p, l))
+        elif t == 'storylist': parts.append(storylist_html(l))
         elif t in BLOCK_IDS and BLOCK_IDS[t] in BLOCKS and BLOCK_IDS[t] not in used:
             used.add(BLOCK_IDS[t]); parts.append(BLOCKS[BLOCK_IDS[t]])
         else: continue
         parts[-1] = animate(parts[-1], blk)
     # a heading for pages that don't start with the banner or a section title
-    if p is not HOME and not (p.get('sections') or [{}])[0].get('type') == 'banner':
-        parts.insert(0, '\n  <section class="sec page-head"><div class="wrap"><div class="title rv"><h2 class="kin">%s</h2></div></div></section>' % e(fl(p, 'title', l)))
+    if p is not HOME and (p.get('sections') or [{}])[0].get('type') not in ('banner', 'story'):
+        parts.insert(0, '\n  <section class="sec page-head"><div class="wrap"><div class="title rv"><h2 class="kin">%s</h2></div></div></section>' % e(ptitle(p, l)))
     # alternate the light grey background like the original layout
     out = []
     for x in parts:
@@ -521,8 +558,8 @@ def custom_code(s, home):
 def page(p, l):
     slug = slug_of(p)
     s, dt = tpl, TX[l]
-    depth = (0 if l == 'en' else 1) + (1 if slug else 0)
-    title = home_meta(l)[0] if p is HOME else fl(p, 'title', l) + ' – ' + ('אולגה רוזין' if l == 'he' else 'Ольга Розин' if l == 'ru' else 'Olga Rozin')
+    depth = (0 if l == 'en' else 1) + (slug.count('/') + 1 if slug else 0)
+    title = home_meta(l)[0] if p is HOME else ptitle(p, l) + ' – ' + ('אולגה רוזין' if l == 'he' else 'Ольга Розин' if l == 'ru' else 'Olga Rozin')
     seo = p.get('seo') if isinstance(p.get('seo'), dict) else {}
     if p is not HOME and l == 'en' and str(seo.get('title') or '').strip(): title = str(seo['title']).strip()   # a page's own Google title (Pages > the page > Google)
     s = re.sub(r'<main id="top">.*?</main>', lambda m: assemble(p, l), s, count=1, flags=re.S)
@@ -530,6 +567,8 @@ def page(p, l):
     if 'data-motion' in s: s = s.replace('</head>', '<link rel="stylesheet" href="%s">\n</head>' % MOTION_CSS, 1)   # the motion library, only when used
     text = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', ''.join(fl(b, 'body', l) for b in p.get('sections') or []))).strip()
     desc = home_meta(l)[1] if p is HOME or not text else text[:155]
+    if p.get('_story') and fl(p, 'teaser', l): desc = fl(p, 'teaser', l)[:155]
+    if p.get('_list') and TX[l].get('st_intro'): desc = TX[l]['st_intro'][:155]
     if p is not HOME and l == 'en' and str(seo.get('description') or '').strip(): desc = str(seo['description']).strip()
     if home_meta(l)[2]: s = s.replace('aria-label="Art In Glass"', 'aria-label="%s"' % e(home_meta(l)[2]), 1)   # the banner, named by its title
     s = s.replace('<html lang="en" translate="no">', '<html lang="%s" dir="%s" translate="no">' % (l, 'rtl' if l == 'he' else 'ltr'), 1)
@@ -540,6 +579,10 @@ def page(p, l):
             '<link rel="alternate" hreflang="x-default" href="%s">\n' % url('en', slug) +
             '<meta property="og:type" content="website">\n<meta property="og:locale" content="%s">\n<meta property="og:title" content="%s">\n<meta property="og:description" content="%s">\n<meta property="og:url" content="%s">\n' % (META[l][2], e(title), e(desc), url(l, slug)))
     s = re.sub(r'<title>.*?<meta property="og:url"[^>]*>\n', lambda m: head, s, count=1, flags=re.S)
+    if p.get('_story'):   # how a story shows in Google
+        art = {"@context": "https://schema.org", "@type": "Article", "headline": fl(p, 'title', l), "inLanguage": l, "mainEntityOfPage": url(l, slug), "author": {"@type": "Person", "name": "Olga Rozin"}, "publisher": {"@type": "Organization", "name": "Olga Rozin Glass"}}
+        if re.match(r'\d{4}-\d{2}-\d{2}', str(p.get('date') or '')): art['datePublished'] = str(p['date'])[:10]
+        s = s.replace('</head>', '<script type="application/ld+json">%s</script>\n</head>' % json.dumps(art, ensure_ascii=False).replace('</', '<\\/'), 1)
     s = s.replace('</head>', '<script type="application/ld+json">%s</script>\n</head>' % json.dumps(person, ensure_ascii=False), 1)
     # How the site looks in Google, made fresh at every Publish from what is on the site:
     # the site's name and logo (WebSite + LocalBusiness), and the pieces for sale with price and stock (Product).
@@ -587,6 +630,7 @@ def page(p, l):
     if 'shop' not in WHERE: s = re.sub(r'\s*<button class="ib" type="button" id="open-cart".*?</button>', '', s, count=1, flags=re.S)
     # pages chosen for the menu
     links = ''.join('<a href="%s">%s</a>' % (path(l, slug_of(q)), e(fl(q, 'title', l))) for q in LIVE if q.get('show_in_menu') and q is not HOME)
+    if STORIES and _STSEC.get('menu', True) is not False: links += '<a href="%s">%s</a>' % (path(l, 'stories'), e(TX[l].get('st_menu') or 'Stories'))
     if links:
         s = s.replace('</nav>\n    <div class="right">', links + '</nav>\n    <div class="right">', 1)
         s = re.sub(r'(<ul class="menu-list">.*?)(\n    </ul>)', lambda m: m.group(1) + ''.join('<li>%s</li>' % a for a in re.findall(r'<a [^>]*>.*?</a>', links)) + m.group(2), s, count=1, flags=re.S)
@@ -600,7 +644,11 @@ def page(p, l):
 if HOME is None:   # safety: without a home page, use the classic layout
     HOME = {'_slug': 'home', 'title_en': 'Home', 'sections': [{'type': t} for t in BLOCK_IDS]}; LIVE.insert(0, HOME)
 for l in LANGS:
-    for p in LIVE: page(p, l)
+    for p in LIVE + SPAGES: page(p, l)
+for d in STORIES:   # the audio of a story (English) goes live with it
+    for ext in ('mp3', 'json'):
+        src = R + 'media/stories/%s/en.%s' % (d['_slug'], ext)
+        if os.path.exists(src): os.makedirs(OUT + 'media/stories/%s/' % d['_slug'], exist_ok=True); shutil.copy(src, OUT + 'media/stories/%s/en.%s' % (d['_slug'], ext))
 # videos chosen for the chat or for a link: copy them
 for v in [data['video']] + [i['s'] for k in ('hero', 'chat') for i in data['videos'][k]['items']] + [str(x.get('value') or '') for x in LINKS.values() if x.get('type') == 'video']:
     v = v.lstrip('/')
@@ -700,7 +748,7 @@ open(OUT + 'admin/index.html', 'w', encoding='utf8').write('<!doctype html><html
 # sitemap with language versions and every gallery photo
 imgs = ''.join('<image:image><image:loc>%simages/%s.jpg</image:loc></image:image>' % (SITE, k) for g in gallery for k in g['images'])
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
-for slug in [slug_of(p) for p in LIVE]:
+for slug in [slug_of(p) for p in LIVE + SPAGES]:
     alts = ''.join('<xhtml:link rel="alternate" hreflang="%s" href="%s"/>' % (x, url(x, slug)) for x in LANGS) + '<xhtml:link rel="alternate" hreflang="x-default" href="%s"/>' % url('en', slug)
     for l in LANGS:
         sm += '<url><loc>%s</loc>%s%s</url>\n' % (url(l, slug), alts, imgs if (l == 'en' and not slug) else '')

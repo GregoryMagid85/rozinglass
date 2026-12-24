@@ -141,6 +141,11 @@
       return items.slice().sort(function (a, b) { return k1(a) - k1(b) || num(a.order) - num(b.order); });
     }
     var GALLERY = arrange(coll('gallery'), 'gallery'), SHOP = arrange(coll('shop'), 'shop'), PAGES = arrange(coll('pages'), 'pages');
+    /* stories (content/stories): the preview shows them even as drafts, so a change is seen at once; the live site builds only the ones switched on */
+    var STSEC = SEC.stories || {};
+    var STORIES = STSEC.show === false ? [] : coll('stories').sort(function (a, b) { return cmp(String(b.date || ''), String(a.date || '')); });
+    var SPAGES = STORIES.map(function (d) { var q = clone(d); q._slug = 'stories/' + d._slug; q._story = d._slug; q.sections = [{ type: 'story', _file: d._file, _prefix: '', body_en: d.body_en }]; return q; });
+    if (STORIES.length) SPAGES.unshift({ _slug: 'stories', _list: true, _file: 'content/sections/stories.json', title_en: (STSEC.texts || {}).st_title || 'Stories', sections: [{ type: 'storylist' }] });
     var TX = { en: {}, he: {}, ru: {} };
     Object.keys(SEC).forEach(function (name) {
       var t = SEC[name].texts || {};
@@ -307,6 +312,26 @@
       });
     }
 
+    function ptitle(p, lang) { return p._list ? (TX[lang].st_title || 'Stories') : fl(p, 'title', lang); }
+    function unesc(x) { var t = document.createElement('textarea'); t.innerHTML = x; return t.value; }
+    function stParas(h) { return String(h || '').split(/<\/?(?:p|li|ul|ol|h[1-6]|div|blockquote|br|hr|figure|figcaption)\b[^>]*>/i).map(function (x) { return unesc(x.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim(); }).filter(Boolean); }
+    function stMin(d) { var n = [String(d.title_en || '')].concat(stParas(d.body_en)).join(' ').split(/\s+/).filter(Boolean).length; return Math.max(1, Math.round(n / 200)); }
+    function stDate(d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d.date || '')); return m ? m[3] + '.' + m[2] + '.' + m[1] : ''; }
+    function storyHtml(d, lang) {
+      var t = TX[lang], body = fl(d, 'body', lang).replace(/(src|href)="\//g, '$1="'), au = lang === 'en' && d.audio_on;
+      var meta = [stDate(d), stMin(d) + ' ' + (t.st_min || 'min read')].filter(Boolean).join(' \u00b7 ');
+      var tools = au ? '<div class="story-tools"><button type="button" class="story-play"><span class="sp-ic" aria-hidden="true"></span><span class="sp-lb">' + e(t.st_listen || 'Listen') + '</span></button><span class="story-voice">' + e(t.st_voice || '') + '</span></div>' : '';
+      return '\n  <section class="sec sec-story"><div class="wrap"><article class="story">' + (d.published === true ? '' : '<p class="story-draft">Not on the site yet</p>') + '<p class="story-meta">' + e(meta) + '</p><h1 class="story-title">' + e(fl(d, 'title', lang)) + '</h1>' + tools +
+        '<div class="prose story-body">' + body + '</div><p class="story-fine">' + e(t.st_true || '') + '</p><p class="story-back"><a href="' + (path(lang, 'stories') || './') + '">' + e(t.st_back || 'All stories') + '</a></p></article></div></section>';
+    }
+    function storylistHtml(lang) {
+      var t = TX[lang];
+      var cards = STORIES.map(function (d) {
+        var meta = [stDate(d), stMin(d) + ' ' + (t.st_min || 'min read')].concat(lang === 'en' && d.audio_on ? ['\u266a'] : []).filter(Boolean).join(' \u00b7 ');
+        return '<a class="story-card" href="' + path(lang, 'stories/' + d._slug) + '"><span class="story-card-meta">' + e(meta) + '</span><span class="story-card-title">' + e(fl(d, 'title', lang)) + '</span><span class="story-card-teaser">' + e(fl(d, 'teaser', lang)) + '</span></a>';
+      }).join('');
+      return '\n  <section class="sec sec-stories"><div class="wrap"><p class="story-intro">' + e(t.st_intro || '') + '</p><div class="story-list">' + (cards || '<p>' + e(t.st_empty || '') + '</p>') + '</div></div></section>';
+    }
     function assemble(p, lang) {
       var parts = [], used = {};
       (p.sections || []).forEach(function (blk, i) {
@@ -316,29 +341,31 @@
           var body = fl(blk, 'body', lang).replace(/(src|href)="\//g, '$1="'), hd = fl(blk, 'heading', lang);
           (body.match(/images\/media\/[^"'\s)]+/g) || []).forEach(media);
           h = '\n  <section class="sec sec-text"><div class="wrap">' + (hd ? '<div class="title rv"><h2 class="kin">' + e(hd) + '</h2></div>' : '') + '<div class="prose rv">' + body + '</div></div></section>';
-        } else if (BLOCK_IDS[t] && BLOCKS[BLOCK_IDS[t]] && !used[BLOCK_IDS[t]]) { used[BLOCK_IDS[t]] = 1; h = BLOCKS[BLOCK_IDS[t]]; }
+        } else if (t === 'story') h = storyHtml(p, lang);
+        else if (t === 'storylist') h = storylistHtml(lang);
+        else if (BLOCK_IDS[t] && BLOCKS[BLOCK_IDS[t]] && !used[BLOCK_IDS[t]]) { used[BLOCK_IDS[t]] = 1; h = BLOCKS[BLOCK_IDS[t]]; }
         if (h != null) parts.push({ h: animate(h, blk), i: i, t: t, hidden: !!blk.hidden });
       });
-      if (p !== HOME && ((p.sections || [{}])[0] || {}).type !== 'banner')
-        parts.unshift({ h: '\n  <section class="sec page-head"><div class="wrap"><div class="title rv"><h2 class="kin">' + e(fl(p, 'title', lang)) + '</h2></div></div></section>', i: -1 });
+      if (p !== HOME && ['banner', 'story'].indexOf(((p.sections || [{}])[0] || {}).type) < 0)
+        parts.unshift({ h: '\n  <section class="sec page-head"><div class="wrap"><div class="title rv"><h2 class="kin">' + e(ptitle(p, lang)) + '</h2></div></div></section>', i: -1 });
       var n = 0;
       var out = parts.map(function (x) {
         var s = x.h;
         if (!(s.indexOf('\n  <section class="hero') === 0 || s.indexOf('page-head') >= 0) && s.indexOf('sec-custom') < 0 && !x.hidden) {
           s = s.replace(/class="sec(?: alt)?/, 'class="' + (n % 2 ? 'sec alt' : 'sec')); n++;
         }
-        if (o.ctl && x.i >= 0) s = s.replace('<section', '<section data-rge="' + x.i + '" data-rge-type="' + x.t + '"' + (x.hidden ? ' data-rge-hidden' : ''));
+        if (o.ctl && x.i >= 0 && x.t !== 'story' && x.t !== 'storylist') s = s.replace('<section', '<section data-rge="' + x.i + '" data-rge-type="' + x.t + '"' + (x.hidden ? ' data-rge-hidden' : ''));
         return s;
       });
       var stubs = Object.keys(STUBS).filter(function (k) { return !used[k]; }).map(function (k) { return STUBS[k]; }).join('');
       return '<main id="top"' + (p === HOME ? '' : ' class="subpage"') + '>' + out.join('') + '\n' + (stubs ? '<div hidden id="rg-stubs">' + stubs + '</div>' : '') + '</main>';
     }
 
-    var p = o.slug && o.slug !== 'home' ? PAGES.filter(function (q) { return q._slug === o.slug; })[0] || HOME : HOME;
+    var p = o.slug && o.slug !== 'home' ? PAGES.concat(SPAGES).filter(function (q) { return q._slug === o.slug; })[0] || HOME : HOME;
     var slug = slugOf(p), dt = TX[l], s = tpl;
     var clean = function (x) { return String(x || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); };
     var hName = clean(dt.hero_name) || 'Olga Rozin', hArt = clean(dt.hero_title), hTag = clean(dt.seo_tag);
-    var title = p === HOME ? hName + (hArt ? ' – ' + hArt : '') + (hTag ? ' | ' + hTag : '') : fl(p, 'title', l) + ' – ' + (l === 'he' ? 'אולגה רוזין' : l === 'ru' ? 'Ольга Розин' : 'Olga Rozin');
+    var title = p === HOME ? hName + (hArt ? ' – ' + hArt : '') + (hTag ? ' | ' + hTag : '') : ptitle(p, l) + ' – ' + (l === 'he' ? 'אולגה רוזין' : l === 'ru' ? 'Ольга Розин' : 'Olga Rozin');
     if (p !== HOME && l === 'en' && p.seo && String(p.seo.title || '').trim()) title = String(p.seo.title).trim();
     s = s.replace(/<main id="top">[\s\S]*?<\/main>/, function () { return assemble(p, l); });
     if (s.indexOf('data-motion') >= 0) s = s.replace('</head>', function () { return '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">\n</head>'; });
@@ -358,6 +385,7 @@
     if (slug) s = rep(s, 'href="#top"', 'href="' + (path(l) || './') + '"');
     if (!('shop' in WHERE)) s = s.replace(/\s*<button class="ib" type="button" id="open-cart"[\s\S]*?<\/button>/, '');
     var links = LIVE.filter(function (q) { return q.show_in_menu && q !== HOME; }).map(function (q) { return '<a href="' + path(l, slugOf(q)) + '">' + e(fl(q, 'title', l)) + '</a>'; }).join('');
+    if (STORIES.some(function (d) { return d.published === true; }) && STSEC.menu !== false) links += '<a href="' + path(l, 'stories') + '">' + e(TX[l].st_menu || 'Stories') + '</a>';
     if (links) {
       s = s.replace('</nav>\n    <div class="right">', function () { return links + '</nav>\n    <div class="right">'; });
       s = s.replace(/(<ul class="menu-list">[\s\S]*?)(\n    <\/ul>)/, function (m, a, b) { return a + (links.match(/<a [^>]*>.*?<\/a>/g) || []).map(function (x) { return '<li>' + x + '</li>'; }).join('') + b; });

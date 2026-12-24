@@ -18,5 +18,8 @@ Static site built by `build.py` from `content/*.json`, with its own editor (the 
 - Anything outsiders or testers see says "the admin", never a personal name or phone number.
 - New pages and emails use the site's own fonts and design.
 
+# Stories
+- Files `content/stories/*.json` (editor screen "Stories"): shown on the site only when approved by Olga and switched on. Audio is made at Publish by `tools/story_tools.py` (needs the `ELEVENLABS_TTS_KEY` secret and the voice ID in Stories settings). `STORIES_PREVIEW=1 python3 build.py` builds drafts too. Test: `node --test tools/test_stories.cjs`
+
 # Before you say it's done
 A Stop hook runs the build. For anything visible, also run the full site check or take a screenshot of the changed page, and show the output.

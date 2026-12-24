@@ -1,0 +1,17 @@
+{
+  "show": true,
+  "voice_id": "",
+  "texts": {
+    "st_title": "Stories from the studio",
+    "st_intro": "Small true stories from the world of glass, as Olga tells them. Names are changed.",
+    "st_listen": "Listen",
+    "st_pause": "Pause",
+    "st_read": "Read",
+    "st_back": "All stories",
+    "st_empty": "The first story is on its way.",
+    "st_true": "Inspired by real events. Names have been changed.",
+    "st_voice": "You can listen in English, read aloud in an AI copy of Olga's voice, made with her permission.",
+    "st_min": "min read",
+    "st_menu": "Stories"
+  }
+}

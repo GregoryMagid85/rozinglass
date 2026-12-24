@@ -1,0 +1,19 @@
+{
+  "title_en": "The Bubble That Refused to Stay Round",
+  "teaser_en": "A sample story, written only to try out the Stories pages. Olga's real stories will take its place.",
+  "body_en": "<p>This is a sample story. It is here so you can see how a story page looks, and how the words light up while the voice reads them.</p><p>On a hot afternoon at the studio, a young glassblower named Mira gathered a glowing blob on the end of the pipe and began to blow. The bubble grew nicely, and then it leaned to one side, like a tired sunflower.</p><p>\"It has a mind of its own,\" said her teacher, Dov, without looking up from his own pipe. \"Glass remembers every hurry. Turn it slower, and wait.\"</p><p>Mira turned the pipe until her arms ached. She waited, and the bubble slowly came back to the middle. It was not perfect. It was a little uneven, and that is exactly why she kept it.</p><p>Years later, the crooked vase still sits on her shelf. Visitors always pick it up first.</p>",
+  "date": "2026-12-24",
+  "status": "draft",
+  "published": false,
+  "audio_on": true,
+  "sample": true,
+  "audio": {
+    "en": {
+      "hash": "sample",
+      "made": "2026-12-24",
+      "chars": 800,
+      "timed": true,
+      "placeholder": true
+    }
+  }
+}

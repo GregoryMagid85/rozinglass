@@ -988,3 +988,50 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
     apply();
   })();
 })();
+
+/* Stories: "Listen" plays the story in Olga's voice and lights up each word as it is said.
+   A click on a word jumps there. Without audio, or when the word times do not match the text, the page just reads. */
+(function () {
+  var art = document.querySelector('.story[data-audio]');
+  if (!art) return;
+  var btn = art.querySelector('.story-play'); if (!btn) return;
+  var words = [], spans = art.querySelectorAll('.w'), audio = null, cur = -1, raf = 0;
+  btn.innerHTML = '<span class="sp-ic" aria-hidden="true"></span><span class="sp-lb">' + btn.getAttribute('data-listen') + '</span>';
+  var lb = btn.querySelector('.sp-lb');
+  function label(playing) { btn.setAttribute('aria-pressed', playing ? 'true' : 'false'); lb.textContent = btn.getAttribute(playing ? 'data-pause' : 'data-listen'); art.classList.toggle('listening', playing || !!(audio && audio.currentTime > 0)); }
+  function mark(i) {
+    if (i === cur) return;
+    if (cur >= 0 && spans[cur]) spans[cur].classList.remove('on');
+    cur = i; if (i < 0 || !spans[i]) return;
+    spans[i].classList.add('on');
+    var r = spans[i].getBoundingClientRect();
+    if (r.top < 70 || r.bottom > window.innerHeight - 70) spans[i].scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  function tick() {
+    var t = audio.currentTime, i = cur >= 0 && words[cur] && t >= words[cur][0] && t < words[cur][1] + .05 ? cur : -1;
+    if (i < 0) { for (var k = 0; k < words.length; k++) if (t >= words[k][0] && (k + 1 >= words.length || t < words[k + 1][0])) { i = k; break; } }
+    mark(t < (words[0] || [0])[0] && t < .05 ? -1 : i);
+    if (!audio.paused) raf = requestAnimationFrame(tick);
+  }
+  function load(cb) {
+    if (audio) return cb();
+    audio = new Audio(art.getAttribute('data-audio')); audio.preload = 'auto';
+    audio.addEventListener('play', function () { label(true); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); });
+    audio.addEventListener('pause', function () { label(false); });
+    audio.addEventListener('ended', function () { mark(-1); label(false); audio.currentTime = 0; });
+    audio.addEventListener('seeked', function () { if (words.length) tick(); });
+    audio.addEventListener('error', function () { btn.hidden = true; });
+    fetch(art.getAttribute('data-words')).then(function (r) { return r.json(); }).then(function (w) {
+      words = Array.isArray(w) && w.length === spans.length && spans.length === +art.getAttribute('data-n') ? w : [];
+    }).catch(function () { words = []; }).then(cb);
+  }
+  btn.addEventListener('click', function () {
+    load(function () { if (audio.paused) { var p = audio.play(); if (p && p.catch) p.catch(function () { label(false); }); } else audio.pause(); });
+  });
+  art.addEventListener('click', function (ev) {
+    var w = ev.target.closest && ev.target.closest('.w');
+    if (!w || !audio || !words.length) return;
+    var i = +w.getAttribute('data-i'); if (!words[i]) return;
+    audio.currentTime = words[i][0]; if (audio.paused) audio.play();
+  });
+})();
