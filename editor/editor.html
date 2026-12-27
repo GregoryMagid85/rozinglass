@@ -614,7 +614,7 @@ html[data-look=night] :is(.sheet,.mgr) .btn:focus-visible{outline:2px solid #ffa
 .vnews{position:fixed;left:12px;bottom:78px;z-index:60;display:flex;align-items:center;gap:4px;max-width:calc(100% - 24px);background:#1b1f23;color:#fff;border-radius:22px;padding:6px 6px 6px 14px;box-shadow:0 6px 22px rgba(0,0,0,.3);font-size:14px}
 .vnews .go{color:#fff;text-align:left;padding:4px 6px}.vnews .x{color:#aab;padding:4px;display:grid;place-items:center}.vnews .x svg{width:16px;height:16px}
 @media(min-width:900px){.vnews{bottom:18px;left:18px}}
-body:has(.mgr) .vnews,body:has(.veil) .vnews{display:none}
+body:has(.mgr) .vnews,body:has(.veil) .vnews,body:has(.ub-unsaved) .vnews{display:none}
 .vrow.voff>.vthumb{opacity:.4;filter:grayscale(1)}.vside{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}.vside .vbtns .btn{padding:4px 6px}.vrow small.hint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vrow .toggle{flex:none}.vrow>.vthumb{overflow:hidden}.vfoc{display:block;font-size:12px;color:var(--sheet-mute);margin-top:4px}.vfoc select{font:inherit;padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:#fff;color:#1b1f23}.vrow .vbtns{display:flex}.vrow.vmain{background:rgba(47,125,225,.06);border-radius:8px;padding:10px 8px}
 .vrow input[type=text],.vrow input[type=number],.vrow input[type=date]{box-sizing:border-box;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:#1b1f23;font:inherit}.vrow input[type=text]{width:100%}
 .vrow .tset{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.vrow .tset .btn{padding:4px 6px}
@@ -2384,7 +2384,7 @@ function sync(msg){if(D.guest){propCapture(msg);return}UNSAVED=true;SAVING=SAVIN
   UNSAVED=Object.keys(C).some(k=>!k.endsWith('.published.json')&&SERVER[k]!==JSON.stringify(C[k]));if(!UNSAVED)updBarHide('unsaved');
 }).catch(e=>{setSt('Not saved');unsavedBar();if(LIVE)api('/problem',{kind:'site',text:'Editor could not save: '+e.message}).catch(()=>{});alertSheet('Could not save','Your change is still on this screen, but it is not stored yet: '+String(e.message).replace(/\.?$/,'. ')+'Keep this page open and press Try again in the red bar. (This was also written to Problems.)')})}
 /* the red bar stays until everything on this screen is stored */
-function unsavedBar(){UNSAVED=true;setSt('Not saved');updBar('unsaved','<b>Your last change is not saved yet.</b> It is still on this screen. Keep this page open.','Try again');const b=WATCH.bars.unsaved;$('[data-l]',b).remove();$('[data-u]',b).onclick=()=>{updBarHide('unsaved');sync()}}
+function unsavedBar(){UNSAVED=true;document.querySelectorAll('.toast').forEach(t=>t.remove());setSt('Not saved');updBar('unsaved','<b>Your last change is not saved yet.</b> It is still on this screen. Keep this page open.','Try again');const b=WATCH.bars.unsaved;$('[data-l]',b).remove();$('[data-u]',b).onclick=()=>{updBarHide('unsaved');sync()}}
 /* one save: sends what is different from the last stored version */
 async function push(msg){
   const files={},sent={};for(const k of Object.keys(C)){if(k.endsWith('.published.json'))continue;const s=JSON.stringify(C[k]);if(SERVER[k]!==s){files[k]=JSON.parse(s);sent[k]=s}}
@@ -2412,7 +2412,7 @@ async function push(msg){
 }
 /* a screen with a Save button works on its own copy, and an open window or a text being typed in the page points at a place
    in the content: wait until they are finished, so they can't bring back older words or land in the wrong place */
-function typing(){return pvEditing&&!!document.activeElement&&document.activeElement.tagName==='IFRAME'}
+function typing(){return pvEditing&&(Date.now()-(PV.typed||0)<5000||(!!document.activeElement&&document.activeElement.tagName==='IFRAME'))}
 function busyHere(){return typing()||!!document.querySelector('.mgr .mfoot')||[...document.querySelectorAll('.veil')].some(v=>!(PUB.sh&&v.contains(PUB.sh)))}
 async function screensClosed(){let told=false;while(busyHere()){if(!told){told=true;setTimeout(()=>{if(busyHere())toast('Something newer was saved elsewhere. Finish here first: everything is kept.')},1500)}await new Promise(r=>setTimeout(r,400))}}
 /* a photo waiting to be stored under a name that somebody else has just used for another photo: give mine a new name */
@@ -2441,7 +2441,7 @@ async function takeIn(){
     return true}
 }
 /* the same place was changed here and somewhere else: show both, colored, and let the person choose. null = decide later */
-function askBoth(list){return new Promise(done=>{let out=null;SFX.play('note');
+function askBoth(list){return new Promise(done=>{let out=null;SFX.play('note');document.querySelectorAll('.toast').forEach(t=>t.remove());
   const v=sheet(`<h3>Changed in two places</h3><p>While you were editing, ${list.length>1?'these were':'this was'} also changed somewhere else (another device or a Publish). Choose which to keep.</p>
    ${list.map((c,i)=>`<div class="both" data-i="${i}" role="group"><b>${bothLabel(c)}</b><button type="button" class="mine on" aria-pressed="true" data-w="mine"><small>Yours, on this screen</small><span dir="auto">${esc(bothText(c.mine))}</span></button><button type="button" class="theirs" aria-pressed="false" data-w="theirs"><small>Saved from the other place</small><span dir="auto">${esc(bothText(c.theirs))}</span></button></div>`).join('')}
    <p class="hint">If you keep yours, the other version can still be found in Settings → Earlier versions.</p>
@@ -2633,7 +2633,7 @@ window.RGE={
   setText(k,v){const f=textOwner(k);if(!f)return;const t=C[f].texts;if(t[k]&&typeof t[k]==='object')t[k].en=v;else t[k]=v;
     document.querySelectorAll('.mgr [data-k="'+k+'"]').forEach(i=>{if(i.value!==v){i.value=v;i.dispatchEvent(new Event('input'))}})},
   setField(i,f,v){const file=C[pvFile()]?pvFile():'content/pages/home.json',blk=(C[file].sections||[])[i];if(blk)blk[f+'_en']=v},
-  start(){pvEditing=true},
+  start(){pvEditing=true;PV.typed=Date.now()},
   nameLine(){const tb=C['content/sections/top_banner.json'];if(tb.name_line===false)delete tb.name_line;else tb.name_line=false;if(LIVE)sync('Line under the name '+(tb.name_line===false?'off':'on')+'.');if(!HIST){HIST=[BASE];HI=0}HIST=HIST.slice(0,HI+1);HIST.push(snap());HI++;updPub();drawTop()},
   textOf(k){const f=textOwner(k);if(!f)return '';const v=C[f].texts[k];return v&&typeof v==='object'?(v.en||''):(v||'')},
   rich(x){return window.rgRich?rgRich(x):esc(x)},
