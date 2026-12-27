@@ -1,0 +1,5 @@
+computer stored: Contact Olga | bar gone: true
+editable places in the preview: 153
+while typing: ["IFRAME",true,true]
+not stored while typing: Menu
+after: Menu! | typed text stored: true | theirs kept: Changed elsewhere | unsaved: false
