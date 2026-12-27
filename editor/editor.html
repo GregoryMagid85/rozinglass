@@ -211,7 +211,9 @@ html.guest :is(#h,#i,#pb,#kw,#m1,#m6,[data-m=problems],[data-m=reviews],[data-m=
 .gl{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.gl .b{flex:1;min-width:0;overflow-wrap:anywhere}.gl small{color:var(--sheet-mute)}
 .updstack{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:35;width:min(520px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px}
 .updstack .updbar{position:static!important;transform:none!important;width:auto!important;left:auto!important;bottom:auto!important}
-.updbar.ub-qa{background:#4b22c9}.updbar.ub-pending{background:#1f5c3a}
+.both{display:grid;gap:8px;margin:0 0 16px}.both button{display:block;width:100%;text-align:start;font:inherit;color:inherit;background:none;border:1px solid var(--line,#c9d6ea);border-inline-start-width:6px;border-radius:8px;padding:10px 12px;cursor:pointer;opacity:.72}
+.both .mine{border-inline-start-color:#3b7bea}.both .theirs{border-inline-start-color:#e8742a}.both button.on{opacity:1;box-shadow:0 0 0 2px #3b7bea}.both .theirs.on{box-shadow:0 0 0 2px #e8742a}.both small{display:block;font-weight:600}.both span{display:block;overflow-wrap:anywhere}.both .on small::after{content:' ✓'}
+.updbar.ub-qa{background:#4b22c9}.updbar.ub-unsaved{background:#9a3412}.updbar.ub-pending{background:#1f5c3a}
 .qatag{display:inline-block;font-size:11.5px;font-weight:700;color:#fff;background:#6b3df0;border-radius:4px;padding:1px 6px;vertical-align:1px;white-space:nowrap}
 .publist li.fromqa{background:color-mix(in srgb,#6b3df0 9%,transparent)}
 .qawarn{margin:0;padding:10px 12px;background:color-mix(in srgb,#6b3df0 12%,transparent);border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}.qawarn label{display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600}.qawarn.shake{animation:shk .4s}@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -885,7 +887,7 @@ const HOMEPAGE={title:'Homepage',render(el){
   $('#t2').onclick=bannerMedia;
   $('#t3').onclick=logoScreen;
 }};
-const LABEL={seo_tag:'Line after the title (what and where)',seo_desc:'Description (Google shows it under the title; up to about 155 letters). Leave it empty and it is written by itself from the artist statement at every Publish',theme:'Light / dark button (read aloud)',a11y_btn:'Button name (read aloud)',a11y_title:'Menu title',a11y_bigger:'Bigger text',a11y_smaller:'Smaller text',a11y_contrast:'High contrast',a11y_gray:'Black and white',a11y_links:'Highlight links',a11y_font:'Readable font',a11y_spacing:'More space between lines',a11y_still:'Stop animations',a11y_cursor:'Big cursor',a11y_reset:'Reset',a11y_statement:'Link to the statement',ch_vid_desc:'What is in the chat video (for the chat and Google)',hero_vid_desc:'What is in the banner video (for Google)',nav_home:'Menu · Home',nav_statement:'Menu · Artist statement',nav_gallery:'Menu · Gallery',nav_shop:'Menu · Shop',nav_exp:'Menu · Education & experience',nav_contact:'Menu · Contact',lang_code:'Language button (2 letters)',lang:'"Language" word',menu:'"Menu" button (phone)',close:'"Close" button',share:'"Share this site" button',copied:'After sharing: "Link copied"',phone_line:'Line in the footer',top:'"Back to top" button',rights:'Copyright line',cart:'Cart title',cart_empty:'Empty cart',total:'"Total" word',pay_pp:'PayPal button',send_wa:'WhatsApp order button',keep:'"Continue shopping" button',remove:'"Remove" button',f_h:'Contact form · title',f_p:'Contact form · line under the title',f_name:'Contact form · name box',f_mail:'Contact form · email box',f_desc:'Contact form · message box',f_send:'Contact form · send button',f_err:'Contact form · when something is missing',f_sending:'Contact form · while sending',f_ok:'Contact form · thank you',f_prev:'Contact form · note in the preview only',ch_title:'Chat title',ch_hi:'Greeting',ch_ph:'Typing box hint',ch_q1:'Question button 1',ch_q2:'Question button 2',ch_q3:'Question button 3',ch_q4:'Question button 4',ch_q5:'Question button 5',ch_q6:'Question button 6',ch_q7:'Question button 7 (empty = hidden)',ch_vhi:'Voice greeting (written)',ch_sorry:'When the assistant is not available',ch_vid:'Video button',ch_vidtxt:'Text under the video',ch_ex_t:'"Before you go" title',ch_ex_p:'"Before you go" text',ch_ex_voice:'"Before you go" · voice button',ch_ex_chat:'"Before you go" · new pieces button',ch_ex_new:'Message sent by the new pieces button',ch_ex_cb:'"Before you go" · call-back button',ch_ex_cb_ph:'Call-back · phone box hint',ch_ex_cb_send:'Call-back · send button',ch_ex_cb_ok:'Call-back · thank you',ch_ex_call:'"Call Olga now" button',ch_ex_no:'"No thanks" button',ch_ex_cart_t:'Leaving the cart · title',ch_ex_cart_p:'Leaving the cart · text',hero_title:'Title 1',hero_name:'Title 2',st_title:'Heading',st_p1a:'First words (shown as a link)',st_link:'Link words',st_p1b:'Rest of the first paragraph',st_p2:'Second paragraph',st_p3:'Third paragraph',st_sig:'Signature',st_img:'Photo description (for blind visitors and Google)',ga_title:'Heading',more:'"Show all" button',less:'"Show fewer" button',sh_title:'Heading',sh_sub:'Line under the heading',cu_title:'Heading',cu_text:'Text',cu_btn:'Button',cu_msg:'Message the button starts in the chat',co_title:'Heading',co_studio:'"Studio" label',co_studio_t:'Studio address and visits',co_hours:'"Hours" label',co_hours_t:'Opening hours',phone_line:'Line in the footer',rights:'Copyright line'};
+const LABEL={seo_tag:'Line after the title (what and where)',seo_desc:'Description (Google shows it under the title; up to about 155 letters). Leave it empty and it is written by itself from the artist statement at every Publish',theme:'Light / dark button (read aloud)',a11y_btn:'Button name (read aloud)',a11y_title:'Menu title',a11y_bigger:'Bigger text',a11y_smaller:'Smaller text',a11y_contrast:'High contrast',a11y_gray:'Black and white',a11y_links:'Highlight links',a11y_font:'Readable font',a11y_spacing:'More space between lines',a11y_still:'Stop animations',a11y_cursor:'Big cursor',a11y_reset:'Reset',a11y_statement:'Link to the statement',ch_vid_desc:'What is in the chat video (for the chat and Google)',hero_vid_desc:'What is in the banner video (for Google)',nav_home:'Menu · Home',nav_statement:'Menu · Artist statement',nav_gallery:'Menu · Gallery',nav_shop:'Menu · Shop',nav_exp:'Menu · Education & experience',nav_contact:'Menu · Contact',lang_code:'Language button (2 letters)',lang:'"Language" word',menu:'"Menu" button (phone)',close:'"Close" button',share:'"Share this site" button',copied:'After sharing: "Link copied"',phone_line:'Line in the footer',top:'"Back to top" button',rights:'Copyright line',cart:'Cart title',cart_empty:'Empty cart',total:'"Total" word',pay_pp:'PayPal button',send_wa:'WhatsApp order button',keep:'"Continue shopping" button',remove:'"Remove" button',f_h:'Contact form · title',f_p:'Contact form · line under the title',f_name:'Contact form · name box',f_mail:'Contact form · email box',f_desc:'Contact form · message box',f_send:'Contact form · send button',f_err:'Contact form · when something is missing',f_sending:'Contact form · while sending',f_ok:'Contact form · thank you',f_fail:'Contact form · when it could not be sent',f_prev:'Contact form · note in the preview only',ch_title:'Chat title',ch_hi:'Greeting',ch_ph:'Typing box hint',ch_q1:'Question button 1',ch_q2:'Question button 2',ch_q3:'Question button 3',ch_q4:'Question button 4',ch_q5:'Question button 5',ch_q6:'Question button 6',ch_q7:'Question button 7 (empty = hidden)',ch_vhi:'Voice greeting (written)',ch_sorry:'When the assistant is not available',ch_vid:'Video button',ch_vidtxt:'Text under the video',ch_ex_t:'"Before you go" title',ch_ex_p:'"Before you go" text',ch_ex_voice:'"Before you go" · voice button',ch_ex_chat:'"Before you go" · new pieces button',ch_ex_new:'Message sent by the new pieces button',ch_ex_cb:'"Before you go" · call-back button',ch_ex_cb_ph:'Call-back · phone box hint',ch_ex_cb_send:'Call-back · send button',ch_ex_cb_ok:'Call-back · thank you',ch_ex_call:'"Call Olga now" button',ch_ex_no:'"No thanks" button',ch_ex_cart_t:'Leaving the cart · title',ch_ex_cart_p:'Leaving the cart · text',hero_title:'Title 1',hero_name:'Title 2',st_title:'Heading',st_p1a:'First words (shown as a link)',st_link:'Link words',st_p1b:'Rest of the first paragraph',st_p2:'Second paragraph',st_p3:'Third paragraph',st_sig:'Signature',st_img:'Photo description (for blind visitors and Google)',ga_title:'Heading',more:'"Show all" button',less:'"Show fewer" button',sh_title:'Heading',sh_sub:'Line under the heading',cu_title:'Heading',cu_text:'Text',cu_btn:'Button',cu_msg:'Message the button starts in the chat',co_title:'Heading',co_studio:'"Studio" label',co_studio_t:'Studio address and visits',co_hours:'"Hours" label',co_hours_t:'Opening hours',phone_line:'Line in the footer',rights:'Copyright line'};
 function formScreen(title,sec,keys,extra){
   const d=deep(SEC(sec));
   mgr(title,body=>{
@@ -2358,7 +2360,7 @@ function pickVideo(cb){const f=document.createElement('input');f.type='file';f.a
     v.onerror=()=>{meta=[url,'⚠ This file could not be played. Try an .mp4 video.',name];fire()};v.src=url};f.click()}
 
 /* ---------- the real editor: load from and save to the site's storage ---------- */
-let SERVER={},UP={},HEAD=null,SAVING=Promise.resolve(),REMOVE=[];
+let UNSAVED=false,SERVER={},UP={},HEAD=null,SAVING=Promise.resolve(),REMOVE=[];
 /* every call to the editor's server; when something does not work, the message says why and what to do */
 function api(p,body){return fetch((D.guest?'/try/api':'/api')+p,body===undefined?{credentials:'include'}:{method:'POST',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
   .catch(()=>{throw new Error('No connection to the editor’s server. Check the internet connection and try again in a moment.')})
@@ -2376,11 +2378,19 @@ function api(p,body){return fetch((D.guest?'/try/api':'/api')+p,body===undefined
 function uniq(p){if(!LIVE)return p;let q=p,i=2;const used=JSON.stringify(SERVER)+JSON.stringify(C);while(used.includes('"'+q+'"')||UP[q])q=p.replace(/(\.\w+)$/,'-'+(i++)+'$1');return q}
 function full(img){const c=document.createElement('canvas');const s=Math.min(1,2400/Math.max(img.width,img.height));c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.88).split(',')[1]}
 function setSt(s){const e=document.querySelector('.dtop .st');if(e)e.textContent=s}
-function sync(msg){if(D.guest){propCapture(msg);return}SAVING=SAVING.then(async()=>{
+function sync(msg){if(D.guest){propCapture(msg);return}UNSAVED=true;SAVING=SAVING.then(async()=>{
+  /* something else was saved meanwhile (a Publish, another device, a site update): take it in, keep what was changed here, save again */
+  for(let n=0;;n++){try{await push(msg);break}catch(e){if(e.status!==409||n>=3)throw e;if(!await takeIn()){unsavedBar();return}}}
+  UNSAVED=Object.keys(C).some(k=>!k.endsWith('.published.json')&&SERVER[k]!==JSON.stringify(C[k]));if(!UNSAVED)updBarHide('unsaved');
+}).catch(e=>{setSt('Not saved');unsavedBar();if(LIVE)api('/problem',{kind:'site',text:'Editor could not save: '+e.message}).catch(()=>{});alertSheet('Could not save','Your change is still on this screen, but it is not stored yet: '+String(e.message).replace(/\.?$/,'. ')+'Keep this page open and press Try again in the red bar. (This was also written to Problems.)')})}
+/* the red bar stays until everything on this screen is stored */
+function unsavedBar(){UNSAVED=true;setSt('Not saved');updBar('unsaved','<b>Your last change is not saved yet.</b> It is still on this screen. Keep this page open.','Try again');const b=WATCH.bars.unsaved;$('[data-l]',b).remove();$('[data-u]',b).onclick=()=>{updBarHide('unsaved');sync()}}
+/* one save: sends what is different from the last stored version */
+async function push(msg){
   const files={},sent={};for(const k of Object.keys(C)){if(k.endsWith('.published.json'))continue;const s=JSON.stringify(C[k]);if(SERVER[k]!==s){files[k]=JSON.parse(s);sent[k]=s}}
   for(const k of Object.keys(SERVER))if(!(k in C))files[k]=null;
   const all=JSON.stringify(C),ups={};for(const p of Object.keys(UP))if(all.includes(p))ups[p]=UP[p];
-  const rm=REMOVE.splice(0);
+  const rm=REMOVE.slice();
   if(!Object.keys(files).length&&!Object.keys(ups).length&&!rm.length)return;
   setSt('Saving…');
   /* big uploads (videos, GIFs, music) go one at a time first: one request with several videos is too big for the server.
@@ -2395,11 +2405,42 @@ function sync(msg){if(D.guest){propCapture(msg);return}SAVING=SAVING.then(async(
     setSt('Saving…')}
   let r;try{r=await api('/save',{files,uploads:ups,remove:rm,message:rm.length&&!Object.keys(files).length?'Deleted '+rm.map(x=>x.split('/').pop()).join(', '):describe(files,msg),base:HEAD})}
   catch(e){if(e.status===409)throw e;await new Promise(r=>setTimeout(r,1500));r=await api('/save',{files,uploads:ups,remove:rm,message:describe(files,msg),base:HEAD})}   // once more: the site may have published meanwhile
-  HEAD=r.head;WATCH.mine=r.head;WATCH.chead=r.head;for(const k in files){if(files[k]===null)delete SERVER[k];else SERVER[k]=sent[k]}for(const p in ups)delete UP[p];
+  HEAD=r.head;WATCH.mine=r.head;WATCH.chead=r.head;for(const k in files){if(files[k]===null)delete SERVER[k];else SERVER[k]=sent[k]}for(const p in ups)delete UP[p];REMOVE=REMOVE.filter(x=>!rm.includes(x));
   /* a change made while this was being stored is stored right after it */
   if(Object.keys(C).some(k=>!k.endsWith('.published.json')&&SERVER[k]!==JSON.stringify(C[k])))sync();
   await refreshStatus();
-}).catch(e=>{setSt('Not saved');if(LIVE)api('/problem',{kind:'site',text:'Editor could not save: '+e.message}).catch(()=>{});alertSheet('Could not save','Your change is still on this screen, but it was not stored: '+e.message+'. Check the internet connection and press Save again. (This was also written to Problems.)')})}
+}
+/* a screen with a Save button works on its own copy: wait until it is closed, so its Save can't bring back older words */
+async function screensClosed(){let told=false;while(document.querySelector('.mgr .mfoot,.veil[data-dirty]')){if(!told){told=true;toast('Something newer was saved elsewhere. Finish here and press Save: everything is kept.')}await new Promise(r=>setTimeout(r,400))}}
+/* bring in what is stored now without losing anything changed here. true = done; false = the person wants to decide later */
+async function takeIn(){
+  await screensClosed();const r=await api('/content'),theirs={},base={},picks={};await screensClosed();   /* again: one may have been opened meanwhile */
+  for(const k in r.content)if(!k.endsWith('.published.json'))theirs[k]=r.content[k];
+  for(const k in SERVER)base[k]=JSON.parse(SERVER[k]);
+  for(;;){
+    const m=rgMerge(base,C,theirs,picks);
+    if(m.conflicts.length){const a=await askBoth(m.conflicts);if(!a)return false;Object.assign(picks,a);continue}
+    HEAD=r.head;D.palette=r.palette;SERVER={};for(const k in theirs)SERVER[k]=JSON.stringify(theirs[k]);
+    if(m.changed.length){   /* Undo starts again from the newest stored version, with the changes made here as one step */
+      for(const k of Object.keys(C))if(!(k in m.merged)&&!k.endsWith('.published.json'))delete C[k];
+      for(const k in m.merged)if(JSON.stringify(C[k])!==JSON.stringify(m.merged[k]))C[k]=m.merged[k];   /* the rest stays the same object: the open screen works on it */
+      const was={},now=snap();for(const k in C)if(k in theirs)was[k]=theirs[k];BASE=JSON.stringify({...was,...theirs});HIST=now===BASE?null:[BASE,now];HI=HIST?1:0;
+      if(m.changed.some(k=>!k.startsWith('content/translations/'))){refresh();toast('Newer changes from another place were added. Yours are kept.')}
+    }
+    return true}
+}
+/* the same place was changed here and somewhere else: show both, colored, and let the person choose. null = decide later */
+function askBoth(list){return new Promise(done=>{let out=null;SFX.play('note');
+  const v=sheet(`<h3>Changed in two places</h3><p>While you were editing, ${list.length>1?'these were':'this was'} also changed somewhere else (another device or a Publish). Choose which to keep.</p>
+   ${list.map((c,i)=>`<div class="both" data-i="${i}" role="group"><b>${bothLabel(c)}</b><button type="button" class="mine on" aria-pressed="true" data-w="mine"><small>Yours, on this screen</small><span dir="auto">${esc(bothText(c.mine))}</span></button><button type="button" class="theirs" aria-pressed="false" data-w="theirs"><small>Saved from the other place</small><span dir="auto">${esc(bothText(c.theirs))}</span></button></div>`).join('')}
+   <p class="hint">If you keep yours, the other version can still be found in Settings → Earlier versions.</p>
+   <div class="acts"><button class="btn link" data-l>Decide later</button><button class="btn green" data-k>Keep what I chose</button></div>`,(s,close)=>{
+    s.querySelectorAll('.both button').forEach(b=>b.onclick=()=>b.parentNode.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)}));
+    $('[data-l]',s).onclick=close;
+    $('[data-k]',s).onclick=()=>{out={};s.querySelectorAll('.both').forEach(d=>out[list[+d.dataset.i].id]=$('.on',d).dataset.w);close()}});
+  const mo=new MutationObserver(()=>{if(!v.isConnected){mo.disconnect();done(out)}});mo.observe(document.body,{childList:true})})}
+const bothText=y=>y===null?'(deleted)':typeof y==='object'?(Array.isArray(y)?y.length+' items: ':'')+JSON.stringify(y).replace(/[{}\[\]"]/g,' ').replace(/\s+/g,' ').trim().slice(0,160):y===true?'on':y===false?'off':y===''?'(empty)':String(y).replace(/<[^>]+>/g,'').slice(0,300);
+function bothLabel(c){const d=C[c.path]||{},f=d.title_en||(d.of?d.of+' · translation':c.path.split('/').pop().replace('.json','').replace(/_/g,' ')),ks=JSON.parse(c.key).filter(k=>!['texts','items'].includes(k)).map(x=>typeof x==='number'?x:x.replace(/^#/,'')).map(k=>LABEL[k]||({he:'Hebrew',ru:'Russian',title_en:'name'})[k]||(typeof k==='number'?'line '+(k+1):k.replace(/_en$/,'').replace(/_/g,' ')));return esc([f,...ks].join(' › '))}
 function describe(files,msg){const names=Object.keys(files).map(k=>{const v=C[k];return v&&v.title_en?'"'+v.title_en+'"':k.split('/').slice(-2).join(' ').replace('.json','').replace(/_/g,' ')});return (msg&&!/^Saved\./.test(msg)?msg.replace(/\.$/,'')+': ':'Changed ')+names.slice(0,4).join(', ')+(names.length>4?' and more':'')}
 function alertSheet(h,p){sheet(`<h3>${esc(h)}</h3><p>${esc(p)}</p><div class="acts"><button class="btn green" data-c>OK</button></div>`,(s,c)=>$('[data-c]',s).onclick=c)}
 async function refreshStatus(){try{const s=await api('/status');pending=Math.max(0,s.pending);updPub();drawTop();setSt(pending?'Saved, not live yet':'All live');return s}catch(e){}}
@@ -2452,12 +2493,12 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
     if(k<1)requestAnimationFrame(f);else cv.remove()})(t0)}
 /* after it is live: bring the editor up to date by itself (the new translations, the preview), and if the editor got new features, reload it */
 async function afterPublish(){
-  if(!document.querySelector('.mgr')){try{await load();refresh()}catch(e){}}else{try{pvTry&&pvTry()}catch(e){}}
+  if(!document.querySelector('.mgr')){try{await catchUp()}catch(e){}}else{try{pvTry&&pvTry()}catch(e){}}
   const v=await edVersion();if(!v||!EDV||v===EDV)return;
   const s=PUB.sh&&PUB.sh.isConnected?PUB.sh:null,el=document.createElement('p');el.className='hint edupd';
-  if(document.querySelector('.mgr[data-dirty],.veil[data-dirty]')){el.innerHTML='The editor itself got an update. <button class="btn ghost" data-rl>Reload the editor</button> when you finish what you are doing.';}
+  if(UNSAVED||document.querySelector('.mgr[data-dirty],.veil[data-dirty]')){el.innerHTML='The editor itself got an update. <button class="btn ghost" data-rl>Reload the editor</button> when you finish what you are doing.';}
   else{let n=6;el.innerHTML='The editor itself got an update; it reloads in <b data-n>'+n+'</b> s. <button class="btn link" data-st>Stay</button> <button class="btn ghost" data-rl>Reload now</button>';
-    const t=setInterval(()=>{n--;const b=el.querySelector('[data-n]');if(b)b.textContent=n;if(n<=0){clearInterval(t);if(!document.querySelector('.mgr[data-dirty],.veil[data-dirty]'))location.reload()}},1000);
+    const t=setInterval(()=>{n--;const b=el.querySelector('[data-n]');if(b)b.textContent=n;if(n<=0){clearInterval(t);if(!UNSAVED&&!document.querySelector('.mgr[data-dirty],.veil[data-dirty]'))location.reload()}},1000);
     el.addEventListener('click',e=>{if(e.target.closest('[data-st]')){clearInterval(t);el.innerHTML='The editor itself got an update. <button class="btn ghost" data-rl>Reload the editor</button> when you like.';el.querySelector('[data-rl]').onclick=()=>location.reload()}})}
   el.querySelector('[data-rl]').onclick=()=>location.reload();
   if(s){const a=s.querySelector('.acts');a?a.before(el):s.append(el)}else{toast('The editor got an update – reload it to use it.')}}
@@ -2479,6 +2520,7 @@ async function livePublish(){
   if(D.guest)return alertSheet('Publishing is for the site’s admins','In the tester view you can look at everything, but nothing goes live. Please tell us in a note what you would publish, or what you think.');
   if(PUB.on)return pubSheet();   /* already publishing: just show the progress again */
   await SAVING;
+  if(UNSAVED)return alertSheet('One change is not saved yet','Press Try again in the red bar first, so it goes live too.');
   if(!pending)return alertSheet('Nothing new to publish','Everything you saved is already live.');
   sheet(`<h3>Publish ${pending} change${pending>1?'s':''}?</h3><p>Your saved changes go live on the site in about a minute. Hebrew and Russian are translated on the way.</p><p class="hint" id="pubt" style="margin-top:-4px"></p><div id="publist" class="publist"><p class="hint">Loading the list of changes…</p></div><div class="acts"><button class="btn link" data-c>Not yet</button><button class="btn green" data-y>Publish</button></div>`,(s,close)=>{
     publishExtras().then(x=>{const el=$('#pubt',s);if(el&&x.length){const m=1+x.reduce((a,b)=>a+b[1],0);el.innerHTML='<b>This time it takes about '+(m<2?'1–2 minutes':Math.round(m)+' minutes')+'</b>, because of: '+x.map(y=>esc(y[0])).join(', ')+'. You can keep working meanwhile.'}}).catch(()=>{});
@@ -2766,9 +2808,12 @@ function filesScreen(){mgr('Files',async body=>{
 async function load(){
   const r=await api('/content');HEAD=r.head;D.palette=r.palette;
   Object.keys(C).forEach(k=>delete C[k]);for(const k in r.content){if(k.endsWith('.published.json'))continue;C[k]=r.content[k]}
-  SERVER={};for(const k in C)SERVER[k]=JSON.stringify(C[k]);BASE=snap();HIST=null;HI=0;
+  SERVER={};for(const k in C)SERVER[k]=JSON.stringify(C[k]);BASE=snap();HIST=null;HI=0;UNSAVED=false;updBarHide('unsaved');
 }
-window.addEventListener('beforeunload',e=>{if(document.querySelector('.mgr[data-dirty],.veil[data-dirty]')){e.preventDefault();e.returnValue=''}});
+/* Update: the newest stored version, with anything not stored yet kept on top and then stored. false = the person decides later */
+async function catchUp(){let ok=true,err=null;const job=SAVING=SAVING.then(async()=>{try{ok=await takeIn()}catch(e){err=e}});await job;if(err)throw err;
+  if(!ok){unsavedBar();return false}refresh();if(UNSAVED)sync();return true}
+window.addEventListener('beforeunload',e=>{if((UNSAVED&&!D.guest)||document.querySelector('.mgr[data-dirty],.veil[data-dirty]')){e.preventDefault();e.returnValue=''}});
 /* the editor's own version, to notice when a Publish brought a newer editor */
 let EDV='';const edHash=t=>{let h=0;for(let i=0;i<t.length;i+=7)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h};
 function edVersion(){return fetch(location.pathname,{cache:'no-store',credentials:'same-origin'}).then(r=>r.ok?r.text():'').then(edHash).catch(()=>'')}
@@ -2780,7 +2825,7 @@ function updBar(why,text,btn){WATCH.bars=WATCH.bars||{};if(WATCH.bars[why])WATCH
   $('[data-l]',b).onclick=()=>{updBarHide(why);WATCH.later=why==='content'?WATCH.lastHead:why};
   const u=$('[data-u]',b);if(u&&why==='pending')u.onclick=()=>{updBarHide('pending');livePublish()};else if(u)u.onclick=async()=>{if(document.querySelector('.mgr[data-dirty],.veil[data-dirty]')){$('span',b).innerHTML='<b>First press Save</b> (or close) where you are editing, then Update – so nothing you typed is lost.';SFX.play('note');return}
     if(why==='editor')return location.reload();
-    try{u.disabled=true;await SAVING;await load();WATCH.chead=WATCH.lastC||WATCH.chead;refresh();updBarHide(why);toast('Updated – you now see the newest version.');refreshStatus()}catch(e){u.disabled=false;toast('Could not update: '+e.message)}}}
+    try{u.disabled=true;const all=await catchUp();updBarHide(why);if(all){toast('Updated – you now see the newest version.');refreshStatus()}}catch(e){u.disabled=false;toast('Could not update: '+e.message)}}}
 function updBarHide(why){WATCH.bars=WATCH.bars||{};const ks=why?[why]:Object.keys(WATCH.bars);ks.forEach(k=>{if(WATCH.bars[k])WATCH.bars[k].remove();delete WATCH.bars[k]});const left=Object.keys(WATCH.bars);WATCH.why=left[left.length-1]||'';WATCH.bar=WATCH.bars[WATCH.why]||null}
 const hasBar=k=>!!(WATCH.bars&&WATCH.bars[k]);
 /* reminder: saved changes waiting for Publish – when the editor opens, and one quiet minute after the last save */
@@ -2800,7 +2845,7 @@ async function qaNews(){if(D.guest||!LIVE||document.hidden||hasBar('qa'))return;
   const nw=(Array.isArray(ns)?ns:[]).filter(n=>n.when>seen);if(!nw.length||hasBar('qa'))return;const bugs=nw.filter(n=>n.kind==='bug'||n.ok===false).length;
   updBar('qa',`<b>🧪 ${nw.length} new note${nw.length>1?'s':''} from testers</b>${bugs?` – <span style="color:#ff8a80">${bugs} problem${bugs>1?'s':''}</span>`:''}.`,'Open QA');
   const u=hasBar('qa')&&WATCH.bars.qa.querySelector('[data-u]');if(u)u.onclick=()=>{updBarHide('qa');qaOwner()}}catch(e){}}
-async function watchTick(){if(!LIVE||document.hidden||PUB.on)return;
+async function watchTick(){if(!LIVE||document.hidden||PUB.on||WATCH.busy)return;WATCH.busy=true;
   try{await SAVING;const st=await api('/status');await SAVING;if(!st)return;
     pending=Math.max(0,st.pending);WATCH.qaPend=(st.changes||[]).filter(c=>/^From tester /i.test(c.what)).length;updPub();
     const run=st.run,running=run&&run.status!=='completed';
@@ -2809,10 +2854,10 @@ async function watchTick(){if(!LIVE||document.hidden||PUB.on)return;
     WATCH.run=!!running;
     if(!running)pendNudge();else updBarHide('pending');
     /* someone else saved (another device, Gregory, Claude): offer their newer version */
-    WATCH.lastHead=st.head;WATCH.lastC=st.chead;if(st.chead&&!WATCH.chead)WATCH.chead=st.chead;
+    WATCH.lastHead=st.head;WATCH.lastC=st.chead;if(st.chead&&(!WATCH.chead||st.head===HEAD))WATCH.chead=st.chead;   /* the same head: everything stored is already here */
     if(st.chead&&WATCH.chead&&st.chead!==WATCH.chead&&st.chead!==WATCH.mine){if(++WATCH.miss>=2&&WATCH.later!==st.head){const who=(st.changes&&st.changes[0]&&st.changes[0].by)||'';updBar('content',st.pending?`Newer changes were saved from another place${who?' ('+esc(/claude/i.test(who)?'a site update':who.split(' ')[0])+')':''}. Update to see them – your open work stays until you choose.`:'The Hebrew and Russian texts from the last Publish are ready. Update to see them – your open work stays until you choose.','Update');WATCH.later=null}}
     else{WATCH.miss=0;updBarHide('content')}
-  }catch(e){}}
+  }catch(e){}finally{WATCH.busy=false}}
 /* ---------- Guided tour (first-time walk-through). Opens by itself the first time on each device; any time again from
    Settings → Guided tour, Settings ▾ → Guided tour (computer) or ☰ → Guided tour (phone). ---------- */
 const EX=t=>`<span class="tex">Example: ${t}</span>`;
@@ -3036,7 +3081,7 @@ function propReview(p){return p.commits.map(c=>{const ch=c.changes.map(x=>{const
 function propOwner(body){const box=document.createElement('div');box.className='card';const at=body.querySelector('.card:nth-of-type(2)');at?at.before(box):body.append(box);
   const draw=async()=>{let ps=[];
     /* compare against the newest saved version of the site */
-    try{const st=await api('/status');if(st&&st.chead&&WATCH.chead&&st.chead!==WATCH.chead&&!document.querySelector('.mgr[data-dirty],.veil[data-dirty]')){await load();WATCH.chead=st.chead}}catch(e){}
+    try{const st=await api('/status');if(st&&st.chead&&WATCH.chead&&st.chead!==WATCH.chead&&!UNSAVED&&!document.querySelector('.mgr[data-dirty],.veil[data-dirty]')){await load();WATCH.chead=st.chead}}catch(e){}
     try{ps=await api('/qa/proposals')}catch(e){}if(!Array.isArray(ps))ps=[];ps.sort((a,b)=>(b.state==='waiting')-(a.state==='waiting')||(b.critical-a.critical)||(b.when-a.when));
     box.innerHTML=`<h3>Proposals from testers <small style="font-weight:400">(like pull requests)</small></h3><div class="in">${ps.length?`<p class="hint" style="margin-top:0">Each proposal is checked against the site <b>as it is now</b>, with your own saved changes:
       <span class="rv rv-ok">✓ ready</span> nothing changed there since the tester looked · <span class="rv rv-same">= already done</span> it is already like that · <span class="rv rv-conflict">⚠ conflict</span> you changed the same place.

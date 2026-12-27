@@ -3,10 +3,9 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { pathToFileURL } = require('node:url');
 const root = path.resolve(__dirname, '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
-const api = import('data:text/javascript;base64,' + Buffer.from(read('functions/api/[[path]].js') + '\nexport { save };').toString('base64'));
+const api = require('./load_server.cjs')(['save']);
 
 test('optimistic save uses supplied base; stale snapshot is rejected without retry or overwrite', async () => {
   const { save } = await api;

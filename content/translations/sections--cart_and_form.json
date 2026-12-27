@@ -98,6 +98,12 @@
       "ru": "Спасибо, сообщение отправлено. Ольга скоро ответит."
     },
     {
+      "id": "f_fail",
+      "en": "Your message was not sent. What you wrote is still here: press Send to try again, or write to Olga here:",
+      "he": "ההודעה לא נשלחה. מה שכתבתם עדיין כאן: לחצו שוב על שליחה, או כתבו לאולגה כאן:",
+      "ru": "Сообщение не отправлено. Ваш текст остался здесь: нажмите «Отправить» ещё раз или напишите Ольге здесь:"
+    },
+    {
       "id": "f_prev",
       "en": "Preview only: on the live site this is sent to Olga.",
       "he": "תצוגה מקדימה בלבד: באתר החי ההודעה נשלחת לאולגה.",

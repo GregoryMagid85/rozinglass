@@ -77,6 +77,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .btn-teal:hover { background: var(--teal-dark); }
 .btn-teal[disabled] { opacity: .6; cursor: wait; }
 .form .msg { margin-top: 12px; font-size: 14px; min-height: 1.4em; }
+.form .msg.bad { border: 1px solid #ffb4a8; border-radius: 8px; padding: 12px 14px; font-size: 15px; line-height: 1.5; }
+.form .msg .ways { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; }
+.form .msg .ways a { color: #fff; font-weight: 600; text-decoration: underline; padding: 6px 0; }
 .big-line { font: 400 clamp(20px, 5vw, 28px) var(--head); text-align: center; margin: 0; }
 .big-line a { color: #fff; }
 .langs-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; text-align: center; }
