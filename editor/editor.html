@@ -2410,21 +2410,32 @@ async function push(msg){
   if(Object.keys(C).some(k=>!k.endsWith('.published.json')&&SERVER[k]!==JSON.stringify(C[k])))sync();
   await refreshStatus();
 }
-/* a screen with a Save button works on its own copy: wait until it is closed, so its Save can't bring back older words */
-async function screensClosed(){let told=false;while(document.querySelector('.mgr .mfoot,.veil[data-dirty]')){if(!told){told=true;toast('Something newer was saved elsewhere. Finish here and press Save: everything is kept.')}await new Promise(r=>setTimeout(r,400))}}
+/* a screen with a Save button works on its own copy, and an open window or a text being typed in the page points at a place
+   in the content: wait until they are finished, so they can't bring back older words or land in the wrong place */
+function typing(){return pvEditing&&!!document.activeElement&&document.activeElement.tagName==='IFRAME'}
+function busyHere(){return typing()||!!document.querySelector('.mgr .mfoot')||[...document.querySelectorAll('.veil')].some(v=>!(PUB.sh&&v.contains(PUB.sh)))}
+async function screensClosed(){let told=false;while(busyHere()){if(!told){told=true;setTimeout(()=>{if(busyHere())toast('Something newer was saved elsewhere. Finish here first: everything is kept.')},1500)}await new Promise(r=>setTimeout(r,400))}}
+/* a photo waiting to be stored under a name that somebody else has just used for another photo: give mine a new name */
+function freeNames(theirs,base){for(const p of Object.keys(UP)){const q='"'+p+'"',inT=JSON.stringify(theirs).includes(q);if(!inT||JSON.stringify(base).includes(q))continue;
+  const mineToo=Object.keys(C).filter(k=>JSON.stringify(C[k]).includes(q));if(mineToo.length&&mineToo.every(k=>JSON.stringify(C[k])===JSON.stringify(theirs[k])))continue;   /* it is my own, stored a moment ago */
+  let n=2,to;const used=JSON.stringify(theirs)+JSON.stringify(C);do{to=p.replace(/(\.\w+)$/,'-'+(n++)+'$1')}while(used.includes('"'+to+'"')||UP[to]);
+  for(const m of [UP,TH,BLOB])if(m[p]!==undefined){m[to]=m[p];delete m[p]}
+  for(const k of mineToo)rgPatch(C[k],JSON.parse(JSON.stringify(C[k]).split(q).join('"'+to+'"')))}}
 /* bring in what is stored now without losing anything changed here. true = done; false = the person wants to decide later */
 async function takeIn(){
   await screensClosed();const r=await api('/content'),theirs={},base={},picks={};await screensClosed();   /* again: one may have been opened meanwhile */
   for(const k in r.content)if(!k.endsWith('.published.json'))theirs[k]=r.content[k];
   for(const k in SERVER)base[k]=JSON.parse(SERVER[k]);
+  freeNames(theirs,base);
   for(;;){
     const m=rgMerge(base,C,theirs,picks);
     if(m.conflicts.length){const a=await askBoth(m.conflicts);if(!a)return false;Object.assign(picks,a);continue}
     HEAD=r.head;D.palette=r.palette;SERVER={};for(const k in theirs)SERVER[k]=JSON.stringify(theirs[k]);
+    const now=JSON.stringify(m.merged),keep=REMOVE.filter(p=>now.includes('"'+p+'"'));if(keep.length){REMOVE=REMOVE.filter(p=>!keep.includes(p));toast('Not deleted: '+keep.map(p=>p.split('/').pop()).join(', ')+' was just used in another place.')}
     if(m.changed.length){   /* Undo starts again from the newest stored version, with the changes made here as one step */
       for(const k of Object.keys(C))if(!(k in m.merged)&&!k.endsWith('.published.json'))delete C[k];
-      for(const k in m.merged)if(JSON.stringify(C[k])!==JSON.stringify(m.merged[k]))C[k]=m.merged[k];   /* the rest stays the same object: the open screen works on it */
-      const was={},now=snap();for(const k in C)if(k in theirs)was[k]=theirs[k];BASE=JSON.stringify({...was,...theirs});HIST=now===BASE?null:[BASE,now];HI=HIST?1:0;
+      for(const k in m.merged)if(JSON.stringify(C[k])!==JSON.stringify(m.merged[k]))C[k]=rgPatch(C[k],m.merged[k]);
+      const was={},mine=snap();for(const k in C)if(k in theirs)was[k]=theirs[k];BASE=JSON.stringify({...was,...theirs});HIST=mine===BASE?null:[BASE,mine];HI=HIST?1:0;
       if(m.changed.some(k=>!k.startsWith('content/translations/'))){refresh();toast('Newer changes from another place were added. Yours are kept.')}
     }
     return true}
@@ -2496,9 +2507,9 @@ async function afterPublish(){
   if(!document.querySelector('.mgr')){try{await catchUp()}catch(e){}}else{try{pvTry&&pvTry()}catch(e){}}
   const v=await edVersion();if(!v||!EDV||v===EDV)return;
   const s=PUB.sh&&PUB.sh.isConnected?PUB.sh:null,el=document.createElement('p');el.className='hint edupd';
-  if(UNSAVED||document.querySelector('.mgr[data-dirty],.veil[data-dirty]')){el.innerHTML='The editor itself got an update. <button class="btn ghost" data-rl>Reload the editor</button> when you finish what you are doing.';}
+  if(UNSAVED||typing()||document.querySelector('.mgr[data-dirty],.veil[data-dirty]')){el.innerHTML='The editor itself got an update. <button class="btn ghost" data-rl>Reload the editor</button> when you finish what you are doing.';}
   else{let n=6;el.innerHTML='The editor itself got an update; it reloads in <b data-n>'+n+'</b> s. <button class="btn link" data-st>Stay</button> <button class="btn ghost" data-rl>Reload now</button>';
-    const t=setInterval(()=>{n--;const b=el.querySelector('[data-n]');if(b)b.textContent=n;if(n<=0){clearInterval(t);if(!UNSAVED&&!document.querySelector('.mgr[data-dirty],.veil[data-dirty]'))location.reload()}},1000);
+    const t=setInterval(()=>{n--;const b=el.querySelector('[data-n]');if(b)b.textContent=n;if(n<=0){clearInterval(t);if(!UNSAVED&&!typing()&&!document.querySelector('.mgr[data-dirty],.veil[data-dirty]'))location.reload()}},1000);
     el.addEventListener('click',e=>{if(e.target.closest('[data-st]')){clearInterval(t);el.innerHTML='The editor itself got an update. <button class="btn ghost" data-rl>Reload the editor</button> when you like.';el.querySelector('[data-rl]').onclick=()=>location.reload()}})}
   el.querySelector('[data-rl]').onclick=()=>location.reload();
   if(s){const a=s.querySelector('.acts');a?a.before(el):s.append(el)}else{toast('The editor got an update – reload it to use it.')}}
@@ -2545,7 +2556,7 @@ function liveVersions(){mgr(T('Earlier versions'),async body=>{body.innerHTML='<
   body.innerHTML=`<div class="card"><h3>Every change is kept</h3><div class="in">${impLegend()}<p class="hint" style="margin-top:0">Newest first – like a list of commits. <b>Bring back</b> returns all texts, pieces and pages to how they were right after that change (it becomes a new save, so it can be undone the same way; then press Publish). <span class="vtag">Site update</span> lines are changes to how the site and editor work – they are listed so you can read them; ask the admin to undo one.</p>
   ${groups.map((g,gi)=>`<details class="vday" style="--day-color:${dayColors[gi%dayColors.length]}" ${gi===0?'open':''}><summary>${esc(dayName(g.when))} <small>· ${g.items.length} change${g.items.length===1?'':'s'} · daily PR</small></summary><div class="vdaybody">${g.items.map(x=>item(x.v,x.i)).join('')}</div></details>`).join('')}</div></div>`;
   finder(body,{key:'versions',items:'.ver',at:'.ver',ph:'Search changes, e.g. gallery or a piece name'});
-  body.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>confirmSheet('Bring back this version?','All texts, pieces and pages go back to how they were after this change. Press Publish afterwards to put it live.','Bring back',async()=>{await SAVING;try{await api('/restore',{sha:b.dataset.v});await load();toast('Brought back. Press Publish to put it live.');refresh()}catch(e){alertSheet('Could not bring it back',e.message)}}))})}
+  body.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>confirmSheet('Bring back this version?','All texts, pieces and pages go back to how they were after this change. Press Publish afterwards to put it live.','Bring back',async()=>{await SAVING;if(UNSAVED)return alertSheet('One change is not saved yet','Press Try again in the red bar first. After that it is kept in Earlier versions too, and you can bring this one back.');try{await api('/restore',{sha:b.dataset.v});await load();toast('Brought back. Press Publish to put it live.');refresh()}catch(e){alertSheet('Could not bring it back',e.message)}}))})}
 /* ---------- the real website as the preview (built in the browser from the same layout as Publish) ---------- */
 const PV={slug:'home',lang:'en',hash:''},BLOB={};let pvTimer=0,pvEditing=false;
 function pvSrc(p){if(BLOB[p])return BLOB[p];if(UP[p]&&!/\.mp4$/i.test(p))return 'data:image/jpeg;base64,'+UP[p];if(TH[p]&&!LIVE)return TH[p];return 'https://raw.githubusercontent.com/GregoryMagid85/rozinglass/'+(HEAD||'main')+'/'+p.split('/').map(encodeURIComponent).join('/')}
@@ -2813,7 +2824,7 @@ async function load(){
 /* Update: the newest stored version, with anything not stored yet kept on top and then stored. false = the person decides later */
 async function catchUp(){let ok=true,err=null;const job=SAVING=SAVING.then(async()=>{try{ok=await takeIn()}catch(e){err=e}});await job;if(err)throw err;
   if(!ok){unsavedBar();return false}refresh();if(UNSAVED)sync();return true}
-window.addEventListener('beforeunload',e=>{if((UNSAVED&&!D.guest)||document.querySelector('.mgr[data-dirty],.veil[data-dirty]')){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(((UNSAVED||typing())&&!D.guest)||document.querySelector('.mgr[data-dirty],.veil[data-dirty]')){e.preventDefault();e.returnValue=''}});
 /* the editor's own version, to notice when a Publish brought a newer editor */
 let EDV='';const edHash=t=>{let h=0;for(let i=0;i<t.length;i+=7)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h};
 function edVersion(){return fetch(location.pathname,{cache:'no-store',credentials:'same-origin'}).then(r=>r.ok?r.text():'').then(edHash).catch(()=>'')}

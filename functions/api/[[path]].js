@@ -125,6 +125,12 @@ async function save(G, Q, env, { files = {}, uploads = {}, remove = [], message,
     if (data === null) deletions.push({ path });
     else additions.push({ path, contents: b64(JSON.stringify(data, null, 2) + '\n') });
   }
+  /* a file that is already gone (deleted on another device, or just now with the answer lost) must not stop the whole save */
+  if (deletions.length && /^[0-9a-f]{40}$/.test(base || '')) {
+    const d = await Q(`query($o:String!,$n:String!${deletions.map((_, i) => ',$p' + i + ':String!').join('')}){ repository(owner:$o,name:$n){ ${deletions.map((_, i) => `f${i}: object(expression:$p${i}){ __typename }`).join(' ')} } }`,
+      Object.assign({ o: OWNER, n: NAME }, ...deletions.map((x, i) => ({ ['p' + i]: base + ':' + x.path }))));
+    deletions.splice(0, deletions.length, ...deletions.filter((x, i) => d.repository['f' + i]));
+  }
   if (!additions.length && !deletions.length) return { head: base, unchanged: true };
   const name = nameOf(env, mail);
   const headline = String(message || 'Changes from the editor').slice(0, 200);
