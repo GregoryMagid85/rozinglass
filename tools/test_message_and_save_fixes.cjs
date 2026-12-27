@@ -116,6 +116,30 @@ test('lists: one order wins only when one side moved things; the same row change
   assert.equal(run(['a', 'b', 'c'], ['b', 'a', 'c'], ['a', 'c', 'b']).conflicts.length, 1);
   assert.equal(run(['a', 'b'], ['a1', 'b'], ['a2', 'b']).conflicts.length, 1);
   assert.equal(run(['a', 'b'], ['a1', 'b', 'n'], ['a2', 'b']).conflicts.length, 1);
-  const rows = run([{ t: 1, u: 1 }], [{ t: 2, u: 1 }], [{ t: 1, u: 2 }]);
-  assert.deepEqual(rows.merged[B].list, [{ t: 2, u: 2 }]); assert.deepEqual(rows.conflicts, []);
+  const asks = (b, m, t) => assert.equal(run(b, m, t).conflicts.length, 1);
+  asks([{ t: 1, u: 1 }], [{ t: 2, u: 1 }], [{ t: 1, u: 2 }]);
+  asks(['a', 'b', 'c'], ['a', 'c'], ['a', 'b1', 'c']);        // I delete a row, they edit it
+  asks(['a', 'b', 'c'], ['a', 'b1', 'c'], ['b', 'a', 'c']);   // I edit a row, they move it
+  assert.deepEqual(run(['a', 'b', 'c'], ['a', 'c'], ['c', 'a', 'b']).merged[B].list, ['c', 'a']);
+});
+test('rows with a name (a piece, a kind of section): moved here and edited there is both', () => {
+  const p = (piece, ...photos) => ({ piece, photos }), run = (b, m, t) => merge({ [B]: { list: b } }, { [B]: { list: m } }, { [B]: { list: t } });
+  const base3 = [p('a', '1'), p('b', '2'), p('c', '3')];
+  const r = run(base3, [p('c', '3'), p('a', '1'), p('b', '2')], [p('a', '1'), p('b', '2'), p('c', '3', '4')]);
+  assert.deepEqual(r.conflicts, []); assert.deepEqual(r.merged[B].list, [p('c', '3', '4'), p('a', '1'), p('b', '2')]);
+  assert.equal(run(base3, [p('a', '1'), p('b', '2')], [p('a', '1'), p('b', '2'), p('c', '3', '4')]).conflicts.length, 1);
+  assert.equal(run(base3, [p('a', '1'), p('b', '2'), p('new', 'n')], [p('a', '1'), p('b', '2'), p('c', '3', '4')]).conflicts.length, 1);
+  assert.deepEqual(run(base3, base3.concat(p('d', '5')), [p('e', '6')].concat(base3)).merged[B].list.map(x => x.piece), ['e', 'a', 'b', 'c', 'd']);
+});
+test('bringing in changes keeps the objects an open window works on', () => {
+  const old = { a: { x: 1, gone: 1 }, list: [{ type: 'one', v: 1 }, { type: 'two', v: 2 }] }, a = old.a, l = old.list, two = old.list[1];
+  const now = { a: { x: 2 }, list: [{ type: 'new', v: 0 }, { type: 'one', v: 1 }, { type: 'two', v: 3 }], b: 1 };
+  assert.deepEqual(globalThis.rgPatch(old, now), now); assert.equal(old.a, a); assert.equal(old.list, l); assert.equal(old.list[2], two);
+});
+test('a file that is already gone does not stop a save', async () => {
+  const { save } = await require('./load_server.cjs')(['save']), base = 'a'.repeat(40); let made;
+  const Q = async (q, v) => { if (/^query/.test(q)) { assert.equal(v.p1, base + ':images/media/here.jpg'); return { repository: { f0: null, f1: { __typename: 'Blob' } } }; } made = v.i; return { createCommitOnBranch: { commit: { oid: 'b'.repeat(40) } } }; };
+  await save(null, Q, {}, { base, remove: ['images/media/gone.jpg', 'images/media/here.jpg'] }, 'e@example.com');
+  assert.deepEqual(made.fileChanges.deletions, [{ path: 'images/media/here.jpg' }]);
+  assert.equal((await save(null, async () => ({ repository: { f0: null } }), {}, { base, remove: ['images/media/gone.jpg'] }, 'e@example.com')).unchanged, true);
 });

@@ -100,4 +100,4 @@ html[data-theme="dark"] #rg-status,html[data-theme="dark"] #rg-voice-limit{color
 #rg-cb-send{flex:0 0 auto;border:0;border-radius:12px;padding:11px 14px;background:#111;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer}
 #rg-cb-msg{flex:1 1 100%;font-size:14px;color:#2b5a71;min-height:0}
 #rg-cb-msg .ways{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:4px}
-#rg-cb-msg .ways a{color:#2b5a71;font-weight:600;text-decoration:underline;padding:6px 0}
+#rg-exit #rg-cb-msg .ways a{display:inline;width:auto;margin:0;border:0;background:none;color:#2b5a71;font:600 14px/1.4 system-ui,sans-serif;text-decoration:underline;padding:6px 0}
