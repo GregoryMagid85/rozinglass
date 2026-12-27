@@ -1,0 +1,11 @@
+en-fail form: Your message was not sent. What you wrote is still here: press Send to try again, or write to Olga here:WhatsApprozinolga@gmail.com+972-54-643-7772 | text kept: Hello, I would like a blue bowl.
+en-fail call-back: This was not sent. Your number is still here: try again, or reach Olga here:WhatsApprozinolga@gmail.com+972-54-643-7772 | number: 050-1234567
+he-fail form: ההודעה לא נשלחה. מה שכתבתם עדיין כאן: לחצו שוב על שליחה, או כתבו לאולגה כאן:WhatsApprozinolga@gmail.com+972-54-643-7772 | text kept: Hello, I would like a blue bowl.
+he-fail call-back: הבקשה לא נשלחה. המספר עדיין כאן: אפשר לנסות שוב, או לפנות לאולגה כאן:WhatsApprozinolga@gmail.com+972-54-643-7772 | number: 050-1234567
+ru-fail form: Сообщение не отправлено. Ваш текст остался здесь: нажмите «Отправить» ещё раз или напишите Ольге здесь:WhatsApprozinolga@gmail.com+972-54-643-7772 | text kept: Hello, I would like a blue bowl.
+ru-fail call-back: Запрос не отправлен. Ваш номер остался здесь: попробуйте ещё раз или свяжитесь с Ольгой:WhatsApprozinolga@gmail.com+972-54-643-7772 | number: 050-1234567
+en-ok form: Thank you, your message was sent. Olga will reply soon. | text kept: 
+en-ok call-back: Thank you! Olga will call you back soon. | number: 
+phone stored: Contact Olga | bar gone: true
+computer stored: Contact Olga | bar gone: true
+editable places in the preview: 0
