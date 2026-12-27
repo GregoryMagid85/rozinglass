@@ -8,7 +8,9 @@ import * as SH from '../lib/shabbat.js';
 //   EDITOR_NAMES             optional, "address=Name" pairs separated by commas, used in the version list
 //   ACCESS_TEAM              the Cloudflare Access team name (xxx in xxx.cloudflareaccess.com)
 //   ACCESS_AUD               optional: the Access application's "Application Audience (AUD) tag" (extra check)
-// Messages are kept in a KV namespace bound as MSGS (optional; without it /api/message only says ok).
+//   TELEGRAM_BOT   (secret)  the Telegram bot's key; TELEGRAM_CHAT (secret) the chat the alerts go to. Only this server
+//                            may hold them: never put them in site.js, chat.js or any other file of the site.
+// Messages are kept in a KV namespace bound as MSGS. A visitor is told "sent" only when a message was really kept or delivered.
 
 const REPO = 'GregoryMagid85/rozinglass', BRANCH = 'main';
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -123,6 +125,12 @@ async function save(G, Q, env, { files = {}, uploads = {}, remove = [], message,
     if (data === null) deletions.push({ path });
     else additions.push({ path, contents: b64(JSON.stringify(data, null, 2) + '\n') });
   }
+  /* a file that is already gone (deleted on another device, or just now with the answer lost) must not stop the whole save */
+  if (deletions.length && /^[0-9a-f]{40}$/.test(base || '')) {
+    const d = await Q(`query($o:String!,$n:String!${deletions.map((_, i) => ',$p' + i + ':String!').join('')}){ repository(owner:$o,name:$n){ ${deletions.map((_, i) => `f${i}: object(expression:$p${i}){ __typename }`).join(' ')} } }`,
+      Object.assign({ o: OWNER, n: NAME }, ...deletions.map((x, i) => ({ ['p' + i]: base + ':' + x.path }))));
+    deletions.splice(0, deletions.length, ...deletions.filter((x, i) => d.repository['f' + i]));
+  }
   if (!additions.length && !deletions.length) return { head: base, unchanged: true };
   const name = nameOf(env, mail);
   const headline = String(message || 'Changes from the editor').slice(0, 200);
@@ -190,13 +198,62 @@ async function status(G) {
   return { pending, changes, head, chead, run: r ? { id: r.id, status: r.status, conclusion: r.conclusion, started: r.run_started_at, updated: r.updated_at } : null };
 }
 
-/* ---------- messages from visitors (call-back, contact form, chat, cart) ---------- */
-async function addMessage(req, env) {
+/* ---------- messages from visitors (call-back, contact form, chat, cart) ----------
+   Kept in Messages, and an alert goes to Telegram. The answer is "ok" only when at least one of the two really happened,
+   so the site can tell the visitor the truth. Pages that were opened before an update still send the shorter, older form. */
+const fromSite = req => { const o = req.headers.get('origin'); if (!o) return true; try { return /(^|\.)rozinglass\.(com|pages\.dev)$/.test(new URL(o).hostname); } catch (e) { return false; } };
+/* true = Telegram took it, false = it did not, null = Telegram is not set up */
+async function telegram(env, text, tries = 1) {
+  if (!env.TELEGRAM_BOT || !env.TELEGRAM_CHAT) return null;
+  for (let i = 0; i < tries; i++) {
+    if (i) await new Promise(r => setTimeout(r, 2000 * i));
+    try {
+      const r = await fetch('https://api.telegram.org/bot' + String(env.TELEGRAM_BOT).trim().replace(/^bot/, '') + '/sendMessage', { method: 'POST', signal: AbortSignal.timeout(8000), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: String(env.TELEGRAM_CHAT).trim(), text: String(text).slice(0, 3900) }) });
+      if (r.ok) return true;
+    } catch (e) {}
+  }
+  return false;
+}
+/* at most 10 in 10 minutes from one place (the IP is only kept as a short fingerprint). If the counter itself does not
+   work, the message goes through: a lost customer is worse than one message too many. */
+async function tooMany(req, env, what) {
+  if (!env.MSGS) return false;
+  try {
+    const ip = await sha(req.headers.get('cf-connecting-ip') || 'x'), k = 'ml:' + what + ':' + ip.slice(0, 20) + ':' + Math.floor(Date.now() / 600e3), n = +(await env.MSGS.get(k) || 0);
+    if (n >= 10) return true;
+    await env.MSGS.put(k, String(n + 1), { expirationTtl: 1200 });
+  } catch (e) {}
+  return false;
+}
+function alertText(item, info) {
+  const more = info ? '\n' + info : '';
+  if (item.kind === 'form') return '✉️ Rozin Glass: contact form\nName: ' + item.name + '\nEmail: ' + item.contact + '\nMessage: ' + item.text + more;
+  if (item.kind === 'call') return item.contact ? '📞 Rozin Glass: please call back ' + item.contact + '\n' + item.text + more : '📞 Rozin Glass: ' + item.text + more;
+  if (item.kind === 'chat') return '🟠 Rozin Glass: ' + item.text + more;
+  return '';   // the cart: only in Messages
+}
+async function addMessage(req, env, ctx) {
+  if (!fromSite(req)) return json({ ok: false }, 403);
+  if (+(req.headers.get('content-length') || 0) > 60000) return json({ ok: false }, 413);
   const m = await req.json().catch(() => null);
-  if (!m || !m.text) return json({ ok: false }, 400);
+  if (!m || typeof m !== 'object') return json({ ok: false }, 400);
+  const info = String(m.info || '').slice(0, 1200), later = p => { if (ctx && ctx.waitUntil) { ctx.waitUntil(p.catch(() => {})); return null; } return p.catch(() => {}); };
+  const tgProblem = r => r ? null : report(env, 'delivery', r === null ? 'Telegram alerts are off: TELEGRAM_BOT and TELEGRAM_CHAT are not set in Cloudflare. Messages are still kept here.' : 'Telegram did not take an alert. If this repeats, check the bot key in Cloudflare (TELEGRAM_BOT). Messages are still kept here.', 'Alerts');
+  if (m.kind === 'visit') {   // "a visitor has been here for 2 minutes": an alert only, nothing is kept
+    if (await tooMany(req, env, 'v')) return json({ ok: false }, 429);
+    await later(telegram(env, '🟢 Rozin Glass: a visitor has been on the site for 2+ minutes\n' + info).then(tgProblem));
+    return json({ ok: true });
+  }
+  if (!String(m.text || '').trim()) return json({ ok: false }, 400);
+  if (await tooMany(req, env, 'm')) return json({ ok: false, error: 'Too many messages. Please wait a few minutes.' }, 429);
   const item = { kind: ['call', 'form', 'chat', 'cart'].includes(m.kind) ? m.kind : 'form', name: String(m.name || '').slice(0, 120), contact: String(m.contact || '').slice(0, 160), text: String(m.text).slice(0, 4000), page: String(m.page || '').slice(0, 200), when: new Date().toISOString(), read: false };
-  if (env.MSGS) await env.MSGS.put('m:' + (9e15 - Date.now()).toString(36) + Math.random().toString(36).slice(2, 6), JSON.stringify(item), { expirationTtl: 60 * 60 * 24 * 400 });
-  return json({ ok: true });
+  let kept = false;
+  if (env.MSGS) for (let i = 0; i < 2 && !kept; i++) { try { await env.MSGS.put('m:' + (9e15 - Date.now()).toString(36) + Math.random().toString(36).slice(2, 6), JSON.stringify(item), { expirationTtl: 60 * 60 * 24 * 400 }); kept = true; } catch (e) {} }
+  const alert = alertText(item, info);
+  if (kept) { if (alert) await later(telegram(env, alert, 3).then(tgProblem)); return json({ ok: true, kept: true }); }
+  /* it could not be kept: it counts as sent only if Telegram took it, so wait for that answer */
+  const tg = alert ? await telegram(env, alert, 2) : false;
+  return tg ? json({ ok: true, kept: false }) : json({ ok: false, error: 'The message could not be kept or sent.' }, 503);
 }
 /* ---------- problems: anything that went wrong, shown in the editor (Problems & chats) ----------
    The same problem on the same day is one line with a count, so a repeating error can't flood the list. */
@@ -633,7 +690,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
   const path = '/' + [].concat(params.path || []).join('/'), method = request.method;
   try {
     // the only door open to everyone: visitors leaving a message on the site
-    if (path === '/message' && method === 'POST') return addMessage(request, env);
+    if (path === '/message' && method === 'POST') return await addMessage(request, env, waitUntil ? { waitUntil } : null);
     if (path === '/chat-message' && method === 'POST') return chatMessage(request, env, waitUntil ? { waitUntil } : null);
     if (path === '/chat-message' && method === 'GET') return json({ ready: true });
     if (path === '/problem' && method === 'POST') return siteProblem(request, env);

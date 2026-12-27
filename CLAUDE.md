@@ -5,7 +5,7 @@ Static site built by `build.py` from `content/*.json`, with its own editor (the 
 # Commands
 - Build: `python3 build.py` (output in `_site/`, needs Pillow)
 - Full site check, same as Publish runs: `python3 build.py && node tools/check_site.js` (needs playwright-core and Chrome)
-- Tests: `node --test tools/test_dashboard_workflows.cjs tools/test_review_fixes.cjs`
+- Tests: `node --test tools/test_*.cjs`
 
 # How publishing works
 - The site goes live only when "Publish site" is pressed in the editor (`.github/workflows/deploy.yml`, manual trigger). Pushing to main does not publish.

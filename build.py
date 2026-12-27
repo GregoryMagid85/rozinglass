@@ -692,9 +692,9 @@ if Image and os.path.exists(_fsrc):
         _im.resize((_n, _n), Image.LANCZOS).save(OUT + 'admin/icon-%d.png' % _n)
 _ed = open(R + 'editor/editor.html', encoding='utf8').read().replace('__DATA__', json.dumps({'live': True}))
 # the editor shows the real site: it builds pages in the browser from the same layout (editor/render.js)
-for f in ('render.js', 'preview.js'): shutil.copy(R + 'editor/' + f, OUT + 'admin/' + f)
+for f in ('render.js', 'preview.js', 'merge.js'): shutil.copy(R + 'editor/' + f, OUT + 'admin/' + f)
 _tpl = json.dumps({'tpl': open(R + 'index.template.html', encoding='utf8').read(), 'chat': open(R + 'chat-markup.html', encoding='utf8').read()}, ensure_ascii=False).replace('</', '<\\/')
-_ed = '<script>window.RGE_TPL=%s;</script><script src="/admin/render.js"></script>' % _tpl + _ed
+_ed = '<script>window.RGE_TPL=%s;</script><script src="/admin/render.js"></script><script src="/admin/merge.js"></script>' % _tpl + _ed
 open(OUT + 'admin/index.html', 'w', encoding='utf8').write('<!doctype html><html lang="en" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><link rel="icon" type="image/png" sizes="32x32" href="/admin/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/admin/icon-192.png"><link rel="apple-touch-icon" href="/admin/icon-180.png"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"><title>Rozin Glass Editor</title></head><body>' + _ed + '</body></html>')
 
 # sitemap with language versions and every gallery photo
@@ -785,7 +785,7 @@ open(OUT + 'sw.js', 'w').write("self.addEventListener('install',()=>self.skipWai
 # browsers keep .js and .css for 4 hours; a fingerprint in each link makes them fetch the new file after every publish
 import hashlib
 VER = {}
-for f in ['site.css', 'chat.css', 'site.js', 'chat.js', 'occasions.js', 'i18n.js', 'content.js', 'admin/render.js', 'admin/preview.js']:
+for f in ['site.css', 'chat.css', 'site.js', 'chat.js', 'occasions.js', 'i18n.js', 'content.js', 'admin/render.js', 'admin/preview.js', 'admin/merge.js']:
     if os.path.exists(OUT + f): VER[f] = hashlib.md5(open(OUT + f, 'rb').read()).hexdigest()[:10]
 _asset = re.compile(r'((?:src|href)=\\?")(/?)(%s)(\\?")' % '|'.join(re.escape(f) for f in VER))
 for _f in glob.glob(OUT + '**/*.html', recursive=True):

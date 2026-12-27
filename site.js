@@ -209,32 +209,59 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
   /* buttons that open the chat with a question in the visitor's language */
   $$('[data-chat-key]').forEach(function (b) { b.addEventListener('click', function () { if (window.rgOpenChat) window.rgOpenChat(tr(b.dataset.chatKey)); }); });
 
-  /* ---------- every message also lands in the editor's Messages (only where the editor's server runs) ---------- */
-  window.rgInbox = function (kind, name, contact, text) {
-    if (PREVIEW) return;
-    if (!/(^|\.)rozinglass\.(com|pages\.dev)$/.test(location.hostname)) return;
-    var b = JSON.stringify({ kind: kind, name: name || '', contact: contact || '', text: text, page: location.pathname });
-    var go = function () { return fetch('/api/message', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: b }).then(function (r) { if (!r.ok) throw 0; }); };
-    try { go().catch(function () { setTimeout(function () { go().catch(function () { window.rgProblem('delivery', 'A ' + kind + ' message from ' + (name || contact || 'a visitor') + ' could not be kept in Messages (it went out by email and Telegram).'); }); }, 3000); }); } catch (e) {}
+  /* ---------- a visitor's message ----------
+     It goes to the site's own server (kept in the editor's Messages, and an alert to Telegram) and, when "mail" is given,
+     by email. rgSend answers true as soon as one of these really took it, and false only when none did:
+     never tell a visitor "sent" without that answer. */
+  function inTime(p, ms) { return new Promise(function (ok, no) { setTimeout(no, ms); p.then(ok, no); }); }
+  function toServer(data) {
+    if (PREVIEW || !/(^|\.)rozinglass\.(com|pages\.dev)$/.test(location.hostname)) return Promise.reject();
+    var b = JSON.stringify(data);
+    var go = function () { return inTime(fetch('/api/message', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: b }), 20000).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { if (!j || !j.ok) throw 0; }); };
+    return go().catch(function () { return new Promise(function (r) { setTimeout(r, 3000); }).then(go); });
+  }
+  function toMail(to, mail) {
+    return inTime(fetch('https://formsubmit.co/ajax/' + to, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(mail) }), 20000)
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { if (!j || String(j.success) !== 'true') throw 0; });
+  }
+  window.rgSend = function (kind, name, contact, text, info, mail) {
+    var ways = [toServer({ kind: kind, name: name || '', contact: contact || '', text: text, info: info || '', page: location.pathname })];
+    if (mail && LIVE && !PREVIEW) ways.push(toMail(EMAIL, mail), toMail(['grigorimagid', 'gmail.com'].join('@'), mail));
+    return new Promise(function (answer) {
+      var left = ways.length, lost = [], who = kind + ' message from ' + (name || contact || 'a visitor');
+      ways.forEach(function (w, i) {
+        w.then(function () { answer(true); }, function () { lost.push(i ? 'an email' : 'Messages'); }).then(function () {
+          if (--left) return;
+          answer(lost.length < ways.length);
+          if (lost.length) window.rgProblem('delivery', 'A ' + who + (lost.length < ways.length ? ' did not reach: ' + lost.join(', ') + ' (the rest arrived).' : ' was not delivered.'));
+        });
+      });
+    });
+  };
+  /* other ways to reach Olga, with what the visitor wrote already filled in */
+  window.rgOtherWays = function (el, text) {
+    var link = function (href, words) { var a = document.createElement('a'); a.href = href; a.textContent = words; a.dir = 'ltr'; if (/^https/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; } return a; };
+    var box = document.createElement('div'); box.className = 'ways';
+    box.append(link('https://wa.me/' + C.whatsapp + (text ? '?text=' + encodeURIComponent(text.slice(0, 1500)) : ''), 'WhatsApp'), link('mailto:' + EMAIL + (text ? '?body=' + encodeURIComponent(text.slice(0, 1500)) : ''), EMAIL));
+    if (C.phone) box.append(link('tel:' + C.phone.replace(/[^\d+]/g, ''), C.phone));
+    el.append(box);
   };
   /* ---------- contact form ---------- */
-  var TG = 'https://api.telegram.org/bot9295597713:AAH2Q675Ls4xqDND6ujsndkf9gBr6jo_mv0/sendMessage', TG_CHAT = '5376910919';
   $('#contact-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var f = e.target, msg = $('.msg', f), btn = $('button[type=submit]', f);
+    if (btn.disabled) return;
     var name = f.name.value.trim(), mail = f.email.value.trim(), text = f.description.value.trim();
+    msg.classList.remove('bad');
     if (!name || !/^\S+@\S+\.\S+$/.test(mail) || !text) { msg.textContent = tr('f_err'); return; }
     btn.disabled = true; msg.textContent = tr('f_sending');
-    var body = 'Name: ' + name + '\nEmail: ' + mail + '\nMessage: ' + text + '\nSite language: ' + L;
-    window.rgInbox('form', name, mail, text);
+    var sent = window.rgSend('form', name, mail, text, 'Site language: ' + L, { name: name, email: mail, message: text, _subject: 'New message from rozinglass.com', _template: 'table', _captcha: 'false' });
     if (!LIVE) { setTimeout(function () { msg.textContent = tr('f_prev'); btn.disabled = false; }, 400); return; }
-    try { var fd = new FormData(); fd.append('chat_id', TG_CHAT); fd.append('text', '✉️ Rozin Glass: contact form\n' + body); navigator.sendBeacon(TG, fd); } catch (err) {}
-    var payload = JSON.stringify({ name: name, email: mail, message: text, _subject: 'New message from rozinglass.com', _template: 'table', _captcha: 'false' });
-    var send = function (to) { return fetch('https://formsubmit.co/ajax/' + to, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: payload }); };
-    Promise.allSettled([send(EMAIL), send(['grigorimagid', 'gmail.com'].join('@'))]).then(function (rs) {
-      var bad = rs.filter(function (r) { return r.status !== 'fulfilled' || !r.value.ok; }).length;
-      if (bad) window.rgProblem('delivery', 'Contact form from ' + (name || 'a visitor') + ': ' + bad + ' of 2 emails did not go out (the message is in Messages).');
-      msg.textContent = tr('f_ok'); f.reset(); btn.disabled = false;
+    sent.then(function (ok) {
+      btn.disabled = false;
+      if (ok) { msg.textContent = tr('f_ok'); f.reset(); return; }
+      msg.classList.add('bad'); msg.textContent = tr('f_fail');   // everything the visitor wrote stays in the form
+      window.rgOtherWays(msg, text + '\n' + name + ', ' + mail);
     });
   });
 
@@ -553,7 +580,7 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
     var total = items.reduce(function (s, p) { return s + p.price; }, 0);
     $('#cart-total').textContent = money(total); $('#cart-foot').hidden = false;
     var lines = items.map(function (p) { return '- ' + p.title + ' (' + money(p.price) + ')'; }).join('\n');
-    $('#cart-wa').onclick = function () { window.rgInbox('cart', '', '', 'Order sent by WhatsApp:\n' + lines + '\nTotal: ' + money(total)); };
+    $('#cart-wa').onclick = function () { window.rgSend('cart', '', '', 'Order sent by WhatsApp:\n' + lines + '\nTotal: ' + money(total)); };
     $('#cart-wa').href = 'https://wa.me/' + C.whatsapp + '?text=' + encodeURIComponent('Hi Olga, I would like to order from rozinglass.com:\n' + lines + '\nTotal: ' + money(total));
     /* PayPal for the whole cart (editor > Store > settings), else a piece's own PayPal link when it is the only one */
     var pay = (C.shop_ui || {}).pay, b = $('#cart-paypal'); b.onclick = null;
@@ -565,7 +592,7 @@ window.rgPickVideo = function (kind, filesOnly, mainSrc) {
         var add = function (k, v) { var i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); };
         add('cmd', '_cart'); add('upload', '1'); add('business', pay.join('@')); add('currency_code', 'ILS'); add('charset', 'utf-8');
         items.forEach(function (p, k) { add('item_name_' + (k + 1), title(p)); add('amount_' + (k + 1), String(p.price)); });
-        window.rgInbox('cart', '', '', 'Started paying with PayPal:\n' + lines + '\nTotal: ' + money(total));
+        window.rgSend('cart', '', '', 'Started paying with PayPal:\n' + lines + '\nTotal: ' + money(total));
         document.body.appendChild(f); f.submit(); setTimeout(function () { f.remove(); }, 1000);
       };
     } else if (pay && typeof pay === 'string') {

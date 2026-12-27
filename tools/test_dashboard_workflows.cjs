@@ -1,10 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
-const { join } = require('node:path');
-
-const source = readFileSync(join(__dirname, '..', 'functions', 'api', '[[path]].js'), 'utf8');
-const server = import('data:text/javascript;base64,' + Buffer.from(source + '\nexport { qaAssign, listMessages, removeMessages };').toString('base64'));
+const server = require('./load_server.cjs')(['qaAssign', 'listMessages', 'removeMessages']);
 
 function storage() {
   const entries = new Map();
