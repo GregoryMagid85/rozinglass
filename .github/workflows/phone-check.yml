@@ -1,0 +1,27 @@
+name: Phone check (temporary)
+on:
+  push:
+    branches: [claude/phone-check]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pillow && python build.py
+      - run: node --test tools/test_*.cjs
+      - run: mkdir -p /tmp/chk && cd /tmp/chk && npm i -s --no-audit --no-fund playwright-core@1.49.1
+      - name: screens and the usual Publish check
+        env: { NODE_PATH: /tmp/chk/node_modules }
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          mkdir -p shots
+          node tools/check_site.js > shots/check_site.txt 2>&1 & A=$!
+          node tools/phone_shots.cjs > shots/log.txt 2>&1 || echo "shots failed" >> shots/log.txt
+          wait $A || echo "check_site failed" >> shots/check_site.txt
+      - run: |
+          git config user.name check; git config user.email actions@users.noreply.github.com
+          git add -f shots && git commit -q -m "Screens" && git push -q origin HEAD:claude/phone-check
